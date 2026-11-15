@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1416pt" height="1770pt" viewBox="0 0 1416.0 1770.0">
+<defs>
+  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
+  </marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+  </marker>
+  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+  </filter>
+</defs>
+<rect x="0" y="0" width="1416.0" height="1770.0" fill="#FFFFFF"/>
+<rect x="12" y="12" width="1392.0" height="1746.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 12 20 Q 12 12 20 12 L 1396.0 12 Q 1404.0 12 1404.0 20 L 1404.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
+<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 2-1｜全书复用的 Data Agent 六平面参考架构图</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 2 章｜Data Agent 参考架构与 Google 产品实现 · 节 2.1.1 · 证据等级 ［D1］</text>
+<g class="cluster" id="cluster_P1">
+  <rect x="48.0" y="102.0" width="1320.0" height="336.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1360.0 102.0 Q 1368.0 102.0 1368.0 110.0 L 1368.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. 任务与交互契约层 (Task &amp; Interaction Plane)</text>
+</g>
+<g class="cluster" id="cluster_P2">
+  <rect x="48.0" y="480.0" width="1320.0" height="236.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 488.0 Q 48.0 480.0 56.0 480.0 L 1360.0 480.0 Q 1368.0 480.0 1368.0 488.0 L 1368.0 514.0 L 48.0 514.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="503.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. 语义与上下文供给层 (Context Supply Plane)</text>
+</g>
+<g class="cluster" id="cluster_P3">
+  <rect x="48.0" y="758.0" width="1320.0" height="138.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 766.0 Q 48.0 758.0 56.0 758.0 L 1360.0 758.0 Q 1368.0 758.0 1368.0 766.0 L 1368.0 792.0 L 48.0 792.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="781.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. 受控执行与工具层 (Execution &amp; Tooling Plane)</text>
+</g>
+<g class="cluster" id="cluster_P4">
+  <rect x="48.0" y="938.0" width="1320.0" height="252.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 946.0 Q 48.0 938.0 56.0 938.0 L 1360.0 938.0 Q 1368.0 938.0 1368.0 946.0 L 1368.0 972.0 L 48.0 972.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="961.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">4. 运行状态与证据层 (Runtime State &amp; Evidence Plane)</text>
+</g>
+<g class="cluster" id="cluster_P5">
+  <rect x="48.0" y="1232.0" width="1320.0" height="252.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 1240.0 Q 48.0 1232.0 56.0 1232.0 L 1360.0 1232.0 Q 1368.0 1232.0 1368.0 1240.0 L 1368.0 1266.0 L 48.0 1266.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="1255.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">5. 结果核验与交付放行层 (Verification &amp; Acceptance Plane)</text>
+</g>
+<g class="cluster" id="cluster_P6">
+  <rect x="48.0" y="1526.0" width="1320.0" height="138.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 1534.0 Q 48.0 1526.0 56.0 1526.0 L 1360.0 1526.0 Q 1368.0 1526.0 1368.0 1534.0 L 1368.0 1560.0 L 48.0 1560.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="1549.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">6. 横切控制面、身份与可观测性治理层 (Cross-Cutting Governance Plane)</text>
+</g>
+<path d="M 708.0 214.0 C 708.0 228.0, 708.0 228.0, 708.0 242.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 708.0 314.0 C 708.0 328.0, 708.0 328.0, 708.0 342.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 500.6 592.0 C 549.0 592.0, 549.0 620.0, 597.4 620.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 915.4 592.0 C 867.0 592.0, 867.0 620.0, 818.6 620.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 708.0 406.0 C 708.0 513.0, 708.0 513.0, 708.0 620.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 654.4 684.0 C 552.3 684.0, 552.3 806.0, 450.3 806.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 761.6 684.0 C 863.7 684.0, 863.7 806.0, 965.7 806.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 453.6 878.0 C 549.0 878.0, 549.0 986.0, 644.4 986.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 962.4 878.0 C 867.0 878.0, 867.0 986.0, 771.6 986.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 708.0 1058.0 C 708.0 1072.0, 708.0 1072.0, 708.0 1086.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 708.0 1158.0 C 708.0 1219.0, 708.0 1219.0, 708.0 1280.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 708.0 1352.0 C 708.0 1366.0, 708.0 1366.0, 708.0 1380.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1334.0 1316.0 C 898.0 1316.0, 898.0 374.0, 1334.0 374.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 708.0 1352.0 C 708.0 1366.0, 708.0 1366.0, 708.0 1380.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 732.2 1280.0 C 732.2 1079.0, 1001.8 1079.0, 1001.8 878.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 82.0 1610.0 C 200.0 1610.0, 200.0 560.0, 82.0 560.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 698.0 1610.0 C 580.0 1610.0, 580.0 842.0, 698.0 842.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 1006.5 1574.0 C 1006.5 1316.0, 727.5 1316.0, 727.5 1058.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 987.1 1574.0 C 867.0 1574.0, 867.0 1352.0, 746.9 1352.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<g class="node" id="node_T_IN" filter="url(#shadow)">
+  <rect x="86.0" y="154.0" width="1244.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="154.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
+  <text x="708.0" y="186.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">请求入口与意图路由</text>
+</g>
+<g class="node" id="node_T_CON" filter="url(#shadow)">
+  <rect x="86.0" y="246.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="246.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="708.0" y="273.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">任务契约 (Task Contract)</text>
+  <text x="708.0" y="292.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">目标 / 口径版本 / 允许动作 / 验收标准</text>
+</g>
+<g class="node" id="node_T_GATE1" filter="url(#shadow)">
+  <rect x="86.0" y="346.0" width="1244.0" height="56.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="86.0" y="346.0" width="5" height="56.0" rx="2" fill="#D97706"/>
+  <text x="708.0" y="378.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">澄清与计划确认门禁</text>
+</g>
+<g class="node" id="node_C_CAT" filter="url(#shadow)">
+  <rect x="86.0" y="532.0" width="608.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="532.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
+  <text x="390.0" y="564.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">资产目录与领域覆盖层</text>
+</g>
+<g class="node" id="node_C_SUP" filter="url(#shadow)">
+  <rect x="86.0" y="624.0" width="1244.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="624.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
+  <text x="708.0" y="656.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">按需发现与预绑定组装</text>
+</g>
+<g class="node" id="node_C_TPL" filter="url(#shadow)">
+  <rect x="722.0" y="532.0" width="608.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="722.0" y="532.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
+  <text x="1026.0" y="564.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">指标契约与已验证查询模板</text>
+</g>
+<g class="node" id="node_E_AN" filter="url(#shadow)">
+  <rect x="86.0" y="810.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="810.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="390.0" y="837.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">分析执行通道</text>
+  <text x="390.0" y="856.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">受控查询 / Verified Query / 参数化工具</text>
+</g>
+<g class="node" id="node_E_DE" filter="url(#shadow)">
+  <rect x="722.0" y="810.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="722.0" y="810.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="1026.0" y="837.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">工程变更通道</text>
+  <text x="1026.0" y="856.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Workspace编辑 / 隔离编译 / Workflow调用</text>
+</g>
+<g class="node" id="node_S_MAP" filter="url(#shadow)">
+  <rect x="86.0" y="990.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="990.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="708.0" y="1017.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">多级状态与外部句柄映射</text>
+  <text x="708.0" y="1036.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Session / Task / Job / Compilation / Invocation</text>
+</g>
+<g class="node" id="node_S_EVD" filter="url(#shadow)">
+  <rect x="86.0" y="1090.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="1090.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="708.0" y="1117.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">不可变执行证据图</text>
+  <text x="708.0" y="1136.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">候选SQL / 实际作业 / 动作状态 / 分页回执</text>
+</g>
+<g class="node" id="node_V_CHK" filter="url(#shadow)">
+  <rect x="86.0" y="1284.0" width="1244.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="86.0" y="1284.0" width="5" height="64.0" rx="2" fill="#D97706"/>
+  <text x="708.0" y="1311.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">分层核验器</text>
+  <text x="708.0" y="1330.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">终态 / 分页完整性 / 就绪水位 / 写集与基准对账</text>
+</g>
+<g class="node" id="node_V_PUB" filter="url(#shadow)">
+  <rect x="86.0" y="1384.0" width="1244.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="86.0" y="1384.0" width="5" height="64.0" rx="2" fill="#D97706"/>
+  <text x="708.0" y="1411.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">交付与修订门禁</text>
+  <text x="708.0" y="1430.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">探索线索 / 初步结果 / 正式放行 / 历史重述</text>
+</g>
+<g class="node" id="node_G_IAM" filter="url(#shadow)">
+  <rect x="86.0" y="1578.0" width="608.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="86.0" y="1578.0" width="5" height="64.0" rx="2" fill="#D97706"/>
+  <text x="390.0" y="1605.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">多层身份与权限裁决</text>
+  <text x="390.0" y="1624.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">用户 / Agent IAM / 工具OAuth / actAs服务账号</text>
+</g>
+<g class="node" id="node_G_OBS" filter="url(#shadow)">
+  <rect x="722.0" y="1578.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="722.0" y="1578.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="1026.0" y="1605.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">多面观测、评估与成本归因</text>
+  <text x="1026.0" y="1624.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">对话日志 / Audit / Trace / Job账单 / 回归基准</text>
+</g>
+<rect x="1022.4" y="833.0" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="1072.4" y="848.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">口径冲突：澄清</text>
+<rect x="628.0" y="1354.0" width="160.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="708.0" y="1369.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">数据未齐：等待或受限放行</text>
+<rect x="751.0" y="1067.0" width="232.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="867.0" y="1082.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">写集越界或部分写入：阻断并按动作核查</text>
+<rect x="120.8" y="1073.0" width="64.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="152.8" y="1088.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">范围过滤</text>
+<rect x="595.2" y="1214.0" width="64.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="627.2" y="1229.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">执行裁决</text>
+<rect x="829.0" y="1304.0" width="76.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="867.0" y="1319.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">采集与审计</text>
+<rect x="817.0" y="1451.0" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="867.0" y="1466.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">质量与成本核验</text>
+<line x1="24" y1="1730.0" x2="1392.0" y2="1730.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32" y="1748.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+</svg>
