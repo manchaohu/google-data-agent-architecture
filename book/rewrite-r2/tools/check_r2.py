@@ -35,6 +35,8 @@ TH = {
     "heading_max_chars": 22,     # 标题（去掉编号）字数上限
     "absolute_words_max": 3,     # 每章"绝不、严禁"等绝对化用词上限
     "tags_per_1k_max": 2.0,      # 每千字证据标签数上限
+    "semicolons_per_1k_max": 4.0,  # 每千字分号数上限（原稿约 1–3）
+    "bold_per_1k_max": 2.0,      # 每千字加粗片段数上限
     # 全书篇幅：各章正文 + 表格的非空白字符数（不含代码块、参考资料）。
     # R1.1 原稿按此口径约 29.8 万字（README 中的"39 万字"是含空白与英文的旧口径）。
     "book_chars_min": 210000,
@@ -139,7 +141,8 @@ def blocks(body: str):
 
 
 def sentences(text: str):
-    parts = re.split(r"[。！？；]\s*|\n", text)
+    # 分号不算句末：上一轮交付曾用"；"替换逗号来压低句长指标。
+    parts = re.split(r"[。！？]\s*|\n", text)
     return [p.strip() for p in parts if len(p.strip()) > 5]
 
 
@@ -176,6 +179,8 @@ def check_chapter(name: str, text: str, R):
         "tags": len(TAG_RE.findall(body_nc)),
     }
     st["tags_per_1k"] = round(st["tags"] / chars * 1000, 2) if chars else 0
+    st["semicolons_per_1k"] = round(prose.count("；") / chars * 1000, 1) if chars else 0
+    st["bold_per_1k"] = round(prose.count("**") / 2 / chars * 1000, 1) if chars else 0
     R["stats"][name] = st
 
     def err(msg): R["errors"].append(f"{name}: {msg}")
@@ -199,6 +204,10 @@ def check_chapter(name: str, text: str, R):
             warn(f"散文段落平均 {st['para_avg']} 字（下限 {TH['para_avg_min']}）：论证没有展开")
         if st["tables_per_10k"] > TH["tables_per_10k_max"]:
             warn(f"每万字 {st['tables_per_10k']} 张表（上限 {TH['tables_per_10k_max']}）")
+        if st["semicolons_per_1k"] > TH["semicolons_per_1k_max"]:
+            err(f"每千字分号 {st['semicolons_per_1k']} 个（上限 {TH['semicolons_per_1k_max']}）：分号不能代替句号或逗号")
+        if st["bold_per_1k"] > TH["bold_per_1k_max"]:
+            warn(f"每千字加粗 {st['bold_per_1k']} 处（上限 {TH['bold_per_1k_max']}）")
         if st["tags_per_1k"] > TH["tags_per_1k_max"]:
             warn(f"每千字证据标签 {st['tags_per_1k']} 个（上限 {TH['tags_per_1k_max']}）")
         for s in sorted(sents, key=len, reverse=True)[:3]:
@@ -283,6 +292,11 @@ def check_claims(claims_path: Path, book_text: str, R):
                 miss = [t for t in toks if t not in flat and t.replace(",", "") not in flat]
                 if len(miss) / len(toks) > 0.5:
                     R["warns"].append(f"claims: {r['claim_id']}（{st}）的关键标识在新稿中缺失过半：{', '.join(sorted(miss)[:6])}")
+    if rows and status.get("KEPT", 0) + status.get("kept", 0) == len(rows):
+        R["errors"].append("claims: 全部论断都标为 KEPT，与去重和迁移要求不符，台账未真正填写")
+    lower = [k for k in status if k and k != k.upper() and k != "（空）"]
+    if lower:
+        R["errors"].append(f"claims: r2_status 取值不合规（应为大写）：{', '.join(lower)}")
     R["info"].append("论断去向：" + "，".join(f"{k} {v}" for k, v in status.most_common()))
 
 
