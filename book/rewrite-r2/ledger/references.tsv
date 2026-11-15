@@ -1,0 +1,251 @@
+ref_key	chapter	n	title	note
+ch01-1	ch01	1	Conversational Analytics in BigQuery overview	（Google Cloud 官方文档，2026-11-08 核实；说明 BigQuery 对话分析的上下文配置与只读安全边界，禁止 DML 与写入操作［G1］）
+ch01-2	ch01	2	Conversational Analytics API overview	（Google Cloud 官方文档，2026-11-08 核实；说明 API 用途、支持的数据源及预览版连接器边界［G1］）
+ch01-3	ch01	3	Conversational Analytics API release notes	（Google Cloud 官方发布说明，2026-11-09 核实；记录 BigQuery 与 Looker v1 于 2026-06-23 GA，以及 2026-02-11 移除 BigQuery 数据源 Schema 流消息与停止支持 options.analysis.python.enabled［G1］）
+ch01-4	ch01	4	Data Engineering Agent overview	（Google Cloud 官方文档，2026-11-08 核实；说明 Dataform 集成、计划生成、最高 1,000,000 行抽样画像、编译修复、EvalBench 评估，以及 Agent 本身不能执行完整数据管道、须由用户审阅后运行或调度的限制［G1］）
+ch01-5	ch01	5	Use the Data Engineering Agent to build and modify data pipelines	（Google Cloud 官方文档，2026-11-08 核实；说明在 BigQuery Pipelines 与 Dataform 工作区中生成、审阅和应用管道变更的操作边界［G1］）
+ch01-6	ch01	6	Dataform MCP reference: cancel_workflow_invocation	（Google Cloud 官方文档，2026-11-08 核实；明确取消工作流调用仅发送终止信号，不会回滚已完成的 BigQuery 作业、表创建或断言［G1］）
+ch01-7	ch01	7	Knowledge Catalog: Context sets	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明 context-set 特殊 EntryGroup 结构与领域覆盖层组织［G1/Preview］）
+ch01-8	ch01	8	Knowledge Catalog REST v1: projects.locations.lookupContext	（Google Cloud 官方参考，2026-11-08 核实；说明单次最多 10 个资源输入及 context_budget 软字符预算［G1］）
+ch01-9	ch01	9	Conversational Analytics API access control	（Google Cloud 官方文档，2026-11-08 核实；说明 Agent 控制面 IAM 角色、数据源权限分离及会话隔离边界［G1］）
+ch01-10	ch01	10	Conversational Analytics API authentication	（Google Cloud 官方文档，2026-11-08 核实；说明 BigQuery 与 Looker 凭据及权限校验方式［G1］）
+ch01-11	ch01	11	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明 SQL 验证／执行失败最多 3 次自动改写、权限失败不重试、DataResult 大小限制，以及数据库连接中 selected tables 仅为查询聚焦而非安全 ACL［G1］）
+ch01-12	ch01	12	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 SystemMessage、DataMessage、matchedQuery、generatedSql、bigQueryJob 与 DataResult 结构［G1］）
+ch01-13	ch01	13	Create data agents in BigQuery	（Google Cloud 官方文档，2026-11-08 核实；说明 Data Agent 创建、上下文指令、Verified Queries 与项目级监控配置［G1］）
+ch01-14	ch01	14	Conversational Analytics API FAQ	（Google Cloud 官方文档，2026-11-08 核实；说明流式调用 HTTP 200 后错误可能通过 HTTP/2 trailers 传递［G1］）
+ch01-15	ch01	15	BigQuery REST v2: jobs.get	（Google Cloud 官方参考，2026-11-09 核实；说明通过作业元数据核对 configuration.query.query、status.state 与 status.errorResult［G1］）
+ch01-16	ch01	16	BigQuery REST v2: jobs.getQueryResults	（Google Cloud 官方参考，2026-11-09 核实；说明通过 jobComplete、totalRows 与 pageToken 读取完整作业结果［G1］）
+ch01-17	ch01	17	Data Engineering Agent API overview	（Google Cloud 官方文档，2026-11-08 核实；说明 A2A 协议接口、必需的 GcpResource 扩展、可选 ConversationToken、Instruction 与 DEADLINE_EXCEEDED 续接机制［G1］）
+ch01-18	ch01	18	Dataform: Test data with unit tests and assertions	（Google Cloud 官方文档，2026-11-08 核实；说明 Dataform Unit Tests（Core 3.0.56+，每个输入最多 100 行）与 Assertions 的检查语义［G1］）
+ch01-19	ch01	19	Use Dataform Remote MCP	（Google Cloud 官方文档，2026-11-08 核实；说明独立 MCP 端点、OAuth 2.0 + IAM 授权、所需角色及支持的工具能力［G1］）
+ch01-20	ch01	20	Dataform release notes	（Google Cloud 官方发布说明，2026-11-08 核实；记录 Dataform Unit Tests 于 2026-09-17 GA、Dataform Remote MCP 工作区与 Git 操作于 2026-09-21 GA［G2］）
+ch01-21	ch01	21	Configure Dataform compilations	（Google Cloud 官方文档，2026-11-08 核实；说明无网络 Hermetic 编译沙箱、编译覆盖、工作区编译结果 24 小时过期及作业归属项目［G1］）
+ch01-22	ch01	22	Dataform REST v1: projects.locations.repositories.compilationResults	（Google Cloud 官方参考，2026-11-09 核实；说明 CompilationResult 来源互斥字段、resolvedGitCommitSha、dataformCoreVersion 与 codeCompilationConfig［G1］）
+ch01-23	ch01	23	Dataform REST v1: compilationResults.query	（Google Cloud 官方参考，2026-11-09 核实；说明编译动作的 canonicalTarget、target 与 dependencyTargets 结构［G1］）
+ch01-24	ch01	24	Dataform REST v1: projects.locations.repositories.workflowInvocations	（Google Cloud 官方参考，2026-11-09 核实；说明 WorkflowInvocation 与 resolvedCompilationResult［G1］）
+ch01-25	ch01	25	Dataform REST v1: InvocationConfig	（Google Cloud 官方参考，2026-11-09 核实；说明目标／标签选择、传递依赖与下游扩展、断言依赖、全量刷新与执行服务账号配置［G1］）
+ch01-26	ch01	26	Dataform strict act-as mode	（Google Cloud 官方文档，2026-11-09 核实；说明有效服务账号解析顺序与调用方 iam.serviceAccounts.actAs 权限校验规则［G1］）
+ch01-27	ch01	27	Dataform REST v1: workflowInvocations.query	（Google Cloud 官方参考，2026-11-09 核实；说明工作流动作状态、sqlScript 与 jobId 字段［G1］）
+ch01-28	ch01	28	Dataform: Manage dependencies and assertions	（Google Cloud 官方文档，2026-11-09 核实；说明动作依赖声明与断言依赖配置［G1］）
+ch01-29	ch01	29	Dataform: Create tables and configure incremental tables	（Google Cloud 官方文档，2026-11-09 核实；说明增量表、uniqueKey 合并及目标分区过滤配置［G1］）
+ch01-30	ch01	30	Knowledge Catalog: Manage enrichment runs and approvals	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明增强提案审批批次与删除提案始终需人工批准［G1/Preview］）
+ch02-1	ch02	1	Conversational Analytics API state management	（Google Cloud 官方文档，2026-11-08 核实；说明 ConversationReference、DataAgentReference 与 InlineContext 三种会话模式及 ADK 会话独立性［G1］）
+ch02-2	ch02	2	Data Engineering Agent API overview	（Google Cloud 官方文档，2026-11-08 核实；说明 A2A 协议、GcpResource、ConversationToken、Instruction 与 DEADLINE_EXCEEDED 续接［G1］）
+ch02-3	ch02	3	Conversational Analytics API release notes	（Google Cloud 官方发布说明，2026-11-09 核实；记录 BigQuery/Looker v1 于 2026-06-23 GA，以及 2026-02-11 移除 BigQuery Schema 流消息和停用 options.analysis.python.enabled［G1］）
+ch02-4	ch02	4	Agent-to-Agent (A2A) Protocol specification	（A2A 官方规范，2026-11-08 核实；说明 Agent Card、AgentSkill、Message、Task 与 Artifact 对象契约［G1］）
+ch02-5	ch02	5	Model Context Protocol (MCP) 2026-07-28 specification	（MCP 官方规范，2026-11-08 核实；说明无状态请求核心及可选扩展机制［G1］）
+ch02-6	ch02	6	BigQuery REST v2: jobs.get	（Google Cloud 官方参考，2026-11-09 核实；说明作业状态、错误结果与实际执行查询文本核对［G1］）
+ch02-7	ch02	7	Dataform REST v1: projects.locations.repositories.compilationResults	（Google Cloud 官方参考，2026-11-09 核实；说明 CompilationResult 契约与 resolvedGitCommitSha［G1］）
+ch02-8	ch02	8	Dataform REST v1: projects.locations.repositories.workflowInvocations	（Google Cloud 官方参考，2026-11-09 核实；说明 WorkflowInvocation 与 resolvedCompilationResult［G1］）
+ch02-9	ch02	9	Conversational Analytics API FAQ	（Google Cloud 官方文档，2026-11-08 核实；说明 HTTP 200 流式调用后错误可通过 HTTP/2 trailers 返回及 gRPC SDK 建议［G1］）
+ch02-10	ch02	10	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明 SQL 验证／执行失败最多 3 次自动改写、权限失败不重试、DataResult 3,000,000 字节上限及数据库 selected tables 非安全 ACL［G1］）
+ch02-11	ch02	11	Data Engineering Agent overview	（Google Cloud 官方文档，2026-11-08 核实；说明计划生成、抽样画像、编译修复、EvalBench，以及 Agent 不能直接执行完整管道的限制［G1］）
+ch02-12	ch02	12	Conversational Analytics API access control	（Google Cloud 官方文档，2026-11-08 核实；说明 Agent 控制面 IAM 角色、数据源权限分离及他人会话不可列举［G1］）
+ch02-13	ch02	13	Conversational Analytics API organization policies	（Google Cloud 官方文档，2026-11-08 核实；说明 gcp.restrictServiceUsage 与 gcp.resourceLocations 约束［G1］）
+ch02-14	ch02	14	Knowledge Catalog: Context sets	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明 context-set 结构、渐进式领域知识组织与局部冲突指导［G1/Preview］）
+ch02-15	ch02	15	Knowledge Catalog: Retrieve data context	（Google Cloud 官方文档，2026-11-08 核实；说明目录发现、调用 lookupContext 读取上下文及按调用身份进行 IAM 过滤［G1］）
+ch02-16	ch02	16	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 SystemMessage、DataMessage、groupId、citation、matchedQuery、generatedSql、bigQueryJob 与 DataResult［G1］）
+ch02-17	ch02	17	BigQuery REST v2: jobs.getQueryResults	（Google Cloud 官方参考，2026-11-09 核实；说明作业结果分页拉取与 totalRows 核对［G1］）
+ch02-18	ch02	18	Use the Data Engineering Agent to build and modify data pipelines	（Google Cloud 官方文档，2026-11-08 核实；说明工程管道生成、审阅与运行边界［G1］）
+ch02-19	ch02	19	Google Cloud Data Agent Kit overview	（Google Cloud 官方文档，2026-11-08 核实；说明 IDE 扩展与编码代理插件双入口定位［G1］）
+ch02-20	ch02	20	Dataform: Test data with unit tests and assertions	（Google Cloud 官方文档，2026-11-08 核实；说明 Unit Tests 与 Assertions 机制［G1］）
+ch02-21	ch02	21	Configure Dataform compilations	（Google Cloud 官方文档，2026-11-08 核实；说明 Hermetic 编译沙箱、编译覆盖及工作区编译结果 24 小时过期［G1］）
+ch02-22	ch02	22	Dataform release notes	（Google Cloud 官方发布说明，2026-11-08 核实；记录 Unit Tests 与 Remote MCP 工作区／Git 操作 GA 时间［G2］）
+ch02-23	ch02	23	Use Dataform Remote MCP	（Google Cloud 官方文档，2026-11-08 核实；说明独立 MCP 服务、OAuth + IAM 角色与工具列表［G1］）
+ch02-24	ch02	24	Dataform strict act-as mode	（Google Cloud 官方文档，2026-11-09 核实；说明有效服务账号解析与 iam.serviceAccounts.actAs 检查［G1］）
+ch02-25	ch02	25	Dataform REST v1: compilationResults.query	（Google Cloud 官方参考，2026-11-09 核实；说明编译动作的 canonicalTarget、target 与 dependencyTargets［G1］）
+ch02-26	ch02	26	Introduction to AI in BigQuery	（Google Cloud 官方文档，2026-11-08 核实；说明对话式分析、数据工程 Agent、数据科学 Agent 与 IDE/CLI 工具的产品分工［G1］）
+ch02-27	ch02	27	What's new across Google's Agentic Data Cloud (2026-11-04)	（Google Cloud 官方博客，2026-11-08 核实；介绍 Agentic Data Cloud 与 Knowledge Catalog 集成方向［G1］）
+ch02-28	ch02	28	Query enterprise data in Gemini with Data Cloud connectors (2026-11-05)	（Google Cloud 官方博客，2026-11-08 核实，Preview；介绍 Gemini Enterprise 数据云连接器预览入口［G1/Preview］）
+ch02-29	ch02	29	Use the Data Engineering Agent in your IDE	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明 VS Code 扩展中 Data Engineering Agent 集成处于 Preview 阶段［G2/Preview］）
+ch02-30	ch02	30	Knowledge Catalog: About enrichment tasks	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明自学习知识增强将结果写入 Context set 覆盖条目，不直接改写底层 BigQuery 描述［G1/Preview］）
+ch02-31	ch02	31	Conversational Analytics API REST v1: projects.locations.chat	（Google Cloud 官方参考，2026-11-08 核实；说明 :chat 四种互斥上下文模式及 STAGING/PUBLISHED 环境选择［G1］）
+ch02-32	ch02	32	Dataform Remote MCP reference	（Google Cloud 官方参考，2026-11-09 核实；说明工作区、编译与工作流调用的 MCP 工具定义［G1］）
+ch02-33	ch02	33	Dataform REST v1: InvocationConfig	（Google Cloud 官方参考，2026-11-09 核实；说明动作选择、依赖扩展与 serviceAccount 配置［G1］）
+ch02-34	ch02	34	Dataform overview	（Google Cloud 官方文档，2026-11-08 核实；说明成功动作后异步同步 SQLX 元数据至 Knowledge Catalog 及质量 Scorecard 集成［G1］）
+ch02-35	ch02	35	EvalBench repository and scorers	（Google Cloud Platform 官方开源仓库，2026-11-08 核实；说明多轮评估框架与评分器语义［G1］）
+ch02-36	ch02	36	Google Cloud Data Agent Kit plugin repository (mcp.json / plugin.json)	（Google Cloud Platform 官方仓库，2026-11-08 核实；公开配置展示 v1.2.0 声明及本地 stdio 代理连接远端 MCP 的结构［G2］）
+ch02-37	ch02	37	Data Agent Kit: google-cloud-storage-basics SKILL.md	（Google Cloud Platform 官方仓库，2026-11-08 核实；展示工作方法、工具优先级与 CLI/API 后备路径指导［G2］）
+ch02-38	ch02	38	Agent Skills specification	（Agent Skills 开放规范，2026-11-08 核实；说明 SKILL.md 目录结构与元数据规范［G1］）
+ch02-39	ch02	39	Agent Development Kit (ADK): Skills	（ADK 官方文档，2026-11-08 核实；说明 L1/L2/L3 渐进加载与 SkillToolset［G1］）
+ch02-40	ch02	40	MCP Tasks extension specification (2026-07-28)	（MCP 官方扩展规范，2026-11-08 核实；说明异步任务句柄与状态查询［G1］）
+ch02-41	ch02	41	MCP Skills over MCP working group	（MCP 官方工作组文档，2026-11-08 核实；说明通过 MCP 协议分发 Skills 的扩展机制［G1］）
+ch02-42	ch02	42	Use MCP servers with Data Agent Kit	（Google Cloud 官方文档，2026-11-08 核实；说明云端托管 MCP 端点、IAM 权限与服务账号模拟建议［G1］）
+ch02-43	ch02	43	MCP Toolbox for Databases	（官方技术文档，2026-11-08 核实；说明集中定义数据库工具、连接池管理、认证与可观测性［G1］）
+ch02-44	ch02	44	ADK Runtime and Event Loop	（ADK 官方文档，2026-11-08 核实；说明 Runner、事件循环与动作处理机制［G1］）
+ch02-45	ch02	45	ADK Sessions and State Scopes	（ADK 官方文档，2026-11-09 核实；说明会话、用户、应用及临时状态前缀作用域［G1］）
+ch02-46	ch02	46	ADK: Introduction to A2A	（ADK 官方文档，2026-11-08 核实；说明本地子 Agent 与远端 A2A Agent 的适用边界［G1］）
+ch02-47	ch02	47	Knowledge Catalog: Manage context sets	（Google Cloud 官方文档，2026-11-09 核实，Preview；说明容器发现、内容读取与编辑权限分离［G1/Preview］）
+ch02-48	ch02	48	Conversational Analytics API authentication	（Google Cloud 官方文档，2026-11-08 核实；说明 BigQuery 与 Looker 凭据及权限边界［G1］）
+ch02-49	ch02	49	Conversational Analytics API security, privacy, and compliance	（Google Cloud 官方文档，2026-11-08 核实；说明 VPC-SC 与 CMEK 支持边界［G1］）
+ch02-50	ch02	50	Create data agents in BigQuery (Monitoring & Trace)	（Google Cloud 官方文档，2026-11-08 核实；说明项目级 Monitoring 与 Trace 开启方式［G1］）
+ch02-51	ch02	51	BigQuery conversation logging overview	（Google Cloud 官方文档，2026-11-08 核实；说明原生对话日志覆盖范围、排除条件与截断限制［G1］）
+ch02-52	ch02	52	BigQuery conversation log schema	（Google Cloud 官方文档，2026-11-08 核实；说明 session_id 对应单轮请求且日志不含生成 SQL 明细［G1］）
+ch02-53	ch02	53	Conversational Analytics API audit logging	（Google Cloud 官方文档，2026-11-08 核实；说明 Admin Activity 与 Data Access 审计覆盖及部分 Conversation 方法不产生审计日志［G1］）
+ch02-54	ch02	54	BigQuery INFORMATION_SCHEMA.JOBS	（Google Cloud 官方文档，2026-11-08 核实；说明作业元数据及避免 SCRIPT 父子查询重复计费［G1］）
+ch02-55	ch02	55	Data Agents pricing	（Google Cloud 官方价格页，2026-11-08 核实；说明计费模型与生效时间窗口［G1］）
+ch02-56	ch02	56	BigQuery detailed usage cost export	（Google Cloud 官方文档，2026-11-08 核实；说明账单导出结构、SKU 与共享容量分摊［G1］）
+ch02-57	ch02	57	BigQuery Agent Analytics overview	（Google Cloud 官方文档，2026-11-08 核实；说明采集与消费分析 SDK 分工［G1］）
+ch02-58	ch02	58	ADK BigQuery Agent Analytics integration	（ADK 官方文档，2026-11-08 核实；说明自建 ADK 应用的日志采集插件接入［G1］）
+ch03-1	ch03	1	Knowledge Catalog REST v1: projects.locations.entryGroups.entries	（Google Cloud 官方参考，2026-11-09 核实；说明 Entry 资源结构、必填且不可变的 entryType、设置后不可变的 parentEntry、fullyQualifiedName 与 aspects 映射［G1］）
+ch03-2	ch03	2	Knowledge Catalog REST v1: projects.locations.aspectTypes	（Google Cloud 官方参考，2026-11-09 核实；说明 AspectType、MetadataTemplate 复合类型支持、字段 index 约束及 etag 字段［G1］）
+ch03-3	ch03	3	Knowledge Catalog REST v1: projects.locations.entryTypes	（Google Cloud 官方参考，2026-11-09 核实；说明 EntryType 的 requiredAspects 约束及 etag 字段［G1］）
+ch03-4	ch03	4	Knowledge Catalog REST v1: entries.patch	（Google Cloud 官方参考，2026-11-09 核实；说明 updateMask、aspectKeys、deleteMissingAspects 与 allowMissing 的写入与范围删除契约［G1］）
+ch03-5	ch03	5	Knowledge Catalog REST v1: Aspect	（Google Cloud 官方参考，2026-11-09 核实；说明 Aspect 实例结构与内层 data 负载［G1］）
+ch03-6	ch03	6	Knowledge Catalog metadata management overview	（Google Cloud 官方文档，2026-11-09 核实；说明 EntryGroup、Entry、Aspect、EntryLink 元模型整体关系［G1］）
+ch03-7	ch03	7	Knowledge Catalog REST v1: projects.locations.entryGroups.entryLinks	（Google Cloud 官方参考，2026-11-09 核实；说明 EntryLink 端点引用、SOURCE/TARGET/UNSPECIFIED 方向及最多容纳一个系统 Aspect 的限制［G1］）
+ch03-8	ch03	8	Knowledge Catalog: Context sets	"（Google Cloud 官方文档，2026-11-09 核实，Preview；说明 type=""context-set"" 特殊 EntryGroup、entries/agents 根索引、表上下文 reference 链接、概念与经验文档、已认证 Query Template 保护及局部冲突优先规则［G1/Preview］）"
+ch03-9	ch03	9	Knowledge Catalog: About enrichment tasks	（Google Cloud 官方文档，2026-11-09 核实，Preview；说明知识增强任务将结果存为 Context set 覆盖条目，不直接改写底层 BigQuery 描述或创建词汇表术语，以及自动发布条件与删除人工审批［G1/Preview］）
+ch03-10	ch03	10	Knowledge Catalog: Manage enrichment runs and approvals	（Google Cloud 官方文档，2026-11-09 核实，Preview；说明提案动态差异比对、超过 250 项分批顺序审批、部分批准状态、同任务旧提案自动锁定及删除提案强制人工审批［G1/Preview］）
+ch03-11	ch03	11	Knowledge Catalog: Manage context sets	（Google Cloud 官方文档，2026-11-09 核实，Preview；说明 Context set 容器发现、内容读取、编辑与权限管理的分离［G1/Preview］）
+ch03-12	ch03	12	Knowledge Catalog: Retrieve data context	（Google Cloud 官方文档，2026-11-09 核实；说明上下文检索流程及按调用身份执行 IAM 权限过滤［G1］）
+ch03-13	ch03	13	Knowledge Catalog: Enrich entries with metadata and manage aspects	（Google Cloud 官方文档，2026-11-09 核实；说明必需 Aspect 不可删除保护及 EntryLink 系统 Aspect 限定［G1］）
+ch03-14	ch03	14	Knowledge Catalog REST v1: projects.locations.modifyEntry	（Google Cloud 官方参考，2026-11-09 核实；说明第一方系统条目通过 modifyEntry 更新适用 Aspect 的契约［G1］）
+ch03-15	ch03	15	Knowledge Catalog: Use data insights for structured data	（Google Cloud 官方文档，2026-11-09 核实；说明数据洞察生成的表关联使用系统 schema-join Aspect，且 PATCH 会完整替换整个 Aspect、遗漏的 joins 不会自动合并［G1］）
+ch04-1	ch04	1	Knowledge Catalog: About data context	（Google Cloud 官方文档，2026-11-08 核实；说明 Context Graph 整合的技术、业务、操作与信任信号，以及概念层面的 BASIC/STANDARD 上下文视图［G1/U］）
+ch04-2	ch04	2	What's new across Google's Agentic Data Cloud (2026-11-04)	（Google Cloud 官方博客，2026-11-08 核实；介绍 Knowledge Catalog 作为 Agentic Data Cloud 语义上下文层的定位与集成方向［G1］）
+ch04-3	ch04	3	Knowledge Catalog metadata management overview	（Google Cloud 官方文档，2026-11-09 核实；说明 EntryGroup、Entry、Aspect、EntryLink 资源模型［G1］）
+ch04-4	ch04	4	Dataform overview	（Google Cloud 官方文档，2026-11-08 核实；说明工作流成功动作后异步同步 SQLX 语义元数据至 Knowledge Catalog 及质量 Scorecard 集成［G1］）
+ch04-5	ch04	5	Knowledge Catalog: Retrieve data context	（Google Cloud 官方文档，2026-11-08 核实；说明目录发现、调用 lookupContext 获取上下文及按调用身份执行 IAM 权限过滤的流程［G1］）
+ch04-6	ch04	6	Expanded semantic model support in Knowledge Catalog (2026-10-29)	（Google Cloud 官方博客，2026-11-08 核实；介绍利用 BigQuery、Looker、Databricks、Snowflake、dbt、SAP 等语义模型的能力［G1］）
+ch04-7	ch04	7	Knowledge Catalog: Context sets	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明预绑定与动态发现两种消费模式、entries/agents 根索引四阶渐进加载，以及 Context set 条目与 Business Glossary 冲突时的局部优先指导［G1/Preview］）
+ch04-8	ch04	8	Knowledge Catalog REST v1: projects.locations.lookupContext	"（Google Cloud 官方参考，2026-11-08 核实；说明最多 10 个 resources 限制、format/context_budget/all_schema_fields 选项、context_budget 软字符预算性质及 {""context"": ""...""} 返回结构［G1］）"
+ch04-9	ch04	9	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明数据库连接中 selected tables 仅为查询聚焦而非安全 ACL［G1］）
+ch04-10	ch04	10	Data Engineering Agent overview	（Google Cloud 官方文档，2026-11-08 核实；说明工程代理读取 BigQuery 表样本画像与 Knowledge Catalog 上下文的能力［G1］）
+ch04-11	ch04	11	Knowledge Catalog: Manage context sets	（Google Cloud 官方文档，2026-11-09 核实，Preview；说明容器发现、内容读取与编辑的 IAM 权限分离［G1/Preview］）
+ch04-12	ch04	12	Conversational Analytics API REST v1: projects.locations.dataAgents & Context	（Google Cloud 官方参考，2026-11-08 核实；说明 Context、systemInstruction、datasourceReferences、glossaryTerms、exampleQueries 及 :chat 上下文传递模式［G1］）
+ch05-1	ch05	1	Conversational Analytics API: Author data agent context for BigQuery	（Google Cloud 官方文档，2026-11-08 核实；说明结构化元数据、语义匹配机制及参数化示例查询编写方法［G1］）
+ch05-2	ch05	2	Conversational Analytics API REST v1: projects.locations.dataAgents & Context	（Google Cloud 官方参考，2026-11-08 核实；说明 Context、GlossaryTerm、ExampleQuery、QueryParameter、naturalLanguageQuestion 与 sqlQuery 字段契约［G1］）
+ch05-3	ch05	3	Conversational Analytics API overview	（Google Cloud 官方文档，2026-11-08 核实；说明对 BigQuery、Looker 等结构化数据源与语义模型的支持范围［G1］）
+ch05-4	ch05	4	Expanded semantic model support in Knowledge Catalog (2026-10-29)	（Google Cloud 官方博客，2026-11-08 核实；说明利用 BigQuery、Looker、Databricks、Snowflake、dbt、SAP 等语义模型的能力［G1］）
+ch05-5	ch05	5	Conversational Analytics API: Guide agent behavior with system instructions	（Google Cloud 官方文档，2026-11-08 核实；说明系统指令编写建议及 STAGING/PUBLISHED 上下文发布机制［G1］）
+ch05-6	ch05	6	Knowledge Catalog: Context sets	（Google Cloud 官方文档，2026-11-08 核实，Preview；说明 Context set 中 Query Template 的 intent/nlQuery/query/sourceType/sourceDialect/parameters 结构及已认证模板保护规则［G1/Preview］）
+ch05-7	ch05	7	Create data agents in BigQuery	（Google Cloud 官方文档，2026-11-08 核实；说明 Verified Queries 在可直接回答时按原查询执行、否则作为参考的机制［G1］）
+ch05-8	ch05	8	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 DataMessage.matchedQuery、generatedSql、bigQueryJob 与可恢复中间 error 事件［G1］）
+ch05-9	ch05	9	Conversational Analytics API state management	（Google Cloud 官方文档，2026-11-08 核实；说明 ConversationReference、DataAgentReference 与 InlineContext 的状态与历史管理边界［G1］）
+ch05-10	ch05	10	Conversational Analytics API Python SDK guide	（Google Cloud 官方文档，2026-11-08 核实；说明通过 Python SDK 构造 Context、ChatRequest 与处理流式响应［G1］）
+ch05-11	ch05	11	Conversational Analytics API HTTP and Python guide	（Google Cloud 官方文档，2026-11-08 核实；说明 REST :chat 请求结构与内联上下文示例［G1］）
+ch05-12	ch05	12	Wren AI (0.17.1) & wren-core-py (0.8.2) distributions	（开源语义引擎对照版本，2026-11-08 核实；用于本地 MDL 编译、dry-plan/dry-run 分层验证及 DA-006/DA-008 指标版本实验［X1］）
+ch06-1	ch06	1	Conversational Analytics API Overview | Google Cloud	
+ch06-2	ch06	2	REST Resource: projects.locations.chat (ChatRequest / Message / DataAgentContext / ClientManagedResourceContext) | Conversational Analytics API | Google Cloud	
+ch06-3	ch06	3	REST Resource: Context (systemInstruction / datasourceReferences / options) | Conversational Analytics API | Google Cloud	
+ch06-4	ch06	4	REST Resource: DataAgent | Conversational Analytics API | Google Cloud	
+ch06-5	ch06	5	REST Resource: Conversation | Conversational Analytics API | Google Cloud	
+ch06-6	ch06	6	Conversational Analytics API Release Notes (March 30, 2026: BigQuery schema stream removal & analysis.python restriction) | Google Cloud	
+ch06-7	ch06	7	Define data agent context with authored templates and structured instructions | BigQuery | Google Cloud	
+ch06-8	ch06	8	Method: jobs.insert (configuration.dryRun & maximumBytesBilled) | BigQuery REST API v2 | Google Cloud	
+ch06-9	ch06	9	Estimate and control costs (Dry run & maximumBytesBilled best practices) | BigQuery | Google Cloud	
+ch06-10	ch06	10	Agent Development Kit (ADK) Documentation: Workflow Agents (Sequential, Parallel, Loop) | Google	
+ch06-11	ch06	11	Looker Modeler & Semantic Layer Documentation | Google Cloud	
+ch07-1	ch07	1	Conversational Analytics API REST v1: projects.locations.chat	（Google Cloud 官方参考，2026-11-08 核实；说明 :chat 流式入口与请求契约［G1］）
+ch07-2	ch07	2	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 Message、SystemMessage、DataMessage、AnalysisEvent、groupId、messageId、citation、matchedQuery、generatedSql、bigQueryJob 与 DataResult 结构［G1］）
+ch07-3	ch07	3	Conversational Analytics API release notes	（Google Cloud 官方发布说明，2026-11-09 核实；记录 2026-02-11 移除 BigQuery 数据源响应流中的 schema 消息及停止支持 options.analysis.python.enabled，以及 2026-06-23 BigQuery/Looker v1 GA［G1］）
+ch07-4	ch07	4	Conversational Analytics API HTTP and Python guide	（Google Cloud 官方文档，2026-11-08 核实；展示通用 HTTP 请求与响应结构示例［G1］）
+ch07-5	ch07	5	BigQuery REST v2: jobs.get	（Google Cloud 官方参考，2026-11-09 核实；说明通过作业句柄读取元数据与运行状态的接口契约［G1］）
+ch07-6	ch07	6	BigQuery REST v2: Job resource	（Google Cloud 官方参考，2026-11-09 核实；说明 configuration.query.query、status.state（DONE）与 status.errorResult 字段语义［G1］）
+ch07-7	ch07	7	BigQuery REST v2: jobs.getQueryResults	（Google Cloud 官方参考，2026-11-09 核实；说明 jobComplete、totalRows、pageToken 与 schema 的分页结果读取契约［G1］）
+ch07-8	ch07	8	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明 SQL 验证或执行失败最多自动改写重试 3 次、权限错误不重试、DataResult 3,000,000 字节上限、Looker 5,000 行与操作数据库 1,000 行上限［G1］）
+ch07-9	ch07	9	Conversational Analytics API FAQ	（Google Cloud 官方文档，2026-11-08 核实；说明流式调用 HTTP 200 后致命错误可通过 HTTP/2 trailers 返回、推荐使用 gRPC SDK、非成功响应可能未持久化会话消息，以及生成 Python 代码的沙箱使用边界［G1］）
+ch08-1	ch08	1	Conversational Analytics API REST v1: projects.locations.chat	（Google Cloud 官方参考，2026-11-08 核实；说明 :chat 请求结构、conversationReference、dataAgentContext、inlineContext 与第四互斥字段 clientManagedResourceContext，以及 contextVersion = STAGING | PUBLISHED［G1］）
+ch08-2	ch08	2	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 Message、SystemMessage、DataMessage、bigQueryJob 与 error 事件契约［G1］）
+ch08-3	ch08	3	Conversational Analytics API state management	（Google Cloud 官方文档，2026-11-08 核实；说明有状态会话与无状态调用的历史管理职责［G1］）
+ch08-4	ch08	4	Conversational Analytics API IAM and access control	（Google Cloud 官方文档，2026-11-08 核实；说明 DataAgent 共享权限与 Conversation 会话读取权限的隔离边界［G1］）
+ch08-5	ch08	5	Conversational Analytics API Python SDK & HTTP guides	（Google Cloud 官方文档，2026-11-08 核实；说明 SDK 与 HTTP 调用构造方式［G1/G2］）
+ch08-6	ch08	6	Conversational Analytics API FAQ	（Google Cloud 官方文档，2026-11-08 核实；说明流式调用在 HTTP 200 后通过 HTTP/2 trailers 传递致命错误、推荐使用 gRPC SDK，以及非成功响应可能未写入持久化对话历史［G1］）
+ch08-7	ch08	7	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明查询验证或执行失败在单次请求内最多自动改写重试 3 次，且权限错误不触发内部重试［G1］）
+ch08-8	ch08	8	Conversational Analytics API REST v1: projects.locations.conversations.messages.list	（Google Cloud 官方参考，2026-11-08 核实；说明列举持久化会话历史消息的分页接口契约［G1］）
+ch08-9	ch08	9	BigQuery REST v2: jobs.get & jobs.getQueryResults	（Google Cloud 官方参考，2026-11-09 核实；说明凭 jobId 回查作业运行状态、错误详情与分页结果的契约［G1］）
+ch08-10	ch08	10	Agent Development Kit (ADK) Sessions and State documentation	（Google 官方开源文档，2026-11-08 核实；说明 Session、Session.state 的 temp:/user:/app: 作用域前缀及 SessionService 实现［G1］）
+ch08-11	ch08	11	Data Engineering Agent API overview	（Google Cloud 官方文档，2026-11-08 核实；说明 A2A 协议下 ConversationToken、GcpResource 与 DEADLINE_EXCEEDED 续接机制［G1］）
+ch08-12	ch08	12	Dataform REST API: CompilationResult & WorkflowInvocation	（Google Cloud 官方参考，2026-11-09 核实；说明不可变编译产物、工作流调用状态与断言依赖机制［G1］）
+ch09-1	ch09	1	Conversational Analytics API REST v1: projects.locations.chat	（Google Cloud 官方参考，2026-11-08 核实；说明 :chat 流式请求与上下文契约［G1］）
+ch09-2	ch09	2	Conversational Analytics API REST v1: Message	（Google Cloud 官方参考，2026-11-08 核实；说明 SystemMessage、DataMessage、generatedSql、bigQueryJob、DataResult、FINAL_RESPONSE 与 FOLLOWUP_QUESTIONS 字段结构［G1］）
+ch09-3	ch09	3	Conversational Analytics in BigQuery overview	（Google Cloud 官方文档，2026-11-08 核实；说明 BigQuery 对话分析只读执行边界，阻止 DDL/DML 操作［G1］）
+ch09-4	ch09	4	Conversational Analytics API known limitations	（Google Cloud 官方文档，2026-11-08 核实；说明 DataResult 3,000,000 字节上限、Looker 5,000 行上限、操作型数据库 1,000 行上限，以及数据库 selected tables 并非所有连接器的安全边界［G1］）
+ch09-5	ch09	5	Conversational Analytics API FAQ	（Google Cloud 官方文档，2026-11-08 核实；说明 HTTP 200 后 HTTP/2 trailers 致命错误传递与持久化会话边界［G1］）
+ch09-6	ch09	6	BigQuery REST v2: jobs.get & Job resource	（Google Cloud 官方参考，2026-11-09 核实；说明 configuration.query.query、configuration.query.dryRun、status.state 与 status.errorResult 契约［G1］）
+ch09-7	ch09	7	BigQuery REST v2: jobs.getQueryResults	（Google Cloud 官方参考，2026-11-09 核实；说明 totalRows、pageToken 与 jobComplete 分页完整性读取契约［G1］）
+ch09-8	ch09	8	BigQuery Information Schema: PARTITIONS view & Dataplex Auto Data Quality	（Google Cloud 官方文档，2026-11-09 核实；说明分区最后修改时间、行数元数据与数据质量规则扫描能力［G1］）
+ch09-9	ch09	9	Dataform Core & REST API: Assertions, CompilationResult & WorkflowInvocation	（Google Cloud 官方文档，2026-11-09 核实；说明工程管道中的断言节点、编译校验与工作流依赖阻断机制［G1］）
+ch09-10	ch09	10	Data Engineering Agent overview	（Google Cloud 官方文档，2026-11-08 核实；说明 Agent Plan 生成及须由工程师审阅验证后执行管道的责任边界［G1］）
+ch09-11	ch09	11	Wren AI (wrenai 0.17.1) & wren-core-py 0.8.2 PyPI Release Artifacts	（外部对照引擎实验来源，2026-11-08 核实；配合 DuckDB 2.0.0、sqlglot 30.30.0、PyArrow 26.0.1 执行 DA-006 真实语义编译、dry-plan、dry-run、strict 策略与错误业务定义对照实验［X1］）
+ch10-1	ch10	1	Dataform Overview & Core Concepts (Repositories, Workspaces, CompilationResults, ReleaseConfigs, WorkflowConfigs, WorkflowInvocations) | BigQuery | Google Cloud	
+ch10-2	ch10	2	REST Resource: projects.locations.repositories.compilationResults ( CompilationResult , CodeCompilationConfig , CompilationAction , RelationDescriptor , target vs. canonicalTarget , 24-hour expiration) | Dataform API | Google Cloud	
+ch10-3	ch10	3	REST Resource: projects.locations.repositories.workflowInvocations ( WorkflowInvocation , InvocationConfig , WorkflowInvocationAction , cancel , query ) | Dataform API | Google Cloud	
+ch10-4	ch10	4	REST Resource: projects.locations.repositories.releaseConfigs ( ReleaseConfig , releaseCompilationResult ) | Dataform API | Google Cloud	
+ch10-5	ch10	5	REST Resource: projects.locations.repositories.workflowConfigs ( WorkflowConfig , InvocationConfig ) | Dataform API | Google Cloud	
+ch10-6	ch10	6	Data Engineering Agent in BigQuery / Dataform Overview | Google Cloud	
+ch10-7	ch10	7	Use the Dataform Remote MCP Server | BigQuery | Google Cloud	
+ch10-8	ch10	8	Configure Dataform Compilation Overrides (Workspace overrides, schema suffix, table prefix, and environment isolation) | BigQuery | Google Cloud	
+ch10-9	ch10	9	"Configure Incremental Tables in Dataform ( type: ""incremental"" , uniqueKey , partitionBy , updatePartitionFilter ) | BigQuery | Google Cloud"	
+ch10-10	ch10	10	Test Data Tables with Dataform Assertions ( uniqueKey , nonNull , rowConditions , and dependOnDependencyAssertions ) | BigQuery | Google Cloud	
+ch10-11	ch10	11	"Write Unit Tests for SQLX Queries in Dataform ( type: ""test"" ) | BigQuery | Google Cloud"	
+ch10-12	ch10	12	Monitor and Troubleshoot Dataform Workflow Invocations ( INFORMATION_SCHEMA & Cloud Logging) | BigQuery | Google Cloud	
+ch10-13	ch10	13	Configure Dataform Access Control with IAM & Custom Service Accounts (Strict iam.serviceAccounts.actAs ) | BigQuery | Google Cloud	
+ch10-14	ch10	14	Access Historical Data Using Time Travel ( FOR SYSTEM_TIME AS OF & Table Restore) | BigQuery | Google Cloud	
+ch10-15	ch10	15	Multi-Statement Transactions and Statement-Level Atomicity in BigQuery | Google Cloud	
+ch10-16	ch10	16	Manage Dataform Code Lifecycle with Git Integration and CI/CD | BigQuery | Google Cloud	
+ch10-17	ch10	17	Google SRE Book: Release Engineering & Hermetic Builds (Deterministic Compilation Principles)	
+ch10-18	ch10	18	Designing Data-Intensive Applications (DDIA), Chapter 11 & 12: Batch/Stream Processing, Idempotency, and End-to-End Correctness | Martin Kleppmann	
+ch11-1	ch11	1	Agent Development Kit (ADK) Documentation: Overview & Architecture | Google	
+ch11-2	ch11	2	Agent Development Kit (ADK) Documentation: Workflow Agents (SequentialAgent, ParallelAgent, LoopAgent) | Google	
+ch11-3	ch11	3	Agent Development Kit (ADK) Documentation: Runtime & Event Loop (Runner, Event, EventActions.state_delta) | Google	
+ch11-4	ch11	4	Agent Development Kit (ADK) Documentation: State Management & Scopes (No-prefix, user:, app:, temp:) | Google	
+ch11-5	ch11	5	Agent Development Kit (ADK) Documentation: Multi-Agent Systems & Sub-Agent Delegation | Google	
+ch11-6	ch11	6	Agent Development Kit (ADK) Documentation: Model Context Protocol (MCP) Tools Integration | Google	
+ch11-7	ch11	7	Model Context Protocol (MCP) Specification (2025-03-26 / Streamable HTTP Transport & Capability Negotiation)	
+ch11-8	ch11	8	MCP Toolbox for Databases (formerly GenAI Toolbox for Databases) | Google Cloud Open Source Repository	
+ch11-9	ch11	9	Connect to BigQuery and Cloud Databases using MCP Toolbox | Google Cloud Documentation	
+ch11-10	ch11	10	Use the Dataform Remote MCP Server | BigQuery & Dataform Documentation | Google Cloud	
+ch11-11	ch11	11	Agent2Agent (A2A) Protocol Specification (AgentCard, AgentSkill, Task, Artifact) | Google	
+ch11-12	ch11	12	Announcing the Agent2Agent Protocol (A2A): A New Era of Agent Interoperability | Google Developers Blog	
+ch11-13	ch11	13	Gemini CLI Documentation & Open-Source Repository (GEMINI.md, MCP Host & Extensions) | Google	
+ch11-14	ch11	14	Agent Skills Specification (SKILL.md Progressive Disclosure & Directory Structure)	
+ch11-15	ch11	15	Secure your MCP deployments on Google Cloud | Google Cloud Security Blog	
+ch12-1	ch12	1	Grant IAM roles for Gemini Data Analytics ( geminidataanalytics predefined roles & stateless user permissions) | BigQuery | Google Cloud	
+ch12-2	ch12	2	Conversational Analytics API Overview & Data Access Control ( datasourceReferences scope vs. BigQuery IAM) | Google Cloud	
+ch12-3	ch12	3	Configure Dataform access control with IAM & Custom Service Accounts (Strict iam.serviceAccounts.actAs enforcement) | BigQuery | Google Cloud	
+ch12-4	ch12	4	REST Resource: projects.locations.repositories ( Repository.serviceAccount vs. WorkflowConfig.serviceAccount ) | Dataform API | Google Cloud	
+ch12-5	ch12	5	Introduction to BigQuery Row-Level Security (RLS) | Google Cloud	
+ch12-6	ch12	6	Restrict access with BigQuery Column-Level Security & Dataplex Policy Tags | Google Cloud	
+ch12-7	ch12	7	Dynamic Data Masking (DDM) Overview ( roles/bigquerydatapolicy.maskedReader ) | BigQuery | Google Cloud	
+ch12-8	ch12	8	Secure your MCP deployments on Google Cloud (Authentication, Least Privilege, and Tool Sandboxing) | Google Cloud Blog	
+ch12-9	ch12	9	Model Armor Overview (Prompt Injection & Jailbreak Detection) | Security Command Center | Google Cloud	
+ch12-10	ch12	10	Sensitive Data Protection (Cloud DLP) De-identification & Inspection Overview | Google Cloud	
+ch12-11	ch12	11	VPC Service Controls (VPC-SC) for BigQuery and Vertex AI | Google Cloud	
+ch12-12	ch12	12	Google Secure AI Framework (SAIF) & Agentic System Security Controls | Google Safety Center	
+ch13-1	ch13	1	View conversational analytics logs ( cloudaudit.googleapis.com/data_access , GeminiDataAnalytics.queryData & BigQuery export) | BigQuery | Google Cloud	
+ch13-2	ch13	2	Conversational Analytics API Overview & Logging Architecture | Google Cloud	
+ch13-3	ch13	3	REST Resource: projects.locations.chat ( ChatRequest / ClientManagedResourceContext ) | Conversational Analytics API | Google Cloud	
+ch13-4	ch13	4	JOBS view ( INFORMATION_SCHEMA.JOBS / JOBS_BY_PROJECT , parent_job_id , statement_type = 'SCRIPT' , total_bytes_billed , total_slot_ms ) | BigQuery | Google Cloud	
+ch13-5	ch13	5	Adding labels to jobs ( configuration.labels for cost attribution) | BigQuery | Google Cloud	
+ch13-6	ch13	6	Estimate and control costs ( maximumBytesBilled , dry run, and reservations) | BigQuery | Google Cloud	
+ch13-7	ch13	7	Introduction to Reservations & Workload Management (Slots & Autoscaling) | BigQuery | Google Cloud	
+ch13-8	ch13	8	Agent Development Kit (ADK) Documentation: Evaluate Agents (Trajectory & Response Evaluation) | Google	
+ch13-9	ch13	9	Agent Development Kit (ADK) Documentation: Observability & Cloud Trace Integration | Google	
+ch13-10	ch13	10	GenAI Evaluation Service Overview | Vertex AI | Google Cloud	
+ch13-11	ch13	11	OpenTelemetry Semantic Conventions for Generative AI Systems | OpenTelemetry	
+ch13-12	ch13	12	Cloud Trace Overview & Distributed Context Propagation | Google Cloud Observability	
+ch13-13	ch13	13	Cloud Logging Query Language & Log-based Metrics | Google Cloud Observability	
+ch13-14	ch13	14	Dataplex Auto Data Quality & Data Profiling Overview | Google Cloud	
+ch13-15	ch13	15	Google SRE Book: Chapter 4 — Service Level Objectives (SLIs, SLOs, and Error Budgets)	
+ch13-16	ch13	16	Google SRE Workbook: Alerting on SLOs & Burn Rate Thresholds	
+ch14-1	ch14	1	Knowledge Catalog	（Dataplex Universal Catalog）概览 （Google Cloud 官方文档，2026-11-08 核实；说明 Entry、Aspect、Context Set 领域覆盖及元数据治理能力［G1］）。
+ch14-2	ch14	2	Conversational Analytics API 上下文与已验证查询配置指南	（Context & Verified Queries） （Google Cloud 官方文档，2026-11-08 核实；说明结构化上下文、表字段说明与 Verified Queries 模板契约［G1］）。
+ch14-3	ch14	3	使用 Data Engineering Agent 构建管道：异步同步 Knowledge Catalog 元数据	（Google Cloud 官方文档，2026-11-08 核实；说明成功动作后将 SQLX 语义元数据异步带重试同步至 Knowledge Catalog 的机制与边界［G1］）。
+ch14-4	ch14	4	Dataplex Auto Data Quality 概览	（Google Cloud 官方文档，2026-11-09 核实；说明数据质量规则定义、扫描执行与质量评分卡机制［G1］）。
+ch14-5	ch14	5	BigQuery INFORMATION_SCHEMA.PARTITIONS 视图参考	（Google Cloud 官方文档，2026-11-09 核实；说明分区行数、最后修改时间等底层存储水位元数据读取方式［G1］）。
+ch14-6	ch14	6	Dataform 单元测试与运行期断言指南	（Test Data） （Google Cloud 官方文档，2026-11-08 核实；说明数据管道内部质量断言与违规行阻断机制［G1］）。
+ch14-7	ch14	7	本项目实验报告 DA-006《Wren 真实引擎验证：语义模型、展开 SQL 与漏扣退款反例》	（2026-11-08 完成；基于 wrenai 0.17.1、wren-core-py 0.8.2、DuckDB 2.0.0、SQLGlot 30.30.0 验证技术四关通过但漏扣退款得 25000 分 vs. 23000 分基准［X1］）。
+ch14-8	ch14	8	本项目实验报告 DA-008《指标变更一致性：版本绑定与历史重述的设计及验证》	（2026-11-08 完成；在同一冻结快照 ef4e8fe9... 上通过 6 次真实 Wren 引擎会话与 13 项检查，验证 v1 ［25000 分］与 v2 ［23000 分］定义升级、旧模板绕过新字段反例、5 组半更新混用门禁拦截、原报重放与缓存隔离［X1］［D1］）。
+ch14-9	ch14	9	本项目实验报告 DA-009《数据就绪与结果修订：退款迟到的机制验证及阶段收敛》	（2026-11-08 完成；在固定 v2 模型与 SQL 下通过 S0 ［25000 分］与 S1 ［23000 分］两个独立快照、3 次真实 Wren 引擎会话与 17 项检查，验证五态数据就绪门禁、初步结果降级、补数重述继承链 r1 -> r2 、原快照重放与到达事件幂等去重［X1］［D1］）。
+ch15-1	ch15	1	BigQuery 对话式分析概览	（Conversational Analytics Overview） （Google Cloud 官方文档，2026-11-08 核实；说明托管对话分析能力、只读安全边界与计算计费规则［G1］）。
+ch15-2	ch15	2	Conversational Analytics API 概览与状态管理	（Google Cloud 官方文档，2026-11-08 核实；说明三种主要状态管理模式、第四互斥字段 clientManagedResourceContext 与流式交互契约［G1］）。
+ch15-3	ch15	3	Conversational Analytics API 访问控制、认证与已知限制	（及 Authentication 、 Known Limitations ，2026-11-08 核实；说明 IAM 角色、共享 Agent 会话隔离、Looker 凭据模式、3 MB / 5,000 行 / 1,000 行截断上限及数据库连接 selected tables 非安全 ACL 边界［G1］）。
+ch15-4	ch15	4	Knowledge Catalog	（Dataplex Universal Catalog）概览 （Google Cloud 官方文档，2026-11-08 核实；说明目录资产元模型、 Context set 覆盖层与 lookupContext 动态上下文供给机制［G1］）。
+ch15-5	ch15	5	Data Engineering Agent 概览、A2A API 与管道构建指南	（及 A2A API Overview 、 Build Pipelines ，2026-11-08 核实；说明工程代理计划生成、百万行抽样画像、不直接运行完整管道限制与 EvalBench 评估建议［G1］）。
+ch15-6	ch15	6	Dataform 概览、编译配置、生命周期管理与严格 act-as 模式	（及 Configure Compilation 、 Managing Code Lifecycle 、 Strict act-as Mode ，2026-11-08 至 2026-11-09 核实；说明无网络 Hermetic 隔离编译、五大工程对象、工作区编译产物 24 小时过期、单元测试/断言、有效执行身份与取消不回滚边界［G1］）。
+ch15-7	ch15	7	Data Agent Kit 概览与 MCP 服务器接入指南	（及 Use MCP Servers 、 DAK GitHub 插件仓库 ，2026-11-08 核实；说明开发宿主扩展/插件 v1.2.0、本地 stdio 两段式连接与 SKILL.md 渐进加载［G1］［G2］）。
+ch15-8	ch15	8	ADK 运行时、状态作用域与 A2A 接入指南	（及 Session State 、 ADK A2A Intro 、 MCP Toolbox for Databases ，2026-11-08 核实；说明自建应用运行时、四类状态前缀、参数化工具网关与跨服务委托边界［G1］）。
+ch15-9	ch15	9	BigQuery 对话日志、Agent Analytics、EvalBench 与 Data Agents 定价	（及 BigQuery Agent Analytics 、 EvalBench 、 Data Agents Pricing ，2026-11-08 核实；说明四类观测记录面、评估评分器、 SCRIPT 父子作业防重账与计费规则［G1］［G2］）。
+ch15-10	ch15	10	本项目综合研究报告 DA-007《Data Agent 首轮综合研究：企业数据平台设计与落地判断》、DA-010《真实任务试点规格与接入准备：架构论证证据包	（含 T01–T15 任务集与预检契约）》、DA-016《生态组合与运行责任》、DA-017《可观测性、质量评估与成本归因》及 DA-018《全书知识树与证据覆盖审计》（2026-11-08 完成［X1］［D1］）。

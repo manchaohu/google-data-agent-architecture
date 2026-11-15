@@ -1,0 +1,781 @@
+claim_id	chapter	line	section	tags	cites	text	r2_status	r2_location
+ch01-001	ch01	23	1.1.2	D1/G1		表 1-1 给出了两类工作负载在工程与业务维度上的结构化契约对照［D1］［G1］。		
+ch01-002	ch01	41	1.1.2	G1	1,2,3	在分析路径上，Google BigQuery Conversational Analytics 及 Conversational Analytics API（BigQuery 与 Looker 连接器 v1 于 2026 年 6 月 23 日 GA）支持将自然语言编译为 SQL、提交查询作业并返回流式消息，且 BigQuery 对话分析在架构层强制实施只读访问控制，硬性阻断一切 DML 与表写入操作［G1］［1］［2］［3］；		
+ch01-003	ch01	41	1.1.2	G1	4,5	在工程变更路径上，Google Data Engineering Agent（2026 年 4 月 22 日 GA）支持生成管道变更计划、编辑 Dataform 开发工作区中的 SQLX 脚本并依据编译器诊断修复语法错误，但 Google 官方架构文档明确设定了硬性产品边界：Data Engineering Agent 本身不具备执行完整数据管道的权限，所有工作区变更必须由工程师审阅确认后自行触发运行或交由调度器执行［G1］［4］［5］。		
+ch01-004	ch01	43	1.1.2	G1/D1		为将表 1-1 的结构化契约转化为工程团队可直接按图索骥的运行时控制拓扑，图 1-1 刻画了同一业务诉求进入统一入口网关后，如何依据状态变更副作用分流至“只读分析请求轨道”与“数据工程变更轨道”，并标明了贯穿全生命周期的四道人工裁决门禁（G1 多口径冲突裁决、G2 分区水位未齐裁决、G3 编译写集与动作图审查、G4 部分写入失败恢复裁决）的精确拦截位置［G1, D1］。		
+ch01-005	ch01	49	1.1.2	G1/D1		图 1-1 分析请求与数据工程变更双轨边界及四道人工裁决门禁拓扑图（其中 BigQuery 只读对话分析与 DEA 工作区边界为 Google 公开契约［G1］，双轨分流器与四道人工裁决门禁为作者参考架构设计［D1］）。		
+ch01-006	ch01	73	1.2.3	X1		而在故意省略退款扣减逻辑的同名错误模型中，其 MDL 语义编译、逻辑执行计划展开（dry-plan）、目标数据库绑定校验（dry-run）与最终 SQL 查询同样 100% 执行成功且零报错，却返回了偏高 20 元的错误结果（250 元）［X1］。		
+ch01-007	ch01	82	1.2.4	G1	6	此类操作直接改变持久化业务状态，且恢复成本高昂——Google Dataform 官方文档明确规定：调用 cancel_workflow_invocation 仅向运行中的工作流发送终止信号，已经执行完成的 BigQuery 作业、已创建的物理表以及已运行的断言绝不会被系统自动回滚（Cancel ≠ Rollback）［G1］［6］。		
+ch01-008	ch01	90	1.2.5	D1/G1		"在数据工程变更阶段，将 Agent 的自主权严格收敛在""生成变更计划（Agent Plan）与编辑隔离开发工作区草稿（Workspace Draft）""之内，而将编译动作图写集审查、Git PR 合并审批、基于 iam.serviceAccounts.actAs 的生产身份执行以及对外消费视图切换交由确定性门禁与授权工程师裁决［D1］［G1］。"		
+ch01-009	ch01	111	1.3.1	X1/D1		查询计划必须先在 CTE 或子查询中将退款表按 line_id 预聚合为一行一笔销售明细粒度，再与销售主表执行左连接，从根源上阻断直接 LEFT JOIN 导致的销售本金重复累加［X1］［D1］。		
+ch01-010	ch01	117	1.3.1	G1	1,2,7,8	在 Google Cloud 的产品实现中，平台管理员既可以在 BigQuery Conversational Analytics 或 Conversational Analytics API 的 Agent 配置中注入表字段描述、系统指令（systemInstruction）与已验证查询（Verified Queries），也可以在 Knowledge Catalog 中利用 Entry、Aspect、EntryLink 及领域覆盖容器 Context set（Preview）组织领域知识，再由应用网关调用 lookupContext 接口（REST v1 单次请求最多接收 10 个资源路径，受 context_budget 软字符预算约束）动态拉取格式化上下文［G1］［1］［2］［7］［8］。		
+ch01-011	ch01	123	1.3.2	G1	9,10	第二层是底层数据引擎的执行面权限（如 BigQuery 的作业创建权 bigquery.jobs.create 与表数据读取权 bigquery.tables.getData，或 Looker 的连接凭据权限）［G1］［9］［10］。		
+ch01-012	ch01	123	1.3.2	G1	11	只要底层数据库连接所使用的服务账号或数据库角色拥有更宽泛的表读取权限，模型生成的查询依然可能越界读取未勾选的敏感表［G1］［11］。		
+ch01-013	ch01	127	1.3.3	G1	12	在调用 Conversational Analytics API v1 的 :chat 流式端点时，服务端会按序返回 Message 事件流：其中的 SystemMessage 包含 text、schema、data、analysis、chart、error、exampleQueries 等互斥载荷分支，而 DataMessage 则承载 query、matchedQuery、generatedSql、bigQueryJob 与 result（即 DataResult）等关键运行回执［G1］［12］。		
+ch01-014	ch01	127	1.3.3	G1	3	（工程实现需注意版本演进差异：根据 Google Cloud 2026 年 2 月 11 日发布说明，针对 BigQuery 数据源的连接器已正式移除 schema 流消息，并停止支持 options.analysis.python.enabled 配置项［G1］［3］。		
+ch01-015	ch01	131	1.3.3	G1	14	流式传输完整性（Transport Integrity）：确认 HTTP/2 或 gRPC 事件流正常闭合，未发生中途断连截断或通过 HTTP/2 trailers 异步注入的流式传输层错误［G1］［14］。		
+ch01-016	ch01	132	1.3.3	G1/D1	12,15	若因数据源类型限制或权限边界未能获取底层作业句柄，则必须在证据图中显式记录可见证据上界与未知项［G1］［D1］［12］［15］。		
+ch01-017	ch01	133	1.3.3	G1	11,12	分页结果集无截断拉齐（Pagination Completeness）：Conversational Analytics API 流内嵌返回的 DataResult 受到 3,000,000 字节（约 3 MB）的硬性体积上限约束［G1］［11］［12］。		
+ch01-018	ch01	133	1.3.3	G1	16	对于返回行数较多或宽表聚合的分析任务，应用层绝不能直接基于可能被截断的流内 DataResult 计算排名或占比，而必须调用 jobs.getQueryResults 接口，沿着 pageToken 循环拉取直至取齐全部结果页，并与 totalRows 核对无误［G1］［16］。		
+ch01-019	ch01	138	1.3.3	D1/X1/G1		表 1-3 汇总了分析请求在四个核心执行阶段的正反例对照与架构拦截规则［D1］［X1］［G1］。		
+ch01-020	ch01	151	1.4	G1/D1		本节基于 Google Data Engineering Agent 与 Dataform 的公开架构契约，逐层拆解从工程变更意图到生产级故障恢复的完整控制链［G1］［D1］。		
+ch01-021	ch01	155	1.4.1	G1	4	在 Google Data Engineering Agent 架构中，托管代理在接收到变更指令后，并不会直接覆写目标代码，而是先读取目标 BigQuery 表结构、执行每张表最高 1,000,000 行的数据抽样画像（Data Profiling）并检索 Knowledge Catalog 语义上下文，进而生成一份结构化的工程变更计划（Agent Plan）——其中详列变更目标、执行步骤、基于数据画像推导的转换假设、拟创建或修改的 SQLX 文件路径清单以及性能优化策略［G1］［4］。		
+ch01-022	ch01	155	1.4.1	G1	17	当外部系统通过 A2A 协议接口调用 Data Engineering Agent API 时，请求负载必须携带 GcpResource 扩展字段以严格锁定目标 Dataform 开发工作区资源，并可通过 ConversationToken 在多轮交互或遭遇 DEADLINE_EXCEEDED 传输超时后无损续接会话状态［G1］［17］。		
+ch01-023	ch01	157	1.4.1	G1	18	第四，计划是否同步规划了配套的模拟输入单元测试（Unit Tests）与运行时数据质量断言（Assertions）［G1］［18］。		
+ch01-024	ch01	161	1.4.2	G1/G2	19,20	在 Google Cloud 数据工程生态中，除了通过控制台或 A2A 协议调用托管的 Data Engineering Agent 之外，外部 IDE 或自建编码宿主还可以通过独立托管的 Dataform Remote MCP 端点（其工作区读写与 Git 操作能力已于 2026 年 9 月 21 日 GA）直接调用工具读写工作区文件、执行 Git 提交或触发编译与调用［G1］［G2］［19］［20］。		
+ch01-025	ch01	163	1.4.2	G1	21,22	为此，Dataform 将管道生命周期严格划分为 Development（工作区开发）→ Compilation（隔离编译）→ Execution（工作流执行）三个解耦阶段：编译器在完全无互联网访问的隔离沙箱（Hermetic Sandbox）中执行代码解析，生成不可变的编译产物资源 CompilationResult［G1］［21］［22］。		
+ch01-026	ch01	163	1.4.2	G1	22,23	调用方进一步请求 compilationResults.query 接口，即可遍历获取编译展开后的全部动作节点及其逻辑标准标识（canonicalTarget）、实际物理目标表（target）、上游依赖集合（dependencyTargets）与最终展开的 sqlScript［G1］［22］［23］。		
+ch01-027	ch01	168	1.4.2	G1	18,20	随后在隔离的开发 Schema 中试跑编译产物，确认所有 Assertions 均返回零违规行（在 Dataform 契约中，断言查询一旦返回任意数据行即判定为断言失败）［G1］［18］［20］。		
+ch01-028	ch01	169	1.4.2	G1	21	编译证据持久化归档（Compilation Evidence Archival）：Google 官方文档明确说明，基于开发工作区实时创建的 CompilationResult 默认在 24 小时后自动过期清理［G1］［21］。		
+ch01-029	ch01	169	1.4.2	G1/D1	21	因此，提交正式 Git PR 审批与生产发布时，工程门禁必须强制要求将代码提交至受保护的 Git Commit SHA 基于该 Commit 重新生成编译产物，同时将 compilationResults.query 返回的动作图摘要与写集清单持久化归档至应用证据层［G1］［D1］［21］。		
+ch01-030	ch01	173	1.4.3	G1	21,24	当工作区代码通过编译门禁与工程师 Code Review 并合并至受保护的 Git 主分支后，生产环境的管道调度与物理执行由三个具有独立生命周期与状态边界的 Dataform 核心资源接力承接［G1］［21］［24］：		
+ch01-031	ch01	176	1.4.3	G1	24,25	工作流配置（WorkflowConfiguration）：引用特定的 ReleaseConfiguration，并在 InvocationConfig 中显式声明本次调度要执行的动作目标（includedTargets）或标签集合（includedTags）、依赖图扩展策略（是否包含传递上游依赖 transitiveDependenciesIncluded、传递下游依赖 transitiveDependentsIncluded 以及是否强依赖上游直接断言 fullyRefreshIncrementalTablesEnabled）、全量刷新开关，以及最为关键的生产执行自定义服务账号（Custom Service Account）［G1］［24］［25］。		
+ch01-032	ch01	177	1.4.3	G1	24	其在启动瞬间实际绑定的不可变编译产物指针被固化记录在只读字段 resolvedCompilationResult 中［G1］［24］。		
+ch01-033	ch01	179	1.4.3	G1	21,26	第三，底层发往 BigQuery 的所有物理查询与表更新作业（作业本身统一创建在 Dataform 仓库所属的 Google Cloud 项目中），均严格以该生效自定义服务账号的身份与权限边界执行［G1］［21］［26］。		
+ch01-034	ch01	183	1.4.4	G1	6	架构师在此处必须正视两项决定性的平台行为契约：第一，如前文所述，调用 cancel_workflow_invocation 取消工作流仅终止尚未完成的动作，绝不会回滚已成功提交的 BigQuery 作业或删除已物化的物理表（Cancel ≠ Rollback）［G1］［6］；		
+ch01-035	ch01	183	1.4.4	G1/D1	28	第二，Dataform 的运行时 Assertions 本质上是在目标表物理写入完成后追加执行的校验查询，除非下游消费链路全部收敛在同一个工作流内部并显式开启了上游断言依赖阻断，否则对于工作流外部直接查询该物理表的 BI 报表或下游作业而言，在目标表写入完成到断言报错之间的时间窗口内，未通过校验的脏数据已经对外可见［G1］［D1］［28］。		
+ch01-036	ch01	188	1.4.4	G1	27	"工作流与动作级现场锁定（Invocation & Action-Level Triage）：恢复协调器立即暂停相关定时 WorkflowConfiguration，并调用 workflowInvocations.query 接口逐页遍历本次失败调用中的每一个 WorkflowInvocationAction，精确提取各节点的终态（SUCCEEDED / FAILED / SKIPPED / CANCELLED）、物理目标表 target 以及对应的底层 bigqueryAction.jobId，从而绘制出精确的""已污染物理表清单""与""未更新陈旧表清单""［G1］［27］。"		
+ch01-037	ch01	189	1.4.4	G1/D1	29	对于已被破坏且无法通过重算覆盖的非幂等表，则必须基于故障前的 BigQuery 表快照或时间旅行（Time Travel）水位执行物理恢复［G1］［D1］［29］。		
+ch01-038	ch01	192	1.4.4	G1/D1		表 1-4 系统汇总了数据工程变更全生命周期六个阶段的责任主体、核心控制原语、必查证据与故障恢复边界［G1］［D1］。		
+ch01-039	ch01	231	1.5.3	D1/G1		当智能体运行时的状态流转触及以下四道高风险边界时，系统状态机必须强制执行挂起操作（跃迁至 WAITING_HUMAN_GATE 状态），并生成包含当前 Task Contract、已采集底层证据句柄与候选方案影响面对比的结构化交接包，移交对应的人工裁决门禁［D1］［G1］：		
+ch01-040	ch01	246	1.6.2	D1/G1		同时，评估账本必须将纯人工基线耗时、Agent 首次自主运行产出结果（Pass@1）与经过人工澄清/修补后的最终交付结果严格分列统计，全面量化口径澄清往返耗时、工程师 Code Review 与对账复核耗时、语义目录与 Verified Queries 的日常维护人天，以及真实的云端账单成本（严格区分模型遥测 Token 消耗与底层计费导出 SKU，并在统计 BigQuery 查询槽位与扫描字节时按作业层级剔除 SCRIPT 多语句父子作业的重复计费）［D1］［G1］。		
+ch01-041	ch01	246	1.6.2	D1/U		需要明确声明的是：截至目前，本项目已在本地完成完整的评估框架构建与真实语义引擎对照实验（X1），但针对 Google Cloud 云端托管服务的在线实测调用次数为 0，因此本专著严格遵循工程实证纪律，不对未经云端环境实测的模型端到端准确率或业务提效百分比作任何虚构承诺［D1］［U］。		
+ch01-042	ch01	254	1.7	D1/X1		为了直观检验本章建立的双轨任务状态机与四维门禁模型，我们以贯穿全书的基准合成场景——2026 年 Q3 相对 Q2 完整季度净销售额环比分析及跨期迟到退款管道修复——走通从只读分析到数据工程变更的完整责任交接链路（本例基于本地冻结的合成数据集与参考架构设计验证，非 Google 云端环境实测）［D1］［X1］。		
+ch01-043	ch01	256	1.7	X1		Q3 新上市产品 C 由 0 元增至 50 元，贡献 +50 元，且因 Q2 基期为 0 显式标注环比增长率不适用 N/A）［X1］。		
+ch01-044	ch01	258	1.7	G1/D1		待生产运行时断言与 230 元独立基准核对无误后，发布门禁将对外消费视图切换至新物化表，并针对早期基于未齐水位发布的 250 元初步报告生成正式的跨期业务重述（Restatement）记录［G1］［D1］。		
+ch02-001	ch02	5	第	D1/G1		在架构选型中选定某一个产品入口，实质上是在分布式系统边界上裁决：由哪个服务节点持有会话与任务状态机、由哪条通道组装领域上下文、由哪个生效身份（Effective Principal）执掌底层数据读写权，以及当网络超时或作业部分失败时由哪一层恢复协调器接管故障现场［D1］［G1］。		
+ch02-002	ch02	7	第	G1/D1		事实上，这些公开产品与开放协议各自定位于不同的系统边界：一部分提供开箱即用的云端托管分析或工程草拟服务，一部分充当跨应用共享的语义上下文供给器或数据库参数化工具网关，另一部分则提供应用进程内的事件循环运行时与跨独立服务的异步任务委托协议［G1］［D1］。		
+ch02-003	ch02	45	2.1.2	D1/G1		为此，六平面参考架构确立了一条核心系统不变量： 具有不同生命周期、不同变更频率与不同权威所有者的五类状态必须在存储层显式分离，并仅通过带作用域的不可变句柄引用（Scoped Handle References）进行关联 ［D1］［G1］：		
+ch02-004	ch02	47	2.1.2	G1/D1	1,2,3	由于同一段会话中可能穿插着多次失败的探索查询或中途发生过统计口径切换，会话存活或正常闭合绝不能直接等同于业务任务已完成［G1］［D1］［1］［2］［3］。		
+ch02-005	ch02	49	2.1.2	G1	4,5	工具与跨服务委托状态（Tool / Delegation Task State） ：当宿主应用通过 MCP 协议（参考 2026-07-28 规范中的异步 Tasks 扩展）或 A2A 协议向远端独立智能体委托长耗时子任务时，由被调用服务端权威维护的异步任务状态机（如 A2A Task 的 working 、 input-required 、 completed 、 failed 状态枚举及产出的 Artifact 列表）［G1］［4］［5］。		
+ch02-006	ch02	50	2.1.2	G1	6,7,8	底层引擎执行与编译状态（Engine Job / Compilation / Invocation State） ：由底层数据平台服务（BigQuery、Looker 或 Dataform）权威持有，具体体现为 BigQuery Job 元数据、Dataform 隔离编译产物 CompilationResult 以及工作流调用实例 WorkflowInvocation 及其内部各 Action 节点的运行状态［G1］［6］［7］［8］。		
+ch02-007	ch02	53	2.1.2	G1/D1	2,9	当客户端或应用网关在等待流式响应期间遭遇网络闪断、HTTP 连接重置或 A2A 协议返回 DEADLINE_EXCEEDED 超时错误时，该异常仅仅改变了客户端侧的“传输观察状态”，丝毫不能证明后端的 BigQuery 查询作业或 Dataform 工作流已经停止运行［G1］［D1］［2］［9］。		
+ch02-008	ch02	57	2.1.3	G1/D1		当运行期发生错误或违背契约约束时，参考架构严禁将所有异常笼统抛回给大模型做盲目重试，而是依据 异常根因的可逆性与恢复权限边界 ，将失败事件确定性地分流至三条独立的处置轨道［G1］［D1］：		
+ch02-009	ch02	59	2.1.3	G1	10	例如，Google Conversational Analytics API 在遇到生成的 SQL 验证或执行失败时，服务端内置了 最多 3 次自动改写重试 的预算上限［G1］［10］；		
+ch02-010	ch02	59	2.1.3	G1	11	同样地，Data Engineering Agent 在开发工作区中触发隔离编译后，可读取编译器返回的语法错误诊断自动修正 .sqlx 脚本［G1］［11］。		
+ch02-011	ch02	60	2.1.3	G1/D1	10,12,13	当异常源于身份认证失败、IAM 权限缺失（如缺少 BigQuery 表读取权 bigquery.tables.getData 或缺少生产服务账号的 iam.serviceAccounts.actAs 权限）、触发云组织策略围栏（如违反 gcp.restrictServiceUsage 、 gcp.resourceLocations 或 VPC Service Controls 边界）或编译动作图写集越界时，系统必须立即执行硬熔断并终止当前尝试，严禁触发任何自动改写重试［G1］［D1］［10］［12］［13］。		
+ch02-012	ch02	60	2.1.3	G1	10	Google Conversational Analytics API 的官方已知限制文档明确规定： 针对权限不足或身份认证失败的查询，系统绝不触发自动重试 ［G1］［10］——这一设计从机制上防止了大模型为了“绕过权限报错”而擅自改查其他有权限但业务口径完全错误的表，从而掩盖真实的授权缺失。		
+ch02-013	ch02	67	2.2.1	D1/G1		当一条只读分析请求进入系统时，其穿过六大架构平面的端到端状态流转与证据闭合机制如下［D1］［G1］：		
+ch02-014	ch02	70	2.2.1	G1/D1	14,15	语义与上下文供给层（第 2 平面） ：供给器在调用者 IAM 权限范围内检索目录与领域覆盖规则，根据场景采取 预绑定领域渐进路径 （直接读取绑定 Context set 的根索引、表上下文与已认证模板）或 动态发现组装路径 （先搜索候选 Entry ，再调用 lookupContext 拉取字段释义、关联基数与过滤谓词）组装上下文包［G1］［D1］［14］［15］，并同步读取源表的分区就绪水位信号。		
+ch02-015	ch02	72	2.2.1	G1/D1	16	运行状态与证据层（第 4 平面） ：证据采集器按流事件到达序号实时捕获 matchedQuery 、 generatedSql 、 bigQueryJob 与 DataResult 载荷，将其关联至当前执行尝试 attempt_id ［G1］［D1］［16］。		
+ch02-016	ch02	72	2.2.1	G1/D1	6,17	随后，适配层凭 bigQueryJob 句柄独立调用 BigQuery jobs.get 核对引擎实际执行的 SQL 文本与 DONE 终态，并调用 jobs.getQueryResults 循环遍历 pageToken 直至拉齐全部结果行，彻底规避流内 DataResult 3,000,000 字节截断限制［G1］［D1］［6］［17］。		
+ch02-017	ch02	77	2.2.2	G1/D1		当需求涉及新建物理表、改写转换逻辑或修复生产管道时，数据工程变更穿过六大架构平面的端到端控制流如下［G1］［D1］：		
+ch02-018	ch02	79	2.2.2	G1/D1	18	系统新建独立的数据工程变更 Task Contract ，强制绑定目标 Dataform 仓库与开发工作区的 GcpResource 标识、基线 Git Commit SHA、授权修改的文件路径白名单以及隔离的开发测试 Schema［G1］［D1］［18］。		
+ch02-019	ch02	80	2.2.2	G1	11,19	语义与上下文供给层（第 2 平面） ：供给器向工程代理提供上游源表与目标表的目录定义、主键与唯一性约束、每张表最高 1,000,000 行的数据抽样画像（揭示空值率、非法格式字符串、负值分布与时间戳重复情况），以及代码仓库内维护的工程规范文件（如 GEMINI.md 或团队编码 SKILL.md ）［G1］［11］［19］。		
+ch02-020	ch02	81	2.2.2	G1	7,8,11,20,21,22,23,24	第三阶段（受控生产调度） ：代码经 Git PR 审查合并至主分支后，由 ReleaseConfiguration 生成生产编译产物，并在 IAM 严格校验触发主体对生产自定义服务账号具备 iam.serviceAccounts.actAs 权限后，启动 WorkflowInvocation 按依赖图（Action DAG）向 BigQuery 提交物理作业［G1］［7］［8］［11］［20］［21］［22］［23］［24］。		
+ch02-021	ch02	82	2.2.2	G1/D1	7,8,21,25	运行状态与证据层（第 4 平面） ：状态存储层分别持久化 A2A 会话的 ConversationToken 、Git Commit SHA、工作区与发布态的 CompilationResult （同步将 compilationResults.query 展开的动作图摘要持久化归档，防范工作区编译结果 24 小时自动过期）、 WorkflowInvocation 锁定的 resolvedCompilationResult ，并通过 workflowInvocations.query 逐页记录每个 Action 节点的终态、物理 target 与底层 BigQuery jobId ［G1］［D1］［7］［8］［21］［25］。		
+ch02-022	ch02	87	2.2.3	D1/G1		表 2-2 系统对比了只读分析请求与数据工程变更两条主线在六个架构平面上的共性控制原语与关键实现分叉［D1］［G1］。		
+ch02-023	ch02	104	2.3.1	G1	26,27	Google Cloud 针对自助业务分析、数仓管道工程与开发者工具链，分别构建了具有独立接口契约与成熟度周期的产品组件［G1］［26］［27］。		
+ch02-024	ch02	104	2.3.1	G1/G2		表 2-3 给出了八类核心产品与协议组件在公开文档中的架构定位、主要接口协议、截至 2026 年 11 月核实的版本成熟度状态、对应的参考架构平面以及工程集成中的常见误读警示［G1］［G2］。		
+ch02-025	ch02	110	2.3.1	G1		强制只读访问，硬性禁止 DML 与表写入操作［G1］ | 1. 任务交互、2. 上下文配置、3. 分析执行 | 控制台 UI 交互行为不等同于底层 API 完整契约；		
+ch02-026	ch02	110	2.3.1	G1		共享 Agent 资源不会自动共享他人会话历史［G1］ |		
+ch02-027	ch02	111	2.3.1	G1		部分数据库连接器处于 Preview［G1］ | 1. 任务交互、2. 上下文供给、3. 分析执行、4. 状态证据 | BigQuery 数据源已于 2026-02-11 移除 schema 流消息并停用原生 Python 选项；		
+ch02-028	ch02	111	2.3.1	G1		数据库连接器 selected tables 绝非安全 ACL［G1］ |		
+ch02-029	ch02	112	2.3.1	G1		Context set 与自学习知识增强处于 Preview［G1］ | 2. 语义与上下文供给层、6. 横切治理层 | lookupContext 单次至多接收 10 个资源且 context_budget 为软字符限制；		
+ch02-030	ch02	112	2.3.1	G1/U		与 CA API 托管内部是否默认直连同一接口未公开［G1/U］ |		
+ch02-031	ch02	113	2.3.1	G1/G2		VS Code 扩展集成文档标记为 Preview［G1/G2］ | 1. 任务交互、3. 工程执行（仅限计划生成与工作区草拟） | Agent 本身不能执行完整数据管道，所有代码变更必须由工程师审阅后自行触发运行或调度［G1］ |		
+ch02-032	ch02	114	2.3.1	G1/G2		Remote MCP 工作区与 Git 操作于 2026-09-21 GA［G1/G2］ | 3. 受控执行层、4. 状态与证据层、5. 结果核验层 | DEA 的 A2A 接口与 Dataform Remote MCP 是两条相互独立的入口；		
+ch02-033	ch02	114	2.3.1	G1		取消工作流调用（Cancel）绝不回滚已完成的物理作业［G1］ |		
+ch02-034	ch02	115	2.3.1	G1/G2		官方公开插件仓库 plugin.json 声明版本为 1.2.0［G1/G2］ | 1. 任务交互（宿主侧）、2. 方法供给、3. 工具接入 | DAK 是开发宿主侧的工具与方法集成包，绝不是 CA API 服务端内部的调度工具层；		
+ch02-035	ch02	115	2.3.1	G1/D1		任务状态推进由宿主运行时负责［G1/D1］ |		
+ch02-036	ch02	116	2.3.1	G1		| MCP Toolbox for Databases | 在智能体编排框架与底层数据库之间集中定义、分发和管控参数化数据库工具与连接池 | 开源／企业自部署工具服务器，向上暴露标准 MCP 协议接口 | 官方技术文档与开源代码仓库公开可用［G1］ | 3. 受控执行与工具层、6. 横切治理层 | 与 Google 云端全托管远程 MCP 端点属于不同部署形态；		
+ch02-037	ch02	116	2.3.1	G1/D1		企业需自行承担服务器部署、高可用与连接池运维［G1/D1］ |		
+ch02-038	ch02	117	2.3.1	G1		MCP 对齐 2026-07-28 规范与扩展［G1］ | 1. 任务交互、4. 运行状态层、6. 横切治理（评估） | ADK 本地会话与 CA API 托管会话不会自动同步；		
+ch02-039	ch02	117	2.3.1	G1/D1		EvalBench 的 executable_sql 语法得分不能替代业务基准对账［G1/D1］ |		
+ch02-040	ch02	119	2.3.1	G1/U	27,28,15	在进行企业级系统集成时，架构师必须严守三条经文档核实的事实边界：第一，尽管 Google Cloud 于 2026 年 11 月初发布了 Agentic Data Cloud 架构演进方向与 Gemini Data Cloud connectors（Preview）［G1］［27］［28］，并公开了 lookupContext REST v1 接口［G1］［15］，但现有公开文档并未证实每次调用 Conversational Analytics API 时服务端内部都固定调用同一个公开 lookupContext REST 端点，也未证实 Knowledge Catalog 中的 Query Template 与 CA API 中的 Verified Queries （ exampleQueries ）之间存在自动双向同步机制［U］；		
+ch02-041	ch02	119	2.3.1	G1	19	第二，Data Agent Kit（DAK）是安装在 IDE 或编码代理宿主侧的扩展包，绝非 Conversational Analytics API 服务端内部的执行引擎［G1］［19］；		
+ch02-042	ch02	119	2.3.1	G1/G2	3,14,29,30	第三，产品主体的 GA 声明绝不能盲目外推至其下属的所有子特性（例如 CA API 的部分数据库连接器、VS Code 中的 DEA 集成、Knowledge Catalog 的 Context set 及自学习知识增强在核实日仍处于 Preview 阶段）［G1］［G2］［3］［14］［29］［30］。		
+ch02-043	ch02	123	2.3.2	G1/D1		图 2-2 描绘了该路径下 Google 公开契约对象（ [G1] ）、企业应用层必须补建的控制组件（ [D1] ）以及未公开内部连接边界（ [U] ）的精确拓扑映射［G1］［D1］。		
+ch02-044	ch02	129	2.3.2	G1/D1/U		图 2-2 托管分析路径架构映射图（［G1］为 Google 公开契约对象，［D1］为企业应用层补建组件，［U］为未公开的云端内部绑定边界）。		
+ch02-045	ch02	133	2.3.2	G1	1,31	而针对第四个字段 clientManagedResourceContext ，仅按公开接口签名确认其互斥字段存在性，严禁在缺乏官方行为说明的情况下凭空推定其服务端会话持久化机制或跨请求幂等语义［G1］［1］［31］。		
+ch02-046	ch02	134	2.3.2	G1	16	数据源连接器之间的流式事件子集差异 ：在通用 Message 契约中，流事件通过 groupId 聚合逻辑推理块、通过 citation 标注来源归因，并通过 DataQuery.name 将数据查询结果与下游 ChartMessage 关联［G1］［16］。		
+ch02-047	ch02	134	2.3.2	G1	3	然而，针对 BigQuery 数据源 ，Google Cloud 2026 年 2 月 11 日发布说明已明确移除 schema 流消息，并停止支持 options.analysis.python.enabled 配置参数［G1］［3］。		
+ch02-048	ch02	135	2.3.2	G1	10,16	企业外层核验器的强制补建 ：云端托管分析服务在内部完成了意图识别、Verified Query 语义匹配、最多 3 次 SQL 失败自动改写以及可视化 Vega-Lite 图表配置生成［G1］［10］［16］；		
+ch02-049	ch02	135	2.3.2	G1/D1	6,10,17	但企业生产门户必须在响应流出口补建独立的确定性核验层——凭流事件中的 bigQueryJob 句柄调用 jobs.get 核实作业 DONE 终态与实际执行 SQL，调用 jobs.getQueryResults 遍历 pageToken 补齐超过 3,000,000 字节上限的截断结果行，核查上游表分区就绪水位，并与权威基准值完成对账断言［G1］［D1］［6］［10］［17］。		
+ch02-050	ch02	139	2.3.3	G1/G2/D1		图 2-3 完整呈现了该路径下的双入口协议边界、Hermetic 编译沙箱、门禁审查点与基于 actAs 的生产执行链路［G1］［G2］［D1］。		
+ch02-051	ch02	145	2.3.3	G1/D1		图 2-3 工程工作区路径架构映射图（显式区分 DEA 的 A2A 托管代理入口与 Dataform Remote MCP 工具入口，标明无网络隔离编译与严格 actAs 生产执行边界［G1］［D1］）。		
+ch02-052	ch02	149	2.3.3	G1	11,18	A2A 托管代理入口与 Remote MCP 工具入口的严格解耦 ：Data Engineering Agent API 运行在 geminidataanalytics.googleapis.com 端点上，遵循 A2A 协议 （通过 message:send 或 message:stream 交互），强制要求请求携带 GcpResource 锁定目标工作区、使用 ConversationToken 维护多轮状态，且在产品架构层硬性禁止代理直接执行完整数据管道［G1］［11］［18］。		
+ch02-053	ch02	149	2.3.3	G1	23,32	与之完全独立， Dataform Remote MCP 则是托管在 dataform.googleapis.com 上的标准 MCP 工具服务器 ，直接暴露工作区文件读写、Git 提交、创建 CompilationResult 以及触发或取消 WorkflowInvocation 的底层工具原语［G1］［23］［32］。		
+ch02-054	ch02	150	2.3.3	G1	7,21,25	以不可变 CompilationResult 固化物理执行定义 ：Dataform 编译器在完全阻断外网访问的 Hermetic 沙箱中将工作区代码或 Git Commit 编译为 CompilationResult ，并通过 compilationResults.query 接口完整暴露每个动作节点的逻辑标识 canonicalTarget 、实际物理表 target 、依赖集合 dependencyTargets 与展开后的 sqlScript ［G1］［7］［21］［25］。		
+ch02-055	ch02	150	2.3.3	G1/D1	21	由于基于开发工作区直接生成的 CompilationResult 在 24 小时后自动过期 ，工程审批流必须强制要求将代码提交为不可变的 Git Commit SHA，并将编译动作图摘要归档至企业证据层［G1］［D1］［21］。		
+ch02-056	ch02	151	2.3.3	G1	11,21,23,24,33	底层由 Dataform 发起的所有 BigQuery 作业均统一创建在 Dataform 仓库所在的 Google Cloud 项目中，并严格以该自定义服务账号的身份访问数据［G1］［11］［21］［23］［24］［33］。		
+ch02-057	ch02	152	2.3.3	G1	11,34,35	在管道上线前，工程团队可利用 EvalBench 框架提供的 Dynamic Sandbox （动态沙箱）或 Static Workspace （静态工作区）模式，对工程代理生成的代码执行多轮自动化回归测试［G1］［11］［34］［35］。		
+ch02-058	ch02	156	2.3.4	G1/G2/D1		图 2-4 展示了该路径下工作方法层、宿主与运行时层、工具接入层以及跨服务委托层的四层正交组合拓扑［G1］［G2］［D1］。		
+ch02-059	ch02	162	2.3.4	G1/G2/D1		图 2-4 开发宿主与自建应用路径的四层组件组合架构图［G1］［G2］［D1］。		
+ch02-060	ch02	166	2.3.4	G2	36	DAK 本地 stdio 代理拓扑与本地 Shell 后备路径的权限逃逸风险 ：对 Google Cloud Data Agent Kit 官方公开仓库配置（ plugin.json 版本 1.2.0 及 mcp.json ）的核查表明，本地开发宿主通过拉起本地 stdio 代理进程（如 dak-bigquery 、 dak-data-agent-kit ）来桥接访问云端托管的远程 MCP 端点［G2］［36］。		
+ch02-061	ch02	166	2.3.4	G2	37	与此同时，公开仓库中的标准化技能文件（如 google-cloud-storage-basics/SKILL.md ）明确编写了“当 MCP 工具能力受限时，指导宿主退回使用本地 gcloud CLI 或云端 API 完成操作”的后备指令（Fallback Instructions）［G2］［37］。		
+ch02-062	ch02	167	2.3.4	G1	38,39	三类同名“Skill”原语的协议层次分离 ：在现代智能体架构栈中，“Skill”一词同时出现在三个完全不同的协议层，工程实现中严禁混为一谈——第一类是 Agent Skills 目录文件（SKILL.md） ，遵循开放规范与 ADK SkillToolset 机制，采用 L1（YAML frontmatter 元数据摘要）→ L2（Markdown 核心工作流指令）→ L3（附带参考文档与可执行脚本） 的三级渐进加载策略，向本地宿主或 ADK 运行时供给标准化的操作规程［G1］［38］［39］；		
+ch02-063	ch02	167	2.3.4	G1	4	第二类是 A2A 协议中的 AgentSkill 对象 ，内嵌于远端智能体发布的 AgentCard 元数据中，用于向跨网络调用方声明该远端服务支持哪些高层业务能力及输入输出 MIME 类型［G1］［4］；		
+ch02-064	ch02	167	2.3.4	G1	5,40,41	第三类则是 MCP 协议层面的 Skills 与 Tasks 扩展 ，属于构建在 MCP 2026-07-28 无状态请求核心之上的可选协议扩展（如 tasks 异步任务句柄轮询与 skills-over-mcp 工作组规范）［G1］［5］［40］［41］。		
+ch02-065	ch02	168	2.3.4	G1	42	云端全托管 MCP 端点与自部署 MCP Toolbox for Databases 的架构取舍 ：Google Cloud 提供的托管远程 MCP 端点（如 BigQuery、Knowledge Catalog、Dataform MCP）具备零服务器运维优势，直接复用云端 IAM 策略与服务账号模拟机制进行鉴权［G1］［42］；		
+ch02-066	ch02	168	2.3.4	G1/D1	43	而开源自部署的 MCP Toolbox for Databases 则定位于企业内部的数据库受控网关——数据平台团队可在 Toolbox 中将复杂的业务查询预先封装为窄接口、强类型的参数化工具，集中管控跨多源数据库的连接池复用、OAuth 令牌校验与 OpenTelemetry 追踪，其工程代价是需要由企业自身承担 Toolbox 服务的容器化部署与高可用运维［G1］［D1］［43］。		
+ch02-067	ch02	169	2.3.4	G1	44,45	ADK 进程内事件循环与 A2A 跨服务异步委托的职责分工 ：当企业构建自有生产级智能体后台时，进程内的多步工具编排、上下文拼装与状态作用域隔离（包含会话级、用户级 user: 、应用级 app: 以及单次运行后自动丢弃的 temp: 临时状态前缀）由 Google ADK 的 Runner 与事件循环（Event Loop）负责维护［G1］［44］［45］；		
+ch02-068	ch02	169	2.3.4	G1/D1	4,46	而当业务流程需要跨越团队边界或安全域，调用另一个独立部署、拥有独立凭据与闭源内部状态的智能体服务（例如调用 Google 托管的 Data Engineering Agent API，或调用财务部门独立维护的对账 Agent）时，则通过 A2A 协议 发起跨网络异步 Task 委托，并在本应用的第 4 平面（证据层）将本地 task_id 、ADK session_id 、远端 A2A Task ID 以及最终返回的底层数据库 jobId 持久化关联为完整的跨服务证据链［G1］［D1］［4］［46］。		
+ch02-069	ch02	175	2.4.1	D1/G1		表 2-4 从适用场景、语义供给、状态恢复、权限粒度、核验深度与工程代价六个维度给出了系统化的选型对比［D1］［G1］。		
+ch02-070	ch02	190	2.4.2	G1/D1	12,13,15,24,47,48,49	在横切控制面与治理层（第 6 平面）的工程落地中，安全访问控制必须沿着 四跳权限裁决链 逐层独立校验： 第一跳（入口控制面：校验调用方对 Data Agent 资源或远程 MCP 端点的 Use 权限）→ 第二跳（上下文读取面：Knowledge Catalog 按调用方身份执行 EntryGroup / Context set 发现与内容读取 IAM 过滤）→ 第三跳（执行与写入面：BigQuery 校验作业创建与表/行列级读取权、Looker 校验用户凭据、Dataform 严格校验触发方对自定义服务账号的 iam.serviceAccounts.actAs 权限）→ 第四跳（基础设施安全围栏：云组织策略 gcp.restrictServiceUsage / gcp.resourceLocations、VPC Service Controls 边界与 CMEK 客户管理加密密钥） ［G1］［D1］［12］［13］［15］［24］［47］［48］［49］。		
+ch02-071	ch02	192	2.4.2	G1/D1		在可观测性、质量评估与账单成本归因方面，单一日志源无法还原分布式智能体的全貌，系统架构必须将以下 四个互补的 Google Cloud 官方观测记录面 通过全局任务标识进行关联对齐［G1］［D1］：		
+ch02-072	ch02	194	2.4.2	G1/U	50	项目级 Cloud Monitoring 与 Cloud Trace ：用于观测服务级请求延迟、吞吐量与分布式调用链，但具体的监控指标类型（Metric Types）与跨托管服务的 Trace Span 自动串联深度需按目标云环境实测确认［G1］［U］［50］。		
+ch02-073	ch02	195	2.4.2	G1	51,52	因此，严禁直接按原生对话日志的行数推算业务任务总数，也无法仅凭该表审计实际执行的 SQL［G1］［51］［52］。		
+ch02-074	ch02	196	2.4.2	G1	53	Cloud Audit Logs（云审计日志） ：记录控制面管理操作（Admin Activity）与数据访问（Data Access），但官方审计文档明确指出部分 Conversation 交互方法不生成对应的 API 审计日志条目，因此必须结合应用层自采日志补齐链路［G1］［53］。		
+ch02-075	ch02	197	2.4.2	G1/D1	54,55,56	在进行财务成本归因时，必须严格区分模型侧的遥测 Token 计数与计费导出表（Detailed Usage Cost Export）中的真实账单 SKU，并在汇总 BigQuery 查询成本时按 parent_job_id 过滤剔除 SCRIPT 多语句作业的父子重复计费［G1］［D1］［54］［55］［56］。		
+ch02-076	ch02	199	2.4.2	G1/D1	57,58	正是由于上述四个原生记录面存在各自的裁剪边界，参考架构强制要求在第 4 平面（运行状态与证据层）由企业应用网关主动拦截并持久化 :chat 流式响应中的 generatedSql 、 matchedQuery 、 bigQueryJob 以及工程路径下的 compilationResult 与 workflowInvocation ，以统一的 task_id 和 attempt_id 串联四个记录面，从而为 BigQuery Agent Analytics SDK 的运行分析与 EvalBench 的离线回归提供完整、无损的底层证据链［G1］［D1］［57］［58］。		
+ch02-077	ch02	220	2.4.4	G1	3,5,14	MCP 与 A2A 协议也会在年度版本迭代中更新握手握权字段或异步任务轮询原语［G1］［3］［5］［14］。		
+ch02-078	ch02	225	2.4.4	G1	3	按连接器与契约版本显式维护“能力与证据要求矩阵” ：正如前文对 BigQuery 数据源移除 schema 流消息及停用原生 Python 分析选项的实证核查所示，同一个 :chat API 端点在绑定不同数据源（BigQuery vs. Looker vs. Cloud SQL）或处于不同发布阶段时，其流式输出的事件子集存在客观差异［G1］［3］。		
+ch02-079	ch02	226	2.4.4	G1	7,53	严格区分“确认通过”、“确认失败”与“未观察/未知（UNOBSERVED）”，严禁静默填充默认值 ：在跨云服务调用链中，经常因连接器特性、权限隔离或流中途截断而无法获取某项特定字段——例如基于开发工作区直接创建的 CompilationResult 天然不返回 resolvedGitCommitSha ，或者某次对话交互方法按官方契约不产生对应的 Cloud Audit Log 记录［G1］［7］［53］。		
+ch02-080	ch02	233	2.5	D1/X1		为了直观展示同一业务问题如何在不同产品路径下复用相同的六平面参考架构，我们继续以贯穿全书的合成基准场景—— 2026 年 Q3 与 Q2 完整季度净销售额环比分析（基准由 270 元降至 230 元）及跨期迟到退款管道修复 ——对照检验三条 Google 产品实现路径的工程落点（基于本地合成快照与参考设计，非 Google 云端环境实测）［D1］［X1］：		
+ch02-081	ch02	235	2.5	G1/D1		第 5 平面核验器确认订单表与退款表分区水位均已覆盖季度末且汇总结果与 230 元基准完全一致后，放行各产品算术贡献拆解结论［G1］［D1］。		
+ch02-082	ch02	236	2.5	G1/D1		最终由 ReleaseConfiguration 更新生产编译产物，并在校验触发方对生产自定义服务账号具备 iam.serviceAccounts.actAs 权限后启动 WorkflowInvocation ，待运行时断言与 230 元基准核对通过后切换对外消费视图［G1］［D1］。		
+ch02-083	ch02	237	2.5	G1/D1		三条实现路径底层共享同一套 net_sales_v2 指标口径与物理表资产，但各自的状态句柄、权限裁决链与独立核验证据均严密归口至参考架构的对应平面［G1］［D1］。		
+ch03-001	ch03	5	第	D1/G1		"当数据目录（Data Catalog）的核心消费方从人类分析师扩展为自动化运行的 Data Agent 时，目录系统的架构定位发生了本质转变：它不能再仅仅是一套""供人浏览的静态 Wiki 说明文档""，而必须演进为一套具备唯一寻址标识、强类型结构校验、字段级并发写集隔离以及调用方 IAM 权限过滤的语义资源存储引擎 ［D1］［G1］。"		
+ch03-002	ch03	7	第	G1/D1		其中 Context set 与自学习知识增强特性严格按核实时的 Preview 文档界定工程边界，正文中的 HTTP/JSON 请求与 SQL 片段用于精确阐述协议契约，未在 Google 云端生产环境执行在线调用［G1］［D1］。		
+ch03-003	ch03	16	3.1.1	D1/G1		这两类截然不同的元数据必须挂载在同一个物理资产标识之上，却由业务分析团队与数据工程团队在各自的生命周期内独立维护和按需读取［D1］［G1］。		
+ch03-004	ch03	23	3.1.2	G1/D1		为了同时满足上述正交演进要求，目录系统必须在架构上实施四层机制解耦：由 资源寻址模型 提供脱离展示名称变化的稳定资产身份，由 强类型模板系统 约束元数据内部结构与并发更新写集，由 领域覆盖容器（Overlay Container）将共享物理资产与局部部门语义解耦组装，再由提案审批门禁、不可变发布清单与分层 IAM 裁决 管控知识的生效时机与可见边界［G1］［D1］。		
+ch03-005	ch03	29	3.1.2	G1/D1		展示名称可随阅读习惯任意修改而不破坏下游引用链［G1/D1］ |		
+ch03-006	ch03	30	3.1.2	G1		| 多团队维护者并发独立更新同一条目 | 元数据类型定义（ AspectType ）、附着路径（ @path ）与单次 PATCH 请求的字段写入掩码（ updateMask + aspectKeys ） | 每次元数据写请求必须显式限定到具体的 AspectType 键与列路径范围，在协议层阻断无掩码的全量覆盖［G1］ |		
+ch03-007	ch03	31	3.1.2	G1/Preview		| 多业务部门共享底层物理表但口径各异 | 源资产客观技术事实（ @bigquery 系统条目）与特定业务域的语义覆盖层（ Context set 领域条目） | 部门特定规则封装在独立的 Context set 容器内，通过有向 reference 类型的 EntryLink 指向共享源资产［G1/Preview］ |		
+ch03-008	ch03	32	3.1.2	G1/D1		| 自动化知识发现与人工治理审批协同演进 | 知识增强待审提案（Change Request）、目录实时生效条目与企业应用侧不可变发布快照（ release_id ） | 自动提案生成、回归评估、分批人工审批与下游任务立项时的版本锁定必须分阶段独立记录状态［G1/D1］ |		
+ch03-009	ch03	33	3.1.2	G1/D1		缓存键必须纳入权限主体作用域［G1/D1］ |		
+ch03-010	ch03	39	3.2	G1	1,2,3,6	"为了在工程上兑现表 3-1 的解耦约束，Google Knowledge Catalog 在公开 REST v1 元模型（Metadata Model）中围绕 EntryGroup 、 Entry 、 EntryType 、 AspectType 与 Aspect 五类一等公民资源，构建了严格的""身份—类型—实例""三层分离体系［G1］［1］［2］［3］［6］。"		
+ch03-011	ch03	43	3.2.1	G1	1,6	在 Knowledge Catalog 的资源层级中， Entry 是代表单项具体数据资产或领域知识实体（例如一张 BigQuery 物理表、一个业务词汇术语或一份领域概念文档）的基本寻址单元，而 EntryGroup 则作为特定 Google Cloud 项目与区域位置（projects/{project}/locations/{location}/entryGroups/{entry_group}）下的管理边界与 IAM 权限容器来组织条目集合［G1］［1］［6］。		
+ch03-012	ch03	43	3.2.1	G1	1	其中， entryType 在条目创建时为必填项且一旦创建即 不可变（Immutable） ， parentEntry 一旦指定同样不可变［G1］［1］。		
+ch03-013	ch03	45	3.2.1	D1/G1		其中， id 是目录服务内部全局唯一的资源路径标识（Resource Name）， type 指向约束该条目最低结构完备性的 EntryType 定义， source 记录被映射的底层源系统物理对象属性（ entrySource 与 fullyQualifiedName ），而 A 则是附着在该条目根部或内部子路径上的 Aspect 实例集合［D1］［G1］。		
+ch03-014	ch03	47	3.2.1	G1/D1		在构建企业级上下文供给网关时，研发人员必须严格区分并维护 Entry 上的 三套不同性质的名称与身份标识 ，严禁在代码中将它们当作可随意互换的字符串主键［G1］［D1］：		
+ch03-015	ch03	49	3.2.1	G1	1,8	这是 Knowledge Catalog 内部 REST API（包括 entries.patch 更新接口、 EntryLink 两端的 entryReferences 引用以及 lookupContext 接口的 resources[] 必填输入数组）唯一接受的强类型寻址主键［G1］［1］［8］。		
+ch03-016	ch03	50	3.2.1	G1	1	源系统全限定名（ fullyQualifiedName ）与源系统元数据（ entrySource ） ： fullyQualifiedName （例如 bigquery:demo-project.sales.orders ）提供面向外部计算引擎检索与跨工具（如 Dataform、Looker、BigQuery）资产对齐的规范化外部标识，它在协议结构上与目录内部资源名 Entry.name 是两个完全独立的字段［G1］［1］。		
+ch03-017	ch03	57	3.2.2	G1	2,5	而 Aspect 则是挂载在具体 Entry 上、严格遵循某一 AspectType 模板结构实例化出的元数据负载（其具体键值存放在 Aspect.data 结构体中）［G1］［2］［5］。		
+ch03-018	ch03	61	3.2.2	G1/D1		表 3-1A：数据治理契约（data-governance-contract）AspectType 模板核心字段规范［G1, D1］**		
+ch03-019	ch03	73	3.2.2	G1	2	根据 AspectType 的公开 REST v1 契约，模板 record 定义中的每一个字段都必须分配一个正整数 index 属性，该整数在底层存储引擎中充当物理槽位标识，一旦创建生效便不能随意重排顺序或原地篡改基础数据类型［G1］［2］。		
+ch03-020	ch03	77	3.2.3	G1	3	在 Knowledge Catalog 的公开 REST v1 契约中，EntryType 通过 requiredAspects 字段显式声明：凡是将 entryType 绑定为该类型的 Entry 实例，创建和存续期间必须始终附着哪些指定的 AspectType ［G1］［3］。		
+ch03-021	ch03	77	3.2.3	G1		由此，五类核心资源在控制面上构成了严密的链式类型约束闭环（图 3-1）［G1］：		
+ch03-022	ch03	88	3.2.3	G1		图 3-1 Knowledge Catalog 核心元数据资源的逻辑类型约束关系（基于 Google Cloud 公开 REST v1 资源模型整理［G1］，不代表云端内部物理存储拓扑）。		
+ch03-023	ch03	92	3.2.3	G1	3,4,13	第一层是 Knowledge Catalog 服务端可确定性强制执行的语法与结构完备性边界 ：当客户端调用 API 创建或更新 Entry 时，目录服务端会自动校验 EntryType.requiredAspects 列表中的所有必需 AspectType 是否均已提供、 Aspect.data 的内部结构是否严格符合 AspectType 模板定义的字段类型与必填约束，并硬性拒绝任何试图通过 deleteMissingAspects 删除必需 Aspect 的请求［G1］［3］［4］［13］。		
+ch03-024	ch03	103	3.3.1	G1	1,4	当附着在特定列或嵌套子字段（如 Schema.email 或 Schema.amount_minor ）时，映射键格式严格形如 {project}.{location}.{aspect_type_id}@Schema.email ［G1］［1］［4］。		
+ch03-025	ch03	105	3.3.1	G1/D1		第二， 二元组 (aspect_type, path) 直接划定了并发更新的最小寻址边界 ——当后台数据分类扫描器周期性刷新某一列的敏感标签时，其 PATCH 请求只需精确寻址该列的 @Schema.col 键，在物理键空间上与业务团队维护在条目根路径上的 usage-contract 完全正交隔离［G1］［D1］。		
+ch03-026	ch03	111	3.3.2	G1	4,13,14	而第一方系统管理条目则必须通过专门的 projects.locations.modifyEntry 接口、在校验调用方具备源系统元数据修改权限的前提下更新允许修改的 Aspect ，且系统条目的核心必需 Aspect （如底层物理 Schema）由 Google Cloud 服务自身权威维护，禁止外部随意篡改删除［G1］［4］［13］［14］。		
+ch03-027	ch03	113	3.3.2	G1	4	以 entries.patch 的公开 REST v1 契约为例，单次更新请求在服务端产生的真实物理写集由四个参数联合裁决：updateMask、aspectKeys、deleteMissingAspects 与 allowMissing［G1］［4］。		
+ch03-028	ch03	113	3.3.2	G1/D1		以下给出一段严格对齐公开 REST v1 契约的 HTTP PATCH 请求示意（其中项目名 demo 、位置 us-central1、条目路径及自定义类型名均为教学占位符，假定前置资源与 IAM 权限已就绪，未在 Google 云端生产环境执行调用）［G1］［D1］：		
+ch03-029	ch03	134	3.3.2	G1	4,5	逐行审视上述 REST 契约，客户端网关在实现写入逻辑时必须严密防范两项极易引发生产事故的写入边界［G1］［4］［5］：		
+ch03-030	ch03	137	3.3.2	G1	4	"allowMissing=true 引发的""幽灵孤立条目""掩盖风险 ：根据接口契约，当设置 allowMissing=true 且请求寻址的目标 Entry 在目录中尚不存在时，只要请求体满足 entryType 、必需 Aspect 与创建权限要求，服务端就会直接原地创建一个全新的 Entry ［G1］［4］。"		
+ch03-031	ch03	141	3.3.3	G1	4,13	当调用方同时将 deleteMissingAspects 设为 true 且显式指定了 aspectKeys 选择范围时，服务端会将 所有落在所选范围内、当前已存在于条目上、非系统强制保护（非 requiredAspects ）且未在本次请求体 aspects 映射中出现的存量 Aspect 实例全部物理删除 （若未指定 aspectKeys ，则有效作用范围仅限于请求体中实际列出的键集合）［G1］［4］［13］。		
+ch03-032	ch03	147	3.3.3	G1	1,2,3,4	首先，在单对象并发控制（Single-Object Concurrency Control）层面，仔细核对 Knowledge Catalog 的公开 REST v1 资源定义可以发现：尽管类型定义资源 AspectType 和 EntryType 均包含用于乐观并发控制的 etag 字段，但本章核实的 Entry 资源结构以及 entries.patch 接口参数中均未提供基于 etag 或 ifMatch 的服务端条件写入（Compare-And-Swap, CAS）契约 ，而条目上的只读时间戳 updateTime 同样不充当服务端拦截并发覆写的请求前置条件［G1］［1］［2］［3］［4］。		
+ch03-033	ch03	147	3.3.3	G1/D1		而 entries.patch 的原子性边界严格局限于单个 Entry 内部，目录服务端不提供跨多个 Entry 与 EntryLink 的分布式多对象 ACID 事务或跨条目联合回滚机制［G1］［D1］。		
+ch03-034	ch03	153	3.4.1	G1	7	对于有向关系类型，两个端点的 type 字段分别显式标记为源端（ SOURCE ）与目标端（ TARGET ），而对于对称无向关系则标记为 UNSPECIFIED［G1］［7］。		
+ch03-035	ch03	155	3.4.1	G1/D1		表 3-2 严格区分了目录中最核心的四类关系语义、每类关系能够为 Agent 提供的合法推理依据，以及仅凭该条边本身无法回答、必须结合额外契约核对的计算约束［G1］［D1］。		
+ch03-036	ch03	157	3.4.1	G1/D1		表 3-2：Knowledge Catalog 四类核心 EntryLink 关系语义与聚合计算约束边界［G1, D1］**		
+ch03-037	ch03	164	3.4.1	G1/Preview		| 领域覆盖引用（Context set reference ） | 将特定业务域（ Context set ）内的表使用说明条目定向绑定到底层 @bigquery 共享源资产条目 | 底层源物理表发生扩列、删列或同名重建后，上层领域覆盖说明中的列引用与业务假设是否依然兼容［G1/Preview］ |		
+ch03-038	ch03	194	3.4.3	G1	6,7,13,15	既然安全的表间关联必须附带基数比与预聚合条件，那么企业架构师能否直接在 EntryLink 关系资源上挂载上一节设计的自定义 usage-contract Aspect 来存储这些约束？在对 Google Knowledge Catalog 官方文档进行跨页面交叉审计（本研究 DA-021 专项技术复核）时，我们定位并核实了一处公开文档之间的表述张力与硬性接口限制［G1］［6］［7］［13］［15］：		
+ch03-039	ch03	196	3.4.3	G1	7,13	官方元数据扩充管理指南同样明确规定， EntryLink 仅支持附着由其所属 EntryLinkType 指定的系统级 Aspect （不支持像 Entry 那样任意挂载用户自定义的多维度业务 AspectType ）［G1］［7］［13］。		
+ch03-040	ch03	197	3.4.3	G1	6,15	更为关键的是，专项指南明确警告： 当客户端对该类 EntryLink 调用 PATCH 接口更新连接定义时，服务端会执行整个 schema-join Aspect 的全量替换（Full Replacement）——任何未在本次 PATCH 请求的 joins 数组内一并重新提交的存量列级连接关系，都会被服务端直接覆盖丢弃，绝不会在服务端自动合并追加 ［G1］［6］［15］。		
+ch03-041	ch03	201	3.4.3	G1	15	"更新 schema-join 必须执行""先读全量—内存合并—全量回写""协议 ：任何自动化血缘同步器或治理工具在向既有 schema-join 类型的 EntryLink 追加新的列级连接对之前，必须先发起 GET 请求读取当前完整的 joins[] 列表，在本地内存中完成去重合并后再构造完整的 schema-join Aspect 负载提交 PATCH ，并通过单写者队列防范并发读改写丢失［G1］［15］。"		
+ch03-042	ch03	210	3.5.1	G1/Preview	8	为了在不复制底层物理表、也不污染全局源资产客观元数据的前提下实现多部门业务语义的正交隔离，Google Knowledge Catalog 引入了 领域覆盖集（Context set，截至 2026 年 11 月核实文档状态为 Preview） ［G1/Preview］［8］。		
+ch03-043	ch03	210	3.5.1	G1/Preview	8	根据官方公开契约，一个标准的 Context set 容器内部按严格的层级路径组织以下五类知识条目［G1/Preview］［8］：		
+ch03-044	ch03	213	3.5.1	G1/Preview	8	"该覆盖条目通过一条类型为 reference 的有向 EntryLink 精确指向 @bigquery 系统 EntryGroup 中的原始物理表 Entry ，实现""物理结构归源表、领域用法归覆盖层""［G1/Preview］［8］。"		
+ch03-045	ch03	216	3.5.1	G1/Preview	8	领域已验证查询模板（ Query Template 条目） ：持久化包含 intent （业务意图）、 nlQuery （自然语言问题示例）、 query （参数化 SQL 文本）、 sourceType （数据源类型）、 sourceDialect （SQL 方言）与 parameters （参数契约）的标准查询模式［G1/Preview］［8］。		
+ch03-046	ch03	218	3.5.1	G1/Preview/D1		图 3-2 展示了底层 @bigquery 共享物理资产条目与上层多个部门级 Context set 覆盖容器之间的有向引用与解耦拓扑［G1/Preview］［D1］。		
+ch03-047	ch03	224	3.5.1	G1/Preview/D1		图 3-2 基于 Context set 覆盖层（Overlay）的多部门业务知识与共享物理资产解耦架构（基于 Google Cloud 公开 Context set 资源结构整理［G1/Preview］，财务与运营双域划分为企业参考设计［D1］）。		
+ch03-048	ch03	228	3.5.2	D1/G1		在企业生产架构中启用 Context set 覆盖层模式后，上下文供给层（第 2 平面）必须同步落实三项工程治理准则［D1］［G1］：		
+ch03-049	ch03	232	3.5.2	G1/Preview	8	逻辑导航路径绝不能替代底层源资产代际校验 ：像 entries/assets/bigquery/{project}/{dataset}/{table} 这样规范的层级条目 ID 为 Agent 提供了确定性的树状导航索引［G1/Preview］［8］，但该 ID 本身仅代表领域说明在 Context set 容器内的逻辑存放位置。		
+ch03-050	ch03	238	3.6.1	G1/Preview	9,10	为了解决冷启动与持续维护瓶颈，Google Knowledge Catalog 提供了 自学习知识增强（Self-learning Context Enrichment / Knowledge Studio，截至 2026 年 11 月核实处于 Preview 阶段） 能力：后台增强任务（Enrichment Task）通过扫描底层表结构、关联文档及经授权的历史查询交互信号，自动提炼并生成候选的表业务说明、领域概念术语、表间关联关系与查询模板［G1/Preview］［9］［10］。		
+ch03-051	ch03	240	3.6.1	G1/Preview	8,9,10	从生产系统的故障隔离与变更控制视角审视，Google Cloud 的公开架构契约在此处设置了四道关键的安全护栏［G1/Preview］［8］［9］［10］：		
+ch03-052	ch03	242	3.6.1	G1/Preview	9	增强引擎产出的所有候选知识均以该 Context set 内部的覆盖层条目形式保存，并通过 reference 链接指向底层源资产， 绝不会直接覆写底层 BigQuery 物理表自带的原生字段描述，也不会在全局业务词汇表（Business Glossary）中自动创建正式术语 ［G1/Preview］［9］。		
+ch03-053	ch03	242	3.6.1	G1/Preview	8	与此同时，官方文档明确承诺： 在 Context set 中已经被标记为认证状态（Certified）的 Query Template ，在后续自动知识增强任务运行期间受到系统级写保护，绝不会被自动增强流程擅自覆盖或删除 ［G1/Preview］［8］。		
+ch03-054	ch03	243	3.6.1	G1/Preview	9,10	尽管平台允许管理员配置条件化自动发布策略（Auto-publish Policy）——官方公开文档给出的典型准入条件是同时满足：提案整体置信度达到设定阈值（如 >= 0.85 ）、结构与语法有效性检查通过、且在绑定了评估基准集（Evaluation Dataset）时回归准确率下降幅度不超过容忍阈值（如 <= 5 个百分点）——但官方契约设定了一条不可逾越的红线： 任何涉及删除知识的提案（Deletion Proposals），无论模型计算的置信度有多高，始终 100% 强制要求人工审阅批准，系统绝不自动执行删除 ［G1/Preview］［9］［10］。		
+ch03-055	ch03	244	3.6.1	G1/Preview	10	更为重要的是，当同一个知识增强任务的下一次周期运行完成时，系统会 自动锁定（Lock）前一次运行遗留的、仍处于待审状态的陈旧提案 ，从机制上防止审阅人员在数周后误点批准一份早已过时的历史建议而倒退覆盖最新生效的目录内容［G1/Preview］［10］。		
+ch03-056	ch03	245	3.6.1	G1/Preview	10	超大规模提案的顺序分批审批与部分批准（Partial Approval）状态 ：官方审批管理文档明确披露，当单次增强运行产生的待审变更项超过 250 项 时，系统会将其拆分为顺序执行的审批批次（Sequential Batches），且人工审阅者完全可以在同一批次中仅勾选批准一部分提案，而将其他提案拒绝或留待后续处理［G1/Preview］［10］。		
+ch03-057	ch03	245	3.6.1	G1/Preview/D1	8,10	"（架构师需特别注意此处的一致性边界：尽管 Context set 概览文档将""批量上传与索引""描述为原子操作［8］，但上述超过 250 项的分批顺序审批与选择性部分批准机制直接决定了： 在业务治理层，企业绝不能假定一次知识增强运行产出的""新指标概念定义、配套表上下文说明与对应参数化查询模板""在任何时刻都是作为单一不可分割的 ACID 事务同时对外生效的 ［G1/Preview］［D1］［10］。"		
+ch03-058	ch03	249	3.6.2	X1/D1		"如果在分批审批或人工逐条编辑的过程中，前两个文档条目已经获批生效（声明净销售额必须扣除退款），而配套的查询模板条目恰好落在下一个待审批次或尚未完成修改（其内部 SQL 依然引用未扣退款的旧字段），那么在此时刻进入系统的分析请求就会在语义供给层读到一套 ""概念说明为 v2、但匹配执行的 SQL 模板仍为 v1""的撕裂状态 ——正如本项目在真实语义引擎实验 DA-008 中复现的那样，系统会在毫无语法报错的情况下静默算出 250 元的旧口径错误数值［X1］［D1］。"		
+ch03-059	ch03	286	3.6.2	D1/G1		严格区分企业自建消费与云端托管直连的适用边界（落实 R1-03 裁决） ：架构师必须清醒认识，上述 release_id 发布清单与 SHA-256 哈希校验协议完全运行在 企业自建应用网关或自建智能体运行时 之中（例如企业网关先按清单核验并提取目录内容，再通过 Conversational Analytics API 的 inlineContext 模式内联注入请求）［D1］［G1］。		
+ch03-060	ch03	286	3.6.2	D1/U		针对纯托管路径，工程团队必须通过建立独立的预发与生产 Context set 容器（如 finance-cs-staging 与 finance-cs-prod ）并在低峰维护窗口内完成全量审批后再切换绑定来控制半更新风险［D1］［U］。		
+ch03-061	ch03	292	3.7.1	G1	11,12	同时，当调用方请求 lookupContext 接口时，服务端会严格依据当前请求携带的调用身份（Caller Identity）执行 IAM 权限过滤，仅返回该身份被授权读取的资源上下文［G1］［11］［12］。		
+ch03-062	ch03	294	3.7.1	D1/G1		在企业级系统集成中，安全架构必须重点封堵两类常见的权限混淆反模式［D1］［G1］：		
+ch03-063	ch03	303	3.7.2	G1/D1		表 3-3：面向知识依赖图的五类上游变更事件与下游失效传播处置矩阵［G1, D1］**		
+ch03-064	ch03	315	3.7.3	D1/G1		表 3-4 从日常维护成本、多团队并发隔离度以及跨期审计可复现性三个核心工程维度，对四种具有实质架构差异的知识组织方案进行了对比裁决［D1］［G1］。		
+ch03-065	ch03	317	3.7.3	G1/D1		表 3-4：四种企业数据知识组织架构方案的工程取舍与适用边界对比［G1, D1］**		
+ch03-066	ch03	323	3.7.3	G1/Preview		| 方案 C：共享源资产 + 领域 Context set 覆盖层 | @bigquery 源条目唯一维护客观物理结构与画像，各业务域通过 Context set 与 reference 链接维护领域解释与模板［G1/Preview］ | 兼得物理资产身份复用与多部门业务语义正交隔离，原生支持四阶渐进加载与沙箱化知识增强提案 | 需管理跨层 reference 引用漂移、任务入口的领域范围路由，并妥善应对 Context set 在 Preview 阶段的功能演进边界 | 多业务部门共享企业级核心数仓、各自维护独立指标口径与查询模板的中大型生产企业 |		
+ch03-067	ch03	330	3.8	D1/X1		为了具象化展示本章建立的资源元模型、附着路径与领域覆盖层如何协同工作，我们继续以贯穿全书的基准场景—— 2026 年 Q3 与 Q2 完整季度净销售额环比分析及跨期迟到退款处理 ——走通相关数据资产在 Knowledge Catalog 中的具体组织形态（基于合成场景与参考架构设计，非 Google 云端环境实测）［D1］［X1］：		
+ch03-068	ch03	332	3.8	G1/D1		但正如 3.4.2 节与 3.4.3 节所证， EntryLink 受单系统 Aspect 限制无法直接承载自定义预聚合契约，且仅凭该连线直接执行 LEFT JOIN 会导致匹配多笔部分退款的销售明细本金倍增［G1］［D1］。		
+ch03-069	ch03	334	3.8	G1/Preview/D1		"最后，企业发布网关计算这三个配套条目的规范化 SHA-256 摘要，将其封入不可变的 release_id = ""finance-ctx-20261108-r2"" 发布清单［G1/Preview］［D1］。"		
+ch04-001	ch04	7	第	G1/D1/U		全章严格执行第一篇架构评审裁决（R1-02、R1-03），明确隔离已核实的公开接口契约（G1）、企业应用网关显式调用设计（D1）与未公开的托管服务内部直连逻辑（U），项目记录中的 Google 云端服务在线实测调用次数为 0［G1］［D1］［U］。		
+ch04-002	ch04	17	4.1.1	G1/D1		固化在静态 systemInstruction 中的全集文本既无法按当前请求主体的真实 IAM 权限动态裁剪可见资产范围，也无法向执行规划器传递目标表当前是否发生质量降级或延迟未齐的实时信任信号［G1］［D1］。		
+ch04-003	ch04	21	4.1.2	G1	1,2	为了在“裸 Schema 信息不足”与“全集静态注入噪声过载”之间建立受控的动态平衡，Google Knowledge Catalog 提出了面向智能体运行时的 Context Graph（上下文图谱） 架构，将传统数据目录从被动供人检索的静态网页索引升级为主动按需组装的 语义上下文供给服务（Semantic Context Supply Service） ［G1］［1］［2］。		
+ch04-004	ch04	21	4.1.2	G1	1,2,3	根据截至 2026 年 11 月核实的 Google Cloud 官方技术文档，Context Graph 的核心架构设计在于将原本散落在不同工具孤岛中的五类元数据统一收敛在同一套可寻址、可遍历的资源图谱之上［G1］［1］［2］［3］：		
+ch04-005	ch04	27	4.1.2	G1	1,3,4	数据质量与实时信任信号（Trust Signals） ：自动化数据抽样画像（Data Profiling）、数据质量评分卡（Data Quality Scorecard）结果以及领域治理负责人的认证（Certified）标记［G1］［1］［3］［4］。		
+ch04-006	ch04	29	4.1.2	G1	1,5	Google 官方文档明确证实了上述五维元数据均可通过公开的目录资源模型持久化，并支持通过目录检索接口与 lookupContext 接口按调用方 IAM 身份安全读取［G1］［1］［5］；		
+ch04-007	ch04	29	4.1.2	G1	6	同时，官方于 2026 年 10 月底至 11 月初宣布 Knowledge Catalog 扩展支持连接并消费来自 BigQuery、Looker、Databricks、Snowflake、dbt、SAP 等异构平台的语义模型元数据（各第三方连接器在特定云区域的 GA／Preview 成熟度状态必须按目标生产环境逐项核实）［G1］［6］。		
+ch04-008	ch04	29	4.1.2	U		然而，必须清醒看到： Context Graph 在 Google 云端内部的物理图存储引擎、多跳图遍历截断算法、候选资源相关性打分公式（Relevance Ranking Formula）以及服务端内部缓存淘汰策略均属于未公开的专有实现（U） ［U］。		
+ch04-009	ch04	31	4.1.2	G1/D1		表 4-1 系统总结了单次生产数据任务对上下文供给层的五项核心工程诉求、Google 已公开的产品原语支持范围，以及企业应用网关仍必须自行补建的校验职责［G1］［D1］。		
+ch04-010	ch04	33	4.1.2	G1/D1		表 4-1：单次生产数据任务对上下文供给层的五项工程诉求与主权职责切分［G1, D1］**		
+ch04-011	ch04	35	4.1.2	G1/D1		| 任务级上下文供给诉求 | 缺失该能力时的典型生产失效模式 | Google 已公开的产品机制支持［G1］ | 企业应用供给网关仍须承担的控制职责［D1］ |		
+ch04-012	ch04	45	4.2	G1	5,7	当任务与交互契约层（第 1 平面）完成意图解析并向语义与上下文供给层（第 2 平面）下发 Task Contract 时，供给器应当通过哪一条控制流路径从目录中提取知识？依据 Google Knowledge Catalog 的官方检索指南与 Context set 架构规范，生产系统中存在两条互补的标准供给路径： 路径 A（动态资源发现后调用 lookupContext 组装） 与 路径 B（预绑定领域 Context set 四阶渐进式供给） ［G1］［5］［7］。		
+ch04-013	ch04	49	4.2.1	G1	5	此类开放或半开放探查场景适用 动态资源发现后读取（Dynamic Discovery then Lookup） 路径［G1］［5］。		
+ch04-014	ch04	51	4.2.1	G1	5,8	它的必填请求参数 resources[] 要求调用方必须预先传入已经精确定位并解析完整的目录 Entry 资源路径数组 ［G1］［5］［8］。		
+ch04-015	ch04	51	4.2.1	G1/D1		图 4-1 给出了路径 A 的端到端状态流转与异常分流拓扑（严格遵循第一篇评审裁决 R1-02，依据异常根因将其精准路由至范围收敛、权限拒绝、任务层口径澄清或探索模式降级，而非不分青红皂白统一退回计划确认）［G1］［D1］。		
+ch04-016	ch04	57	4.2.1	G1/D1		图 4-1 路径 A（动态资源发现后读取）的责任流转与五路异常分流架构图（其中目录检索、调用身份 IAM 过滤与 lookupContext 契约为 Google 公开机制［G1］，候选资源收敛器、完备性门禁与多分支异常路由为企业应用参考设计［D1］）。		
+ch04-017	ch04	59	4.2.1	G1/D1		第三，将核心事实表及其必选的关联维度表、冲减事件表（如 sales.refunds ）收敛控制在 lookupContext 单次请求允许的 10 个资源硬上限 之内［G1］［D1］。		
+ch04-018	ch04	63	4.2.2	G1/Preview	7	针对此类高内聚场景，Google Knowledge Catalog 提供了 预绑定领域容器（Pre-bound Domain Context Set） 消费模式（ Context set 当前处于 Preview 阶段）［G1/Preview］［7］。		
+ch04-019	ch04	65	4.2.2	G1/Preview	7	当业务请求到达时，供给器不再执行全目录盲搜，而是严格沿着第 3 章剖析的 Context set 内部五层目录树，执行 四阶渐进式上下文披露（Four-Stage Progressive Context Disclosure） ［G1/Preview］［7］：		
+ch04-020	ch04	67	4.2.2	G1/Preview	7	如果当前 Task Contract 解析出的业务意图与某条已认证模板的 intent 及参数列表精确吻合，系统即可直接获取经领域负责人审定的参数化标准 SQL，无需继续加载底层长篇概念文档，从而将上下文体积与首轮推理延迟压至最低［G1/Preview］［7］。		
+ch04-021	ch04	68	4.2.2	G1/Preview	7	"第二阶（领域表上下文加载与源物理 Schema 解引用） ：当用户提问涉及动态维度切片或工程管道修改、无法由单一固定模板直接覆盖时，供给器按根索引指引按需读取相关的领域表上下文覆盖条目（ entries/assets/bigquery/{project}/{dataset}/{table} ），并沿着其 type=""reference"" 的 EntryLink 指针解引用底层 @bigquery 源资产 Entry 的物理 Schema、列级计价单位与推荐的预聚合关联结构［G1/Preview］［7］。"		
+ch04-022	ch04	69	4.2.2	G1/Preview	7	第三阶（深层领域概念与历史消歧经验注入） ：当任务触及复杂的业务边界条件（例如跨会计期间退款的回溯归期规则、特定促销折扣的剔除口径或新增品类零基数处理）时，供给器进一步按需加载 entries/documents/concepts/\* 下的 KPI 正式规则文档，以及 entries/documents/learnings/\* 中沉淀的历史授权消歧记录［G1/Preview］［7］。		
+ch04-023	ch04	70	4.2.2	G1/Preview	7	第四阶（领域合规政策与工程写回规范补充） ：当任务涉及跨部门数据共享审批或 Dataform 工作区代码写回时，最后按需补充读取 entries/documents/\* 下的领域治理政策与工程编码规范［G1/Preview］［7］。		
+ch04-024	ch04	72	4.2.2	G1/Preview	7	在执行上述渐进式加载的过程中，如果某一个业务术语（如“净销售额”）在当前绑定的领域 Context set 覆盖条目中有一套定义，而在企业全局业务词汇表（Business Glossary）中又存在另一套宽泛或不同的定义，系统应当如何消解冲突？Google Cloud 官方 Context set 文档在此处给出了一条明确的局部优先级裁决规则： 在基于 Context set 的消费模式下，当 Context set 内部的领域条目与全局业务词汇表（Business Glossary）术语发生定义冲突时，消费方 Agent 优先采用 Context set 条目中的领域专属定义 ［G1/Preview］［7］。		
+ch04-025	ch04	74	4.2.2	G1/U		其次， Google 官方文档并未声明在 Conversational Analytics API 的所有内联与托管配置载体之间（例如当 systemInstruction 系统指令、 tableReferences 表字段描述、 glossaryTerms 词汇表术语以及多轮会话历史同时对同一指标给出矛盾公式时）存在一套由服务端硬性保证的、确定性的全局冲突裁决优先级公式 ［G1］［U］（详见本研究 DA-003 与 DA-012 的交叉核查结论）。		
+ch04-026	ch04	78	4.2.3	G1/D1		表 4-2 从前置治理投入、候选资产信噪比、Token 与延迟开销、冲突裁决确定性以及版本复现能力六个工程维度，对比了路径 A（动态发现后读取）与路径 B（预绑定领域渐进供给）的架构取舍［G1］［D1］。		
+ch04-027	ch04	80	4.2.3	G1/D1		表 4-2：路径 A（动态资源发现后读取）与路径 B（预绑定领域渐进供给）六维工程取舍对比［G1, D1］**		
+ch04-028	ch04	84	4.2.3	G1/Preview		| 前置目录治理投入 | 无需预先为每类任务构建专用的领域覆盖容器，直接面向调用方有权访问的全目录检索［G1］ | 需预先按业务域划分并维护 Context set （Preview），配置 entries/agents 、 reference 链接与领域模板［G1/Preview］ |		
+ch04-029	ch04	85	4.2.3	D1/G1		| 候选空间与噪声控制 | 初始检索空间大，易召回同名测试表或近似外域术语，强依赖应用侧收敛器做二次过滤［D1］ | 检索空间严格收敛在已审定的单一业务域容器内，从源头阻断跨部门无关物理表的上下文污染［G1/D1］ |		
+ch04-030	ch04	86	4.2.3	G1/Preview		| Token 预算与 RPC 延迟 | 需串联“目录搜索 RPC + lookupContext RPC”，若单次塞入多张宽表极易触及软字符预算上限 | 沿“根索引／模板 → 表上下文 → 概念与经验”四阶按需渐进加载，首轮命中模板时开销极低［G1/Preview］ |		
+ch04-031	ch04	87	4.2.3	D1/G1/Preview		| 口径冲突裁决确定性 | 跨多个平级独立 Entry 缺乏内建优先级，检测到多口径冲突时必须由应用拦截并回退人工澄清［D1］ | 在 Context set 消费模式下具备官方明确的“领域覆盖条目优先于全局 Business Glossary”指导［G1/Preview］ |		
+ch04-032	ch04	88	4.2.3	G1/D1		| 版本复现与缓存失效 | 动态搜索结果可能随目录实时索引变化而漂移，必须在证据层完整记录实际传入的 resources[] 列表 | 天然支持以领域容器为单位绑定应用侧 release_id 发布清单，但需在领域规则更新时主动驱逐关联会话缓存［G1/D1］ |		
+ch04-033	ch04	95	4.3	G1	8	无论前置阶段采取全目录动态检索还是领域 Context set 根索引导航，当企业自建应用网关或智能体运行时需要从 Knowledge Catalog 批量拉取面向大模型优化的资产上下文文本时，其标准编程接口均为公开的 lookupContext REST v1 端点： POST [https://dataplex.googleapis.com/v1/projects/{project}/locations/{location}:lookupContext](https://dataplex.googleapis.com/v1/projects/{project}/locations/{location}:lookupContext) ［G1］［8］。		
+ch04-034	ch04	99	4.3.1	G1/D1	8	下面给出一段严格遵循 Knowledge Catalog REST v1 官方参考规范的 lookupContext 最小完备请求与响应结构（其中项目标识 demo-project 与表路径均为教学占位符，仅用于精确解析接口协议契约，未向 Google 云端生产环境发送实际网络请求）［G1］［D1］［8］：		
+ch04-035	ch04	118	4.3.1	G1	8	"当 Knowledge Catalog 服务端在校验调用方 IAM 权限后成功处理该请求时，返回的 HTTP 响应体是一个顶层仅包含单一 context 字符串字段的 JSON 对象： {""context"": ""...""} ［G1］［8］。"		
+ch04-036	ch04	118	4.3.1	G1	1,8	"在这段序列化的 context 字符串内部，服务端按照 options.format 指定的格式（默认值为 ""yaml"" ，可选 ""json"" 或 ""xml"" ），将调用方有权访问的目标资源物理 Schema、关联业务术语、领域使用指南、数据质量评分（Quality Metrics）、数据抽样画像（Data Profile）、常见表间连接条件（Joins）以及关联资源统一编排为一段结构紧凑、适合直接注入大模型提示词的富语义文本［G1］［1］［8］。"		
+ch04-037	ch04	122	4.3.2	G1/D1	1,8	如果研发人员仅浏览高层产品宣传博客而未逐字核对 lookupContext REST v1 的官方接口参考，在编写生产级客户端网关时极易在以下四个协议边界上发生隐蔽的线上故障［G1］［D1］［1］［8］：		
+ch04-038	ch04	124	4.3.2	G1	8	更为关键的是， REST v1 契约硬性规定单次调用最多只能传入 10 个 Entry 资源引用 ［G1］［8］。		
+ch04-039	ch04	125	4.3.2	G1	8	Google 官方接口参考对此给出了极其关键的工程界定： 该参数计量的是字符数（Characters）而非特定大模型分词器（Tokenizer）下的 Token 数量，且在服务端仅作为尽力而为的软性目标（Best-Effort Target）执行——服务端不保证返回的 context 字符串长度严格小于或等于该设定值 ［G1］［8］。		
+ch04-040	ch04	125	4.3.2	G1/D1	8	"另一方面，当调用方将 context_budget 设得过于局促（如 ""1000"" ）而又传入了多张大表时，服务端为了向预算靠拢会自动裁剪部分非核心列或末尾的扩展描述段落，从而引发 关键业务过滤规则或 1:N 关联预聚合说明被静默截断丢失 的风险［G1］［D1］［8］。"		
+ch04-041	ch04	126	4.3.2	G1/D1	8	"当目标表是一张包含数百个物理列的数仓宽表，且调用方显式指定了 all_schema_fields=""true"" 时， 强制输出全部物理 Schema 字段的指令会直接与较小的 context_budget 发生内部冲突——全量物理列名的冗长输出将直接突破或占满字符预算，反过来挤占原本用于承载业务指标口径、数据质量评分与表间 Join 约束的高价值语义空间 ［G1］［D1］［8］。"		
+ch04-042	ch04	127	4.3.2	G1	1	概念文档中的 BASIC / STANDARD 视图与公开 REST v1 参数签名之间的未证实缺口（U） ：在交叉核对 Google Knowledge Catalog 官方文档时必须注意一处文档层级差异：在概念综述文档《About data context》中，明确提及系统支持 BASIC （基础视图）和 STANDARD （标准视图）两种不同颗粒度的上下文视图（Context Views）［G1］［1］；		
+ch04-043	ch04	127	4.3.2	G1/U	1,8	然而，在核实截至 2026 年 11 月的 lookupContext REST v1 官方参考规范时， options 映射表中公开列出的合法配置键仅有 format 、 context_budget 和 all_schema_fields 三项， 并未公开列出名为 view （或其他用于切换 BASIC / STANDARD ）的请求参数名 ［G1］［U］［1］［8］。		
+ch04-044	ch04	127	4.3.2	D1/U		"面对概念文档与 REST 接口签名之间的这一未对齐缺口，严谨的系统架构实现必须恪守“仅对已公开契约编程”的铁律：严禁在生产网关代码中臆测并硬编码传入未经证实的 ""view"": ""STANDARD"" 键值对，也不假设可以通过未公开参数精确裁剪返回维度，一切以解析响应体 context 字符串的实际返回结构为准［D1］［U］。"		
+ch04-045	ch04	129	4.3.2	G1/D1/U		表 4-3 汇总了 lookupContext REST v1 接口的核心字段契约、服务端行为边界以及企业客户端适配层的防御式编程规范［G1］［D1］［U］。		
+ch04-046	ch04	131	4.3.2	G1/D1/U		表 4-3：lookupContext REST v1 接口核心字段契约、服务端边界与客户端防御规范［G1, D1, U］**		
+ch04-047	ch04	133	4.3.2	G1/U/D1		| 接口位置与字段名 | 公开契约类型与合法取值［G1］ | 服务端公开行为与限制边界［G1/U］ | 企业客户端适配层的防御式编程规范［D1］ |		
+ch04-048	ch04	147	4.4.1	G1	5,11	根据 Google Knowledge Catalog 的官方安全契约，目录服务在处理搜索请求与 lookupContext 调用时，会严格提取 当前 HTTP/gRPC 请求携带的调用方身份（Caller Identity） ，实时评估该身份对目标 Entry 、所属 EntryGroup 或 Context set 的 IAM 权限，并在服务端自动过滤剔除该身份无权读取的资源条目与元数据内容［G1］［5］［11］。		
+ch04-049	ch04	149	4.4.1	G1/D1	5	该模式的突出工程优势在于 直接将租户与部门隔离边界下推至 Google Cloud 原生 IAM 控制面 ：当前用户无权知晓的高敏感物理表或外部门私有 Context set 在 Knowledge Catalog 服务端即被彻底过滤，其元数据既不会进入企业应用内存，更不可能流入大模型的提示词窗口［G1］［D1］［5］。		
+ch04-050	ch04	154	4.4.2	G1/D1	5,7	反之，在目录或 Agent 配置中收窄了上下文可见表范围，也绝不等于在底层数据库引擎上建立了安全访问控制列表（ACL） ［G1］［D1］［5］［7］。		
+ch04-051	ch04	158	4.4.2	G1/D1		然而，当第 3 平面（受控执行层）尝试以该分析师的真实身份在 BigQuery 上提交针对全国原始明细表的查询作业时，BigQuery 执行面会因该用户缺少目标数据集的 bigquery.tables.getData 权限而立即返回 PERMISSION_DENIED 错误［G1］［D1］。		
+ch04-052	ch04	158	4.4.2	G1/D1		面对此类异常，系统状态机必须严格执行第一篇裁决 R1-02 与第 2 章 2.1.3 节确立的 轨道二（确定性拒绝与权限熔断） ：立即终止执行并向用户明确报告“当前身份具备口径文档查阅权，但缺少目标物理表 sales.orders 的数据读取权限，请申请授权或改查已授权的大区汇总视图”， 严禁允许 Agent 自动改写 SQL 去查询其他虽有权限但口径完全不符的表来“拼凑替代数字” ［G1］［D1］。		
+ch04-053	ch04	159	4.4.2	G1	9	然而，正如第 1 章与第 2 章反复引用的 Google Conversational Analytics API 官方已知限制文档所明确警告的： 配置层勾选的 selected tables （以及传入的上下文表集合）仅用于收敛大模型生成查询时的注意力焦点，绝对不是安全访问控制列表（Security ACL） ［G1］［9］。		
+ch04-054	ch04	159	4.4.2	G1/D1		因此，真正的物理数据安全隔离必须 100% 落实在底层数据库的执行身份 IAM、BigQuery 行级/列级安全策略（RLS/CLS）、受治理安全视图或 MCP Toolbox 的强类型参数化固定 SQL 之上［G1］［D1］。		
+ch04-055	ch04	167	4.5.1	G1/X1/D1		结合本研究在上下文供给专项设计（DA-012）中构造的四组核心对照场景（C1–C4）以及第 3 章确立的底表代际漂移检测（C5），表 4-4 给出了企业上下文完备性门禁必须实时检测并分流处置的五类运行期场景［G1］［X1］［D1］。		
+ch04-056	ch04	169	4.5.1	G1/X1/D1		表 4-4：上下文完备性门禁实时检测的五类运行期异常场景（C1–C5）与分流处置策略［G1, X1, D1］**		
+ch04-057	ch04	174	4.5.1	G1/D1		若仅有未审定的推断关联，强制限制任务为内部探索模式或挂起转人工确认关联规则［G1/D1］ |		
+ch04-058	ch04	175	4.5.1	X1	7	| C3：跨领域口径定义冲突（Cross-Domain Semantic Conflict） | 任务契约未锁定唯一业务域，检索同时召回了运营域“折后未扣退成交额”与财务域“扣退净销售额”两套冲突规则 | 模型在不同对话轮次间随机摇摆，或静默采用未扣退款公式算出 250 元而非正确的 230 元［X1］ | 若任务已锁定 Context set 则按局部优先指导采用领域定义［7］；		
+ch04-059	ch04	176	4.5.1	G1/D1		缺失时自动关闭 all_schema_fields 或按主表/从表拆批补读并重验［G1/D1］ |		
+ch04-060	ch04	183	4.5.2	G1	8	"双层反序列化与体积实测 ：当网关以 options.format = ""yaml"" （或 ""json"" ）调用 lookupContext 收到响应后，程序首先解析外层 JSON 取出 context 字符串字段，随后将其送入内存中的标准 YAML/JSON 解析器还原为抽象语法树（AST）［G1］［8］，精确统计实际返回的资源节点数量、总字符长度、按目标模型 Tokenizer 折算的精确 Token 数，以及每个资源节点下实际包含的 Schema 列集合、业务描述段落与 Joins 列表。"		
+ch04-061	ch04	193	4.6	G1	2,4,10	在 BigQuery Conversational Analytics（控制台托管界面） 与 Data Engineering Agent 中，Google Cloud 官方文档明确记载：托管代理服务可原生接入并利用 Knowledge Catalog 中的表元数据、业务词汇表、数据抽样画像与 Context Graph 信息来辅助理解自然语言问题或生成数据管道计划［G1］［2］［4］［10］；		
+ch04-062	ch04	194	4.6	G1/D1	5,8,12	在 企业自建应用、ADK 运行时或本地开发宿主（DAK） 中，应用层可以通过公开的 Knowledge Catalog 搜索 API、云端托管远程 MCP 端点或 lookupContext REST v1 接口显式拉取上下文文本，经过应用侧完备性门禁校验后，再通过 Conversational Analytics API 的 inlineContext 模式或自有模型 Prompt 注入执行层［G1］［D1］［5］［8］［12］；		
+ch04-063	ch04	195	4.6	U		因此，本专著对此类托管内部连接机制一律保持显式的 未知（ U ） 标注，严禁将其伪造为确定的内部实线 API 调用链［U］。		
+ch04-064	ch04	197	4.6	G1/D1/U		基于上述事实边界，表 4-5 系统对比了企业在构建第 2 平面（语义与上下文供给层）时的三种可选架构实现模式［G1］［D1］［U］。		
+ch04-065	ch04	199	4.6	G1/D1/U		表 4-5：三种企业上下文供给实现模式的架构对比与工程代价评估［G1, D1, U］**		
+ch04-066	ch04	203	4.6	G1	12	运行期通过 dataAgentContext 或 conversationReference 调用［G1］［12］ | G1 （配置字段契约完全公开）；		
+ch04-067	ch04	204	4.6	G1/Preview	2,7,10	| 模式二：产品原生目录集成供给 | 在 BigQuery 托管对话界面、Data Engineering Agent 或绑定了 Context set 的托管代理中，由 Google 产品原生集成通道自动读取 Knowledge Catalog 上下文［G1/Preview］［2］［7］［10］ | G1 / Preview （产品集成方向公开）；		
+ch04-068	ch04	205	4.6	G1/D1	8,12	| 模式三：企业应用侧显式上下文网关供给（ lookupContext + inlineContext ） | 企业网关先按 Task Contract 校验 release_id 发布清单、显式调用 lookupContext （ <= 10 资源）并通过应用侧完备性门禁，再经 CA API inlineContext 或 ADK 运行时注入执行层［G1］［D1］［8］［12］ | 目录与分析接口契约为 G1 ；		
+ch04-069	ch04	211	4.7	D1/X1		为了完整验证本章建立的动态上下文供给路径、接口边界与完备性门禁，我们继续以贯穿全书的合成基准场景—— 2026 年 Q2 与 Q3 完整季度净销售额环比分析（基准由 270 元降至 230 元）及跨期迟到退款管道修复 ——对照检验上下文供给层如何服务两类核心任务并精确拦截各类供给异常（基于本地合成数据与参考架构设计，非 Google 云端环境实测）［D1］［X1］：		
+ch04-070	ch04	213	4.7	G1	7,8	第 2 平面上下文供给网关先按预绑定领域路径（路径 B）读取财务 Context set （ finance-cs ）的根索引 entries/agents ，定位到已认证的季度环比查询模板 VQ-compare （ vq_net_sales_qoq ）以及通过 reference 关联的两个底层源资产条目 sales.orders 与 sales.refunds （合计仅 2 个核心资源，完全满足 lookupContext 单次请求 <= 10 个资源的硬上限契约）［G1］［7］［8］。		
+ch04-071	ch04	215	4.7	X1/D1		拦截跨领域口径冲突（对应异常 C3） ：假若请求从通用门户进入时未锁定财务领域，导致检索器同时召回了运营域的“折后未扣退款成交额（ v1 口径）”与财务域的“扣除有效退款净销售额（ v2 口径）”两套定义，完备性门禁在 AST 检查中立即捕获公式冲突，拒绝拼凑混合提示词，直接将状态机回退至第 1 平面生成澄清问题单，从源头阻断模型静默按未扣退款公式算出 250 元的业务事故［X1］［D1］；		
+ch04-072	ch04	216	4.7	G1/D1		"完备性门禁在对返回 YAML 执行必选锚点断言时立即发现缺失 refunds 关联基数说明，随即自动将 all_schema_fields 修正为 ""false"" 并放大预算重新拉取，彻底防止残缺上下文流入第 3 平面退化为直接 LEFT JOIN 本金倍增［G1］［D1］；"		
+ch04-073	ch04	217	4.7	G1/D1		供给层在证据图中如实记录已交付的上下文引用，当第 3 平面提交查询收到 BigQuery 返回的 PERMISSION_DENIED 时，系统立即触发轨道二权限熔断并向用户明确报告缺失 sales.refunds 读取权限，严禁模型擅自剔除退款表、仅查 sales.orders 凑出 250 元的伪净额［G1］［D1］。		
+ch04-074	ch04	219	4.7	G1	10	其次，当工程团队随后立项 “改造日汇总管道以支持跨期迟到退款按原销售明细回溯合并”的数据工程变更任务 时，上下文供给层依据工程 Task Contract 绑定的 Dataform 开发工作区 GcpResource ，除了供给上述 sales.orders 与 sales.refunds 的目录定义、主键 line_id 唯一性约束与单位契约外，还额外向 Data Engineering Agent 供给源表最高 1,000,000 行的数据抽样画像（Data Profiling） ——画像数据明确揭示上游原始字段 amount_raw 中存在无法直接解析的空字符串与异常负值，且摄取时间戳 ingested_at 存在重复记录——并同步注入代码仓库内的 SQLX 编写规范与单元测试要求［G1］［10］。		
+ch05-001	ch05	5	第	D1/X1		无论是在高并发经营门户的只读分析请求中，还是在核心数仓的数据工程管道变更中，决定最终产出物能否通过独立核验的核心架构命题是： 一句非结构化的自然语言指标诉求，究竟依靠什么系统机制转化为一条语法确定、粒度安全、边界无歧义且结果可独立复算的关系代数计算定义？ 如果第 2 平面（语义与上下文供给层）向第 3 平面（受控执行与工具层）移交的仅仅是松散的自然语言段落，概率大模型在每次动态生成 SQL 时依然面临极高的漂移风险：或遗漏有效交易状态谓词（如混入 cancelled 订单），或混淆底层整型存储单位（分 vs. 元），或直接对一对多冲减表执行未预聚合的 LEFT JOIN 造成本金倍增，又或在面对带单品类过滤的提问时盲目套用全品类汇总模板，从而在零语法报错的表象下输出严重失真的业务数字［D1］［X1］。		
+ch05-002	ch05	7	第	G1/X1/D1		最后，基于配置冲突诊断实验（DA-003）与指标版本演进实验（DA-008），建立一套涵盖发布包内容哈希门禁（ release_id ）、五元组缓存键隔离（ K_cache ）以及报告期与分析依据分离（ analysis_basis ）的生产级语义治理机制［G1］［X1］［D1］。		
+ch05-003	ch05	17	5.1.1	D1/X1		正如第 3 章 3.4.2 节所严格证明的：当主交易明细表（一行一笔销售明细 sales_line_id ）与售后退款流水表（同一 sales_line_id 可对应多笔部分退款事件，呈 1:N 关系）联合计算净额时，度量层定义的减法公式绝不能在物理 SQL 层直接翻译为两表 LEFT JOIN 后的列相减求和，而必须强制绑定 “先在 CTE 或内联子查询中将 1:N 从表按主表连接键 sales_line_id 预聚合收敛至 1:1 粒度，再与主表左连接扣减” 的粒度保持不变量［D1］［X1］。		
+ch05-004	ch05	19	5.1.1	G1/D1	1,2	工程团队将经过领域负责人与独立基准对账签字确认的标准 SQL 封装为带有强类型参数占位符（如 @start_date 、 @end_date ）的受控查询模板，使运行期任务在命中模板适用域时只需执行标量参数绑定即可获得 100% 确定性的查询拓扑［G1］［D1］［1］［2］。		
+ch05-005	ch05	21	5.1.1	D1/G1		表 5-1 系统定义了这五个计算契约层次各自承载的核心技术对象、缺失或含混时的典型生产计算故障，以及在只读分析请求与数据工程变更两条主线中的具体消费方式［D1］［G1］。		
+ch05-006	ch05	23	5.1.1	G1/D1		表 5-1：从自然语言术语到可执行计算定义的五层指标计算契约体系［G1, D1］**		
+ch05-007	ch05	43	5.2	G1/X1/D1		当企业数据治理与工程团队按照 5.1 节锁定了一项指标的五层计算契约后，应当将这段计算逻辑物理承载在六平面参考架构的哪一层组件中？在 Google Cloud 数据智能体生态与现代数据栈中，存在三种核心的语义计算载体： 底层数据库受治理视图／Dataform 物理模型 、 独立可编译语义模型（Compiled Semantic Layer） 以及 Agent 上下文内联语义（CA API Authored Context） ［G1］［X1］［D1］。		
+ch05-008	ch05	47	5.2.1	G1/X1		为了在代码与执行计划层面透彻对比不同语义载体对 SQL 生成的真实约束力，我们结合 Google Cloud 公开产品契约与本项目在本地真实语义引擎（DA-005、DA-006，基于开源 Wren Engine 0.17.1 、 wren-core-py 0.8.2 与 DuckDB 2.0.0 ）上执行的端到端编译与查询实验进行机制拆解［G1］［X1］：		
+ch05-009	ch05	51	5.2.1	G1	3,4	代表性系统包括 Google Cloud 原生支持对话分析接入的 Looker（基于 LookML 语义模型集中定义 Explore、Dimension、Measure 与表间 Join 基数） ，以及 Google Knowledge Catalog 于 2026 年 10 月底宣布支持连接并消费的 BigQuery、Looker、Databricks、Snowflake、dbt、SAP 等多源语义模型［G1］［3］［4］。		
+ch05-010	ch05	51	5.2.1	X1		为了在代码与 AST 级别验证“逻辑语义模型（Modeling Definition Language, MDL）究竟如何编译展开为底层物理 SQL，以及语义编译器究竟能拦截什么、不能拦截什么”，本研究在实验 DA-006 中使用真实 Wren 语义引擎针对冻结的合成销售快照完整走通了五阶段编译执行流水线（ validate_project 项目结构校验 → build_json 编译生成不可变 Manifest → dry_plan 逻辑计划展开 → dry_run 目标数据库绑定验证 → query 物理执行）［X1］。		
+ch05-011	ch05	51	5.2.1	X1		该真实引擎实验证实了四条对所有可编译语义层架构普遍成立的核心系统工程定律［X1］：		
+ch05-012	ch05	53	5.2.1	X1		定律一（模型口径的确定性 AST 展开） ：一旦在逻辑模型 sales_net 的 MDL 定义中固化了有效状态过滤谓词与净额减法公式，上层应用或 Agent 只需针对逻辑模型编写极简的期间与维度聚合查询，语义编译器在 dry_plan 阶段即确定性地将底层过滤谓词与净额计算表达式展开注入生成的物理 CTE 之中，并在 DuckDB 上精确复算出与黄金基准完全一致的各期净额（Q2 270 元、Q3 230 元）［X1］。		
+ch05-013	ch05	54	5.2.1	X1		定律二（内存逻辑规划 dry-plan 与目标数据库绑定验证 dry-run 的两阶段解耦） ：当我们在外层查询中故意引用一个模型与底表中均不存在的虚构列名 SELECT invented_column FROM sales_net 时，由于本实验配置下的 dry_plan 仅在内存中依据 MDL 定义执行语法解析与逻辑关系展开、尚未建立到底层物理数据库的绑定连接，该包含虚构列的错误查询在项目编译和 dry_plan 阶段均返回成功，直到进入连接目标 DuckDB 执行 dry_run （绑定校验）与 query （实际执行）阶段才被数据库内核捕获并抛出列不存在异常［X1］。		
+ch05-014	ch05	55	5.2.1	X1		与此同时，针对尝试修改数据的 DELETE 语句，无论 strict 设为 True 还是 False ，引擎均在前置 SQL_POLICY_CHECK 阶段以 BLOCKED_STATEMENT 确定性拦截［X1］。		
+ch05-015	ch05	56	5.2.1	X1		运行结果显示：该错误语义模型的项目校验（ validate_project ）、Manifest 编译（ build_json ）、逻辑展开（ dry_plan ）、数据库绑定校验（ dry_run ）以及最终物理查询（ query ） 全链路 100% 执行成功且零警告、零报错 ，却在 2026 年 Q3 上静默返回了 250 元 的错误数值（偏离真实扣退净额基准 230 元达 +20 元），直至送入第 5 平面的独立基准对账核验器才被捕获拦截［X1］。		
+ch05-016	ch05	58	5.2.1	G1	1,2	在 Google Conversational Analytics API v1 中，应用开发者无需额外部署独立的语义编译服务器，而是可以直接在托管 Context 资源或单次请求的 inlineContext 结构体中编写内联语义：包括全局系统指令 systemInstruction 、结构化的表字段级业务描述 datasourceReferences.bq.tableReferences[].schema.fields[] 以及业务词汇表数组 glossaryTerms[] ［G1］［1］［2］。		
+ch05-017	ch05	58	5.2.1	G1	1,5	Google 官方上下文编写指南明确建议： “应优先将表、列、枚举值与业务定义填入结构化的元数据字段（如字段描述与词汇表），再使用 systemInstruction 补充高层的行为引导与语气约束” ［G1］［1］［5］。		
+ch05-018	ch05	62	5.2.2	G1/X1/D1		表 5-2 从计算确定性保障机制、核心工程优势、失效边界以及适用场景四个维度，给出了三种语义计算载体的选型裁决矩阵［G1］［X1］［D1］。		
+ch05-019	ch05	64	5.2.2	G1/X1/D1		表 5-2：三种语义计算载体（受治理视图、逻辑语义模型、内联语义）的选型裁决矩阵［G1, X1, D1］**		
+ch05-020	ch05	69	5.2.2	G1/X1		| 2. 独立可编译语义模型（Looker / 语义层） | 由确定性的语义编译器（如 LookML 或 MDL 编译器）将逻辑度量与维度动态展开为物理 SQL［G1/X1］ | 支持跨任意维度的动态上卷下钻（Slice and Dice），同时严格保持度量公式与关联路径的一致性 | 存在独立的语义建模与跨系统同步维护成本；		
+ch05-021	ch05	69	5.2.2	X1		如实验 DA-006 所证，若模型自身公式漏写退款，技术编译全链路仍会静默通过［X1］ |		
+ch05-022	ch05	70	5.2.2	G1		| 3. Agent 上下文内联语义（字段描述 + 术语 + 指令） | 依赖基座大模型在运行期生成 SQL 时阅读、理解并遵循结构化文本描述［G1］ | 配置迭代最敏捷，增改业务说明无需重建数据库视图或重新编译发布 Dataform 管道 | 在复杂多表关联与跨期归属下仍存在生成漂移风险；		
+ch05-023	ch05	80	5.3.1	G1/D1/U		在跨组件架构设计中，研发人员必须精确掌握 Google Cloud 官方文档中这两处查询模板资源的字段级 REST 契约，并严守它们之间的跨服务边界（落实第一篇 R1-03 裁决）［G1］［D1］［U］：		
+ch05-024	ch05	82	5.3.1	G1/Preview	6	"根据 Knowledge Catalog Context set 的官方公开文档，领域覆盖容器中专门设有查询模板条目类型，其公开的元数据结构包含六个核心字段［G1/Preview］［6］： intent （显式声明该查询模板所解决的业务分析意图类别）、 nlQuery （对应的自然语言标准提问示例）、 query （经验证的参数化 SQL 查询语句，支持使用 @season 、 @limit 等命名参数占位符）、 sourceType 与 sourceDialect （显式锁定目标底层数据源类型与 SQL 方言枚举，例如 sourceType = ""BIGQUERY"" 、 sourceDialect = ""GOOGLE_SQL"" ）以及 parameters （结构化声明模板中引用的参数名称列表及其数据类型约束）。"		
+ch05-025	ch05	82	5.3.1	G1/Preview	6	此外，正如第 3 章所强调的，官方契约明确规定： 在 Context set 中一旦将某条 Query Template 标记为已认证状态（Certified），该模板在后续运行自学习知识增强任务（Enrichment Runs）时将受到系统保护，绝不会被自动增强流程覆盖或删除 ［G1/Preview］［6］。		
+ch05-026	ch05	84	5.3.1	G1	1,2,7	在 BigQuery Conversational Analytics 托管界面与 Conversational Analytics API v1 的 Context 资源定义（REST 字段名为 exampleQueries[] ，Python SDK 对应属性名为 example_queries ）中，平台管理员可以配置经验证的示例查询（在控制台与产品文档中常统称为 Verified Queries ）［G1］［1］［2］［7］。		
+ch05-027	ch05	84	5.3.1	G1	1,2,8	"根据官方上下文编写指南与 REST v1 类型参考，其公开契约由四项核心要素构成［G1］［1］［2］［8］：一是 naturalLanguageQuestion ，即自然语言提问模板字符串，支持在问题文本中使用花括号 {param_name} 显式标注可变参数槽位（例如 ""计算从 {start_date} 到 {end_date} 的净销售额总计"" ）；"		
+ch05-028	ch05	84	5.3.1	G1	7,8	四是 运行期匹配回执（DataMessage.matchedQuery） ——当 :chat 服务端运行时判定当前用户的自然语言提问在语义上匹配某条已配置的 ExampleQuery 时，官方机制说明系统会 优先直接绑定参数执行该已验证查询 （若单条模板无法直接完整回答复杂追问，则将其作为动态生成新 SQL 的高优先级少样本参考），并在返回的流式 Message 序列中通过 systemMessage.data.matchedQuery 分支回传命中的模板内容及实际抽取出的参数取值［G1］［7］［8］。		
+ch05-029	ch05	90	5.3.2	G1/U		官方公开文档既未提供将两者自动双向同步的 API 契约，也未披露托管服务内部执行语义相似度匹配（Semantic Matching）的向量打分模型、命中阈值常数，或当两处同时存在近似模板时的内部裁决优先级 ［G1］［U］（详见本研究 DA-003 与 DA-012 专项核查结论）。		
+ch05-030	ch05	95	5.3.2	G1	1	严禁将“配置了 Verified Queries”等同于“100% 确定性规则路由” ：由于 Conversational Analytics API 采用基于大模型的语义匹配（Semantic Matching，不要求用户提问与 naturalLanguageQuestion 字面完全一致）来裁决是否触发模板，且服务端的内部语义匹配阈值不对外部调用方开放配置［G1］［1］，因此企业应用层绝不能闭眼假定“只要配置了模板，相关提问就必然 100% 走模板”。		
+ch05-031	ch05	95	5.3.2	G1/D1	8	第 4 平面（证据层）与第 5 平面（核验层）必须实时解析 :chat 返回流中的 DataMessage.matchedQuery 与实际执行的 SQL 文本，独立核实本次请求究竟是 直接复用了模板 、 参考模板改写了 SQL ，还是 绕过模板从零动态生成了查询 ［G1］［D1］［8］。		
+ch05-032	ch05	97	5.3.2	G1/D1/U		表 5-3 汇总了 Knowledge Catalog Query Template 与 Conversational Analytics API Verified Queries （ exampleQueries ）的公开契约对照及企业跨路径集成规范［G1］［D1］［U］。		
+ch05-033	ch05	99	5.3.2	G1/D1/U		表 5-3：Knowledge Catalog Query Template 与 CA API Verified Queries 公开契约对照［G1, D1, U］**		
+ch05-034	ch05	111	5.4	D1/G1		既然参数化查询模板能够提供经过验证的 SQL 骨架，那么工程团队为什么不干脆把全公司所有分析需求都塞进一两个把表名、列名和过滤条件全部参数化的“万能超级模板”？或者反过来，要求所有线上提问都必须 100% 强制命中模板？本节从绑定参数的类型安全边界、模板适用域判定以及历史 SQL 召回污染三个维度，确立模板复用与动态生成之间的精确工程分界［D1］［G1］。		
+ch05-035	ch05	117	5.4.1	G1	1,2	标量值参数（Scalar Value Parameters）与关系结构参数（Structural Parameters）的本质隔离 ：在 GoogleSQL 与 Conversational Analytics API 的 QueryParameter 契约中，命名绑定参数（如 @start_date 、 @end_date ）的设计语义是替换 已确定关系代数结构中的标量字面量（Literals） ，并由 dataType （如 DATE 、 INT64 、 STRING 、 FLOAT64 ）强制执行类型安全校验与防注入隔离［G1］［1］［2］。		
+ch05-036	ch05	124	5.4.2	D1/G1		表 5-4 详细列出了以 VQ-total 与 VQ-compare 为基准时的六类典型提问意图及其架构裁决边界［D1］［G1］。		
+ch05-037	ch05	126	5.4.2	X1/D1		表 5-4：面向五类用户提问意图（DA-003 评估集）的已验证查询模板复用、参数化适配与拒用裁决矩阵［X1, D1］**		
+ch05-038	ch05	141	5.4.3	D1/X1		在生产级 Data Agent 架构中，必须将这种 无监督历史成功查询召回（Unsupervised Historical Query Recall） 与本章定义的 受治理已验证查询（Governed Verified Queries / Query Templates） 在信任等级上彻底隔离［D1］［X1］：		
+ch05-039	ch05	143	5.4.3	X1		执行终态成功绝不等于业务口径正确（Execution Success ≠ Business Validity） ：一条历史生成的 SQL 曾经在 BigQuery 或 DuckDB 上返回 DONE / SUCCEEDED ，仅仅证明其通过了 SQL 语法解析器与当时的表级 IAM 检查，丝毫不能证明它遵循了正确的业务口径——正如前文 5.2.1 节实验 DA-006 所证实的，一条完全漏掉退款扣减的错误净销售额 SQL 同样能够 100% 成功执行并返回 250 元［X1］。		
+ch05-040	ch05	144	5.4.3	X1/D1		缺乏显式的指标版本绑定与过期淘汰机制（Version Staleness） ：即便某条历史 SQL 在去年 v1 口径生效期间确实是完全正确的，一旦今年财务部正式将净销售额升级为 v2 口径（要求扣除有效退款），向量库中未打版本标签的旧历史 SQL 瞬间就变成了诱导模型算错的毒药资产［X1］［D1］。		
+ch05-041	ch05	164	5.5.2	X1		随后，财务与管理层正式批准升级至 v2 版本，规定在同一份底层数据上必须进一步扣除有效退款（Q3 基准变为 23000 分，即 230 元）［X1］。		
+ch05-042	ch05	166	5.5.2	X1/D1		通过对 6 次真实语义引擎会话与 13 项机制断言的系统验证，实验 DA-008 确立了四条必须写入企业级 Data Agent 架构规范的硬性工程定律［X1］［D1］：		
+ch05-043	ch05	168	5.5.2	X1		当引擎切换加载 v2 版本的模型 Manifest 时， 字面完全相同的同一条 SQL 查询 同样 100% 编译执行通过，返回的结果却跃迁为新口径数值 23000 （230 元）［X1］。		
+ch05-044	ch05	169	5.5.2	X1		"底层模型已升至 v2 但上层混用 v1 旧查询模板会触发零报错的“半更新（Half-Updated）静默算错” ：当数仓团队已经将底层语义模型正确升级为 v2 版本，但上层 Agent 应用侧的 Verified Queries （或 Query Template ）尚未同步更新——例如旧模板的 SQL 显式写着查询兼容字段 SELECT SUM(before_refund_minor) FROM sales_amount ，或者维护人员在配置表里只把模板的版本标签手工改成了 ""v2"" 却忘了修改模板内部的旧 SQL 语句——此时发起的查询在 Wren 编译器、 dry-plan 、 dry-run 与 DuckDB 执行层会 一路绿灯全部成功通过 ，却向要求按 v2 新口径计算的业务任务静默返回了 25000 （250 元）的旧口径错误答案［X1］。"		
+ch05-045	ch05	173	5.5.2	D1/X1		此外，当业务用户在 v2 口径生效后查询历史报告周期（如追问早先已封账的某期历史业绩）时，系统状态机必须在 Task Contract 中将 统计报告期间（report_period） 与 分析核算依据（analysis_basis） 拆分为两个正交参数［D1］［X1］：		
+ch05-046	ch05	177	5.5.2	D1/X1		若用户针对存在口径变更的历史期间发起提问，却未指明 analysis_basis 且组织未设置该场景的默认规则，任务入口门禁必须立即返回 ANALYSIS_BASIS_REQUIRED 状态并挂起触发人工澄清，严禁由模型在运行期自行猜测用户究竟想要原报还是重述（关于口径重述链与第 1 章迟到数据修订的完整双轴汇合机制，将在第 14 章全面展开）［D1］［X1］。		
+ch05-047	ch05	179	5.5.2	D1/X1		表 5-5 汇总了当企业核心指标从 v1 升级至 v2 时，全链路五类关联资产的同步变更要求、责任角色以及准入生产发布包（ release_id ）前的硬性验收判据［D1］［X1］。		
+ch05-048	ch05	181	5.5.2	X1/D1		表 5-5：核心指标从 v1 升级至 v2 时五类关联资产的同步变更要求与发布包（release_id）准入判据［X1, D1］**		
+ch05-049	ch05	186	5.5.2	X1		| 2. 受治理视图／可编译语义模型 | 编译生成新版模型 Manifest 或新版数据库视图，验证展开后的物理 SQL 包含按明细键预聚合退款与扣减逻辑 | 数据工程与数仓维护者 | 展开后的 AST/SQL 通过粒度安全审查，且在冻结基准快照上精确复算出 v2 黄金基准值（230 元）［X1］ |		
+ch05-050	ch05	191	5.5.2	G1/X1/D1		综合本章建立的五层指标计算契约、表 5-5 的跨资产同步升级规范以及五元组缓存隔离机制，图 5-1 给出了从自然语言业务术语到可执行语义载体的五层映射链路，重点展示了不可变发布包门禁（Release Package Gate）如何通过 `normalized_sha256` 全资产指纹校验阻断 `v1/v2` 半更新混装状态（DA-008），并由五元组缓存键 `K_cache = Hash(canonical_sql, params, release_id, snapshot_watermark, principal_scope)` 严密隔离跨版本与跨权限域的结果缓存［G1, X1, D1］。		
+ch05-051	ch05	197	5.5.2	X1/D1		图 5-1 五层计算契约映射、不可变发布包哈希门禁（Release Package Gate）与五元组缓存隔离架构图（基于 DA-008 半更新对照实验［X1］与作者参考设计［D1］）。		
+ch05-052	ch05	201	5.6	D1/X1		为了将第二篇（第 3 章至第 5 章）建立的静态目录元模型、动态上下文供给与五层指标模板契约闭环串联，我们以贯穿全书的合成销售基准快照（对应本研究 DA-003／DA-006 冻结数据集：全集包含 7 条销售明细记录，涵盖 paid 与 cancelled 状态，所有底层金额列均以整数“分（minor）”存储，且专门在第 3 条明细上设置了 1000 分即 10 元的促销折扣，从而在数值上严格拉开含税毛额、折后额与扣退净额的差距）对本章机制执行端到端对照检验（基于本地 SQLite／Wren Engine 真实基准验证与实验设计，Google 云端服务实际调用为 0）［D1］［X1］：		
+ch05-053	ch05	203	5.6	X1/D1		在该冻结基准快照上，落入 2026 年 Q3（[2026-07-01, 2026-10-01)） 且状态为已支付（ paid ）的有效销售明细共有 3 行，三套不同业务指标在 Q3 的精确复算基准值构成了一组严密的 阶梯校验靶标 ［X1］［D1］：		
+ch05-054	ch05	207	5.6	贡献/-10/元/-80/对应单品类查询任务/T04/+50/X1/D1		按两期产品并集拆解：产品 A 由 90 元降至 80 元［贡献 -10 元］、产品 B 由 180 元降至 100 元［贡献 -80 元，对应单品类查询任务 T04］、Q3 新增上市产品 C 由 0 元增至 50 元［贡献 +50 元］且环比百分比标注为基期为零不适用 N/A）［X1］［D1］。		
+ch05-055	ch05	209	5.6	D1/G1		当我们在 Conversational Analytics API 的 inlineContext 模式下构造 A 组（仅提供裸物理表 Schema，无作者编写的业务语义） 、 B 组（注入结构化表字段描述、计价单位说明、glossaryTerms 与 net_sales_v2 代数及关联粒度规则） 、 C 组（在 B 组基础上进一步注入 VQ-total 与 VQ-compare 两条参数化 Verified Queries） 三组对照配置时，系统呈现出清晰的工程演进边界［D1］［G1］：		
+ch06-001	ch06	5	第	G2/D1		而当查询返回非空数字时，没有任何下游组件能察觉这个数字建立在错误的业务假设之上［G2, D1］。		
+ch06-002	ch06	7	第	G1/G2/D1		在启动任何高成本的 SQL 扫描、Python 算子或外部工具调用之前，意图解析器与任务编排器必须先将非结构化提问编译为边界清晰、口径锁定、预算受控的运行时任务对象（ TaskContract ），并据此生成可静态校验、可局部重规划的执行拓扑 ［G1, G2, D1］。		
+ch06-003	ch06	20	6.1.1	G1/D1		如果意图解析器不在入口处拦截这些歧义，它们就会直接转化为运行时的两类致命故障： 静默口径漂移 （生成了与财报或管理层看板不一致的错误数字）与 计算资源雪崩 （由于未锁定分区裁剪列，触发了对 PB 级历史分区的全表扫描）［G1, D1］。		
+ch06-004	ch06	24	6.1.2	G1/G2/D1		为了阻断模糊提问直接穿透到底层计算引擎，任务编排器在收到上下文供给器返回的表/指标候选集后，必须先运行一个四态路由裁决机（Four-State Routing Arbiter），根据 上下文覆盖度（Context Coverage） 、 口径唯一性（Metric Uniqueness） 与 安全策略（Policy Gate） 将请求导向四条确定性路径之一［G1, G2, D1］：		
+ch06-005	ch06	35	6.1.2	G1		在 Google Cloud 的 Conversational Analytics API 与 BigQuery Data Agent 上下文机制 中，这种路由能力依赖于将业务规则、黄金查询示例（Golden Queries）与字段同义词提前编码进 Agent 的结构化上下文（Context.systemInstruction、表/列描述及预置模板）中，从而让模型在遇到未定义概念时主动触发澄清或受控收敛，而非盲目拼凑 SQL［G1］。		
+ch06-006	ch06	58	6.2.2	G1/D1		在填充 analysis_basis.metric_definitions 时，上下文绑定器必须严格遵循 语义层优先（Semantic-First Routing） 原则：只要用户的查询目标能够被已注册的 Looker Explore 或受控视图覆盖，规划器就应当优先绑定语义层实体（在 Google Conversational Analytics API 中对应 LookerExploreReferences ），由语义引擎确定性地编译出带有对称聚合（Symmetric Aggregates）保护的 SQL，彻底规避手写多表 Join 的扇出风险［G1, D1］。		
+ch06-007	ch06	60	6.2.2	G1/D1		只有当用户的探索需求超出了既有语义模型的预定义维度（例如需要关联一张刚接入贴源层的临时实验分组表），任务编排器才允许退化至原生物理表绑定模式（对应 BigQueryTableReferences 、AlloyDB、Spanner 或 Cloud SQL 数据源引用），但此时必须在 TaskContract 中将风险等级上调为 RAW_TABLE_JOIN，强制要求下游第 9 章的结果核验网关启用主键基数守恒检验［G1, D1］。		
+ch06-008	ch06	66	6.3.1	G1		公开 REST 参考将其顶层载荷定义为一个由 parent、messages[] 与四选一上下文联合体（Union Field context）构成的协议结构［G1］：		
+ch06-009	ch06	68	6.3.1	G1		内联上下文无状态模式（inlineContext） ：调用方在单次 ChatRequest 中直接传入 Context 对象（包含 systemInstruction、datasourceReferences、options 等），服务端不在云端持久化对话资源，适合一次性查询或完全由外部网关托管历史消息的无状态调用［G1］。		
+ch06-010	ch06	69	6.3.1	G1		托管会话与托管数据 Agent 持久化模式（conversationReference） ：调用方通过 conversationReference 同时指定云端持久化的 Conversation 资源路径与已发布的 DataAgent 资源路径（含 publishedContext 或 stagingContext），由 Google Cloud 托管多轮历史与 Agent 上下文［G1］。		
+ch06-011	ch06	70	6.3.1	G1		无状态对话引用数据 Agent 模式（dataAgentContext） ：调用方在 DataAgentContext 中仅引用云端已配置的 DataAgent 资源及 credentials、contextVersion，但不在云端创建持久化 Conversation 对象，多轮历史由客户端在 messages[] 中自行维护［G1］。		
+ch06-012	ch06	71	6.3.1	G1		客户端托管资源上下文模式（clientManagedResourceContext） ：调用方在 ClientManagedResourceContext 中显式提供内联 inlineContext 载荷，并同时传入客户端侧自定义的 conversationId 与 agentId 字符串标识，供服务端遥测与审计日志串联使用［G1］。		
+ch06-013	ch06	73	6.3.1	G1		需要特别注意的工程边界是：在 ClientManagedResourceContext 模式下，公开 REST 契约明确规定 inlineContext 为必填字段（Required），而 conversationId 与 agentId 仅作为客户端自管资源的外部追踪标识符传入， 并不会去云端动态拉取或关联已部署的托管 DataAgent 或 Conversation 资源 ［G1］。		
+ch06-014	ch06	118	6.3.1	G1		此外，在配置 inlineContext.datasourceReferences 与 options.analysis.python 时，Google Cloud 在 2026 年 3 月 30 日的产品演进中收紧了 BigQuery 数据源的执行边界：对于 bq（BigQuery）数据源，平台已正式移除 schema 流消息输出，且 不再支持启用原生 options.analysis.python （该 Python 选项目前仅针对 Looker Studio Pro / Looker 数据源在特定预览路径下生效）［G1］。		
+ch06-015	ch06	118	6.3.1	G1/D1		因此，面向 BigQuery 构建企业级 Data Agent 时，若需执行统计显著性检验或复杂衍生计算，必须在应用侧编排层（如基于 ADK 的自定义 Python 沙箱工具或 BigQuery DataFrames 远端执行器）显式接管，而不能依赖 ChatRequest 内置的 analysis.python 开关［G1, D1］。		
+ch06-016	ch06	122	6.3.2	G1/D1		为什么有了 Google 公开的 ChatRequest 与 Context 载荷，企业级生产系统仍然需要在应用侧编排层（Orchestration Layer）维护显式的 TaskContract？原因在于：公开 API 解决的是“单次或托管多轮对话的数据源绑定与自然语言问答”，而企业生产环境还需要解决跨系统幂等重试、口径快照版本锁、多步跨引擎计划审批以及细粒度成本熔断［G1, D1］。		
+ch06-017	ch06	126	6.3.2	G1/D1		| 架构关注面 | Google 公开 API 原生字段（ChatRequest / Context）［G1］ | 原生字段能力边界［G1］ | 应用侧编排层扩展契约字段（TaskContract）［D1］ | 工程落点与设计理由 |		
+ch06-018	ch06	134	6.3.2	G1/D1		而一旦从只读分析转向持久化工程改表，则立即将当前任务置为 `HANDED_OFF` 并派生全新的工程任务 `task_id`［G1, D1］。		
+ch06-019	ch06	146	6.4.1	G2/D1		当 TaskContract 通过准入校验后，执行规划器（Execution Planner）需要根据任务复杂度选择合适的拓扑结构，而不是对所有问题无差别地启动重型多 Agent 循环［G2, D1］：		
+ch06-020	ch06	148	6.4.1	G1/D1		单步受控直查（Single-Step Grounded Query） ：当目标度量与分组维度全部落入单一语义视图（如 Looker Explore 或单张 BigQuery 宽表），且不存在跨期异构基准对比时，规划器直接生成单节点执行计划：调用语义转译器或受控 SQL 生成器 -> 执行干跑校验 -> 拉取聚合结果 -> 组装证据包［G1, D1］。		
+ch06-021	ch06	159	6.4.2	G2/D1		一条铁律是： 永远不要把全量明细拉回应用内存或 LLM 上下文去做分组聚合与表关联，也永远不要强迫纯 SQL 引擎去硬写高阶非参数统计检验或复杂图布局算法 ［G2, D1］。		
+ch06-022	ch06	175	6.5	G1		干跑字节数分级熔断（Dry-Run Byte-Budget Tiered Circuit Breaker） ：在调用 BigQuery jobs.insert 真正启动计算前，执行器必须先以 configuration.dryRun = true 发算起零成本预检，读取返回载荷中的 statistics.totalBytesProcessed［G1］：		
+ch06-023	ch06	176	6.5	G1		绿区（如 < 10 GB） ：自动放行，并在正式作业中写入 maximumBytesBilled = 10737418240 作为兜底硬上限［G1］。		
+ch06-024	ch06	179	6.5	G2/D1		工程化的解法是将“上下文裁剪 -> 口径锁定 -> 计划生成 -> 干跑验证 -> 物理执行”拆解为带有明确输入输出契约的状态机节点，让确定性代码守住每一道状态跃迁的边界［G2, D1］。		
+ch06-025	ch06	183	6.6	G1/X1/D1/U		分产品贡献为 A -10 元、B -80 元、C +50 元且因 Q2 基期为 0 标注环比增长率不适用 N/A）——走通任务建立与规划全过程（基于本地合成快照与参考架构设计，Google 云端服务实际调用为 0）［G1］［X1］［D1］［U］：		
+ch06-026	ch06	187	6.6	G1/D1/U		在执行规划层面，系统严格将云端托管服务内部的意图分解算法与相关性打分逻辑标记为未知黑箱（U），仅依赖应用侧可控的四类规划杠杆（注入预聚合 Verified Query 模板、收窄受治理视图引用、设置干跑字节预算门禁与下推两段式确定性后处理）保障查询计划的粒度安全［G1］［D1］［U］。		
+ch07-001	ch07	5	第	D1/G1		这三个系统边界各自生成不同性质的运行证据，也各自面临独立的失效模式［D1］［G1］。		
+ch07-002	ch07	7	第	G1/D1/U		全章严格区分 Google 公开契约（G1/G2）、本地实验验证（X1/D1）与待实测项（U），Google 云服务实际调用为 0［G1］［D1］［U］。		
+ch07-003	ch07	11	7.1	G1	1,2	当应用网关将第 6 章锁定的 ChatRequest 发往 POST /v1/{parent=projects/*/locations/*}:chat 端点后，服务端并非在后台完成全部数据库扫描与汇总后才返回单一静态 JSON，而是通过流式响应通道（Streaming Response）逐步下发一系列 Message 事件帧［G1］［1］［2］。		
+ch07-004	ch07	15	7.1.1	G1	2	根据 Conversational Analytics API v1 的公开 REST 参考规范，每一条流式 Message 包含可选的 messageId 与 timestamp，并在顶层采用 userMessage 与 systemMessage 互斥（oneof）结构［G1］［2］。		
+ch07-005	ch07	15	7.1.1	G1	2	而在承载取数过程的核心分支 DataMessage（即 systemMessage.data）内部，又进一步划分为 query、matchedQuery、generatedSql、bigQueryJob 与 result（DataResult）五个互斥事件子分支［G1］［2］。		
+ch07-006	ch07	17	7.1.1	G1/D1		"这种多层嵌套的 oneof 流式协议设计，使客户端能够在""检索元数据、匹配模板与生成候选 SQL、提交底层数据库作业、执行后续派生分析、生成图表配置、合成总结文本""的多步链路中实时观测内部进展，但也对客户端流式解码器提出了严格的契约适配要求：通用 protobuf/REST Schema 定义了协议全集可能出现的所有事件分支，但某一次具体调用在运行期实际下发哪些事件子集，完全取决于所绑定的目标数据源连接器（Connector）及其当前发布版本的能力边界［G1］［D1］。"		
+ch07-007	ch07	21	7.1.1	G1	2,4	若研发人员仅查阅通用的 Message 类型定义或早期静态配置示例，会看到 SystemMessage 包含 schema 与 analysis 分支，且请求示例中的 options.analysis.python.enabled 字段展示了如何开启服务端原生 Python 分析［G1］［2］［4］。		
+ch07-008	ch07	22	7.1.1	G1	3	第二，options.analysis.python.enabled 已停止支持 BigQuery 数据源［G1］［3］。		
+ch07-009	ch07	23	7.1.1	G1	8	同理，在其他数据源连接器（如 Looker 连接器，或处于 Preview 阶段的 AlloyDB、Cloud SQL、Spanner 等操作型数据库连接器）中，DataMessage 不会返回专属于 BigQuery 引擎的 bigQueryJob 作业句柄，且单次返回结果集的行数与字节上限也按连接器类型分别受控（公开已知限制文档明确规定：REST DataResult 通用载荷上限为 3,000,000 字节，Looker 连接器单次查询返回上限为 5,000 行，指定操作型数据库连接器单次返回上限为 1,000 行）［G1］［8］。		
+ch07-010	ch07	25	7.1.1	D1/G1		"处理""通用协议 Schema 与特定连接器发布说明演进不一致""的架构准则是：应用侧使用基于通用 REST Message 规范的代码生成容错流解码器，但必须以带有明确核实日期的专项连接器发布说明与已知限制文档为准绳，按连接器类型配置状态机等待条件与证据核验策略［D1］［G1］。"		
+ch07-011	ch07	29	7.1.1	G1/D1		| 核心对接问题 | Google 公开契约与发布说明依据［G1］ | 客户端适配层的架构设计决定［D1］ |		
+ch07-012	ch07	39	7.1.2	G1/D1	2	参考架构要求在第 4 平面（运行状态与证据层）严格隔离这五类标识符的作用域［G1］［D1］［2］：		
+ch07-013	ch07	42	7.1.2	G1	2	逻辑展示分组标识（SystemMessage.groupId）：由云端服务生成的逻辑分组键，用于指示哪些流事件在前端用户界面上归属同一个推理阶段（例如将单次取数尝试下的查询意图描述、候选 SQL 与数据结果折叠渲染在同一个 UI 步骤卡片内）［G1］［2］。		
+ch07-014	ch07	43	7.1.2	G1	2	会话消息持久化标识（Message.messageId）：用于在服务端有状态会话（Conversation）存储内部唯一寻址已持久化的消息记录［G1］［2］。		
+ch07-015	ch07	44	7.1.2	G1	2	内容来源归因引用（SystemMessage.citation）：包含 sources 列表与文本位置锚点 anchors，用于声明当前生成的响应文本或查询参考了哪条业务术语（glossaryTerm）或示例查询（exampleQuery）［G1］［2］。		
+ch07-016	ch07	45	7.1.2	G1	2	流内命名数据结果引用（DataQuery.name / DataResult.name）：在 DataMessage 内部，DataQuery.name 为某次数据查询请求分配逻辑名称，随后的 DataResult.name 返回同名结果集，而后续的 AnalysisQuery.dataResultNames[] 或 ChartQuery.dataResultName 则通过引用该名称声明自身消费了哪一份流内数据结果［G1］［2］。		
+ch07-017	ch07	49	7.2	G1/D1		系统架构必须精确界定每个运行时对象各自的证明边界，以及触发跨层控制面回查的前置条件［G1］［D1］。		
+ch07-018	ch07	53	7.2.1	G1	2	在 DataMessage 事件流中，与 SQL 执行直接关联的三类事件分别表征不同阶段的运行时状态［G1］［2］：		
+ch07-019	ch07	56	7.2.1	G1	8	由于 CA API 在单轮 :chat 调用内部支持对验证或执行报错的查询最多自动改写重试 3 次［G1］［8］，单条响应流内可能先后下发多条 generatedSql。		
+ch07-020	ch07	57	7.2.1	G1	2	bigQueryJob（底层执行作业引用）：当接入数据源为 BigQuery 时，携带实际提交至 BigQuery 计算引擎的作业标识三元组（projectId、jobId 及与数据集区域一致的 location）［G1］［2］。		
+ch07-021	ch07	59	7.2.1	D1/G1		"针对""如何对账候选 generatedSql 与底层计算引擎实际执行的 SQL""，架构设计严格落实全书评审裁决 R1-01，将其定义为一套受产品连接器能力、调用方 IAM 权限与任务交付用途共同约束的条件化核验策略（Conditional Verification Policy），而非脱离上下文的机械教条［D1］［G1］："		
+ch07-022	ch07	61	7.2.1	G1	2,5	唯有当数据源连接器为 BigQuery 原生路径且响应流实际返回了 bigQueryJob 句柄（或在数据工程路径下通过 Dataform workflowInvocations.query 提取到了动作级的 bigqueryAction.jobId）时，应用证据收集器才具备调用 BigQuery REST v2 jobs.get 接口回查作业元数据的物理前提［G1］［2］［5］；		
+ch07-023	ch07	61	7.2.1	G1/D1		对于 Looker 数据源连接器（底层由 Looker 实例通过 LookML 编译执行）或未在流中暴露底层作业句柄的关系型数据库连接器，核验网关只能基于流内返回的 generatedSql、matchedQuery 与 DataResult 构建流内可见证据级核验，不得强求不存在的 jobId［G1］［D1］。		
+ch07-024	ch07	62	7.2.1	G1/D1	5,7	即便响应流返回了 bigQueryJob 的 projectId 与 jobId，应用后台服务能否成功调用 jobs.get 读取 configuration.query.query、status.state 与 status.errorResult，以及能否调用 jobs.getQueryResults 拉取分页行数据，完全取决于应用回查主体是否在该作业归属的 GCP 项目与区域上持有独立的 BigQuery 作业与数据读取权限（如 bigquery.jobs.get）［G1］［D1］［5］［7］。		
+ch07-025	ch07	65	7.2.1	G1	5,6	"对于正式经营报送或财务核算（formal_reporting）且运行于具备回查权限的 BigQuery 环境时，核验网关强制启动 jobs.get 控制面对账：首先校验 status.state == ""DONE"" 且 status.errorResult 为空（工程上必须注意：status.state == ""DONE"" 仅表示作业已结束运行，失败作业同样处于 DONE 终态，必须同时确认 errorResult 为空才证明作业执行成功）［G1］［5］［6］；"		
+ch07-026	ch07	67	7.2.1	G1/D1		表 7-2 定义了 SQL 执行过程中四个核心观察对象的最小识别信息与条件化核对规则［G1］［D1］。		
+ch07-027	ch07	71	7.2.1	G1/D1		| 执行观察对象 | 最小唯一识别信息 | 可证明的事实范围 | 条件化核对点与适用前提（落实 R1-01）［G1/D1］ |		
+ch07-028	ch07	80	7.2.2	D1/G1		"表 7-2 将""流内 CA DataResult""与""底层作业结果（Job Query Results）""拆分为两个独立观察对象，原因在于企业数据交付中的""结果完整性""包含两个完全正交的工程层级，修补第一层传输截断绝不自动保证第二层业务覆盖完整［D1］［G1］："		
+ch07-029	ch07	84	7.2.2	G1	2,8	同时，DataResult.data 中的标量数值在公开协议中统一编码为字符串格式（formattedData 字段则提供格式化展示文本）［G1］［2］［8］。		
+ch07-030	ch07	86	7.2.2	G1/D1	7	当数据源为 BigQuery、调用方持有作业结果读取权限、且任务属于要求完整明细或精确重算的正式报送任务时，应用层证据收集器可凭捕获的 bigQueryJob 句柄直接调用 BigQuery REST v2 的 jobs.getQueryResults 接口：先校验 jobComplete == true，再循环传入响应返回的 pageToken（该 pageToken 仅对 jobs.getQueryResults 接口有效）直至翻页令牌为空，校验累计拉取行数与 totalRows 严格相等，并按作业 schema 声明的精确数值类型（如 INT64、NUMERIC 或 BIGNUMERIC）解析金额字段，从而在物理层彻底消除传输截断［G1］［D1］［7］。		
+ch07-031	ch07	126	7.3.2	G1/D1		图 7-1 将本章 7.1 至 7.3 节剖析的流式消息解码、BigQuery 作业控制面独立回查、跨页结果集拉齐以及双层不可变执行证据图（落实 R1-01 与 R1-04）串联为端到端的数据流拓扑，清晰界定了流内 `Message` 观察事件与底层 `jobs.get` / `jobs.getQueryResults` 确定性回执之间的核验咬合关系［G1, D1］。		
+ch07-032	ch07	132	7.3.2	G1/D1		图 7-1 Conversational Analytics API 流式消息解码、BigQuery 作业独立回查与分页补齐证据链图（落实 R1-01 条件化核验与 R1-04 不可变原始回执分离［G1］［D1］）。		
+ch07-033	ch07	175	7.4.2	G1	3	如 7.1.1 节所核实，Google 已在 2026 年 2 月 11 日官方发布说明中正式停止了 BigQuery 数据源对 options.analysis.python.enabled（服务端原生 Python 分析）的支持［G1］［3］。		
+ch07-034	ch07	175	7.4.2	G1	2,9	进一步而言，即便在仍支持下发 SystemMessage.analysis（内含 AnalysisQuery 与携带生成代码、executionError 或执行输出的 AnalysisEvent）的其他连接器路径下，Google 官方 FAQ 也明确警告调用方：切勿将模型动态生成的 Python 代码文本直接在不受控的应用宿主进程内裸跑执行，必须将其隔离在受控沙箱边界内［G1］［2］［9］。		
+ch07-035	ch07	179	7.4.2	X1/D1		"输入类型强校验与定点十进制转换：纯函数直接绑定已核实的底层作业结果集（或流内 DataResult），将协议中以字符串形式编码的整数分（如 ""27000""）显式解析为精确的 int 或 Decimal 定点十进制类型，彻底阻断 IEEE 754 双精度浮点数舍入误差以及对数字字符串直接按 ASCII 字典序排序（如认为 ""9000"" > ""18000""）的低级错误［X1］［D1］；"		
+ch07-036	ch07	183	7.4.2	D1/G1		表 7-3 总结了底层 SQL、应用侧确定性 Python 与大模型生成式表达三者的职责切分准则［D1］［G1］。		
+ch07-037	ch07	187	7.4.2	D1/G1		| 计算与处理位置 | 适合承担的核心工作 | 必须固定的输入与安全边界［D1/G1］ |		
+ch07-038	ch07	207	7.4.3	G1/D1	3	同时天然填补了 BigQuery :chat 通道自 2026-02-11 起停用托管 Python 分析选项后的能力空白［G1］［D1］［3］。		
+ch07-039	ch07	208	7.4.3	G1/D1	8	"工程边界约束：应用侧必须严守""严禁将百万级原始明细行拉入应用内存做全量过滤聚合""的容量红线，确保进入应用侧 Python 纯函数的数据集始终是经数据库 GROUP BY 压缩后的轻量级分组汇总表（通常仅数十至数千行，远低于 DataResult 的 3 MB 载荷阈值）［G1］［D1］［8］。"		
+ch07-040	ch07	216	7.5.1	G1	2,9	更有甚者，在服务端下发 FINAL_RESPONSE 文本帧之后，底层的 HTTP/2 传输流仍可能因尾部元数据错误（HTTP/2 Trailers Error）而异常终止［G1］［2］［9］。		
+ch07-041	ch07	227	7.5.2	G1/D1	2,8,9	当单次 :chat 流式执行出现异常信号时，状态机严禁使用单一布尔值 success = false 笼统定性，而必须按故障发生平面严格区分流内可恢复工具异常、权限熔断错误、HTTP/2 传输尾部错误与业务口径核验失败四类异构状态［G1］［D1］［2］［8］［9］：		
+ch07-042	ch07	231	7.5.2	G1	2,8	根据官方 Message 契约与已知限制文档，响应流中下发的 systemMessage.error（或 analysis.progressEvent.executionError）可能仅代表单次请求内部的一步可恢复中间失败——例如模型首次生成的候选语句 sql_a 因列名拼写错误在数据库预检时报错，紧接着托管服务触发内部自动改写重试机制（单次请求内最多重试 3 次），在同一条响应流中继续下发修正后的 sql_b、成功创建 BigQuery 作业并返回最终数据结果［G1］［2］［8］。		
+ch07-043	ch07	235	7.5.2	G1	8	官方已知限制文档明确规定，权限与认证失败绝不触发上述内部 SQL 改写重试［G1］［8］。		
+ch07-044	ch07	239	7.5.2	G1	9	为此，Google 官方明确推荐优先采用原生支持流式尾部状态解析的 gRPC SDK［G1］［9］。		
+ch07-045	ch07	239	7.5.2	G1	9	同时，官方 FAQ 指出：未以成功状态结束的流式响应，其消息可能并未写入服务端的持久化会话历史（Conversation）中［G1］［9］。		
+ch07-046	ch07	239	7.5.2	G1/D1		"因此，一旦检测到流异常中断，恢复协调器必须将传输状态标记为 TRANSPORT_UNKNOWN 或 TRANSPORT_FAILED，并优先检索本地观察日志在断流前是否已捕获到 bigQueryJob 句柄——若已获句柄则直接调用 jobs.get 回查底层作业真实终态，严禁仅凭""客户端未收到结尾""或""调用 messages.list 未查到该轮记录""就武断推定底层数据库作业未曾启动（第 8 章将完整展开三级断流对账恢复状态机）［G1］［D1］。"		
+ch07-047	ch07	241	7.5.2	G1/D1		表 7-4 汇总了五种典型流式观察组合下的状态定级与后续处置动作［G1］［D1］。		
+ch07-048	ch07	245	7.5.2	D1/G1		| 流式运行观察到的事件组合 | 传输状态 | 执行与证据状态 | 业务核验状态 | 应用层的标准后续动作［D1/G1］ |		
+ch07-049	ch07	255	7.6	D1/X1		本节继续沿用贯穿全书的 2026 年 Q3 相对 Q2 完整季度净销售额环比分析任务（合成冻结基准：Q2 净额 270 元、Q3 净额 230 元），走通流式事件解析、控制面作业回查与确定性 Python 派生计算的完整证据闭环（基于本地合成流回放与 SQLite/DuckDB 复核验证，Google 云服务实测调用为 0）［D1］［X1］：		
+ch07-050	ch07	257	7.6	G1/D1		receive_seq = 5 为 FINAL_RESPONSE 总结文本，随后 gRPC 流以 OK 终态正常关闭［G1］［D1］。		
+ch07-051	ch07	259	7.6	G1/D1/X1		最终生成的派生结果节点连同完整证据边移交第 9 章六层核验流水线做放行裁决［G1］［D1］［X1］。		
+ch08-001	ch08	15	8.1.1	G1	1,9	流式传输通道的中断仅代表客户端观察通道（Observation Channel）关闭，而远端已启动的 BigQuery 查询作业（Job）或 Dataform 工作流调用（WorkflowInvocation）仍在 Google Cloud 控制面与计算槽位池中独立运行［G1］［1］［9］。		
+ch08-002	ch08	17	8.1.1	G1	7	内部查询自愈重试与外层请求重调度的边界混淆：在单次 :chat 请求内部，托管服务可能先生成一条包含语法或列名错误的候选 SQL，收到数据库报错后在同一次流式请求周期内自动改写 SQL 并重试成功（最多 3 次）［G1］［7］；		
+ch08-003	ch08	28	8.1.2	G1/D1		第三层（执行尝试与外部作业层 ExecutionAttempt & ExternalJob）：以 (task_id, revision_no, attempt_id) 标识单次向托管 API 或底层引擎发起的执行闭环，并显式绑定外部计算引擎返回的持久化作业句柄（如 BigQuery 的 projectId + location + jobId 或 Dataform 的 workflowInvocationId）［G1］［D1］；		
+ch08-004	ch08	33	8.1.2	G1/D1		表 8-1 汇总了四层状态对象的归属、公开接口映射与故障恢复准则［G1］［D1］。		
+ch08-005	ch08	50	8.2.1	G1	1	在 Conversational Analytics API 的核心流式入口 POST [https://geminidataanalytics.googleapis.com/v1/{parent=projects/\*/locations/\*}:chat](https://geminidataanalytics.googleapis.com/v1/{parent=projects/*/locations/*}:chat) 中，messages[] 为必传数组，而决定领域上下文与会话历史由谁托管的顶层字段是一组四选一互斥结构（oneof context_provider）［G1］［1］。		
+ch08-006	ch08	52	8.2.1	G1	1,3	官方状态管理指南将常见调用方式归纳为三种主要模式，同时 REST v1 参考文档与官方 SDK 公开列出了第四个互斥上下文字段 clientManagedResourceContext［G1］［1］［3］。		
+ch08-007	ch08	54	8.2.1	G1	1,3	conversationReference（托管有状态会话模式，Stateful Mode）： 调用方预先在云端创建持久化的 DataAgent 资源与 Conversation 资源，每次调用 :chat 时在 conversationReference 中同时传入 conversation 资源路径与 dataAgentContext（指向已保存的 DataAgent），并在 messages[] 中仅提交本轮新增的单条 userMessage［G1］［1］［3］。		
+ch08-008	ch08	55	8.2.1	G1	3,8	企业应用可通过 conversations.messages.list 接口分页拉取已落盘的历史消息（支持按 pageSize 与 pageToken 翻页）［G1］［3］［8］。		
+ch08-009	ch08	56	8.2.1	G1	6	但应用层无法细粒度干预云端对超长历史的截断策略，且当某轮流式请求异常中断时，服务端究竟是否已将该轮半截消息写入持久化会话，存在官方 FAQ 明确提示的不确定性边界［G1］［6］。		
+ch08-010	ch08	57	8.2.1	G1	1,3	dataAgentContext（基于已保存 Agent 的无状态调用模式，Stateless with Saved Agent）： 调用方不创建云端 Conversation 资源，每次请求直接传入 dataAgentContext 引用云端已配置的 DataAgent（复用其数据源、术语与示例查询配置），同时在每次 :chat 请求的 messages[] 中由企业应用自行组装并传入从首轮到当前轮的受控对话历史［G1］［1］［3］。		
+ch08-011	ch08	60	8.2.1	G1	1,3	inlineContext（完全内联的无状态调用模式，Stateless with Inline Context）： 调用方既不依赖云端预先保存的 DataAgent 资源，也不使用云端 Conversation 资源，而是在每次 :chat 请求中通过 inlineContext 实时内联传入完整的数据源引用（datasourceReferences）、系统指令（systemInstruction）、术语表（glossaryTerms）与示例查询（exampleQueries），并在 messages[] 中传入受控对话历史［G1］［1］［3］。		
+ch08-012	ch08	63	8.2.1	G1	1	clientManagedResourceContext（REST v1 第四互斥字段，客户端自管资源上下文）： 除上述三种主模式外，REST v1 的 ChatRequest 接口规范还公开定义了第四个互斥字段 clientManagedResourceContext，其内部包含 inlineContext 以及可选的客户端自定义标识 conversationId 与 agentId［G1］［1］。		
+ch08-013	ch08	64	8.2.1	G1/U		第二，由于当前公开文档未详细规定该字段下服务端对客户端传入的 conversationId 是否执行跨请求历史持久化或幂等去重，在未完成云端实测前，本书将其服务端持久化语义严格标记为未知（U），不将其归入已证实的托管持久化会话路径［G1］［U］。		
+ch08-014	ch08	66	8.2.1	G1/D1		表 8-2 对比了 Conversational Analytics API 四种请求字段与 ADK、DEA 宿主的状态所有权［G1］［D1］。		
+ch08-015	ch08	81	8.2.2	G1	1	在调用 dataAgentContext（或嵌套于 conversationReference 内的 dataAgentContext）时，接口允许通过 contextVersion 枚举指定 STAGING（草稿环境）或 PUBLISHED（已发布环境）［G1］［1］。		
+ch08-016	ch08	83	8.2.2	G1	1	"根据官方 REST 资源契约，STAGING 与 PUBLISHED 本质上是云端 DataAgent 资源上的两个可变环境指针（Mutable Stage Pointers）——它们仅指向""请求到达时刻最新的草稿配置或最新发布的配置""，而非绑定加密内容哈希的不可变历史快照［G1］［1］。"		
+ch08-017	ch08	85	8.2.2	G1	4	根据 Google 官方 IAM 与访问控制契约，管理员将某个 DataAgent 资源共享给多名业务分析师（授予 Agent 级别的 dataAgentUser 角色），并不会自动赋予用户 A 列举或读取用户 B 在该 Agent 下所创建的 Conversation 会话及历史消息的权限［G1］［4］。		
+ch08-018	ch08	94	8.2.3	G1	10	ADK 的四类状态前缀作用域（State Scopes）： Google Agent Development Kit（ADK）在 Session 对象中除维护不可变事件流 events[] 外，还提供结构化的键值状态字典 Session.state，并原生通过键名前缀严格划分状态生命周期作用域［G1］［10］：		
+ch08-019	ch08	98	8.2.3	G1/D1	10	app: 前缀（App-Scoped State）：在全局应用实例间共享，仅适合存放全局只读元数据版本号或系统级特性开关［G1］［D1］［10］。		
+ch08-020	ch08	99	8.2.3	G1	11	调用方只需提取响应或上下文中保存的同一个 ConversationToken 与相同的 GcpResource 再次发起续接请求，服务端即可从上次中断的内部检查点继续推进生成过程［G1］［11］。		
+ch08-021	ch08	100	8.2.3	G1	12	Dataform 工作区、编译产物与工作流调用的三态分离： 当 Data Engineering Agent 将生成的 SQLX 与配置文件写入 Dataform Workspace 后，工程状态管理器必须严格分离三个持久化阶段对象［G1］［12］：		
+ch08-022	ch08	103	8.2.3	G1	12	WorkflowInvocation（工作流运行实例态）：绑定某个确定的 resolvedCompilationResult 发起的实际物理执行实例，其内部按 DAG 拓扑节点分别追踪每张物理表、视图与断言（Assertion）动作的运行状态（PENDING、RUNNING、SUCCEEDED、FAILED、SKIPPED、CANCELLED）［G1］［12］。		
+ch08-023	ch08	109	8.3.1	G1	6,7	在工程对接 :chat 流式接口时，网络传输层与应用协议层存在两个极易引发状态失步的底层特性（均由 Google 官方文档与 FAQ 明确记录）［G1］［6］［7］：		
+ch08-024	ch08	111	8.3.1	G1	6	若数秒后模型在调用底层工具或生成后续响应中途遭遇致命错误，服务端已无法回改先前的 200 OK 响应头，只能通过 HTTP/2 Trailers（流尾部元数据帧）下发 gRPC 错误状态码（如 INTERNAL、DEADLINE_EXCEEDED 或 PERMISSION_DENIED），或直接发送 RST_STREAM 重置连接［G1］［6］。		
+ch08-025	ch08	111	8.3.1	G1	6	为此，Google 官方明确推荐采用原生支持流尾部状态解析的 gRPC SDK，且客户端流解码器必须显式校验流关闭时的尾部终态码［G1］［6］。		
+ch08-026	ch08	113	8.3.1	G1	6	官方 FAQ 明确指出，当 :chat 请求以非成功状态终止或超时断开时，该轮消息可能不会被写入云端 Conversation 的持久化历史列表中［G1］［6］。		
+ch08-027	ch08	115	8.3.1	G1/D1	7	与此同时，恢复协调器必须严格区分服务端内部 SQL 自动改写重试与客户端外层重发请求［G1］［D1］［7］：		
+ch08-028	ch08	117	8.3.1	G1	7	根据官方已知限制文档，当生成的 SQL 在数据库验证或执行阶段报错时，CA API 内部可能自动改写查询并重试，单次 :chat 请求内部最多尝试 3 次（权限与认证错误除外，绝不触发内部重试）［G1］［7］；		
+ch08-029	ch08	124	8.3.2	G1/D1		当检测到流中断或超时时，恢复协调器首先扫描当前 attempt_id 已落盘的事件序列：核查是否已收到权限/认证拒绝信号（若是则立即熔断置为 REJECTED_BY_AUTH），或是否已捕获到底层 bigQueryJob 句柄三元组 (projectId, location, jobId)［G1］［D1］。		
+ch08-030	ch08	125	8.3.2	G1	9	第二级 A（已捕获句柄时的零重发控制面对账）：只要本地观察账本在断流前已捕获到 bigQueryJob 句柄（且当前运行在具备 bigquery.jobs.get 权限的受控核验路径上，落实 R1-01），恢复协调器即完全绕开上层 :chat 接口，直接向 BigQuery REST API 调用 jobs.get［G1］［9］。		
+ch08-031	ch08	125	8.3.2	G1/D1		若作业已到达 DONE 终态且无 errorResult，协调器直接调用 jobs.getQueryResults 拉取完整分页结果，移交应用侧确定性 Python 函数与第 5 平面核验器完成后续链路，从而在零二次大模型推理、零重复 SQL 扫描的前提下实现无损恢复［G1］［D1］。		
+ch08-032	ch08	126	8.3.2	G1/D1		若未落盘或处于无状态调用模式，由于托管 :chat 接口不支持由客户端预先指定内部 BigQuery 作业 ID，协调器只能将该次尝试诚实标记为 TRANSPORT_UNKNOWN_ABANDONED，并在确认任务属于只读无副作用且重试预算充裕后分配新的 attempt_id 重新发起调用［G1］［D1］。		
+ch08-033	ch08	126	8.3.2	G1/D1		相反，当企业通过 ADK 或 MCP Toolbox 自建 BigQuery 查询执行工具时，工具执行器可在调用 BigQuery jobs.insert 之前，按 da_{task_id}`_r`{revision_no}`_a`{attempt_no} 格式确定性生成 jobReference.jobId 并先行刷入本地状态库［G1］［D1］。		
+ch08-034	ch08	140	8.3.3	G1/D1	9	而在托管 :chat 请求未返回可回查句柄时，状态机保持终态未知记录，严禁通过随意更换幂等键盲目重放有副作用的操作［G1］［D1］［9］；		
+ch08-035	ch08	168	8.4.2	G1/D1	12	"当一条由 Data Engineering Agent 辅助草拟、经 Dataform 调度执行的工程工作流包含""明细清洗表 → 退款汇总表 → 每日净额事实表 → 数据质量断言 → 对外发布视图""五个有向无环图（Action DAG）节点时，若执行至第 4 步（质量断言）或第 3 步中途发生失败，前序节点对应的 BigQuery 作业早已成功提交并改写了物理表数据［G1］［D1］［12］。"		
+ch08-036	ch08	172	8.4.2	G1/D1	12	不可变编译产物（CompilationResult）与执行实例（WorkflowInvocation）强绑定： 任何进入恢复流程的工程重跑，必须显式绑定同一个已通过静态审查的不可变 CompilationResult ID（对应固定的 resolvedGitCommitSha 与编译变量），严禁在恢复中途隐式重新读取开发工作区中尚未审核的浮动代码［G1］［D1］［12］。		
+ch08-037	ch08	174	8.4.2	G1/D1	12	"将质量断言配置为下游发布的硬性前置依赖（Assertion-Gated Publishing）： 在 Dataform Action DAG 中，数据质量断言（如""主键非空唯一""、""净额恒等式 net_sales_minor = gross_sales_minor - discount_minor - refund_minor""、""异常记录已 100% 路由至拒收表 rejected_records""）必须通过显式 dependencies 或开启 dependOnDependencyAssertions: true 配置为下游衍生表与对外发布视图的前置依赖节点［G1］［D1］［12］。"		
+ch08-038	ch08	174	8.4.2	G1	12	一旦断言节点在 WorkflowInvocation 中状态判定为 FAILED，Dataform 调度器会自动将所有直接或间接依赖它的下游节点置为 SKIPPED，在物理执行层阻断脏数据向下游扩散［G1］［12］。		
+ch08-039	ch08	177	8.4.2	G1/D1		为将四层纵向状态分离模型与先对账后决策的中断恢复协议转化为标准工程实现，图 8-1 采用时序图（Sequence Diagram）完整刻画了 `Session`、`TaskContract`、`Attempt` 与底层 `BigQuery Job / WorkflowInvocation` 外部句柄的映射时序，以及遭遇 HTTP/2 流闪断或 `DEADLINE_EXCEEDED` 超时后凭句柄回查终态、分三路分支恢复并拦截丢弃迟到旧尝试回执的闭环过程［G1, D1］。		
+ch08-040	ch08	183	8.4.2	G1/D1		图 8-1 跨层状态分离映射与流断连/超时幂等恢复时序图（展示 Session / Task / Attempt / 底层作业句柄映射及先对账后决策恢复协议［G1］［D1］）。		
+ch08-041	ch08	206	8.6	D1/G1		本节继续沿用 2026 年 Q3 相对 Q2 完整季度净销售额环比分析任务（合成冻结基准：Q2 净额 270 元、Q3 净额 230 元，总差额 -40 元），走通多轮会话中的断流无损对账与口径演进隔离全过程（基于本地合成流回放与协议检查原型验证，Google 云服务实测调用为 0）［D1］［G1］：		
+ch08-042	ch08	209	8.6	G1		"恢复协调器处置过程：协调器首先将 att_01 的传输状态标记为 TRANSPORT_UNKNOWN（立即阻断向前端发布未核验结论），随后启动 8.3.2 节第一级与第二级 A 对账：扫描本地账本确认已锁定句柄 J_901，遂绕开 :chat 接口，直接以持有 bigquery.jobs.get 权限的服务身份调用 jobs.get(""J_901"")［G1］。"		
+ch09-001	ch09	15	9.1.1	X1		为了以可复现的代码级证据检验这一假设的失效边界，本项目在冻结的 Linux（Python 3.12.14）实验环境中，使用开源语义层与分析引擎组件（wrenai 0.17.1、wren-core-py 0.8.2、DuckDB 2.0.0、sqlglot 30.30.0 与 PyArrow 26.0.1）执行了受控实证实验（对应研究记录 DA-006，证据等级 X1）［X1］。		
+ch09-002	ch09	19	9.1.1	X1		第一关：模型结构校验与静态清单编译（Model Validation & Manifest Compilation）： 语义编译器首先调用 validate_project 与 build_json，校验语义模型定义文件（MDL）的 JSON/YAML 语法、实体关系声明与度量表达式结构是否符合元模型规范，并编译产出静态 manifest［X1］。		
+ch09-003	ch09	20	9.1.1	X1		第一关：模型结构校验与静态清单编译（Model Validation & Manifest Compilation）： 语义编译器首先调用 validate_project 与 build_json，校验语义模型定义文件（MDL）的 JSON/YAML 语法、实体关系声明与度量表达式结构是否符合元模型规范，并编译产出静态 manifest［X1］。		
+ch09-004	ch09	22	9.1.1	X1		而当查询绕过语义层直接引用未纳入 MDL 模型的底层物理表时，开启 strict=True 会在 SQL_POLICY_CHECK 阶段以 MODEL_NOT_FOUND 立即拒绝，关闭 strict=False 则会穿透策略关口，直至下一阶段（SQL_PLANNING）才因规划器找不到映射模型而抛出 INVALID_SQL［X1］。		
+ch09-005	ch09	24	9.1.1	X1		第三关：语义逻辑规划与 SQL 展开（Logical Planning & dry-plan）： 语义规划器依据已编译的 manifest，将针对高层语义模型的查询展开为目标数据库方言的底层 CTE SQL（实验中可观察到模型内定义的已支付状态过滤谓词与净额减法公式被内联展开至 CTE 内部，外层保留时间窗口过滤与维度分组）［X1］。		
+ch09-006	ch09	25	9.1.1	X1		原因在于 dry-plan 阶段的模型展开器尚未建立底层数据库连接，未与目标数据库的真实物理 Schema 执行列级绑定核对［X1］。		
+ch09-007	ch09	26	9.1.1	G1/X1		第四关：目标数据库物理绑定预检（Database Binding Validation & dry-run）： 执行器将展开后的 SQL 提交至目标数据库引擎执行 dry-run（对应 SQL_DRY_RUN 阶段，或 BigQuery 的 configuration.query.dryRun = true）［G1］［X1］。		
+ch09-008	ch09	26	9.1.1	X1		前述包含 invented_column 的错误查询，正是在第四关被目标数据库的 Schema 绑定检查器精准拦截［X1］。		
+ch09-009	ch09	27	9.1.1	X1		第五关：物理查询执行与无损类型传输（Physical Execution & Type-Preserving Transport）： 底层数据库引擎实际扫描列式数据块并产出聚合结果集（实验中引擎返回 PyArrow decimal128(38,0) 高精度定点十进制向量，并在 JSON 序列化层以无损整数分字符串保存，从而规避 IEEE 754 浮点数精度丢失或将金额字符串按字典序错误排序）［X1］。		
+ch09-010	ch09	28	9.1.1	X1		第五关：物理查询执行与无损类型传输（Physical Execution & Type-Preserving Transport）： 底层数据库引擎实际扫描列式数据块并产出聚合结果集（实验中引擎返回 PyArrow decimal128(38,0) 高精度定点十进制向量，并在 JSON 序列化层以无损整数分字符串保存，从而规避 IEEE 754 浮点数精度丢失或将金额字符串按字典序错误排序）［X1］。		
+ch09-011	ch09	29	9.1.1	X1		运行回执显示：该反例工程顺利通过了 MDL 编译、dry-plan 展开、dry-run 数据库绑定验证与 query 物理执行，前五关技术状态 100% 绿灯通过，但却输出了偏离已批准净额基准（23000 分）的错误金额（25000 分）［X1］。		
+ch09-012	ch09	31	9.1.1	X1/G1/D1		表 9-1 总结了这六道关口各自的检验对象、所能发现的缺陷以及无法覆盖的盲区［X1］［G1］［D1］。		
+ch09-013	ch09	46	9.1.2	X1/D1		基于全书跨批次实证研究（DA-006、DA-008、DA-009 及审计裁决 DA-018），表面完全相同的数值偏差（例如同样算出 250 元而非 230 元），在系统底层对应着三种物理机理截然不同的成因，必须路由至不同平面的治理状态机分别处置［X1］［D1］：		
+ch09-014	ch09	48	9.1.2	X1/D1		该情形属于纯粹的单次结果语义核验失败（FAILED_SEMANTICS），必须由本章的第 5 平面核验网关当场拦截阻断，严禁放行交付，且严禁将其写入可信查询示例库（Query Memory）［X1］［D1］。		
+ch09-015	ch09	49	9.1.2	X1/D1		该情形属于纯粹的单次结果语义核验失败（FAILED_SEMANTICS），必须由本章的第 5 平面核验网关当场拦截阻断，严禁放行交付，且严禁将其写入可信查询示例库（Query Memory）［X1］［D1］。		
+ch09-016	ch09	76	9.2.1	G1	4	"表范围白名单与底层真实 IAM 权限双重校验：Google 官方已知限制文档明确警告，在部分关系型数据库连接器中，DataAgent 配置里的""所选表（selected tables）""仅用于引导模型生成查询，并非所有数据库连接器的硬性安全控制边界——只要底层数据库连接凭据自身拥有同库其他未勾选表的 SELECT 权限，模型生成的 SQL 依然可能越界查询未预期的敏感表并返回数据［G1］［4］。"		
+ch09-017	ch09	76	9.2.1	G1/D1		因此，L1 核验器一方面在应用侧通过 SQL AST 解析器静态校验查询引用的全部物理表是否严格属于 TaskContract.allowed_tables 的子集，另一方面要求第 6 平面在底层数据库/数仓 IAM 层实施最小权限剥离（第 12 章详述）［G1］［D1］。		
+ch09-018	ch09	79	9.2.1	D1/X1		L2 核验器通过静态 AST 拓扑检查（验证 JOIN 右表是否已按连接键 GROUP BY 唯一化）或强制要求命中已认证的受治理视图 / Verified Query 模板，拦截一切未预聚合的 1:N 直接汇总查询［D1］［X1］。		
+ch09-019	ch09	81	9.2.1	X1/D1		"定点十进制精度与货币单位对齐：核对金额等高精度字段在传输与后处理链路中是否全程保持最小整数单位（minor units，如整数分）或 DECIMAL/NUMERIC 定点十进制类型（如 DA-006 实验中的 Arrow decimal128(38,0)），硬性拦截在未执行单位换算前将以""分""计的 ""23000"" 直接当作 23000 元填入报告，或对字符串编码的数字直接执行字典序排序［X1］［D1］。"		
+ch09-020	ch09	82	9.2.1	G1	4	Google 官方已知限制文档明确规定了多项服务端结果容量与行数上限［G1］［4］：		
+ch09-021	ch09	85	9.2.1	G1	4	对指定的操作型数据库连接器（Operational Databases），单次查询返回上限为 1,000 行［G1］［4］。		
+ch09-022	ch09	87	9.2.1	G1/D1		"同时，严格遵循全书裁决 R1-01，L3 核验器绝不将""比对 generatedSql 与 configuration.query.query + 调用 jobs.getQueryResults 拉齐分页""写死为所有场景无条件强制执行的僵化规则，而是严格依据""数据源连接器类型 + 调用方回查 IAM 权限 + 任务交付用途""执行条件化核验（表 9-2）［G1］［D1］。"		
+ch09-023	ch09	89	9.2.1	G1/D1		表 9-2 定义了跨不同数据源连接器、权限条件与业务用途的 L3 条件化核验矩阵［G1］［D1］。		
+ch09-024	ch09	104	9.2.2	G1/D1	8	"L4 数据就绪与水位线门禁（Data Readiness & Watermark Gate — 落实 R1-02）： 针对 9.1.2 节剖析的 CASE-SNAPSHOT-01（迟到数据与未关账窗口问题），L4 核验器在放行前自动比对""任务契约锁定的时间窗口排他上界""与""上游主表及关联退款表的已验证水位线时间戳（Watermark）""（通过查询 BigQuery INFORMATION_SCHEMA.PARTITIONS、Dataplex 数据质量扫描记录或企业数仓批处理水位登记表获取）［G1］［D1］［8］："		
+ch09-025	ch09	113	9.2.2	X1/D1		"算术贡献度拆解与外部因果推断的硬性隔离（落实 R1-05）：当回答""为什么当期净销售额较基期下降""这类归因追问时，基于按产品或区域维度分组的销售聚合表，关系代数与算术运算仅能证明描述性的算术贡献度拆解（Arithmetic Contribution Decomposition）——例如准确陈述""整体净销售额环比下降 40 元，降幅集中于产品 B（-80 元），当期新增产品 C（+50 元）抵消了部分下滑""［X1］［D1］。"		
+ch09-026	ch09	113	9.2.2	X1/D1		"此类算术贡献拆解在逻辑上绝不等于业务因果原因（Causal Explanation）：仅凭销售与退款汇总表，系统没有任何物理证据能够证明产品 B 销售额下降究竟源于""市场需求萎缩""、""仓库缺货断供""、""竞品降价促销""还是""渠道策略调整""［X1］［D1］。"		
+ch09-027	ch09	113	9.2.2	G1/D1		"若需提供后续排查建议，必须将其严格隔离在 FOLLOWUP_QUESTIONS 字段中，或显式标注为""待验证排查假设（需补充库存、流量或价格实验数据验证）""［G1］［D1］。"		
+ch09-028	ch09	115	9.2.2	G1/X1/D1		图 9-1 系统汇总了从底层数据库作业执行终态（Technical Completion）通往业务正式放行（Formal Acceptance）的 L1–L6 六层递进核验漏斗，标明了每一层确定性检验原语拦截异常后的四级分流去向（触发第 8 章断流对账恢复、硬性阻断 `BLOCKED`、降级为 `EXPLORATORY` 探索线索、降级为 `PRELIMINARY` 初步结果）以及 L6 剥离未证实外部因果推断后签发 `PASSED_FORMAL` 正式交付记录的准入路径［G1, X1, D1］。		
+ch09-029	ch09	121	9.2.2	G1/X1/D1		图 9-1 从技术执行终态到业务正式放行的六层递进核验漏斗图（串联 L1–L6 确定性校验原语与四级拦截分流去向，落实 R1-01、R1-02、R1-05［G1］［X1］［D1］）。		
+ch09-030	ch09	135	9.3.1	G1/D1		"毫秒后，后台核验器完成 jobs.get(""J_901"") 控制面对账，确认规范化 AST 一致且 status.state == ""DONE""（无 errorResult），随即向证据关联表追加一条新版本记录，将该关联边的当前有效投影升格为 VERIFIED，并强制写入核验依据字段 verification_basis = ""bq_jobs_get_ast_match""、核验时间戳 verified_at 与核验器主体身份［G1］［D1］。"		
+ch09-031	ch09	159	9.3.3	X1		本章 9.1.1 节的真实语义引擎实验（DA-006）从代码级证实了该机制的致命缺陷：一条遗漏了退款扣减项的错误净销售额 SQL，在模型编译、dry-plan、dry-run 与物理查询执行四个技术阶段全部 100% 绿灯成功［X1］。		
+ch09-032	ch09	159	9.3.3	X1/D1		"若系统仅凭""底层查询执行成功""或""当场未触发用户报错""就将其自动升格写入可信示例库，那么这一次偶然的口径漏算就会作为""标准示例记忆""被持久化固化，在后续成百上千次检索中持续污染上下文，造成错误口径的指数级扩散［X1］［D1］。"		
+ch09-033	ch09	163	9.3.3	G1/D1		自动留存严格限定于审计观察账本（Audit-Only Retention）：所有线上运行动态生成的候选 SQL 与执行回执，默认一律仅写入本章的不可变观察账本（ObservationNode），专门用于故障取证、成本归因与离线基准回放，严禁自动回流写入线上 DataAgent 的 exampleQueries 或 Knowledge Catalog 的 Query Template［G1］［D1］；		
+ch09-034	ch09	164	9.3.3	G1/D1		自动留存严格限定于审计观察账本（Audit-Only Retention）：所有线上运行动态生成的候选 SQL 与执行回执，默认一律仅写入本章的不可变观察账本（ObservationNode），专门用于故障取证、成本归因与离线基准回放，严禁自动回流写入线上 DataAgent 的 exampleQueries 或 Knowledge Catalog 的 Query Template［G1］［D1］；		
+ch09-035	ch09	171	9.4	G1	10	如第 1 章与第 8 章所确立的原生产品边界，Data Engineering Agent 仅负责生成候选的 Agent Plan 与开发工作区代码草稿，绝不能绕过工程验证直接向生产表发起写入［G1］［10］。		
+ch09-036	ch09	171	9.4	G1/D1	9	一份可放行的数据工程变更必须依次通过四重确定性工程验收闭环，并在证据图谱中封存对应的核验节点（第 10 章将结合完整 SQLX 代码详细展开）［G1］［D1］［9］：		
+ch09-037	ch09	173	9.4	G1/D1	9	第一重（代码结构与隔离静态编译核验）：核验新增或修改的 .sqlx 文件是否显式声明了目标表实体粒度、增量合并唯一键（uniqueKey）与分区裁剪策略，并通过 Dataform CompilationResult 无网络沙箱静态编译，确认零语法错误、零循环依赖，且全部编译动作的物理 target 严格落在 TaskContract.allowed_write_targets 白名单内［G1］［D1］［9］；		
+ch09-038	ch09	175	9.4	G1	9	第三重（运行期数据质量断言核验）：在生产或预发布 WorkflowInvocation 执行期间，强制挂载并运行绑定的 Dataform Assertions（如主键唯一性断言、净额恒等式断言、迟到退款对账断言），唯有全部前置断言动作状态达到 SUCCEEDED，调度器才允许下游节点继续推进［G1］［9］；		
+ch09-039	ch09	182	9.5.1	G1/D1		在工程落地本章的六层核验体系时，系统架构师必须严守平台原生能力与企业自建职责的分界线（严格区分 G1 与 D1/X1）：Google Conversational Analytics API 原生提供了流式事件协议、BigQuery 只读执行约束以及 bigQueryJob、matchedQuery、citation 等结构化观察线索（G1），但 Google 云端托管服务并不会自动替企业执行业务口径黄金基准对账、跨期未关账水位阻断或分项加总守恒断言［G1］［D1］。		
+ch09-040	ch09	184	9.5.1	X1		正如 DA-006 真实语义引擎实验（X1）所证实，哪怕在挂载了强类型语义模型的系统中，只要底层模型定义或生成的查询遗漏了退款扣减项，从静态编译到物理查询执行的全部技术关口依然会一路绿灯返回成功状态［X1］。		
+ch09-041	ch09	192	9.5.2	D1/G1		表 9-4 针对不同的风险等级定义了核验动作、放行上限与代价［D1］［G1］。		
+ch09-042	ch09	204	9.6	分/X1/D1	27000,23000	本节以贯穿全书的 2026 年 Q3 相对 Q2 完整季度净销售额环比分析任务（合成冻结基准：Q2 净额 270 元［27000 分］、Q3 净额 230 元［23000 分］，其中产品 A 90 → 80 元、产品 B 180 → 100 元、产品 C 0 → 50 元，总差额 -40 元），完整演示第 5 平面六层核验网关如何拦截三类典型失效模式并签发可信交付物（基于 DA-006 真实语义引擎实验 X1 与 DA-009/013 本地验证原型 D1，Google 云服务实测调用为 0）［X1］［D1］：		
+ch09-043	ch09	206	9.6	X1		"该查询在底层数据库引擎中顺利执行完毕（status.state == ""DONE""），返回 Q3 总额 25000 分（250 元）［X1］。"		
+ch09-044	ch09	207	9.6	X1/D1		核验网关立即将该次尝试定性为 FAILED_SEMANTICS（技术执行成功、业务口径核验失败），硬性阻断结果发布，通过准入隔离墙禁止将该条返回 250 元的成功 SQL 写入可信示例库，并触发绑定正确净额模板的修正重算［X1］［D1］。		
+ch09-045	ch09	210	9.6	X1/D1		审查反例三（L5/L6 加总守恒核验与无证据外部因果推断剥离）： 在 S1 正式报告合成阶段，L5 核验器校验产品分项加总守恒：Q2 分项之和为 90 + 180 + 0 = 270 元，Q3 分项之和为 80 + 100 + 50 = 230 元，跨期分项增减额之和为 (-10) + (-80) + (+50) = -40 元，与总额差额 230 - 270 = -40 元严格守恒，且产品 C 基期为 0 的增长率字段已安全标记为 N/A_ZERO_BASE［X1］［D1］。		
+ch09-046	ch09	210	9.6	X1/D1		"随后，L6 表述核验器扫描候选总结文本，保留有确定性算术证据支撑的贡献度拆解结论（""Q3 净销售额环比下降 40 元，降幅集中于产品 B（-80 元），当期新增产品 C（+50 元）抵消了部分下滑""），同时强制剥离生成模型未经数据证实自行发散的""下滑源于 Q3 市场需求疲软或仓库缺货断供""等越界外部因果推断（落实裁决 R1-05），最终签发可审计的正式交付物［X1］［D1］。"		
+ch10-001	ch10	3	第	G1/D1		当企业引入 BigQuery Data Engineering Agent 或通过 Dataform Remote MCP 驱动自动化数据工程时，一个最危险的架构冲动是： 让大模型直接生成一段原生 DDL/DML 脚本（如 `CREATE OR REPLACE TABLE ... AS SELECT` 或 `MERGE INTO ...`），并立即用高权限账号在生产数据集上执行 ［G1, D1］。		
+ch10-002	ch10	5	第	G1/D1		第三，当一个包含 20 个步骤的管道在第 12 步因脏数据报错中断时，前 11 步已经污染了生产表，而系统既没有前置断言阻断，也没有确定性的版本回退与快照恢复路径［G1, D1］。		
+ch10-003	ch10	7	第	G1/D1		一切针对数据管道的创建与变更，都必须收敛到 Dataform 的声明式软件工程生命周期中，通过隔离工作区草拟、Hermetic 确定性编译、双层目标（`canonicalTarget` vs. `target`）审查、显式断言依赖门禁（`dependOnDependencyAssertions`）以及五级资源状态机，将非确定性的 AI 代码生成关进确定性的编译与发布笼子里 ［G1, D1］。		
+ch10-004	ch10	15	10.1.1	G1/D1		而数据工程变更的目标是持久化地创建或演进表（Table）、增量表（Incremental Table）、视图（View）与数据质量断言（Assertion），其副作用会沿着数仓血缘向下游持续扩散［G1, D1］。		
+ch10-005	ch10	17	10.1.1	G1/D1		而数据工程变更必须经历“草拟 -> 编译审查 -> 沙箱试跑 -> 生产发布授权”的多阶段门禁，并在生产环境中通过受严格 actAs 约束的专属服务账号运行［G1, D1］。		
+ch10-006	ch10	21	10.1.2	G1/D1		为了将自由文本形式的管道需求转化为受控的生产变更，系统必须将工程流水线拆解为八个环环相扣的状态机步骤，并在每一步产出可独立审计的确定性产物（表 10-1）［G1, D1］。		
+ch10-007	ch10	23	10.1.2	G1/D1		表 10-1：数据工程变更八步闭环与六平面参考架构映射表［G1, D1］**		
+ch10-008	ch10	25	10.1.2	G1		| 阶段序号与名称 | 归属参考架构平面 | 核心执行组件与调用的公开原语［G1］ | 阶段输入契约 | 阶段确定性输出产物 | 准入与放行门禁条件 |		
+ch10-009	ch10	36	10.1.2	G1/D1		表 10-1 的状态流转表明，在数据工程变更主线中，“工程批准”绝不是单一的布尔标志，而是按生命周期拆分为三个不可互相替代的门禁裁决点： 计划确认（Plan Confirmation，批准变更范围与目标表设计） 、 沙箱试跑授权（Sandbox Invocation Gate，批准在带隔离后缀的开发数据集消耗计算槽位） 与 生产发布晋升（Release Promotion Gate，批准合并 Git 分支并更新生产 `ReleaseConfig`） ［G1, D1］。		
+ch10-010	ch10	40	10.1.3	G1		在 Google Cloud 生态中，驱动上述八步闭环存在两条互补的技术路径［G1］：		
+ch10-011	ch10	42	10.1.3	G1		Google Cloud 托管 Data Engineering Agent 路径 ：在 BigQuery Studio / Dataform 控制台中，开发者或上游系统直接向托管的 Data Engineering Agent 描述管道创建或修改意图，由托管 Agent 在指定工作区内自动生成或修改 .sqlx 管道定义、表转换逻辑与数据质量断言［G1］。		
+ch10-012	ch10	43	10.1.3	G1/D1		Dataform Remote MCP 开放工具路径 ：当企业使用 Gemini CLI、VS Code 或自建 ADK 多智能体系统时，宿主可将 Dataform 官方远程 MCP 服务（或封装了 Dataform REST API v1beta1 的受控工具集）挂载为确定性工具原语，由外部编排器显式控制“何时读写工作区文件、何时发起隔离编译、何时检查编译动作图”［G1, D1］。		
+ch10-013	ch10	45	10.1.3	G1/D1		无论采用哪条入口，底层的安全不变量完全一致： AI 生成的永远只是工作区内的候选源码（Candidate Source Code），而决定代码能否转化为物理表变更的唯一权威裁判，是 Dataform 的 Hermetic 编译器与控制面状态机 ［G1, D1］。		
+ch10-014	ch10	51	10.2.1	G1		从分布式状态的角度看， Workspace 是一个 强可变、非原子、可能随时处于半成品语法错误状态的草稿沙盒 ［G1］。		
+ch10-015	ch10	53	10.2.1	G1		因此，Dataform 在可变源码（ Workspace 或 gitCommitish ）与物理执行之间，强制插入了一道核心工程原语—— Hermetic 隔离编译（通过 compilationResults.create 生成不可变的 CompilationResult ） ［G1］：		
+ch10-016	ch10	55	10.2.1	G1		编译过程 完全封闭（Hermetic） ——它不访问外部互联网，不查询底层 BigQuery 物理表中的数据行，也不依赖运行时的外部动态时钟，从而保证相同的源码快照加上相同的编译配置（ CodeCompilationConfig ）必定产出字节级一致的编译产物［G1］。		
+ch10-017	ch10	56	10.2.1	G1		固化源码与配置快照 ：一旦 CompilationResult 创建成功，它就将输入的 CodeCompilationConfig （如默认项目 defaultDatabase 、默认数据集 defaultSchema 、断言数据集 assertionSchema 、环境变量 vars 、库/模式后缀 databaseSuffix / schemaSuffix 、表前缀 tablePrefix ）以及解析后的精确 Git 提交哈希（ resolvedGitCommitSha ）永久冻结在只读资源中［G1］。		
+ch10-018	ch10	60	10.2.2	G1		当 Agent 完成隔离编译后，如何证明它生成的 SQLX 代码没有在暗中覆盖生产环境的正式核心表？这就必须理解 Dataform 编译动作节点（ CompilationResultAction ）中极为精妙的 双层目标寻址机制：`canonicalTarget`（逻辑规范目标）与 `target`（物理落地目标） ［G1］。		
+ch10-019	ch10	62	10.2.2	G1		在每一个编译产出的动作节点中，Dataform 都会同时记录两个 Target 结构（均包含 database 、 schema 、 name 三个字段）［G1］：		
+ch10-020	ch10	64	10.2.2	G1		`canonicalTarget`（逻辑规范目标） ：代表该模型在数仓逻辑架构中的“基准身份”，仅受默认项目/数据集配置影响， 不受临时环境隔离后缀（如 `schemaSuffix`、`databaseSuffix`、`tablePrefix`）的扭曲 ，用于跨环境对齐血缘与引用关系［G1］。		
+ch10-021	ch10	65	10.2.2	G1		`target`（物理执行目标） ：代表当该动作真正提交给 BigQuery 执行时， 实际将被 `CREATE`、`REPLACE`、`MERGE` 或 `INSERT` 的物理表全限定路径 （已叠加 CodeCompilationConfig 中的 databaseSuffix 、 schemaSuffix 、 tablePrefix 以及自定义覆盖规则）［G1］。		
+ch10-022	ch10	112	10.2.2	G1/D1		因此，动作图审查器（Action DAG Inspector）在放行任何沙箱或生产调用前，必须对 CompilationResult 执行表 10-2 所示的四项静态差分门禁审查［G1, D1］。		
+ch10-023	ch10	114	10.2.2	G1/D1		表 10-2：编译动作图（Action DAG）双层身份差分审查矩阵与风险拦截策略［G1, D1］**		
+ch10-024	ch10	116	10.2.2	G1		| 审查维度 | 检查的 CompilationResultAction 字段［G1］ | 沙箱试跑态（Sandbox Trial）合规判据 | 生产发布态（Production Release）合规判据 | 违规触发的阻断动作 |		
+ch10-025	ch10	123	10.2.2	G1/D1		表 10-3：数据工程变更的四级可复现性与证据留存契约［G1, D1］**		
+ch10-026	ch10	138	10.3.1	G1/D1		答案在于分布式数据工程必须隔离三条正交的变化轴： 代码编辑的时间（Edit Time） 、 环境编译与版本晋升的时间（Compile & Release Time） 以及 物理调度与作业执行的时间（Execution Time） ［G1, D1］。		
+ch10-027	ch10	140	10.3.1	G1/D1		图 10-1 展示了这五大核心工程对象之间的引用拓扑、时间推进边界以及与底层 BigQuery 作业和企业验收门禁的衔接机制［G1, D1］。		
+ch10-028	ch10	146	10.3.1	G1/D1		图 10-1 Dataform 五大工程核心对象的生命周期解耦与生产执行关系图［G1, D1］。		
+ch10-029	ch10	151	10.3.1	G1/D1		若人工发布审批跨越了 24 小时，或者由定时任务每天触发构建，系统必须通过 ReleaseConfig 指向不可变的 gitCommitish （由 ReleaseConfig 动态刷新 releaseCompilationResult ），或在审批通过后基于锁定的 resolvedGitCommitSha 与相同的 codeCompilationConfig 重新执行一次确定性编译，再发起 WorkflowInvocation ［G1, D1］。		
+ch10-030	ch10	153	10.3.1	G1/D1		表 10-4：Dataform 五大工程对象的契约边界与状态归属对比表［G1, D1］**		
+ch10-031	ch10	165	10.3.2	G1		为此， InvocationConfig 提供了基于目标名（ includedTargets[] ）或标签（ includedTags[] ）的子图裁剪机制，并配合三个布尔拓扑扩展开关控制爆炸半径［G1］：		
+ch10-032	ch10	167	10.3.2	G1		`transitiveDependenciesIncluded`（向上游闭包扩展） ：若设为 true ，执行器不仅运行 includedTargets 中指定的目标表，还会沿着 DAG 逆向递归拉入该表所依赖的全部上游祖先表一并重算［G1］。		
+ch10-033	ch10	168	10.3.2	G1		`transitiveDependentsIncluded`（向下游闭包扩展） ：若设为 true ，执行器会沿着 DAG 正向递归拉入所有直接或间接消费该表的下游派生表与汇总表［G1］。		
+ch10-034	ch10	169	10.3.2	G1		"`fullyRefreshIncrementalTablesEnabled`（强制全量重刷增量表） ：若设为 true ，所有被纳入本次调用子图的增量表（ type: ""incremental"" ）将忽略增量合并谓词，直接以 CREATE OR REPLACE TABLE （或全表 TRUNCATE 重建）方式全量重算全部历史分区［G1］。"		
+ch10-035	ch10	169	10.3.2	G1/D1		因此，应用编排层的静态策略门禁必须默认锁定 fullyRefreshIncrementalTablesEnabled = false ，任何开启请求必须强制升级为人工审批［G1, D1］。		
+ch10-036	ch10	173	10.3.3	G1		当 WorkflowInvocation 将编译好的 SQL 提交给 BigQuery 时，底层作业究竟是以哪个服务账号（Service Account）的 IAM 权限运行的？如第 12 章 12.2.2 节所述，Dataform 按照 `InvocationConfig.serviceAccount`（单次调用显式指定） -> `WorkflowConfig.serviceAccount`（工作流调度配置指定） -> `Repository.serviceAccount`（仓库级默认指定） -> 默认 Dataform Service Agent 的四级优先级顺序裁决有效执行身份，并在严格 actAs 模式下强制校验调用方是否对目标自定义服务账号拥有 iam.serviceAccounts.actAs 权限［G1］。		
+ch10-037	ch10	175	10.3.3	G1/D1		这意味着被选中的自定义服务账号必须同时具备计算项目的 bigquery.jobs.create 权限以及目标存储数据集的 bigquery.tables.create / updateData 权限［G1, D1］。		
+ch10-038	ch10	181	10.4.1	G1/D1		为了拦截主键重复、空值渗透与跨表金额失衡，Data Engineering Agent 必须构建纵跨编译期与运行期的四层质量防线（表 10-5）［G1, D1］。		
+ch10-039	ch10	183	10.4.1	G1/D1		表 10-5：数据工程变更的四层质量检查体系与故障隔离边界［G1, D1］**		
+ch10-040	ch10	185	10.4.1	G1		| 质量防线层级 | Dataform / BigQuery 原生机制［G1］ | 执行时机与输入源 | 核心拦截的工程缺陷 | 是否消耗生产真实表扫描成本？ |		
+ch10-041	ch10	194	10.4.2	G1		"这里潜藏着一个让无数数据工程团队踩坑的默认行为陷阱： 在 Dataform 的 `.sqlx` 表定义中编写了 `assertions: { uniqueKey: [""order_id""], nonNull: [""net_sales""] }`，并不意味着当这些断言失败时，下游依赖这张表的汇总任务会自动停止运行 ［G1］！"		
+ch10-042	ch10	196	10.4.2	G1		为什么？因为在 Dataform 的编译动作图（Action DAG）中，表定义里的内联 assertions 会被编译器展开为 依赖于该目标表、但默认与下游消费表并行排列的旁路断言动作节点（Sibling Assertion Actions） ［G1］。		
+ch10-043	ch10	199	10.4.2	G1		即便 A1 检出 T1 存在十万条重复主键并报错 FAILED ，下游表 T2 也早已把这份翻倍的脏数据读入并物化写入了生产高管看板表［G1］！		
+ch10-044	ch10	201	10.4.2	G1		为了将“事后报警的旁路断言”升级为“事前熔断的硬性门禁”，Data Engineering Agent 在编写下游模型或全局配置时，必须显式启用 dependOnDependencyAssertions: true ［G1］：		
+ch10-045	ch10	243	10.4.3	G1/D1		开启 dependOnDependencyAssertions: true 能够保护 Dataform DAG 内部 的下游节点不被污染，但对于直接查询目标物理表 T1 的 外部消费者 （如 Looker 看板或 Conversational Analytics API），一旦 T1 物化完成而其自身的断言 A1 失败，此时脏数据其实已经写进 T1 了［G1, D1］。		
+ch10-046	ch10	251	10.4.3	G1/D1		图 10-2 结合 Dataform 内部断言依赖［G1］与外部受控消费入口切换（WAP 模式）［D1］的工程发布架构图。		
+ch10-047	ch10	257	10.5.1	G1/D1		然而，在基于 BigQuery 与 Dataform 的分布式数据工程流水线中， 一次 WorkflowInvocation 本质上是一个由数十个独立 BigQuery 作业组成的有向无环图（DAG），绝不是一个跨全图可自动回滚的单体 ACID 事务 ［G1, D1］。		
+ch10-048	ch10	259	10.5.1	G1		当工作流运行到第 15 分钟因某个中游节点报错或被人为调用 workflowInvocations.cancel 中止时，恢复协调器通过 queryWorkflowInvocationActions 枚举整张动作图，会看到一个处于 部分物化残局（Partially Materialized State） 的异构现场［G1］：		
+ch10-049	ch10	261	10.5.1	G1		上游已成功节点（`SUCCEEDED`） ：其对应的 BigQuery DDL/DML 作业早已提交生效，新分区数据或覆盖后的表结构已经物理落盘并对外部查询可见［G1］。		
+ch10-050	ch10	262	10.5.1	G1/D1		当前失败或取消节点（`FAILED` / `CANCELLED`） ：单条 BigQuery 语句本身具备语句级原子性（Statement-Level Atomicity），但如果一个 Dataform 动作被编译为包含多条语句的脚本（如 pre_operations 中的 DELETE / TRUNCATE 加上主体的 INSERT ），前序语句造成的物理变更并不会随脚本中断而自动撤销［G1, D1］。		
+ch10-051	ch10	267	10.5.2	G1/D1		为了防止数据工程 Agent 在处理故障时把“停止作业”、“回滚代码配置”与“恢复物理表数据”混为一谈，恢复协调器必须严格区分并独立执行表 10-6 所示的三类正交恢复原语［G1, D1］。		
+ch10-052	ch10	269	10.5.2	G1/D1		表 10-6：Dataform 工程流水线中三类恢复动作的控制面原语与物理存储副作用边界［G1, D1］**		
+ch10-053	ch10	277	10.5.2	G1/D1		当需要将一张已被错误 CompilationResult 覆写的生产核心表紧急恢复到变更前的状态时，恢复协调器不应依赖手工删表重导，而应生成基于 BigQuery 7 天时间旅行（Time Travel，`FOR SYSTEM_TIME AS OF`） 与原子表克隆/覆盖的确定性恢复脚本，将修复耗时从数小时缩短至秒级［G1, D1］：		
+ch10-054	ch10	288	10.5.3	G1/D1		表 10-7 对比了三种典型编排与发布模式的工程边界［G1, D1］。		
+ch10-055	ch10	290	10.5.3	G1/D1		表 10-7：三种企业数据工程 Agent 变更编排与发布架构模式对比［G1, D1］**		
+ch10-056	ch10	300	10.6	G1/D1		为了将本章的五大核心对象、Hermetic 编译、断言门禁与三类恢复原语串联为完整的工程图景，我们追踪一次编号为 DE-TASK-202610-08 的真实管道变更闭环［G1, D1］：		
+ch10-057	ch10	302	10.6	X1/D1		分产品贡献为 A -10 元、B -80 元、C +50 元且 Q2 基期为 0 环比标 N/A），数仓团队立项改造日汇总增量管道（对应 DA-009 迟到数据场景，严格区分于 DA-006 实现漏扣缺陷与 DA-008 指标定义 v1 -> v2 升级）［X1］［D1］。		
+ch10-058	ch10	303	10.6	G1		编译器在不访问外部网络的前提下生成不可变的 CompilationResult （ID： cr_99201 ），动作图审查器确认所有 target.schema 均已重写为 dwd_commerce_pr88 ，不会污染生产表［G1］。		
+ch10-059	ch10	304	10.6	G1		沙箱验证拦截半截故障 ：Agent 调用 workflowInvocations.create （开启 dependOnDependencyAssertions = true ，且记住 CompilationResult 具有 24 小时过期窗口，不作跨天缓存［G1］）。		
+ch10-060	ch10	304	10.6	G1		运行中，因测试集存在两条 order_id 为空的脏记录，上游唯一性断言 dwd_commerce_pr88_fct_order_settlement_assertions_uniqueKey_0 状态变为 FAILED ，直接将下游 dws_daily_net_sales 阻断为 DISABLED ［G1］。		
+ch10-061	ch10	305	10.6	G1/D1		生产 ReleaseConfig 更新指针并完成夜间构建，彻底消除了迟到退款造成的净额偏差［G1, D1］。		
+ch10-062	ch10	305	10.6	G1/X1/D1/U		待生产运行时断言与 230 元（23000 分）独立基准核对无误后，经 WAP 模式原子切换对外消费视图（本例基于本地合成快照与参考设计，Google 云端服务实际调用为 0）［G1］［X1］［D1］［U］。		
+ch11-001	ch11	3	第	G1/G2/D1		然而，当企业需要将只读分析能力、Dataform 管道开发能力、数据质量巡检能力与跨部门审批能力组合成一套生产级系统时，这种“单体全能 Agent”架构会立即撞上三堵高墙： 上下文窗口被上百个低频工具的 JSON Schema 和数万字 SOP 撑爆（导致工具选错率飙升与首字延迟恶化） 、 本地开发宿主（如 Gemini CLI / IDE）与云端无人值守运行时（Cloud Run / Vertex AI）的调用代码无法复用 、以及 只读分析域与高危数据工程写入域混居同一进程内存，导致单点提示词注入即可引发全库写穿 ［G1, G2, D1］。		
+ch11-002	ch11	5	第	G1/G2/D1		或者把本应在同进程内通过 ADK SequentialAgent 编排的紧耦合步骤，全部拆成高延迟的跨网络 A2A 远程调用［G1, G2, D1］。		
+ch11-003	ch11	7	第	G1/G2/D1		本章的核心论点是： MCP、Agent Skills、ADK 与 A2A 绝非彼此竞争的同层替代品，而是分别守住“工具连接与原语暴露（MCP）”、“领域作业规程按需挂载（Skills）”、“单运行时内部确定性状态机与事件循环（ADK）”以及“跨信任域自治代理委托（A2A）”四个正交架构层次的协作协议栈 ［G1, G2, D1］。		
+ch11-004	ch11	13	11.1.1	G2/D1		如果将这五层职责混杂在同一个抽象层中，任何一个维度的变更（例如更换数据库连接池或升级 SOP 文档）都会迫使整个 Agent 重新编码与部署［G2, D1］。		
+ch11-005	ch11	21	11.1.1	G1/G2/D1		图 11-1 宿主入口、ADK 运行时、Agent Skills 方法层、MCP 工具层与 A2A 跨代理委托层的五层正交拓扑［G1, G2, D1］。		
+ch11-006	ch11	23	11.1.1	G1/G2/D1		为了在工程设计评审中杜绝组件错位，表 11-1 将这五层技术栈精准映射回全书统一的六平面参考架构，并明确了每一层的状态归属与故障隔离边界［G1, G2, D1］。		
+ch11-007	ch11	39	11.2.1	G1/G2		在数据工程与 Agent 研发周期中，工具链被天然划分为两种运行态： 本地/云工作站开发探索态 （由人类数据工程师在 Gemini CLI 或 VS Code Gemini Code Assist 中交互式驱动）与 云端生产服务态 （由部署在 Cloud Run 或 Vertex AI Agent Engine 上的 ADK 服务无头运行）［G1, G2］。		
+ch11-008	ch11	43	11.2.1	G1/G2/D1		表 11-2：开发探索态宿主（Gemini CLI / IDE）与云端生产运行时的工程边界对照［G1, G2, D1］**		
+ch11-009	ch11	56	11.3.1	G2/D1		如果一个数据 Agent 需要掌握 30 种不同的专业工程作业方法——例如“如何编写防扇出的 Dataform 增量合并 SQLX”、“如何对 BigQuery 分区表执行零停机 Schema 演进”、“如何排查 Looker 对称聚合偏差”——若将这 30 份操作规程（每份 3,000 Token）全部常驻写入 systemInstruction ，每次对话尚未开始就会白白烧掉近 100,000 Tokens 的上下文窗口，并导致模型在无关规则的干扰下出现指令遵循退化［G2, D1］。		
+ch11-010	ch11	58	11.3.1	G2/D1		Agent Skills (SKILL.md) 规范 通过 三级渐进披露（Three-Level Progressive Disclosure） 机制，在文件与目录层面优雅地解开了“方法库广度”与“单次推理上下文预算”之间的死结［G2, D1］：		
+ch11-011	ch11	60	11.3.1	G2		L1 元数据索引层（Metadata Discovery，常驻内存，仅约 50～100 Tokens/技能） ：Agent 启动时，技能加载器仅扫描各技能目录下的 SKILL.md 头部 YAML Frontmatter，提取 name 与高密度 description （声明该技能解决什么问题、何时应被激活），组装为极简的技能目录索引注入提示词［G2］。		
+ch11-012	ch11	61	11.3.1	G2		L2 核心作业规程层（Instruction Body Activation，按需加载，通常 `< 5,000 Tokens`） ：仅当意图解析器或规划器判定当前任务命中某个技能的触发条件（如用户要求修复 Dataform 增量表迟到数据）时，运行时才按需读取对应 SKILL.md 的 Markdown 正文，将标准步骤、SQLX 编写禁忌与校验清单动态挂载到当前任务的活动上下文中［G2］。		
+ch11-013	ch11	62	11.3.1	G2/D1		L3 外部参考与可执行资产层（Bundled Resources & Scripts，按步骤惰性读取） ：技能包目录下的 references/ （如长篇 API 字典）、 templates/ （如标准 .sqlx 骨架）与 scripts/ （如本地语法预检脚本）在 L2 激活时依然保持不加载状态，仅当模型根据 L2 正文的明确路径指引需要查阅特定模板或调用验证脚本时，才通过受控文件读取或沙箱工具按需拉取［G2, D1］。		
+ch11-014	ch11	84	11.3.2	G1/G2/D1		表 11-3 对这三类同名概念进行了严格的法医级解耦［G1, G2, D1］。		
+ch11-015	ch11	86	11.3.2	G1/G2/D1		表 11-3：数据 Agent 生态中三类同名“Skill”技术实体的严格辨析与边界划分［G1, G2, D1］**		
+ch11-016	ch11	88	11.3.2	G2/G1		| 辨析维度 | 1. 文件级领域技能包（Agent Skills / SKILL.md）［G2］ | 2. A2A 协议能力契约声明（AgentCard.skills[] / AgentSkill）［G1, G2］ | 3. MCP 生态技能/提示词扩展（MCP Prompts / Experimental Skills Extension）［G2］ |		
+ch11-017	ch11	95	11.3.2	G1/G2/D1		并在每一步中通过 MCP `tools/call` 调用底层编译器与数据库原语 ［G1, G2, D1］。		
+ch11-018	ch11	101	11.4.1	G1/G2/D1		在通过 Model Context Protocol (MCP) 将底层数据引擎暴露给 Agent 时，架构师面临的第一个关键抉择是 工具粒度设计 ：究竟应该向模型暴露一个允许传入任意 SQL 字符串的通用查询工具（如 execute_sql(sql: string) ），还是应该通过 MCP Toolbox for Databases（原 GenAI Toolbox for Databases） 暴露一组预编译的参数化业务工具（如 get_merchant_refund_summary(merchant_id, start_date, end_date) ）［G1, G2, D1］？		
+ch11-019	ch11	105	11.4.1	G1/G2/D1		表 11-4：通用任意查询 MCP 工具与参数化受控业务 MCP 工具的架构对比［G1, G2, D1］**		
+ch11-020	ch11	114	11.4.1	G2		下面是使用 Google 开源的 MCP Toolbox for Databases 定义受控 BigQuery 业务工具的标准配置范式——SQL 骨架与分区裁剪谓词被严格固化在服务端，Agent 仅能填充受强类型约束的业务参数［G2］：		
+ch11-021	ch11	154	11.4.2	G2/D1		更关键的是，一次扫描数百 GB 数据的 BigQuery 作业或一次耗时 8 分钟的 Dataform 工作流调用，极易超过常规同步 RPC tools/call 的超时阈值［G2, D1］。		
+ch11-022	ch11	156	11.4.2	G2/D1		为此，MCP 协议演进（如 Streamable HTTP 传输规范 及 2026 年围绕异步长任务句柄与能力协商的扩展草案）确立了两条核心云原生机制［G2, D1］：		
+ch11-023	ch11	159	11.4.2	G1/G2/D1		相反，工具调用应立即返回底层引擎的 确定性作业句柄 （如 BigQuery jobId 或 Dataform workflowInvocation 资源名）及初始状态 RUNNING ，交由上层 ADK 状态机通过轮询工具或事件回调完成非阻塞状态对账［G1, G2, D1］。		
+ch11-024	ch11	163	11.4.3	G1/G2/D1		表 11-5 给出了三种工具集成路径的工程权衡准则［G1, G2, D1］。		
+ch11-025	ch11	177	11.5.1	G1		不同于把所有逻辑塞进单次提示词的玩具脚本，ADK 通过两套核心机制保障复杂数据任务的确定性执行［G1］：		
+ch11-026	ch11	179	11.5.1	G1		工作流代理本身 不调用大模型 ，而是由确定性代码控制子代理的调度顺序与退出条件，从而将大模型的非确定性严格关在局部叶子节点内部［G1］。		
+ch11-027	ch11	180	11.5.1	G1		基于事件溯源（Event Sourcing）的四类状态前缀隔离 ：在 ADK 的 Session 模型中，所有状态变更都必须通过 Runner 消费 Event 中的 EventActions.state_delta 统一落盘，并通过四个显式键名前缀严格隔离生命周期作用域［G1］：		
+ch11-028	ch11	181	11.5.1	G1		`temp:`（单次调用临时态，如 `temp:raw_dry_run_response`） ：仅在当前单次 Invocation 的子代理链路内可见，本轮响应结束即自动销毁，绝不污染持久存储［G1］。		
+ch11-029	ch11	182	11.5.1	G1		无前缀键（会话级状态，如 `current_task_contract`、`active_job_id`） ：绑定于当前 Session 生命周期，由 SessionService 持久化，支撑多轮追问中的 analysis_basis 增量演进与断线恢复［G1］。		
+ch11-030	ch11	183	11.5.1	G1		`user:`（跨会话用户偏好态，如 `user:default_timezone`、`user:preferred_warehouse`） ：跨同一用户的多个会话共享，用于自动填充默认时区与常驻业务线过滤条件［G1］。		
+ch11-031	ch11	184	11.5.1	G1		`app:`（应用全局只读配置态，如 `app:semantic_dictionary_version`） ：跨全量用户与会话共享，用于挂载全局口径版本锁与系统级熔断阈值［G1］。		
+ch11-032	ch11	190	11.5.2	G1/G2/D1		原因在于 信任域、生命周期与职责契约的根本差异 ［G1, G2, D1］：		
+ch11-033	ch11	194	11.5.2	G1/G2/D1		随后发起一个带独立 taskId 的 A2A Task 请求，只传递高阶目标与只读异常证据包，而远端工程 Agent 在完全隔离的 IAM 身份域内自主完成多轮 SQLX 编写、隔离编译与断言验证，最终以不可变的 A2A Artifact （包含 CompilationResult ID、变更 Diff 与验证报告）交回结果［G1, G2, D1］。		
+ch11-034	ch11	200	11.5.2	G1/G2/D1		图 11-2 只读分析域与受控工程域之间通过 A2A 协议、ADK、Skills 与 MCP 协同的端到端拓扑［G1, G2, D1］。		
+ch11-035	ch11	202	11.5.2	G1/G2/D1		表 11-6：MCP 工具调用、ADK 进程内子代理与 A2A 跨服务委托的三维架构边界对照［G1, G2, D1］**		
+ch11-036	ch11	209	11.5.2	G1/D1		架构上必须严格区分“累计尝试次数上限（27 或 64 次）”与“同一时刻实际在途并发数（Concurrency）”，由顶层任务契约统一持有重试预算并禁止内层盲目嵌套重试［G1］［D1］。		
+ch11-037	ch11	215	11.6	X1/D1		只读分析域内的 ADK SequentialAgent 调用 MCP Toolbox 预定义的 query_warehouse_net_sales 工具拉取数据，发现 2026 年 Q3 相对 Q2（270 元）的净销售额在未扣除 20 元跨期迟到退款时暂为 250 元，而真实净额基准应为 230 元（差额 -40 元，环比 -14.81%，其中产品 A -10 元、B -80 元、C +50 元且零基数标 N/A）［X1］［D1］。		
+ch11-038	ch11	218	11.6	G1/D1		阶段四（Artifact 交付与人类审批门禁） ：验证全绿后，数据工程 Agent 将不可变的 compilationResult 资源 ID、SQLX Diff 及断言通过回执打包为 A2A Artifact 返回给分析 Agent，由分析 Agent 在前端生成带有一键审批按钮的工程变更卡片，交由数据值班工程师签署生产 ReleaseConfig 发布［G1, D1］。		
+ch12-001	ch12	3	第	G1/D1		而开发人员在配置 Conversational Analytics API 的 datasourceReferences （Selected Tables）时，往往误以为“只在上下文里配置了 3 张公开表”就能阻止模型查询同一数据集下的高管薪酬表——殊不知 datasourceReferences 仅仅是给大模型提供 Schema 提示的 上下文收敛提示（Scoping Hint） ，绝非底层存储引擎的安全访问控制列表（ACL）［G1, D1］。		
+ch12-002	ch12	5	第	G1/G2/D1		企业级数据 Agent 的安全架构必须将身份凭证、控制面 IAM 权限、Dataform 严格 `actAs` 委托链、以及底层数据引擎的行级安全（RLS）、列级策略标签（Policy Tags）与动态脱敏（DDM）耦合为一条不可绕过的确定性裁决链 ［G1, G2, D1］。		
+ch12-003	ch12	11	12.1.1	G1/D1		在配置 Gemini Data Analytics（Conversational Analytics API）或数据库 MCP 工具时，工程团队最容易犯下的高危安全错误，就是用单个拥有全库读取权限的“超级服务账号（Super Service Account）”启动 Agent，然后试图通过 Context.datasourceReferences （例如在 bq.tableReferences 中仅填入 sales_summary 表）来限制不同部门用户的可见范围［G1, D1］。		
+ch12-004	ch12	13	12.1.1	G1		Google Cloud 官方文档对此给出了极其严厉的架构警示： 在上下文中指定选定表（Selected Tables / `datasourceReferences`）仅用于缩小模型的注意力搜索空间，绝不构成安全访问控制边界（Not a Security Boundary） ［G1］。		
+ch12-005	ch12	17	12.1.1	G1		底层引擎仅认执行凭证的 IAM 角色 ：当该 SQL 被提交给 BigQuery、AlloyDB、Spanner 或 Cloud SQL 执行时，底层数据库引擎根本不知道上层 ChatRequest.datasourceReferences 里填了什么——它只检查当前携带的 IAM / 数据库凭证是否对 hr_dataset.executive_compensation 拥有 bigquery.tables.getData （或 SELECT ）权限！只要底层凭证有权限，未列入 datasourceReferences 的表就会被全量读取并返回［G1］。		
+ch12-006	ch12	21	12.1.1	G1/D1		| 威胁类别 | 典型攻击或误用路径 | 脆弱架构失效根因 | 硬边界工程防御原语［G1, D1］ |		
+ch12-007	ch12	32	12.2.1	G1		在 Google Cloud 控制面中，管理一个托管 DataAgent 资源与实际运行一次数据查询，在权限模型上被严格拆分为两条正交的校验轴： Agent 控制面管理权限（`geminidataanalytics.*`） 与 底层数据源物理访问权限（`bigquery.*` / `looker.*`） ［G1］。		
+ch12-008	ch12	34	12.2.1	G1		表 12-2：Gemini Data Analytics 控制面与数据面 IAM 权限职责矩阵［G1］**		
+ch12-009	ch12	45	12.2.2	G1		而 Dataform 管道往往包含定时调度、跨数据集物化与 CI/CD 自动化发布，必须通过服务账号（Service Account）以非交互方式运行［G1］。		
+ch12-010	ch12	47	12.2.2	G1		如果整个项目的 Dataform 仓库全部沿用 Google Cloud 自动创建的 默认 Dataform 服务代理（Default Dataform Service Agent，`service-<project-number>@gcp-sa-dataform.iam.gserviceaccount.com`） ，就会埋下严重的横向越权隐患：由于默认服务代理在项目内是被所有未指定自定义账号的工作流共享的，一旦为了支撑核心财务管道向该默认服务代理授予了财务数据集的 BigQuery Data Editor 权限，同一项目下任何一个能够创建普通开发工作流的用户，都能借由该默认服务代理覆盖或窃取核心财务表［G1］！		
+ch12-011	ch12	49	12.2.2	G1		为了封堵这一“共享代理提权”漏洞，Google Cloud Dataform 实施了 自定义服务账号（Custom Service Account）与严格 `iam.serviceAccounts.actAs` 权限检查机制 ［G1］（图 12-1）：		
+ch12-012	ch12	55	12.2.2	G1		图 12-1 Dataform 严格 actAs 权限校验门禁与双路径有效服务账号优先级裁决链［G1］。		
+ch12-013	ch12	57	12.2.2	G1		在落地这套身份治理模型时，架构师必须死守以下三条由 Google Cloud 官方规范定义的硬约束［G1］：		
+ch12-014	ch12	59	12.2.2	G1		开启严格 `actAs` 检查（Strict `actAs` Enforcement） ：在严格 actAs 模式下，任何主体（无论是人类开发者还是上游 Agent）只要尝试在仓库（ Repository ）、工作流配置（ WorkflowConfig ）或单次调用（ WorkflowInvocation ）中指定某个自定义服务账号 SA_Target ，或者尝试触发已绑定 SA_Target 的工作流，IAM 策略裁决器都会强制校验调用方是否对 SA_Target 拥有 iam.serviceAccounts.actAs 权限（通常通过授予资源级的 roles/iam.serviceAccountUser 实现）［G1］。		
+ch12-015	ch12	60	12.2.2	G1/D1		警惕“仅配 `WorkflowConfig` 而漏配 `Repository`”的隐式退化陷阱 ：如图 12-1 所示，如果在 WorkflowConfig （例如每日凌晨定时任务）中配置了受限的自定义服务账号 sa-prod-runner ，但 没有在底层的 `Repository.serviceAccount` 字段设置默认自定义服务账号 ，那么当某个开发人员或 Agent 绕过 WorkflowConfig 、直接针对该仓库发起一次临时的 createWorkflowInvocation 且未显式传入 InvocationConfig.serviceAccount 时，Dataform 将自动回退（Fallback）去使用高权限的 默认 Dataform 服务代理 执行［G1］！因此，生产环境的铁律是： 必须在每一个 `Repository` 创建时就显式绑定最小权限的 `Repository.serviceAccount`，并清空默认 Dataform 服务代理上的业务数据集写权限 ［G1, D1］。		
+ch12-016	ch12	61	12.2.2	G1/D1		网关必须通过 STS（Security Token Service）令牌交换或按工具绑定的独立服务账号，签发仅限当前目标资源与单次任务生命周期的短效窄域令牌［G1, D1］。		
+ch12-017	ch12	63	12.2.2	G1		表 12-3：Dataform 四级服务账号配置位置、覆盖优先级与安全校验规则［G1］**		
+ch12-018	ch12	78	12.3.1	G2/D1		这种应用层过滤在安全工程上属于典型的 脆弱边界（Brittle Perimeter） ，原因有三［G2, D1］：		
+ch12-019	ch12	84	12.3.1	G1/D1		因此，生产级安全架构必须遵循 存储与计算引擎原生强制（Engine-Enforced Data Governance） 原则：无论上层 Agent 如何构造查询，行级可见性、列级访问控制与动态脱敏必须由 BigQuery / Spanner / AlloyDB / Looker 在物理扫描算子层（Scan Operator Level）强制执行［G1, D1］。		
+ch12-020	ch12	88	12.3.2	G1		在 BigQuery 引擎中，保护底层敏感表的三道原生防线分别是［G1］：		
+ch12-021	ch12	90	12.3.2	G1		当 Agent 沿着端到端用户身份透传链路（或按租户隔离的专属服务账号）发起查询时，BigQuery 存储层在读取数据块时自动裁剪掉未授权行，且对上层 SQL 完全透明［G1］。		
+ch12-022	ch12	91	12.3.2	G1		列级访问控制（Column-Level Security via Dataplex Policy Tags） ：通过 Dataplex 分类法（Taxonomy）为身份证号、手机号、底价成本等敏感字段打上策略标签（如 PII_HIGH 、 FINANCE_CONFIDENTIAL ），并仅向持有 Fine-Grained Reader 角色的主体开放明文读取权限［G1］。		
+ch12-023	ch12	91	12.3.2	G1/D1		因此，第 6 章的上下文供给器在向模型暴露 Schema 时，应当预先剔除当前主体无权读取的明文受限列，或者引导模型仅显式投影（Project）授权列［G1, D1］。		
+ch12-024	ch12	92	12.3.2	G1		通过为策略标签绑定 数据脱敏规则（Data Masking Rule，如 `SHA256` 哈希、默认值替换 `DEFAULT MASKING VALUE` 或置空 `NULL`） ，并授予 Agent 运行主体 Masked Reader （ roles/bigquerydatapolicy.maskedReader ）角色，BigQuery 可以在不中断 SQL 执行的前提下，在扫描阶段将敏感明文实时替换为脱敏值［G1］。		
+ch12-025	ch12	118	12.3.2	G1/D1		表 12-4：数据 Agent 访问控制与隐私保护的四层技术机制对比［G1, D1］**		
+ch12-026	ch12	131	12.4.1	G2/D1		但在数据 Agent 架构中，存在一条更隐蔽的攻击路径—— 经由数据库表记录触发的间接提示词注入（Indirect Prompt Injection via Untrusted Data Rows） ［G2, D1］：		
+ch12-027	ch12	135	12.4.1	G2/D1		横向移动与外带阶段 ：如果模型无法区分“来自开发者的系统指令”与“来自数据库表字段的非授信数据字符串”，且该 Agent 同时挂载了高权限的外部动作工具（如发送邮件、写入外部 Webhook 或调用跨库 SQL），恶意指令就会劫持 Agent 的控制流，完成敏感数据外带（Data Exfiltration）［G2, D1］。		
+ch12-028	ch12	141	12.4.1	G1/D1		图 12-2 间接提示词注入（经由数据库脏文本列）的攻击链路与双层阻断网关［G1, D1］。		
+ch12-029	ch12	145	12.4.2	G1/G2/D1		为了彻底斩断图 12-2 所示的攻击链，工程团队必须在运行时部署四道正交的安全门禁［G1, G2, D1］：		
+ch12-030	ch12	148	12.4.2	G1/D1		读写通道物理分离与只读会话锁（Read/Write Channel Separation） ：用于日常分析问答的 Data Agent 必须绑定只读权限集合（仅授予 bigquery.jobs.create 与受限数据集的 bigquery.tables.getData ），并在静态 SQL AST 门禁中硬性拦截一切 INSERT 、 UPDATE 、 DELETE 、 MERGE 、 CREATE 、 DROP 、 GRANT 与 EXPORT DATA 语句，从物理上剥夺分析 Agent 修改生产库表或通过 EXPORT DATA OPTIONS(uri=...) 外带数据的能力［G1, D1］。		
+ch12-031	ch12	149	12.4.2	G2/D1		在污点状态下，策略裁决器自动禁用一切向外部网络或第三方通讯工具（邮件、外部 Webhook、未受控 A2A 节点）发送载荷的工具调用，除非经过确定性的结构化聚合脱敏或显式的人类审批（Human-in-the-Loop Approval）［G2, D1］。		
+ch12-032	ch12	150	12.4.2	G1/D1		Google Cloud Model Armor 与 Sensitive Data Protection（Cloud DLP）集成 ：在模型输入端与输出端接入 Model Armor 拦截越狱与提示词注入载荷，并在结果发布网关调用 Sensitive Data Protection (Cloud DLP) 扫描最终自然语言回答与图表数据，防止意外残留的明文密钥、卡号或个人身份信息流出至客户端界面［G1, D1］。		
+ch12-033	ch12	152	12.4.2	G1/D1		第二，在错误回显与审计分类上，严格区分“目录检索候选为空（CANDIDATE_EMPTY，不支持该维度）”、“上下文参数缺项（CONTEXT_MISSING）”与“已知权限拒绝（PERMISSION_DENIED）”，严禁将无权限伪装为空结果集或将空结果误报为权限错误（R1-07）［G1］［D1］。		
+ch12-034	ch12	156	12.5	G1/D1		表 12-5 与表 12-6 汇总了在生产环境上线 Google Data Agent 与 Dataform 自动化流水线前必须逐项签署的 IAM 最小权限矩阵与红队安全验收清单［G1, D1］。		
+ch12-035	ch12	158	12.5	G1/D1		表 12-5：数据 Agent 各架构平面运行主体的 IAM 最小权限配置基线［G1, D1］**		
+ch12-036	ch12	167	12.5	G1/D1		表 12-6：生产上线前的五项强制安全红队验收测试（Red-Team Verification Gate）［G1, D1］**		
+ch12-037	ch12	179	12.6	G1/D1/U		而在 Dataform 管道变更中，系统通过仓库级严格 actAs 校验与 canonicalTarget/target 白名单比对门禁，成功阻断了越界写入生产主数据集的尝试［G1］［D1］［U］。		
+ch13-001	ch13	3	第	G2/D1		然而，在企业级数据 Agent 系统中， HTTP 200 OK 往往只是风险的开始：一次耗时 4 秒、流式通道平滑返回、且没有任何异常堆栈的分析请求，完全可能在后台静默犯下两类致命错误——要么因为漏写分区过滤条件在单次重试循环中烧掉了 3 TB 的 BigQuery 按需扫描配额（成本失控），要么因为将左连接膨胀后的错误销售额当成正确结论交付给业务方（语义质量失控）［G2, D1］。		
+ch13-002	ch13	5	第	G1		而即便启用了导出至 BigQuery 的历史分析表，其原生字段 session_id 也仅仅代表 单轮问答对（Single Question-Answer Pair）的局部标识 ，既无法串联跨轮次的业务任务与重规划尝试，也未在公开表结构中直接持久化底层实际执行的 generatedSql 文本与作业 ID（ jobId ）［G1］。		
+ch13-003	ch13	5	第	G1		至于在底层 INFORMATION_SCHEMA.JOBS 中核算计算成本，如果直接对 total_bytes_billed 或 total_slot_ms 求和而不剔除多语句脚本（ statement_type = 'SCRIPT' ）的子作业，更会导致全部脚本型查询的计算账单被 双倍重复累加（Double Counting） ［G1］。		
+ch13-004	ch13	7	第	G1/G2/D1		工程团队必须构建跨越“应用编排层分布式追踪（Trace/Span）— 云原生对话审计流 — 底层数据仓库作业视图（`INFORMATION_SCHEMA.JOBS`）”的三层联合遥测底座，将每一次自然语言交互与底层物理扫描字节、槽位毫秒数（Slot-ms）及语义回归基准精确对齐 ［G1, G2, D1］。		
+ch13-005	ch13	13	13.1.1	G1		在 Google Cloud 上运行 Gemini Data Analytics（包括 BigQuery Studio 自然语言助手与 Conversational Analytics API）时，平台提供了两条互补但职责截然不同的原生可观测通道［G1］：		
+ch13-006	ch13	15	13.1.1	G1		"云审计日志通道（Cloud Audit Logs， cloudaudit.googleapis.com/data_access ） ：当用户或服务账号调用对话分析接口时，系统会在 Cloud Logging 中写入 methodName = ""GeminiDataAnalytics.queryData"" （或对应 REST 方法）的数据访问审计记录［G1］。"		
+ch13-007	ch13	15	13.1.1	G1		然而，根据 Google Cloud 官方文档的明确规范，为了防止敏感商业提问与查询结果泄露到公共日志桶中， Cloud Audit Logs 默认仅记录调用方身份（Principal）、资源路径、时间戳与状态码，而将请求载荷中的自然语言 Prompt 以及模型生成的响应内容全部遮蔽（Redacted） ［G1］。		
+ch13-008	ch13	17	13.1.1	G1		BigQuery 对话历史导出通道（Conversational Analytics Log Export to BigQuery） ：当组织管理员在项目或组织级显式开启对话分析日志导出后，平台会将对话交互记录写入指定的 BigQuery 数据集表中［G1］。		
+ch13-009	ch13	17	13.1.1	G1		但架构师在消费这张原生导出表时，必须警惕两个极易引发统计失真的字段语义边界［G1］：		
+ch13-010	ch13	19	13.1.1	G1		`session_id` 的真实粒度是“单轮问答对”而非“长周期会话” ：在官方导出表 Schema 定义中， session_id 字段被明确界定为 单次请求—响应问答对（A single question and answer pair）的唯一标识符 ，而不是用户在前端打开聊天窗口直至关闭的完整多轮会话 ID［G1］。		
+ch13-011	ch13	21	13.1.1	G1		原生导出表不含独立的 `generatedSql` 或底层 `jobId` 列 ：原生历史导出表记录了 user_Sub 、 session_id 、 timestamp 、 user_question 、 assistant_response 与 thumbs_up_down （用户点赞/点踩反馈）等交互层字段，但 并未在表结构中提供独立的 `generatedSql`、`bigQueryJobId` 或 `totalBytesBilled` 列 ［G1］。		
+ch13-012	ch13	25	13.1.1	G1/D1		| 观测与治理诉求 | Cloud Audit Logs (data_access)［G1］ | BigQuery 原生对话导出表［G1］ | 原生通道的结构性盲区 | 企业级应用编排层补齐方案［D1］ |		
+ch13-013	ch13	34	13.1.2	G1/D1		为了填平表 13-1 中的观测鸿沟，生产级 Data Agent 必须在应用编排层（Orchestration Layer）建立一套基于 OpenTelemetry 规范的三层联合遥测架构（图 13-1），利用确定性的关联键将三个平面的数据流缝合为一张完整的追踪图［G1, D1］：		
+ch13-014	ch13	40	13.1.2	G1/D1		图 13-1 贯通应用编排层、云原生日志平面与 BigQuery INFORMATION_SCHEMA.JOBS 的三层联合遥测架构［G1, D1］。		
+ch13-015	ch13	44	13.1.2	G1/D1		解码器必须实时拦截 systemMessage.data.generatedSql 、 systemMessage.data.query 以及 systemMessage.data.bigQueryJob （提取 projectId 、 location 、 jobId ），连同当前的 task_id 与 attempt_id 一并异步写入企业自建的运行遥测表（ telemetry.agent_execution_spans ）［G1, D1］。		
+ch13-016	ch13	45	13.1.2	G1/D1		"底层作业标签注入（BigQuery Job Labels Injection） ：对于由应用侧编排器（如 ADK 自定义工具或自管干跑/分页执行器）直接调用 jobs.insert 提交的 BigQuery 作业，执行器必须在作业配置 configuration.labels 中强制注入结构化标签： {""agent_id"": ""fin_settlement_v2"", ""task_id"": ""tsk_9f8a"", ""attempt_id"": ""att_02"", ""env"": ""prod""} ［G1, D1］。"		
+ch13-017	ch13	45	13.1.2	G1/D1		由于 BigQuery 会将 labels 完整持久化在 INFORMATION_SCHEMA.JOBS 视图中，运维团队无需解析复杂的 SQL 文本，即可直接在 INFORMATION_SCHEMA.JOBS 中按 labels.task_id 精确聚合某一次业务任务及其所有重试分支消耗的总字节数与总槽位毫秒数［G1, D1］。		
+ch13-018	ch13	53	13.2.1	G1/D1		因此，遥测聚合器必须将单次 attempt_id 拆解为结构化的 OpenTelemetry Span 树，并在每个 Span 上强制挂载标准化的领域属性（Attributes），如表 13-2 所示［G1, D1］。		
+ch13-019	ch13	55	13.2.1	G1/D1		表 13-2：数据 Agent 单次任务尝试（`attempt_id`）的标准 Span 拓扑与强制采集属性［G1, D1］**		
+ch13-020	ch13	71	13.3.1	G1/D1		因此，离线评测流水线必须构建结构化的 黄金基准集（Golden Benchmark Dataset） ，并围绕四个正交维度执行自动化回归门禁［G1, D1］：		
+ch13-021	ch13	96	13.4.1	G1/D1		因此，成本治理体系必须同时核算 模型推理层（Tokens / 托管调用） 、 引擎计算层（Slots / Bytes Billed） 与 状态存储层（日志与快照持久化） 三本账［G1, D1］。		
+ch13-022	ch13	100	13.4.2	G1		当遥测聚合器通过查询 region-us.INFORMATION_SCHEMA.JOBS_BY_PROJECT 汇总每个任务的底层计算成本时，最容易踩入的统计陷阱是 父子作业重复累加（Parent-Child Job Double Counting） ［G1］。		
+ch13-023	ch13	102	13.4.2	G1		当 Data Agent（或 Dataform 工作流）下发一段包含多个语句的 BigQuery 脚本（如设置变量 DECLARE 、创建临时表 CREATE TEMP TABLE 、再执行 SELECT 汇总）或调用存储过程（ CALL sp_... ）时，BigQuery 会在 INFORMATION_SCHEMA.JOBS 中生成一条 statement_type = 'SCRIPT' 的 父作业记录（Parent Job， parent_job_id IS NULL ） ，并为脚本内部执行的每一条具体 SQL 语句分别生成带有 parent_job_id = \<父作业 job_id> 的子作业记录（Child Jobs）［G1］。		
+ch13-024	ch13	104	13.4.2	G1		根据 Google Cloud BigQuery 官方文档对 INFORMATION_SCHEMA.JOBS 的严格定义［G1］：		
+ch13-025	ch13	109	13.4.2	G1/D1/U		同时，底层作业资源用量必须与 Detailed Billing Export 中的实际账单金额分开核算，并按“直接归因成本、共享容量（Slots）分摊成本与未归因公共费用”三栏分列报告（本专著 Google 云端服务实际调用为 0）［G1］［D1］［U］。		
+ch13-026	ch13	111	13.4.2	G1/D1		为了消除重复计费并精确归因到每个 Agent 任务，遥测聚合器必须根据分析粒度采用表 13-4 所示的兩種互斥聚合口径之一，严禁混用［G1, D1］：		
+ch13-027	ch13	113	13.4.2	G1		表 13-4：基于 INFORMATION_SCHEMA.JOBS 的两种无偏成本核算口径对比［G1］**		
+ch13-028	ch13	120	13.4.2	G1/D1		下面的生产级 SQL 展示了如何结合作业标签（ labels.task_id ）与 parent_job_id IS NULL 谓词，精确核算每个 Agent 任务的底层计算账单［G1, D1］：		
+ch13-029	ch13	150	13.5	G1/G2/D1		为了将散落在不同平面的监控信号收敛为可执行的运维动作，表 13-5 与表 13-6 汇总了企业级 Data Agent 的核心 SLI/SLO 指标体系与异常熔断处置手册［G1, G2, D1］。		
+ch13-030	ch13	169	13.5	G1/D1		为将本章构建的三层联合遥测、SCRIPT 多语句父子作业去重算法与三栏式财务成本账本整合为统一的平台工程蓝图，图 13-2 展示了如何通过全局 `(task_id, attempt_id)` 关联键缝合项目级 Monitoring/Trace、BigQuery 单轮对话导出日志（`session_id`）、Cloud Audit Logs 与底层 `INFORMATION_SCHEMA.JOBS_BY_PROJECT`，并通过防重账过滤门禁（剔除 `SCRIPT` 父作业汇总 30，精确还原 `10 + 20 + 5 = 35`）与 Cloud Billing Export SKU 对齐，输出单有效任务综合成本（CPST）［G1, D1］。		
+ch13-031	ch13	175	13.5	G1/D1		图 13-2 四面可观测性关联与 FinOps 成本及计费 SKU 归因架构图（展示通过 task_id / attempt_id 缝合四类记录面、剔除 SCRIPT 父作业防重账 10+20+5=35 以及三栏式 SKU 财务归因管道［G1］［D1］）。		
+ch14-001	ch14	5	第	X1/D1		在物理存储侧，跨周期流转的逆向交易事件（如跨季度退货退款）在统计期末之后才延迟写入数仓，推动底层输入快照从初始未齐状态演进至补齐关账状态（如 snapshot_id 从 S0 演进至 S1 ）［X1］［D1］。		
+ch14-002	ch14	7	第	X1/D1		"要么将正常的跨期口径重述与迟到补数修订统一定性为""生成式模型输出不稳定""，引发业务方对智能体系统的信任崩塌［X1］［D1］。"		
+ch14-003	ch14	9	第	X1/D1		最后在 14.5 节对本地真实语义引擎实验 DA-008 （口径定义升级）与 DA-009 （迟到退款补数）同现 25000 分 -> 23000 分 （ 250 元 -> 230 元 ）的双线推演执行逐项对照［X1］［D1］。		
+ch14-004	ch14	15	14.1.1	X1/D1		但在跨周期演进的生产环境中，两类分布式系统异步变化会直接击穿单次静态核验的保障边界［X1］［D1］：		
+ch14-005	ch14	17	14.1.1	G1/X1/D1		语义资产的跨组件半更新撕裂（Half-Updated Semantic Skew） ：在现代企业数据栈中，一项核心指标的完整计算语义并非集中存储在单一数据库视图内，而是分散在六类由不同工程与治理角色维护的异构资产中—— 权威指标字典定义 、 Knowledge Catalog 业务术语与领域覆盖集（Context Set） 、 可编译语义层模型文件（如 LookML 或 MDL Manifest） 、 Conversational Analytics API Verified Queries 参数化查询模板 、 历史少样本示例库（Few-Shot Examples）以及应用层查询结果缓存（Semantic Result Cache） ［G1］［X1］［D1］。		
+ch14-006	ch14	17	14.1.1	X1/D1		"此时，系统整体处于""半更新撕裂状态""：单独检查任何一个局部组件均具备合法语法与可执行性，但当上下文供给器与执行器将它们组合服务于一次 v2 分析请求时，系统会在零语法报错的前提下静默输出遵循 v1 旧口径的错误数值［X1］［D1］。"		
+ch14-007	ch14	18	14.1.1	X1/D1		业务归属期间（Accounting Period）与物理摄取时间（Ingestion Time）的双时间轴错位 ：在分布式交易与财务清结算系统中，每笔业务事件均携带两个正交的时间戳： 业务发生或会计归属时间 （如原始订单成交日期 sale_date = 2026-09-30 ，归属 2026Q3 会算期间）与 数据到达数仓物理落盘时间 （如该笔订单对应的跨期售后退款直至 2026-10-03 才完成支付网算清算并写入数仓表）［X1］［D1］。		
+ch14-008	ch14	18	14.1.1	X1/D1		"若结果核验层未将""数据截至时间戳（ as_of_timestamp ）""与""上游分区就绪水位（ readiness_watermark ）""提升为交付物的一等公民契约字段，系统就会在 10 月 2 日 将尚未扣齐跨期退款的中间计算值（ 250 元 ）误作最终封账定案发布，或在 10 月 3 日 补数重算得出 230 元 后无法提供确定性的差额溯源证据［X1］［D1］。"		
+ch14-009	ch14	22	14.1.2	X1/D1		"唯有将 指标定义版本（definition_version）、底层输入数据快照（snapshot_id）与查询/模型实现语法树（implementation_ast） 三个正交自变量显式固定，版本谱系协调器才能确定性地裁决该 -20 元 差异究竟归因于""单次模型/查询实现缺陷""、""指标口径版本升级""还是""迟到数据快照补数""［X1］［D1］。"		
+ch14-010	ch14	22	14.1.2	X1/D1		表 14-1 给出了这三类正交成因的自变量控制条件、定性结论与架构处置矩阵［X1］［D1］。		
+ch14-011	ch14	24	14.1.2	X1/D1		表 14-1：同一数值偏差背后的三类正交成因、自变量控制与治理责任对比［X1］［D1］**		
+ch14-012	ch14	26	14.1.2	X1/D1		| 对比维度 | 成因一：模型或查询实现缺陷（CASE-DEFECT-01［X1］） | 成因二：指标定义版本正式演进（CASE-DEFINITION-01［X1］［D1］） | 成因三：迟到数据补入引起快照变化（CASE-SNAPSHOT-01［X1］［D1］） |		
+ch14-013	ch14	35	14.1.2	X1/D1		"表 14-1 确立了全书跨章节的归因隔离准则：在生产审计中， 严禁将成因一（ DA-006 ）中""契约要求扣减退款但代码实现漏扣""的单次执行缺陷追认洗白为成因二（ DA-008 ）中的""合法 v1 历史旧口径""，也严禁将成因三（ DA-009 ）中""因上游迟到数据尚未落盘而产生的 S0 初步结果""误判为""生成模型写错了 SQL"" ［X1］［D1］。"		
+ch14-014	ch14	58	14.2.1	X1/D1		在本项目研究实验 DA-008 （基于本地真实语义引擎 Wren Engine 0.17.1、 wren-core-py 0.8.2 与 DuckDB 2.0.0，在冻结输入快照 SHA-256 ef4e8fe9e31a319418156172e00f2c7971b9180f89276927471ee5486b02d5fa 上执行的 6 次真实引擎会话与 13 项机制断言［X1］［D1］）中，代码级实证揭示了语义版本升级过程中的两类典型失效机理［X1］：		
+ch14-015	ch14	60	14.2.1	X1		实验中，当底层 Wren 语义编译器分别加载 v1 编译 Manifest（公式为 gross_minor - discount_minor ）与 v2 编译 Manifest（公式为 gross_minor - discount_minor - refund_minor ）时，字节级完全相同的同一条逻辑 SQL 在模型编译、 dry-plan 、 dry-run 与 DuckDB 物理查询阶段均 100% 绿灯通过，但在 2026Q3 上分别返回了 25000 分 （ 250 元 ）与 23000 分 （ 230 元 ）［X1］。		
+ch14-016	ch14	60	14.2.1	X1/D1		若审计账本、历史示例库或结果缓存池仅持久化 SQL 文本，而未绑定解析该 SQL 时所加载的语义模型 Manifest 版本与内容哈希（ manifest_sha256 ），系统不仅无法解释为何同一条 SQL 在不同时点产出不同数值，更会导致基于纯 SQL 文本哈希的缓存池直接将 v1 时期的 25000 分 旧缓存错误命中并返回给 v2 新任务［X1］［D1］。		
+ch14-017	ch14	61	14.2.1	X1		此时，倘若底层语义模型已正确升级至 v2 ，但挂载在 Agent 上下文中的某条旧 Verified Query 模板（或从历史向量记忆库召回的旧少样本 SQL）尚未同步更新，其 SQL 内部仍然显式引用兼容字段 SELECT SUM(before_refund_minor) FROM sales_amount ... ，由于 v2 模型中确实存在该兼容字段，该旧模板在 v2 引擎上的语法编译、 dry-run 绑定验证与物理执行会 100% 成功通过且零报错，却向要求执行 v2 新口径的业务任务静默返回了 25000 分 （ 250 元 ）的旧口径数值［X1］。		
+ch14-018	ch14	63	14.2.1	X1/D1		权威指标定义、语义模型 Manifest、已验证查询模板、领域上下文描述、历史少样本示例与查询结果缓存共同构成了一张强耦合的语义依赖图，任何单点局部更新都会将运行时推入半更新撕裂状态［X1］［D1］。		
+ch14-019	ch14	69	14.2.2	X1/D1		以下 JSON 契约块定义了企业应用侧上下文供给网关所维护的 SemanticReleaseManifest 核心数据结构［X1］［D1］：		
+ch14-020	ch14	111	14.2.2	X1/D1		表 14-2 详细界定了 SemanticReleaseManifest 原子绑定的八类受控资产、版本演进时的变更要求以及运行期门禁的确定性拦截规则［X1］［D1］。		
+ch14-021	ch14	113	14.2.2	X1/D1		表 14-2：指标定义升级时发布包（SemanticReleaseManifest）原子绑定的八类资产与门禁责任［X1］［D1］**		
+ch14-022	ch14	119	14.2.2	X1/D1		"| 3. 已验证查询模板（Verified Queries / Templates） | 更新模板 SQL 使其引用新版主度量字段，废弃或隔离引用旧兼容字段（如 before_refund_minor ）的旧模板 | 分析应用维护者 | template_id 、 applicable_metric_version 、 template_sql_sha256 | 防伪更新双重拦截：既核查版本号是否为 v2 ，又重算并比对 template_sql_sha256 ，硬性拦截""只改版本标签未改 SQL 内容""的假升级［X1］［D1］ |"		
+ch14-023	ch14	120	14.2.2	G1		| 4. 动态上下文说明（Context Description） | 更新注入 Knowledge Catalog Context Set 或 inlineContext 的口径说明文本［G1］ | 数据治理与知识维护者 | context_asset_id 、 context_version 、 context_sha256 | 阻止将描述 v1 旧规则的上下文说明混入绑定了 v2 的任务请求中 |		
+ch14-024	ch14	121	14.2.2	X1/D1		执行入口二次校验候选示例是否属于 allowed_example_ids ［X1］［D1］ |		
+ch14-025	ch14	123	14.2.2	X1/D1		| 7. 历史原报记录（Historical Deliverables） | 已发布的 v1 历史原报保持原数值（ 25000 分 ）不变，绝不因 v2 上线而被原地覆写篡改 | 任务与证据账本系统 | 原 release_record_id 、原 semantic_release_id = v1 、原 snapshot_id | 原报查询或审计重放时，系统按原记录绑定的 v1 发布包与原快照精确还原历史原值［X1］［D1］ |		
+ch14-026	ch14	124	14.2.2	X1/D1		| 8. 查询结果缓存（Semantic Result Cache） | 相同逻辑 SQL 在 v1 与 v2 下产出的物理结果不同 | 平台运行时维护者 | 缓存键强制纳入 (release_id, manifest_sha256, snapshot_id, principal_scope) | v2 任务因 release_id 与 manifest_sha256 改变，天然派生全新缓存键，100% 阻断误命中 v1 旧缓存［X1］［D1］ |		
+ch14-027	ch14	126	14.2.2	X1/D1		"发布清单校验器的核心工程设计在于 版本标签对齐与规范化内容 SHA-256 摘要对齐的双重验证 ：在 DA-008 实验构造的 5 组半更新违规场景中（包括在 v2 模型上混用 v1 模板、混用 v1 上下文说明、混用 v1 少样本示例，以及将旧模板或旧 Manifest 的版本号标签人为篡改为 ""v2"" 但内部 SQL/公式仍保持 v1 内容），发布清单校验器均在发起底层 Wren 引擎调用之前 100% 确定性阻断了违规请求，底层引擎实际调用计数器保持零增加［X1］［D1］。"		
+ch14-028	ch14	132	14.2.3	X1/D1		"反之，若系统采取最新口径强制覆盖策略（规定""所有历史期间查询一律强制绑定最新 v2 发布包""），则当内外部审计人员核查 10 月初 正式归档的 Q3 历史季报为何记录为 250 元 时，系统将统一返回 230 元 ，导致历史归档报表无法自洽复现［X1］［D1］。"		
+ch14-029	ch14	134	14.2.3	X1/D1		为了消解这一冲突，参考架构在第 1 平面的 TaskContract 中强制将 统计报告期间（report_period）、指标定义版本（definition_version）与分析核算依据（analysis_basis） 建模为三个正交字段，并由意图路由器按以下三分支规则确定性派发［X1］［D1］：		
+ch14-030	ch14	136	14.2.3	X1/D1		"状态机根据目标历史报告当年签发时绑定的语义发布包（如 release_v1 ）与当时的历史快照标识（ snapshot_id ）执行受控重放，精确输出原报数值 V_0 = 250 元 （ 25000 分 ），并在交付物元数据中显式标注""按历史原报口径 v1 重现""［X1］［D1］。"		
+ch14-031	ch14	137	14.2.3	X1/D1		任一要件缺失（如底层历史快照已超出保留期被物理清理）时，系统必须诚实标记为 NON_RECOMPUTABLE_HISTORICAL_RECORD （仅返回账本留存的历史结果值，不伪造现场重算回执）［X1］［D1］。		
+ch14-032	ch14	138	14.2.3	X1/D1		"若缺乏组织默认规则且不同口径算出的结论差异足以改变业务判断，任务入口门禁必须立即将状态机挂起至 WAITING_CLARIFICATION （返回错误码 ANALYSIS_BASIS_REQUIRED ），生成结构化澄清卡片请调用方在""查阅历史原报（ v1 ）""与""按现行口径重述（ v2 ）""之间作出显式确认［X1］［D1］。"		
+ch14-033	ch14	149	14.3.1	X1/D1		现在我们将视角切换至时间演进的第二条正交主轴： 业务指标定义、可编译语义模型 Manifest 与参数化 SQL 模板 100% 冻结不变（全程锁定为已批准的 v2 扣退款发布包），但底层物理表中的数据随上游跨期业务流转发生了迟到补入（物理快照从 S0 演进至 S1 ） ［X1］［D1］。		
+ch14-034	ch14	153	14.3.1	X1/D1		本研究实验 DA-009（同样基于本地真实 Wren Engine 0.17.1 + DuckDB 2.0.0 引擎，在严格锁定 v2 模型 Manifest 与完全相同的展开 SQL 前提下，针对初始快照 S0 与补数快照 S1 执行的 3 次真实引擎会话与 17 项机制检验［X1］［D1］）从代码级复现了这一跨期状态漂移过程：		
+ch14-035	ch14	155	14.3.1	X1		此时，完全正确的 v2 模型与预聚合扣退 SQL 在快照 S0 上 100% 执行成功，返回尚未扣减该笔迟到退款的初步净额 V_0 = 25000 分 （ 250 元 ）［X1］。		
+ch14-036	ch14	156	14.3.1	X1		此时， 一字未改的同一个 v2 语义模型与同一条展开 SQL 在快照 S1 上再次执行，返回值自动收敛更新为 V_1 = 23000 分 （ 230 元 ）［X1］。		
+ch14-037	ch14	158	14.3.1	X1/D1		"实验 DA-009 确立了一条核心数据生产定律： ""主表存在期末记录""或""ETL 作业最近刷新成功""绝不等于""多源复合指标在目标报告期间上已达到数据就绪（Data Ready）"" ［X1］［D1］。"		
+ch14-038	ch14	160	14.3.1	X1/D1		"但若请求的是""扣除有效退款的净销售额（ net_sales_v2 ）""，门禁必须将 sales 与 refunds 两张表同时纳入强制检查范围［X1］［D1］。"		
+ch14-039	ch14	162	14.3.1	X1/D1		跨期回溯批次关账状态（Batch Closure / Cutoff Status） ：针对存在跨期回溯归属规则（如 Q4 初发生的退款回溯冲减 Q3 销售额）的逆向事件表，核查目标会计期间对应的跨期结算批次或回记窗口是否已正式宣告关闭（ cutoff_closed == true ）［X1］［D1］。		
+ch14-040	ch14	163	14.3.1	X1/D1		"跨源对账与数据质量断言回执（Reconciliation & Quality Evidence） ：核查当前物理快照上的主键唯一性、非空约束、外键引用完整性以及与上游独立总账的对账校验（ reconciliation_status == ""PASSED"" ）是否全部通过［X1］［D1］。"		
+ch14-041	ch14	167	14.3.2	X1/D1		反之，若只要底层 SQL 执行成功就将未关账的初步数字当作正式决算定案签发，则会直接酿成财务与管理报送事故［X1］［D1］。		
+ch14-042	ch14	169	14.3.2	X1/D1		该门禁组件综合上游四项就绪证据与 TaskContract 声明的目标交付等级（探索/初步观察 vs. 正式报送），执行如表 14-3 所示的五态确定性路由［X1］［D1］。		
+ch14-043	ch14	171	14.3.2	X1/D1		表 14-3：五态数据就绪门禁的判定条件、交付方式路由与文案约束矩阵［X1］［D1］**		
+ch14-044	ch14	176	14.3.2	X1/D1		且迟到数据可能向任意方向改变结果（正向补单上调、逆向退款下调）［X1］［D1］ |		
+ch14-045	ch14	177	14.3.2	X1/D1		"| 3. UNKNOWN （就绪信号缺失） | 目标物理表可读且算出了数值，但缺失上游调度水位、批次关账状态或对账回执（如平台仅能读到表最后刷新时间） | 仅在非正式探索模式下允许返回附带""完整性未知（Completeness Unverified）""强警告的初步数字 | 阻断正式放行（ WAIT_FOR_EVIDENCE ）：硬性拒绝将缺乏水位与关账证据的数值升格为正式结果 | 严禁""对上数字倒推就绪""：哪怕在 S1 快照上已算出与基准一致的 23000 分 ，只要人为剥离关账或对账证据，门禁依然严格判定为 UNKNOWN ，绝不因数值巧合而放行［X1］［D1］ |"		
+ch14-046	ch14	178	14.3.2	X1/D1		"| 4. REVIEW_REQUIRED （对账或质量失败） | 虽然来源表刷新时间戳已跨过期末，但跨源总账对账不平（Reconciliation Failed）或 Dataform/Dataplex 质量断言报错 | 一律暂停交付（ HOLD_FOR_REVIEW ）：拒绝按正常初步结果放行，强制转交数据工程团队复核 | 一律暂停交付（ HOLD_FOR_REVIEW ）：阻断发布并触发高优先级数据工程告警 | 新鲜度绝不能替代对账与质量：哪怕用户声明""仅看初步趋势""，系统也绝不能将已知存在主键重复或对账破裂的污染数据作为初步结果交付［X1］［D1］ |"		
+ch14-047	ch14	179	14.3.2	X1/D1		| 5. EVIDENCE_MISMATCH （证据与快照错配） | 传入的就绪证明回执所对应的快照标识（如 S0 ）与当前查询实际读取的物理表快照标识（如 S1 ）不一致 | 一律阻断（ BLOCK_BINDING_ERROR ）：拒绝拼装错位证据，先修复快照与就绪回执的绑定一致性 | 一律阻断（ BLOCK_BINDING_ERROR ）：严禁使用过期或错位的就绪证据签发新快照结果 | 查询执行前检查水位后，在查询完成时还须二次校验实际读取的表快照未在查询执行中途被并发批次替换［X1］［D1］ |		
+ch14-048	ch14	183	14.3.3	G1/D1		在将表 14-3 的五态数据就绪门禁映射到 Google Cloud 产品体系时，系统架构师必须严格区分 云平台提供的底层原子信号源（ ［G1］ ）与企业应用层必须自建的业务就绪裁决及重述编排器（ ［D1］ ） ［G1］［D1］：		
+ch14-049	ch14	185	14.3.3	G1		Google Cloud 原生提供的底层信号源（ ［G1］ ） ：平台侧提供了四类可编程读取的元数据与质量原语—— BigQuery INFORMATION_SCHEMA.PARTITIONS 视图暴露物理分区的行数与 last_modified_time ；		
+ch14-050	ch14	185	14.3.3	G1		Data Engineering Agent 管道构建机制 则支持在 Dataform 动作执行成功后将 .sqlx 中声明的表描述与列注释异步（带自动重试）同步至 Knowledge Catalog［G1］。		
+ch14-051	ch14	186	14.3.3	G1/D1		第二，当迟到退款通过 Dataform 增量管道合并写入 BigQuery 事实表后，Conversational Analytics API 服务端不会自动检索过往哪些历史对话曾经对外返回过 250 元 的初步结果，更不会自动触发重算或向历史报告订阅方推送 230 元 的重述通知［G1］［D1］。		
+ch14-052	ch14	192	14.4.1	X1/D1		第二，初版 r1 的原始金额、原始绑定快照与原始执行证据保持字节级不可变，随时支持独立审计重放［X1］［D1］。		
+ch14-053	ch14	194	14.4.1	X1/D1		图 14-2 展示了从接收演化触发事件、执行五元组幂等预检、启动受控重算与 L1–L6 重新核验，直至追加签发重述版本的完整状态机闭环［X1］［D1］。		
+ch14-054	ch14	200	14.4.1	X1/D1		图 14-2 结果重述账本（RevisionLedger）的事件触发、五元组幂等去重、L1–L6 重新验收与只追加演进状态机［X1］［D1］。		
+ch14-055	ch14	202	14.4.1	X1/D1		以下 JSON 契约块展示了当 S1 补数快照到达并通过验收后，重述账本服务向 RevisionLedger 追加写入的 DeliverableReleaseRecord（版本 r2 ）标准结构示例［X1］［D1］：		
+ch14-056	ch14	232	14.4.1	X1/D1		表 14-4 完整定义了 RevisionLedger 中每一条交付物版本记录（ DeliverableReleaseRecord ）的核心字段契约与审计不变量约束［X1］［D1］。		
+ch14-057	ch14	234	14.4.1	X1/D1		表 14-4：不可变结果重述账本（RevisionLedger）的核心字段契约与审计不变量［X1］［D1］**		
+ch14-058	ch14	240	14.4.1	X1/D1		"| parent_release_id | STRING （首版为 null ，修订版为 ""rev_r1"" ） | 构建有向版本继承谱系链：显式指向被本次修订所更新或重述的上一版交付记录主键［X1］［D1］ |"		
+ch14-059	ch14	242	14.4.1	X1/D1		"| semantic_release_id & definition_version | STRING （如 ""rel_sales_amount_v2"" , ""v2"" ） | 锁定本次计算所使用的完整批准语义发布包及其内容哈希，确定性回答""按哪一版业务规则计算""［X1］［D1］ |"		
+ch14-060	ch14	243	14.4.1	X1/D1		"| snapshot_id & snapshot_sha256 | STRING （如 ""S1"" , ""sha256:a8c3..."" ） | 锁定本次计算实际读取的物理数据快照标识或表版本摘要，确定性回答""在哪些输入数据上计算""［X1］［D1］ |"		
+ch14-061	ch14	244	14.4.1	X1/D1		| as_of_timestamp & readiness_evidence_id | TIMESTAMP & STRING | 记录数据截至时间（UTC 及业务时区）与通过五态门禁校验的就绪证据回执 ID［X1］［D1］ |		
+ch14-062	ch14	246	14.4.1	X1/D1		| delivered_value_minor & delta_from_parent_minor | INT64 / NUMERIC | 以最小货币整数单位（分）精确持久化本次交付数值及相对于父版本 parent_release_id 的差额，根除二进制浮点数舍入误差［X1］［D1］ |		
+ch14-063	ch14	247	14.4.1	X1/D1		| revision_reason_code & diff_evidence_ref | ENUM & STRING | 结构化修订原因码及指向底层行级/规则级差异明细的证据引用（严禁由生成模型凭空编造未经证实的外部市场原因）［X1］［D1］ |		
+ch14-064	ch14	248	14.4.1	X1/D1		后续追加子版本 r2 时，审计程序强制断言父版本 r1 的 record_content_sha256 未发生任何字节改变［X1］［D1］ |		
+ch14-065	ch14	254	14.4.2	X1/D1		若重述账本服务每收到一次通知就无条件追加一条新版本记录，同一个 S1 快照就会衍生出 r2 、 r3 （ delta = 0 ）、 r4 （ delta = 0 ）等冗余版本节点，既污染版本谱系树，又向业务订阅方触发重复重述告警［X1］［D1］。		
+ch14-066	ch14	254	14.4.2	X1/D1		当携带相同任务标识、相同语义发布包、相同物理快照哈希、相同就绪证据哈希与相同目标谱系状态的重复事件再次到达时，重述账本服务在事务预检阶段直接命中唯一索引并幂等返回已存在的 r2 记录，确保重述谱系链严格收敛为 r1 -> r2 两次真实状态跃迁［X1］［D1］。		
+ch14-067	ch14	255	14.4.2	X1/D1		历史原报的确定性物理重放（Deterministic Replay of Original Reports） ：当数月后内外部审计要求现场重跑验证历史初版记录 r1 的数值 V_0 = 250 元 是如何计算得出时，倘若企业数仓对底层事实表采取了无历史留存的原地覆盖写（In-place Overwrite），重新执行 r1 当年的 SQL 将直接读取当前最新的 S1 （甚至 S2 ）表数据并算出 230 元 ，导致历史原报 r1 彻底丧失可复算性［X1］［D1］。		
+ch14-068	ch14	262	14.4.3	G1/X1/D1		表 14-5 从防半更新能力、未关账数据防御、历史原报可追溯性及工程维护成本四个维度，对比了企业应对语义演进与迟到数据修订的三种架构方案［G1］［X1］［D1］。		
+ch14-069	ch14	264	14.4.3	G1/X1/D1		表 14-5：三种语义演化与结果修订管理架构方案的深度取舍对比［G1］［X1］［D1］**		
+ch14-070	ch14	268	14.4.3	X1/D1		| 应对语义半更新（Half-Updated）能力 | 极脆弱：修改底层视图或模型后，旧 Verified Query 模板与旧缓存继续运行，静默产出口径撕裂的错误数值［X1］ | 中等：Git 能追踪 .sqlx 与模型源码变更，但无法在运行期自动拦截分析 Agent 混用旧版查询模板或命中旧版本缓存［X1］［D1］ | 严密：通过 SemanticReleaseManifest 原子锁定定义、模型、模板、上下文与五元组缓存键，版本号或 SHA-256 不匹配立即在执行前拦截［X1］［D1］ |		
+ch14-071	ch14	269	14.4.3	X1/D1		"| 应对迟到数据与未关账窗口能力 | 无防御：只要 SQL 执行不报错，即把未关账的初步数字当作正式定案返回，直接误导经营决策［X1］ | 依赖人工记忆：靠分析师口口相传""每月 3 日前勿查上月净额""，一旦业务人员通过自助 Agent 提问即触发误用［D1］ | 自动化分级管控：五态门禁自动识别 INCOMPLETE 水位，初步查询强制注入未齐横幅，正式报送自动挂起等待批次关账［X1］［D1］ |"		
+ch14-072	ch14	270	14.4.3	X1/D1		| 原报可解释性与重述可追溯性 | 彻底丢失：新数据覆盖旧数据、新公式覆盖旧公式，事后无法复现或解释历史报告为何是原数值 | 脆弱且割裂：历史数字散落在邮件或聊天截图中，与数据库物理快照脱节，无法程序化重放验证 | 财务级可复现：原报 r1 与重述 r2 通过 parent_release_id 构成不可变有向谱系链，清晰分离定义升级与数据补数，支持按快照重放［X1］［D1］ |		
+ch14-073	ch14	276	14.5	X1/D1		为了将本章建立的语义发布包门禁、五态数据就绪门禁与只追加重述账本收敛为可复算的实证闭环，我们并排推演全书贯穿基准场景下的两项真实语义引擎对照实验—— DA-008 （指标口径版本从 v1 升至 v2 ）与 DA-009 （迟到退款数据从快照 S0 补入至 S1 ） （两项实验均在本地真实 Wren Engine 0.17.1、 wren-core-py 0.8.2、DuckDB 2.0.0 引擎与 Python Decimal 独立基准脚本上执行验证［X1］，配合应用层门禁与 RevisionLedger 参考实现［D1］，Google 云端服务在线调用次数为 0）。		
+ch14-074	ch14	278	14.5	X1/D1		在这两组实验中，针对同一统计期间 2026Q3 （左闭右开区间 [2026-07-01, 2026-10-01) ）的查询结果均呈现出从 25000 分（250 元） 收敛至 23000 分（230 元）（差额 -2000 分 / -20 元 ）的数值轨迹，但两条演化链路内部锁定的不变量、变化的自变量、门禁拦截点与重述原因码截然不同（表 14-6）［X1］［D1］。		
+ch14-075	ch14	280	14.5	X1/D1		表 14-6：DA-008（定义变更）与 DA-009（快照补数）同现 250 → 230 的双线机制对照表［X1］［D1］**		
+ch14-076	ch14	282	14.5	X1/D1		| 推演步骤与观测点 | 左线：DA-008 语义定义演化推演（固定数据快照，改变指标定义）［X1］［D1］ | 右线：DA-009 迟到数据补入推演（固定指标定义，改变数据快照）［X1］［D1］ |		
+ch14-077	ch14	291	14.5	X1/D1		"通过表 14-6 的双线推演可以看到：当系统架构将 不可变语义发布包（ semantic_release_id ） 、 物理数据快照与五态就绪证据（ snapshot_id + readiness_evidence_id ）以及跨任务交付物重述账本（ RevisionLedger ）三者正交解耦后，哪怕两次跨期变化在标量结果上同为""从 250 元 变为 230 元（-20 元 ）""，系统也能凭借确定性的哈希证据链向业务决策者与审计人员清晰交代： 左线（ DA-008 ，6 次引擎会话、13 项断言验证）是因为管理口径正式升级而对历史比较基准执行的同口径重述，右线（ DA-009 ，3 次引擎会话、17 项断言验证）则是因为跨期迟到退款清算入库而将月初未关账初步预览升格为正式决算定案 ［X1］［D1］。"		
+ch15-001	ch15	5	第	G1/G2/X1/D1		全书前十四章从业务任务边界推导系统原语，再通过 Google Cloud 公开产品契约（ ［G1］/［G2］ ）与本地真实语义引擎实验（ ［X1］ ）完成了逐层验证，确立了一条核心架构不变量： Data Agent 的系统边界从来不是由基座大模型能生成何种自然语言或 SQL 文本决定的，而是由该系统承接何种业务任务、持有何种生效执行身份（Effective Principal）、交付何种带证据等级的产物、以及由哪一组织角色依据哪些独立回执承担验收责任共同决定的 ［D1］。		
+ch15-002	ch15	11	第	U/G1/X1/D1		证据诚实性与待验证边界裁决（Evidence Discipline） ：哪些系统机制判断已具备坚实的官方公开契约与本地真实引擎实证支撑，哪些关于跨产品准确率排名、人工工时节省比例或真实云账单投资回报率（ROI）的指标在缺乏同条件生产环境实测前必须严格保持未知标注（ ［U］ ）？［G1］［X1］［D1］［U］		
+ch15-003	ch15	19	15.1.1	G1/D1		开通 BigQuery Conversational Analytics 或 Data Engineering Agent ，绝不意味着企业内部原本缺失的指标口径审批、多租户行/列级权限隔离、跨期结算批次关账以及报表勾稽对账工作会被概率模型自动消解［G1］［D1］。		
+ch15-004	ch15	21	15.1.1	X1		全书前十四章的接口契约剖析与真实语义引擎对照实验（ DA-006 、 DA-008 、 DA-009 ［X1］）从物理机制上划清了云端产品与企业内控的分界线：		
+ch15-005	ch15	23	15.1.1	G1		云端托管服务与开放协议的核心价值在于加速“从自然语言意图到候选 SQL / 候选 SQLX 代码及底层作业执行”的技术编译与编排过程 ［G1］；		
+ch15-006	ch15	24	15.1.1	G1/X1/D1		更不会在调用 cancel_workflow_invocation 取消 Dataform 工作流后自动替企业回滚前序节点已经物理写入 BigQuery 表的脏数据（第 10 章）［G1］［X1］［D1］。		
+ch15-007	ch15	26	15.1.1	G1/D1		因此，企业级 Data Agent 生产落地的第一架构原则是 “原生能力复用与核心契约自持分离” ：充分复用 Google Cloud 在语义目录（Knowledge Catalog）、流式对话分析（CA API）、无网络沙箱隔离编译与调度（Dataform）以及开发协同生态（DAK / Agent Skills / MCP / Toolbox / ADK / A2A）上的原生工程原语，同时将 结构化任务契约（ TaskContract ）锁定、最小权限边界收敛、跨层执行句柄对账、L1–L6 六层分析核验 / 工程四重门禁以及只追加版本重述账本（ RevisionLedger ） 牢牢锚定在企业可控的架构适配层内［G1］［D1］。		
+ch15-008	ch15	30	15.1.2	G1/G2/U/D1		为了支撑立项评审时的研发工作量估算与模块边界划分，表 15-1 沿着全书统一的六大架构平面，逐层盘点了可直接采用的 Google 公开产品与开放协议原语（ ［G1］/［G2］ ）、原生产品明确声明的能力边界与留白（ ［G1］/［U］ ），以及必须由企业架构与数据工程团队自行构建的控制组件（ ［D1］ ）。		
+ch15-009	ch15	32	15.1.2	G1/G2/D1		表 15-1：全书六平面参考架构的“现成产品采用”与“企业自建责任”全景边界表［G1］［G2］［D1］**		
+ch15-010	ch15	34	15.1.2	G1/G2/U/D1		| 参考架构平面 | 可直接采用的 Google 产品与开放协议能力［G1］［G2］ | 原生产品能力的明确边界与留白［G1］［U］ | 企业必须自建或承担的架构与治理责任［D1］ | 核心责任角色 |		
+ch15-011	ch15	37	15.1.2	U		| 2. 语义与上下文供给层（Context Supply Plane） | - Knowledge Catalog （ Entry / Aspect / EntryLink / Context set Preview / lookupContext 至多 10 资源硬上限与 context_budget 软字符预算）- CA API 结构化上下文与 Verified Queries - Agent Skills（SKILL.md） L1/L2/L3 渐进加载 | - Catalog Query Template 与 CA API Verified Queries （ exampleQueries ）契约独立，未公开自动双向同步机制［U］- 物理 Schema 与百万行抽样画像不等于业务核算规则- 单改指标公式不会自动同步模板、历史示例与结果缓存 | - 维护权威指标批准字典与不可变语义发布包（ SemanticReleaseManifest ，含版本号与 normalized_sha256 摘要）- 建立应用侧上下文完备性门禁与历史查询晋升准入隔离墙（Memory Promotion Firewall）- 管控 SKILL.md 版本留存与 CLI/Shell 后备路径权限 | 数据治理负责人、领域建模工程师 |		
+ch15-012	ch15	40	15.1.2	X1		| 5. 结果核验与交付放行层（Verification & Acceptance Plane） | - BigQuery jobs.get / jobs.getQueryResults - Dataform Unit Tests（Core 3.0.56+，至多 100 行模拟输入）与 Assertions 及 dependOnDependencyAssertions - Dataplex Auto Data Quality | - 技术四关（编译、逻辑策略、 dry-run 、物理执行）全绿仍可产出漏扣冲销项的静默算错（ DA-006 ）［X1］- Looker（5,000 行）与数据库连接器（1,000 行）不返回 bigQueryJob 且受 3 MB DataResult 上限约束- Dataform 运行时断言在目标表物理写入完成后才执行 | - 构建单次分析 L1–L6 递进核验网关（含 R1-01 条件化分页核验、L4 五态数据就绪门禁、L5 加总守恒对账与 L6 禁越界因果归因）- 构建工程变更四重门禁（ canonicalTarget vs. 物理 target 写集白名单审查 + WAP 候选表与对外消费视图原子切换）- 维护只追加不可变结果重述账本（ RevisionLedger ） | 数据治理负责人、数仓与质量工程师、业务验收负责人 |		
+ch15-013	ch15	43	15.1.2	G1/G2/D1		作为统摄全书五篇十五章的收官架构总图，图 15-1 将只读分析请求与数据工程变更双业务主线横向对齐至六大参考架构平面，纵向划清了“Google Cloud 托管产品与开放协议原生采纳边界（Adopt［G1/G2］）”与“企业控制面必须自建兜底的契约、门禁与账本组件（Build［D1］）”的全景分工职责［G1, G2, D1］。		
+ch15-014	ch15	49	15.1.2	G1/G2/D1		图 15-1 双业务主线与六平面“Google 原生采纳（Adopt）vs. 企业自建（Build）”全景分工图（横向对齐六大架构平面，纵向划分 Google Cloud 原生能力［G1/G2］与企业控制面自建兜底契约［D1］）。		
+ch15-015	ch15	55	15.2.1	G1/G2/D1		依据 业务负载主线（只读分析请求 vs. 数据工程变更） 、 终端交互角色（业务部门分析师 vs. 数据工程研发人员） 、 底层数据源异构程度 以及 合规审计与结果确定性等级 ，参考架构归纳出四种权责边界清晰的渐进落地形态（表 15-2）［G1］［G2］［D1］。		
+ch15-016	ch15	57	15.2.1	G1/G2/D1		表 15-2：四种企业 Data Agent 落地形态的适用条件与架构权衡矩阵［G1］［G2］［D1］**		
+ch15-017	ch15	61	15.2.1	G1/G2/D1		| 核心产品与协议组合 | CA API / BigQuery Studio + Knowledge Catalog + BigQuery / Looker［G1］ | IDE 扩展或 CLI 编码宿主 + Data Agent Kit (v1.2.0) + SKILL.md + 远程托管 MCP［G1］［G2］ | Data Engineering Agent（控制台或 A2A） + Dataform + Git PR + BigQuery［G1］ | ADK + SkillToolset + MCP Toolbox + A2A + 企业自建状态与核验网关［G1］［D1］ |		
+ch15-018	ch15	62	15.2.1	G1/D1		| 成立的前提条件 | - 核心数据已在 BigQuery 受控只读视图或 LookML 语义模型中完成粒度标准化- 交互用户具备原生 GCP IAM 或 Looker 用户级 OAuth Token［G1］ | - 交互主体为具备 SQL/SQLX 代码审查能力的数据工程师或技术分析师- 运行在单租户个人开发沙箱与隔离测试数据集内［G1］［D1］ | - 数仓 ETL 转换已采用或规划迁移至 Dataform SQLX 声明式体系- 已建立开发/生产物理隔离（ schemaSuffix ）与 Git PR Code Review 制度［G1］ | - 具备专职的 AI 应用运行时工程与数据平台 SRE 团队- 已建设权威指标字典、批次关账水位接口与持久化关系型状态库［D1］ |		
+ch15-019	ch15	64	15.2.1	G1/D1		将 S0 未关账初步数字当作正式财报放行［G1］［D1］ | 将个人开发宿主直接包装成多租户生产 Web 服务；		
+ch15-020	ch15	64	15.2.1	G2/D1		MCP 层裁剪了写工具但模型通过 SKILL.md 中的 CLI 后备指引直接调用本地 bq 改写生产表［G2］［D1］ | 将“工作区 Agent Plan 确认”误作生产发布批准；		
+ch15-021	ch15	64	15.2.1	G1		误以为调用 cancel 或回退 ReleaseConfig 指针就能自动回滚已写入物理表的数据［G1］ | 过度工程化（将同进程简单 AST 校验拆成跨网 A2A 微服务）；		
+ch15-022	ch15	64	15.2.1	G1/D1		自建日志采集插件在无服务器容器缩容退出时丢失尾部缓冲事件［G1］［D1］ |		
+ch15-023	ch15	71	15.2.2	G1/D1		基于源表百万行抽样画像生成包含标准主键去重、类型安全转换（ SAFE_CAST ）、异常负值拒收分流表（ rejected_records ）与基础 Assertions 的 Dataform 开发工作区候选草稿［G1］［D1］。		
+ch15-024	ch15	72	15.2.2	X1/D1		第二分区：强门禁受控准入区（Gate-Controlled Conditional Zone） ：业务任务具备显著提效价值，但运行期涉及跨期迟到数据水位未闭合、跨版本指标口径升级重述，或最终交付物会变更生产数仓调度资产［X1］［D1］。		
+ch15-025	ch15	72	15.2.2	G1/X1/D1		凡涉及生产数仓管道变更的任务，必须严格收敛在“Agent 草拟隔离工作区 → Dataform Hermetic 沙箱编译 → 动作图 canonicalTarget / target 写集白名单审查 → 严格 actAs 自定义服务账号执行 → WAP 消费视图原子切换”闭环内，严禁免审直通生产表［G1］［X1］［D1］。		
+ch15-026	ch15	73	15.2.2	X1/D1		禁入负载 B（缺乏底层对照数据支撑的外部经营因果推断） ：如第 9 章 L6 核验门禁所证，当底层数仓仅接入了订单明细表与退款流水表、未接入库存水位、竞品价格监控或营销投放实验表时，面对“为什么产品 B 上季度净销售额下滑 80 元？是否因为竞品降价促销？”的追问，系统最多只能交付 确定性算术贡献拆解（产品 B 贡献了总降幅 -40 元 中的 -80 元） ，严禁允许大模型凭预训练通用语料编造无数据支撑的经营归因结论［X1］［D1］。		
+ch15-027	ch15	83	15.3.1	X1/D1		还要求在跨期演进中区分 v1 原报与 v2 重述并拦截越界因果推断（第 9、14 章），同时其每一道算术真值均可由独立 Python Decimal 脚本实现 100% 字节级对账［X1］［D1］。		
+ch15-028	ch15	125	15.3.1	X1/D1		针对全部验证场景的黄金基准答案（Golden Answers）已由完全独立于被测 Agent 与语义模型的确定性核算脚本（如 Python Decimal 逐行复算）生成并经业务负责人签字确认， 严禁拿被测大模型或语义层自身跑出的输出反推标准答案 ［X1］［D1］。		
+ch15-029	ch15	126	15.3.1	G1/D1		最小权限身份与负向越权预检 100% 通过（Identity & Negative ACL Verified） ：在尚未挂载生成模型之前，安全团队先使用试点绑定的真实执行凭据运行确定性正负向权限探测——证实授权内的受治理视图可正常读取并创建 BigQuery Job ，而同一数据集或同一数据库实例下的未授权敏感表（如高管薪酬表 payroll ）在数据库内核与 IAM 层 100% 返回 403 PERMISSION_DENIED 拒绝，且跨不同测试用户的会话历史列表彼此严格不可见［G1］［D1］。		
+ch15-030	ch15	127	15.3.1	X1/D1		对于当前数据平台暂无法提供完整关账信号的外部来源，已在 adapter_contract.json 中如实配置为 UNKNOWN （运行期自动触发初步结果强警告或阻断正式报送放行），严禁在代码中硬编码伪造 READY 状态［X1］［D1］。		
+ch15-031	ch15	128	15.3.1	G1/D1		五级运行关联账本与会话审计补齐已落盘（Correlation & Audit Ledger Ready） ：已记录项目级 Cloud Monitoring 与 BigQuery 对话日志导出的生效起点时间戳，且企业应用侧已部署持久化 (task_id, attempt_id, generatedSql, bigQueryJob / workflowInvocation, actor_principal) 的本地关系型审计账本，完整填补部分会话交互方法不产生 Cloud Audit Logs 以及原生对话日志不含 generatedSql 的观测盲区［G1］［D1］。		
+ch15-032	ch15	169	15.4	G1/G2/X1/D1/U		作为一部面向系统架构师、数据平台工程师与技术决策者的工程架构专著，全书从第 1 章至第 15 章始终严格执行五级证据分类标注纪律：将 Google 官方公开文档与 REST 契约能证明的事实（［G1］） 、 官方开源仓库配置与 SDK 代码能核实的机制（［G2］） 、 本地真实语义引擎对照实验能复现的机理（［X1］） 、 作者提出的企业参考架构与门禁原型设计（［D1］） 以及 必须在目标云环境与真实业务负载下实测方能确认的未知项（［U］） 进行物理隔离。		
+ch15-033	ch15	169	15.4	U/G1/G2/X1/D1		表 15-5 对全书十五章的证据底座与 待实测验证事项（［U］） 进行了收官盘点［G1］［G2］［X1］［D1］［U］。		
+ch15-034	ch15	171	15.4	G1/G2/X1/D1/U		表 15-5：全书五类证据等级覆盖范围与待实测验证事项（U）最终盘点表［G1］［G2］［X1］［D1］［U］**		
+ch15-035	ch15	173	15.4	U		| 证据分类与标签代码 | 全书已核实并确立的架构事实与系统机制范围 | 严格保持未知或待实测的事项（［U］，当前 Google 云端服务实测调用次数 = 0） | 企业生产落地时的工程验证动作要求 |		
+ch15-036	ch15	175	15.4	G1		| ［G1］ ：Google 官方公开契约与技术文档 | - Knowledge Catalog 资源元模型（ Entry / EntryType / AspectType / Aspect / EntryLink / Context set Preview / 自学习增强超过 250 项分批审批与删除提案强制人工审批）及 lookupContext REST v1 契约（单次至多 10 个资源、软字符预算 context_budget ）- CA API v1 :chat 四种互斥上下文字段、流式 Message 结构、BigQuery 连接器于 2026-02-11 移除 schema 流消息与停用原生 Python 分析选项、3 MB / Looker 5,000 行 / 数据库 1,000 行截断限制、预置 IAM 角色、共享 Agent 会话隔离及部分会话方法无 Cloud Audit Logs- DEA A2A 接口扩展（ GcpResource / ConversationToken ）、单表最高 1,000,000 行抽样画像、Agent 本身不能直接执行完整数据管道的硬限制- Dataform 无网络 Hermetic 沙箱编译、 CompilationResult （工作区直接编译无 Git SHA 且 24 小时过期）、 canonicalTarget vs. 物理 target 、 dependOnDependencyAssertions 、严格 act-as 四级服务账号优先级、作业归属仓库项目、 cancel_workflow_invocation 不回滚已完成作业- 项目级 Monitoring/Trace 与按 Agent 对话日志（RLS 隐私跳过、 session_id 仅代表单轮问答且不含生成 SQL）、 INFORMATION_SCHEMA.JOBS 中 SCRIPT 父子作业防重账规则、Data Agents 定价与计费导出结构 | - 云端托管服务内部的未公开微服务拓扑、内部规划器分解算法与相关性打分排序公式- Knowledge Catalog 概念文档提及的 BASIC / STANDARD 视图与公开 REST v1 options 参数之间的映射关系，以及 context_budget 软预算触发时的内部字段裁剪先后顺序- Catalog Query Template 与 CA API Verified Queries （ exampleQueries ）在云端内部是否存在自动双向同步或冲突优先级- clientManagedResourceContext 在服务端的会话持久化细节，以及流异常中断时服务端消息落盘的精确微观时序 | 在企业目标 GCP 项目与目标云区域开通服务后，运行最小协议连通与边界探测套件（覆盖软预算截断、HTTP/2 Trailers 断流回查、模板语义匹配阈值与多连接器行数截断），一切以目标区域和当前 API 版本实测回执为准，严禁凭猜测填补服务端黑箱。		
+ch15-037	ch15	176	15.4	G2		| ［G2］ ：官方公开仓库配置、工具与发布说明 | - Data Agent Kit 官方公开仓库 plugin.json （声明版本 1.2.0 ）、 mcp.json （本地 stdio 代理进程桥接云端远程 MCP 端点）与 google-cloud-storage-basics/SKILL.md （展示工具优先级与本地 CLI/API 后备路径指引）- Dataform Unit Tests（ 2026-09-17 GA）与 Dataform Remote MCP 工作区/Git 操作（ 2026-09-21 GA）发布记录- EvalBench 与 BigQuery Agent Analytics SDK 的公开架构及 executable_sql / exact_match 评分器语义 | - DAK 仓库未锁定具体 Git Commit 时的全量 Skills 演进清单及本地代理进程内部令牌刷新的底层源码细节- MCP 2026-07-28 可选扩展（异步 Tasks 句柄与 skills-over-mcp ）在各第三方 IDE 宿主、代理网关与云端远程端点之间的双端互操作支持矩阵 | 生产引入前在企业内部制品库克隆并锁定具体的 Git Release Commit SHA，在选定开发宿主与服务端固定版本组合上逐跳验证协议握手、能力协商与权限边界。		
+ch15-038	ch15	177	15.4	X1		| ［X1］ ：本地真实语义引擎同任务对照实验 | 基于本地真实开源语义引擎（Wren Engine wrenai 0.17.1 + wren-core-py 0.8.2 + DuckDB 2.0.0 + SQLGlot 30.30.0 + PyArrow 26.0.1 ）完成的三大代码级实证：- DA-006 ：证实模型编译、逻辑策略（ strict ）、 dry-plan （发现未连库时放过虚构列 invented_column ）、 dry-run 与物理查询执行五道技术关口 100% 绿灯通过时，仍会因模型公式漏扣退款静默算出 25000 分 （ 250 元 ）而非基准 23000 分 （ 230 元 ）- DA-008 ：在同一冻结快照 ef4e8fe9... 上通过 6 次真实引擎会话与 13 项断言，证实字面完全相同的 SQL 在 v1/v2 模型下返回不同数值（ 25000 分 vs. 23000 分 ），且旧模板引用兼容字段 before_refund_minor 会静默绕过 v2 新定义- DA-009 ：在固定 v2 模型与相同 SQL 下通过 S0 与 S1 两个快照、3 次真实引擎会话与 17 项断言，证实跨期迟到退款补入（ 25000 分 -> 23000 分 ）独立改变结果，且主表最大日期不能代表多源指标数据就绪 | - 本地 Wren Engine + DuckDB 实验专门用于从关系代数与编译器层面验证语义层展开、版本半更新与迟到数据水位的通用系统工程机理， 绝不等同于对 Google Cloud Conversational Analytics API 或 Looker 线上托管服务准确率的实测结果 | 在阶段一试点准入时，将 DA-006 / DA-008 / DA-009 的合成测试数据与正反例断言套件完整迁移至企业目标 Google Cloud 沙箱环境（BigQuery / Looker），实测检验目标连接器在相同语义陷阱下的真实拦截表现。		
+ch15-039	ch15	178	15.4	D1/U		| ［D1］/［U］ ：作者参考架构设计与真实业务收益待验证项 | - 全书共用的六平面参考架构、四层纵向状态归属与三轴横向状态解耦（落实 R1-04 ）- 单次分析结果 L1–L6 递进核验体系（含 R1-01 条件化核验与 R1-05 算术贡献 vs. 因果推断隔离）、工程变更八步闭环与 WAP 视图原子切换、五重权限裁决链（含 R1-02 与 R1-07 ）、五级运行关联账本、七级评估分母漏斗、剔除父作业重账的三栏式成本账本、 SemanticReleaseManifest 防半更新门禁、五态数据就绪门禁、 RevisionLedger 重述账本及 T01–T15 试点规格包 | - 不同云产品在企业真实私有数据集上的端到端准确率排名、真实业务人员自然语言提问下的首次直通率（Pass@1）、包含人工澄清与 Code Review 在内的净工时节省比例，以及真实生产月度云账单金额与 ROI（当前项目记录中 google_api_calls = 0，云端在线 agent_runs = 0） | 严格遵循本章 15.3 节规程，在 100% 满足六项准入条件后启动受控生产试点，使用七级分母漏斗与三栏式财务账本采集真实运行数据；		
+ch15-040	ch15	182	15.5	G1/G2/X1/D1		分产品贡献拆解为产品 A 由 90 元 降至 80 元 贡献 -10 元、产品 B 由 180 元 降至 100 元 贡献 -80 元、当期新上市产品 C 由 0 元 增至 50 元 贡献 +50 元 且因 Q2 基期为零将环比增长率显式标为 N/A）及跨期迟到退款 Dataform 管道重构” ——完整复盘五个篇章、六个架构平面如何咬合运转［G1］［G2］［X1］［D1］：		
+ch15-041	ch15	184	15.5	G1/D1		第一篇（第 1 章至第 2 章：业务内涵、参考架构与产品映射） ：系统拒绝将该请求视为无状态的单步 Text-to-SQL 生成，而是基于歧义度、变化频率、可核验性与副作用四维评估模型，将只读分析请求（ authorized_write_set = ∅ ）与后续的跨期退款管道改造（数据工程变更）物理隔离为两条独立任务轨道，映射至 任务与交互契约层、语义与上下文供给层、受控执行与工具层、运行状态与证据层、结果核验与交付放行层、横切控制面与治理层 六大架构平面，并通过企业契约适配层对接 Google Cloud 的托管分析路径、工程工作区路径与开发宿主/自建应用路径［G1］［D1］。		
+ch15-042	ch15	185	15.5	G1/X1/D1		最终通过五层计算契约、可编译语义模型与参数化 Verified Queries （ VQ-total / VQ-compare ）锁定“仅统计 paid/completed 订单、先在 CTE 中按明细主键 line_id 预聚合退款表再左连接销售明细主表、按原销售日期左闭右开 [2026-07-01, 2026-10-01) 归期”的关系代数结构［G1］［X1］［D1］。		
+ch15-043	ch15	186	15.5	G1/X1/D1		当结果抵达第 9 章时，L1–L6 六层核验网关精准拦截了“模型编译、 dry-plan 、 dry-run 与物理执行全绿但因漏扣 20 元 退款静默算出 250 元 ”的单次语义缺陷（ CASE-DEFECT-01 ， DA-006 ），并通过 L6 门禁剥离任何在缺乏库存/竞品表证据时将产品 B 下滑 -80 元 武断归因于“仓库缺货或竞品促销”的伪因果断言（落实 R1-05 ）［G1］［X1］［D1］。		
+ch15-044	ch15	187	15.5	G1/G2/D1		第 13 章则洞察原生对话日志 session_id 仅代表单轮问答对且不含 generatedSql 的边界，在汇总 INFORMATION_SCHEMA.JOBS 计算用量时严格排除 SCRIPT 多语句父作业汇总行（如排除父作业汇总 30 ，仅累加两个子作业 10 、 20 与独立单语句作业 5 ，得出无偏总用量 10 + 20 + 5 = 35 ），结合七级评估分母漏斗与三栏式成本账本算清单位已验收任务真实成本［G1］［G2］［D1］。		
+ch15-045	ch15	188	15.5	G1/X1/D1		最终在本章（第 15 章）收敛为六平面 Adopt vs. Build 边界表、 T01–T15 受控试点验证矩阵与三阶段可检验进退门禁［G1］［X1］［D1］。		
