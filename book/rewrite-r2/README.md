@@ -1,7 +1,7 @@
 # 《Google Data Agent 架构解析》R2 改写：分析与计划
 
 > 分支：`rewrite/book-r2`（基于 `main` 的 `856f458`）
-> 状态：决策已确认（2026-11-15），阶段 0 已完成，下一步为阶段 1（第 9 章样章）
+> 状态：决策已确认（2026-11-15），阶段 0 已完成。阶段 1 的第 9 章样章被作者否定（"像技术文档，而不是技术图书"），改为由 Gemini 一次性改写全书，任务包见 [gemini/](gemini/) 与 `dist/google-data-agent-r2-pack.zip`。第 8、10、11 节的逐章流程已由 [gemini/TASK.md](gemini/TASK.md) 取代
 > 基线：[baseline.md](baseline.md)｜事实台账：[ledger/](ledger/)｜改写日志：[log.md](log.md)
 > 配套文件：[文风规范与样章](style-guide.md)
 
