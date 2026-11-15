@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1216pt" height="1280pt" viewBox="0 0 1216.0 1280.0">
+<defs>
+  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
+  </marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+  </marker>
+  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+  </filter>
+</defs>
+<rect x="0" y="0" width="1216.0" height="1280.0" fill="#FFFFFF"/>
+<rect x="12" y="12" width="1192.0" height="1256.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 12 20 Q 12 12 20 12 L 1196.0 12 Q 1204.0 12 1204.0 20 L 1204.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
+<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 14-2｜结果重述账本（RevisionLedger）的事件触发、五元组幂等去重、L1–L6 重新验收与只追加演进状态机</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 14 章｜语义演化、迟到数据与结果修订 · 节 14.4.1 · 证据等级 ［X1, D1］</text>
+<path d="M 608.0 190.0 C 608.0 225.0, 608.0 225.0, 608.0 260.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 608.0 352.0 C 608.0 387.0, 608.0 387.0, 608.0 422.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 550.0 522.0 C 509.4 522.0, 509.4 592.0, 468.8 592.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 672.6 522.0 C 717.8 522.0, 717.8 592.0, 763.0 592.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 759.8 664.0 C 711.5 664.0, 711.5 734.0, 663.2 734.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 533.5 814.0 C 459.0 814.0, 459.0 894.0, 384.5 894.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 659.2 814.0 C 703.9 814.0, 703.9 884.0, 748.7 884.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 754.1 976.0 C 713.5 976.0, 713.5 1046.0, 673.0 1046.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<g class="node" id="node_EV" filter="url(#shadow)">
+  <rect x="492.0" y="102.0" width="232.0" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="492.0" y="102.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="608.0" y="129.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">收到跨期演化触发事件</text>
+  <text x="608.0" y="148.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(语义发布包激活 release_v2 /</text>
+  <text x="608.0" y="168.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">上游数据批次关账就绪事件 S1)</text>
+</g>
+<g class="node" id="node_MATCH" filter="url(#shadow)">
+  <rect x="410.5" y="264.0" width="395.0" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="410.5" y="264.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="608.0" y="291.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">1. 受影响历史交付记录检索 [D1]</text>
+  <text x="608.0" y="310.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(查询订阅了该 metric_id + report_period</text>
+  <text x="608.0" y="330.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">且处于 PRELIMINARY 或需跨期可比重述的活跃交付节点 r1)</text>
+</g>
+<g class="node" id="node_IDEMP" filter="url(#shadow)">
+  <polygon points="402.0,426.0 814.0,426.0 828.0,440.0 828.0,504.0 814.0,518.0 402.0,518.0 388.0,504.0 388.0,440.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="608.0" y="457.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">2. 重述五元组幂等性预检 [X1][D1]</text>
+  <text x="608.0" y="476.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">检查 (task_id, semantic_release_id, snapshot_sha256,</text>
+  <text x="608.0" y="496.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">readiness_evidence_hash, target_lineage_status) 是否已存在?</text>
+</g>
+<g class="node" id="node_SKIP" filter="url(#shadow)">
+  <rect x="251.5" y="596.0" width="351.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <rect x="251.5" y="596.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
+  <text x="427.0" y="623.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">幂等短路: 直接返回既有 r2 记录</text>
+  <text x="427.0" y="642.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">(阻断重复到达事件制造 r3 / r4 冗余版本与告警风暴)</text>
+</g>
+<g class="node" id="node_RERUN" filter="url(#shadow)">
+  <rect x="654.5" y="596.0" width="310.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="654.5" y="596.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="809.5" y="623.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">3. 派生新修订尝试并执行受控重算</text>
+  <text x="809.5" y="642.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(锁定新版 release_v2 或新快照 S1 提交查询)</text>
+</g>
+<g class="node" id="node_REVER" filter="url(#shadow)">
+  <polygon points="430.0,738.0 786.0,738.0 800.0,752.0 800.0,796.0 786.0,810.0 430.0,810.0 416.0,796.0 416.0,752.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="608.0" y="769.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">4. 重新执行完整 L1-L6 核验闭环 [D1]</text>
+  <text x="608.0" y="788.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(核对 AST 粒度、分页完整性、S1 就绪水位与独立基准)</text>
+</g>
+<g class="node" id="node_HOLD" filter="url(#shadow)">
+  <rect x="144.0" y="898.0" width="347.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <rect x="144.0" y="898.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
+  <text x="317.5" y="925.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">阻断重述发布: HOLD_FOR_REVIEW</text>
+  <text x="317.5" y="944.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">(保持 r1 原状态与活跃指针不变, 发出工程复核告警)</text>
+</g>
+<g class="node" id="node_DIFF" filter="url(#shadow)">
+  <rect x="543.0" y="888.0" width="529.0" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="543.0" y="888.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="807.5" y="915.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">5. 结构化差异归因计算 [X1][D1]</text>
+  <text x="807.5" y="934.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(计算 delta_minor = r2.value_minor - r1.value_minor,</text>
+  <text x="807.5" y="954.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">绑定触发原因码: METRIC_DEFINITION_UPGRADE vs LATE_REFUND_INGESTION)</text>
+</g>
+<g class="node" id="node_APPEND" filter="url(#shadow)">
+  <rect x="394.5" y="1050.0" width="427.0" height="104.0" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="394.5" y="1050.0" width="5" height="104.0" rx="2" fill="#059669"/>
+  <text x="608.0" y="1077.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#065F46">6. 只追加写入重述账本 (Append-Only RevisionLedger)</text>
+  <text x="608.0" y="1097.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">- 插入新版本记录 r2 (parent_release_id = r1.release_record_id)</text>
+  <text x="608.0" y="1116.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">- 强制校验 r1 原始金额与 record_content_sha256 零字节篡改</text>
+  <text x="608.0" y="1136.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">- 原子更新谱系活跃指针并按订阅策略推送重述通知</text>
+</g>
+<rect x="430.3" y="561.2" width="138.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="499.3" y="576.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">已存在对应修订记录 r2</text>
+<rect x="667.0" y="561.2" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="729.0" y="576.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">尚未生成该版本修订</text>
+<rect x="390.5" y="860.5" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="440.5" y="875.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">重新验收未通过</text>
+<rect x="671.0" y="853.2" width="88.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="715.0" y="868.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">重新验收通过</text>
+<line x1="24" y1="1240.0" x2="1192.0" y2="1240.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32" y="1258.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+</svg>

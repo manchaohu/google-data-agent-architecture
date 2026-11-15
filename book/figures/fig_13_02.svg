@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2635pt" height="1304pt" viewBox="0 0 2635.0 1304.0">
+<defs>
+  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
+  </marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+  </marker>
+  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+  </filter>
+</defs>
+<rect x="0" y="0" width="2635.0" height="1304.0" fill="#FFFFFF"/>
+<rect x="12" y="12" width="2611.0" height="1280.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 12 20 Q 12 12 20 12 L 2615.0 12 Q 2623.0 12 2623.0 20 L 2623.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
+<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 13-2｜四面可观测性关联与 FinOps 成本及计费 SKU 归因架构图</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 13 章｜可观测性、质量与成本 · 节 13.5 · 证据等级 ［G1, D1］</text>
+<g class="cluster" id="cluster_FourPlanes">
+  <rect x="48.0" y="102.0" width="2539.0" height="172.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 2579.0 102.0 Q 2587.0 102.0 2587.0 110.0 L 2587.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. 四面可观测性原始记录源 (Four Observability Surfaces)</text>
+</g>
+<g class="cluster" id="cluster_DedupEngine">
+  <rect x="48.0" y="316.0" width="2539.0" height="380.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 324.0 Q 48.0 316.0 56.0 316.0 L 2579.0 316.0 Q 2587.0 316.0 2587.0 324.0 L 2587.0 350.0 L 48.0 350.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="339.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. 因果缝合与 SCRIPT 父子作业防重账引擎 (Anti-Double-Counting Engine)</text>
+</g>
+<g class="cluster" id="cluster_FinOpsLedger">
+  <rect x="48.0" y="738.0" width="2539.0" height="460.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 746.0 Q 48.0 738.0 56.0 738.0 L 2579.0 738.0 Q 2587.0 738.0 2587.0 746.0 L 2587.0 772.0 L 48.0 772.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="761.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. 遥测用量与 Cloud Billing Export SKU 三栏式成本归因账本 [G1/D1]</text>
+</g>
+<path d="M 1317.5 436.0 C 1317.5 450.0, 1317.5 450.0, 1317.5 464.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1317.5 544.0 C 1317.5 558.0, 1317.5 558.0, 1317.5 572.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1317.5 664.0 C 1317.5 775.0, 1317.5 775.0, 1317.5 886.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1317.5 858.0 C 1317.5 872.0, 1317.5 872.0, 1317.5 886.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 998.1 966.0 C 886.4 966.0, 886.4 994.0, 774.6 994.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1317.5 966.0 C 1317.5 980.0, 1317.5 980.0, 1317.5 994.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1636.9 966.0 C 1748.6 966.0, 1748.6 994.0, 1860.4 994.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 786.1 1066.0 C 902.3 1066.0, 902.3 1094.0, 1018.6 1094.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1317.5 1066.0 C 1317.5 1080.0, 1317.5 1080.0, 1317.5 1094.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1848.9 1066.0 C 1732.7 1066.0, 1732.7 1094.0, 1616.4 1094.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 594.0 242.0 C 873.3 242.0, 873.3 364.0, 1152.7 364.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1076.3 242.0 C 1169.4 242.0, 1169.4 364.0, 1262.6 364.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1558.7 242.0 C 1465.6 242.0, 1465.6 364.0, 1372.4 364.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 2041.0 242.0 C 1761.7 242.0, 1761.7 364.0, 1482.3 364.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<g class="node" id="node_P_TRACE" filter="url(#shadow)">
+  <rect x="86.0" y="154.0" width="594.8" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="154.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="383.4" y="181.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">记录面 A：项目级 Monitoring &amp; OpenTelemetry Trace</text>
+  <text x="383.4" y="200.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">主键：trace_id / task_id / attempt_id</text>
+  <text x="383.4" y="220.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">采集：端到端延迟、重试膨胀比、遥测 Token 计数 [G1/D1]</text>
+</g>
+<g class="node" id="node_P_CONV" filter="url(#shadow)">
+  <rect x="708.8" y="154.0" width="594.8" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="708.8" y="154.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="1006.1" y="181.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">记录面 B：BigQuery 原生对话日志导出表</text>
+  <text x="1006.1" y="200.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">主键：session_id (注意：仅代表单轮问答对粒度)</text>
+  <text x="1006.1" y="220.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">采集：用户原始提问、模型回复文本、点踩反馈 [G1]</text>
+</g>
+<g class="node" id="node_P_AUDIT" filter="url(#shadow)">
+  <rect x="1331.5" y="154.0" width="594.8" height="84.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="1331.5" y="154.0" width="5" height="84.0" rx="2" fill="#D97706"/>
+  <text x="1628.9" y="181.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">记录面 C：Cloud Audit Logs (data_access)</text>
+  <text x="1628.9" y="200.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">主键：principalEmail / resourceName / requestMetadata</text>
+  <text x="1628.9" y="220.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">采集：IAM 鉴权裁决、目录读取与越权拦截事件 [G1]</text>
+</g>
+<g class="node" id="node_P_JOBS" filter="url(#shadow)">
+  <rect x="1954.2" y="154.0" width="594.8" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="1954.2" y="154.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="2251.6" y="181.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">记录面 D：INFORMATION_SCHEMA.JOBS_BY_PROJECT</text>
+  <text x="2251.6" y="200.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">主键：job_id / parent_job_id / labels(task_id, attempt_id)</text>
+  <text x="2251.6" y="220.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">采集：statement_type、total_bytes_billed、total_slot_ms [G1]</text>
+</g>
+<g class="node" id="node_CORR" filter="url(#shadow)">
+  <rect x="86.0" y="368.0" width="2463.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="368.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="1317.5" y="395.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">全局关联缝合器 (Correlation Joiner) [D1]</text>
+  <text x="1317.5" y="414.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">以 (task_id, attempt_id) 串联单轮 session_id 与底层 job_id[]</text>
+</g>
+<g class="node" id="node_SCRIPT_FILTER" filter="url(#shadow)">
+  <polygon points="100.0,468.0 2535.0,468.0 2549.0,482.0 2549.0,526.0 2535.0,540.0 100.0,540.0 86.0,526.0 86.0,482.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="1317.5" y="499.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">SCRIPT 多语句父子作业去重门禁 [G1/D1]</text>
+  <text x="1317.5" y="518.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">检查 parent_job_id 与 statement_type</text>
+</g>
+<g class="node" id="node_DROP_PARENT" filter="url(#shadow)">
+  <rect x="86.0" y="576.0" width="2463.0" height="84.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <rect x="86.0" y="576.0" width="5" height="84.0" rx="2" fill="#DC2626"/>
+  <text x="1317.5" y="603.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">剔除容器汇总行或子行防 2x 虚增 (拒绝 30+10+20+5=65)</text>
+  <text x="1317.5" y="622.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">口径 A：WHERE parent_job_id IS NULL (30 + 5 = 35)</text>
+  <text x="1317.5" y="642.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">口径 B：WHERE statement_type != &#x27;SCRIPT&#x27; (10 + 20 + 5 = 35)</text>
+</g>
+<g class="node" id="node_BILL_EXP" filter="url(#shadow)">
+  <rect x="86.0" y="796.0" width="2463.0" height="58.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
+  <ellipse cx="1317.5" cy="798.0" rx="1231.5" ry="7" fill="#E0E7FF" stroke="#4338CA" stroke-width="1.4"/>
+  <text x="1317.5" y="817.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">Cloud Billing Detailed Export</text>
+  <text x="1317.5" y="836.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">(实际计费 SKU / 折扣后净额 / Invoice Month)</text>
+</g>
+<g class="node" id="node_SPLIT" filter="url(#shadow)">
+  <polygon points="100.0,890.0 2535.0,890.0 2549.0,904.0 2549.0,948.0 2535.0,962.0 100.0,962.0 86.0,948.0 86.0,904.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="1317.5" y="921.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">区分运行期遥测指标与财务出账 SKU</text>
+  <text x="1317.5" y="940.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(严禁将遥测 Token / Slot-ms 直接乘单价冒充财务账单)</text>
+</g>
+<g class="node" id="node_COL1" filter="url(#shadow)">
+  <rect x="86.0" y="998.0" width="802.3" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="998.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="487.2" y="1025.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第一栏：直接归因成本 (Direct Attributed Cost)</text>
+  <text x="487.2" y="1044.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">按 labels.task_id / agent_id 精确匹配的按需扫描与 API SKU</text>
+</g>
+<g class="node" id="node_COL2" filter="url(#shadow)">
+  <rect x="916.3" y="998.0" width="802.3" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="916.3" y="998.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="1317.5" y="1025.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第二栏：共享容量分摊成本 (Shared Slot Allocation)</text>
+  <text x="1317.5" y="1044.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery Edition Autoscaling Slots 按任务实际 total_slot_ms 占比分摊</text>
+</g>
+<g class="node" id="node_COL3" filter="url(#shadow)">
+  <rect x="1746.7" y="998.0" width="802.3" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="1746.7" y="998.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="2147.8" y="1025.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第三栏：未归因公共平台成本 (Unattributed Platform Overhead)</text>
+  <text x="2147.8" y="1044.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">空闲基线槽位、目录存储、未带标签的系统后台开销独立单列</text>
+</g>
+<g class="node" id="node_CPST" filter="url(#shadow)">
+  <rect x="86.0" y="1098.0" width="2463.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <rect x="86.0" y="1098.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
+  <text x="1317.5" y="1125.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">输出单有效任务综合成本 (CPST)</text>
+  <text x="1317.5" y="1144.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">与 SRE 熔断降级配额联动 [D1]</text>
+</g>
+<line x1="24" y1="1264.0" x2="2611.0" y2="1264.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32" y="1282.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+</svg>

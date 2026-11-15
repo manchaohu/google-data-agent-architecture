@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1865pt" height="1358pt" viewBox="0 0 1865.0 1358.0">
+<defs>
+  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
+  </marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+  </marker>
+  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+  </filter>
+</defs>
+<rect x="0" y="0" width="1865.0" height="1358.0" fill="#FFFFFF"/>
+<rect x="12" y="12" width="1841.0" height="1334.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 12 20 Q 12 12 20 12 L 1845.0 12 Q 1853.0 12 1853.0 20 L 1853.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
+<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 13-1｜贯通应用编排层、云原生日志平面与 BigQuery INFORMATION_SCHEMA.JOBS 的三层联合遥测架构</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 13 章｜可观测性、质量与成本 · 节 13.1.2 · 证据等级 ［G1, D1］</text>
+<g class="cluster" id="cluster_AppPlane">
+  <rect x="48.0" y="102.0" width="1769.0" height="544.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1809.0 102.0 Q 1817.0 102.0 1817.0 110.0 L 1817.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. 应用编排与流式网关层 (OpenTelemetry Trace / Span)</text>
+</g>
+<g class="cluster" id="cluster_CloudLogPlane">
+  <rect x="48.0" y="688.0" width="1769.0" height="158.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 696.0 Q 48.0 688.0 56.0 688.0 L 1809.0 688.0 Q 1817.0 688.0 1817.0 696.0 L 1817.0 722.0 L 48.0 722.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="711.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. Google Cloud 原生日志平面</text>
+</g>
+<g class="cluster" id="cluster_EnginePlane">
+  <rect x="48.0" y="888.0" width="1769.0" height="272.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <path d="M 48.0 896.0 Q 48.0 888.0 56.0 888.0 L 1809.0 888.0 Q 1817.0 888.0 1817.0 896.0 L 1817.0 922.0 L 48.0 922.0 Z" fill="#E2E8F0"/>
+  <text x="64.0" y="911.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. BigQuery 物理计算引擎平面</text>
+</g>
+<path d="M 932.5 214.0 C 932.5 228.0, 932.5 228.0, 932.5 242.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 932.5 314.0 C 932.5 328.0, 932.5 328.0, 932.5 342.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 932.5 414.0 C 932.5 428.0, 932.5 428.0, 932.5 442.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 932.5 514.0 C 932.5 528.0, 932.5 528.0, 932.5 542.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 901.8 314.0 C 901.8 525.0, 541.5 525.0, 541.5 736.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 963.2 314.0 C 963.2 525.0, 1323.5 525.0, 1323.5 736.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
+<path d="M 932.5 514.0 C 932.5 725.0, 932.5 725.0, 932.5 936.0" fill="none" stroke="#1E3A8A" stroke-width="2.4"   marker-end="url(#arrow-thick)"/>
+<path d="M 932.5 1008.0 C 932.5 1022.0, 932.5 1022.0, 932.5 1036.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 932.5 614.0 C 932.5 906.0, 932.5 906.0, 932.5 1198.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 1319.0 828.0 C 1319.0 1013.0, 966.8 1013.0, 966.8 1198.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<path d="M 932.5 1128.0 C 932.5 1163.0, 932.5 1163.0, 932.5 1198.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
+<g class="node" id="node_Req" filter="url(#shadow)">
+  <rect x="86.0" y="154.0" width="1693.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="154.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
+  <text x="932.5" y="186.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">用户提问进入网关</text>
+</g>
+<g class="node" id="node_TraceGen" filter="url(#shadow)">
+  <rect x="86.0" y="246.0" width="1693.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="246.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="932.5" y="273.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">注入三级追踪标识:</text>
+  <text x="932.5" y="292.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">conversation_id / task_id / attempt_id</text>
+</g>
+<g class="node" id="node_SpanPlan" filter="url(#shadow)">
+  <rect x="86.0" y="346.0" width="1693.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="346.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="932.5" y="373.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Span: 意图解析与 TaskContract 冻结</text>
+  <text x="932.5" y="392.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">记录 analysis_basis_hash &amp; input_tokens</text>
+</g>
+<g class="node" id="node_SpanStream" filter="url(#shadow)">
+  <rect x="86.0" y="446.0" width="1693.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="446.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="932.5" y="473.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Span: 流式解码与工具拦截</text>
+  <text x="932.5" y="492.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">从 systemMessage.data 捕获 generatedSql &amp; bigQueryJob</text>
+</g>
+<g class="node" id="node_SpanVerify" filter="url(#shadow)">
+  <rect x="86.0" y="546.0" width="1693.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="86.0" y="546.0" width="5" height="64.0" rx="2" fill="#D97706"/>
+  <text x="932.5" y="573.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">Span: 第9章结果核验网关</text>
+  <text x="932.5" y="592.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">记录 schema/grain/reconciliation 校验结论</text>
+</g>
+<g class="node" id="node_AuditLog" filter="url(#shadow)">
+  <rect x="86.0" y="740.0" width="832.5" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="740.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
+  <text x="502.2" y="767.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Cloud Audit Logs</text>
+  <text x="502.2" y="786.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(cloudaudit.googleapis.com/data_access)</text>
+  <text x="502.2" y="806.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">GeminiDataAnalytics.queryData</text>
+</g>
+<g class="node" id="node_ConvExport" filter="url(#shadow)">
+  <rect x="946.5" y="740.0" width="832.5" height="84.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
+  <rect x="946.5" y="740.0" width="5" height="84.0" rx="2" fill="#4338CA"/>
+  <text x="1362.8" y="767.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">BigQuery 对话历史导出表</text>
+  <text x="1362.8" y="786.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">(session_id = 单轮问答对标识,</text>
+  <text x="1362.8" y="806.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">thumbs_up_down 用户反馈)</text>
+</g>
+<g class="node" id="node_BQJob" filter="url(#shadow)">
+  <rect x="86.0" y="940.0" width="1693.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="86.0" y="940.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <text x="932.5" y="967.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">BigQuery 物理作业执行</text>
+  <text x="932.5" y="986.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(注入 Job Labels: task_id, attempt_id, agent_id)</text>
+</g>
+<g class="node" id="node_InfoSchema" filter="url(#shadow)">
+  <rect x="86.0" y="1040.0" width="1693.0" height="84.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
+  <rect x="86.0" y="1040.0" width="5" height="84.0" rx="2" fill="#4338CA"/>
+  <text x="932.5" y="1067.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">region-xx.INFORMATION_SCHEMA.JOBS_BY_PROJECT</text>
+  <text x="932.5" y="1086.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">(job_id, parent_job_id, statement_type,</text>
+  <text x="932.5" y="1106.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">total_bytes_billed, total_slot_ms)</text>
+</g>
+<g class="node" id="node_JoinSink" filter="url(#shadow)">
+  <rect x="729.0" y="1208.0" width="407.0" height="58.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
+  <ellipse cx="932.5" cy="1210.0" rx="203.5" ry="7" fill="#E0E7FF" stroke="#4338CA" stroke-width="1.4"/>
+  <text x="932.5" y="1229.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">企业统一可观测数仓</text>
+  <text x="932.5" y="1248.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">(Trace Spans ⋈ INFORMATION_SCHEMA.JOBS ⋈ 用户反馈)</text>
+</g>
+<rect x="539.6" y="557.4" width="197.0" height="40.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="638.1" y="572.4" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">clientManagedResourceContext:</text>
+<text x="638.1" y="588.4" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">conversationId / agentId</text>
+<rect x="1182.9" y="565.4" width="88.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="1226.9" y="580.4" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">单轮请求映射</text>
+<rect x="830.0" y="705.0" width="205.0" height="40.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="932.5" y="720.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">1. 捕获 projectId + location + jobId</text>
+<text x="932.5" y="736.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">2. 或自管 jobs.insert 注入 labels</text>
+<rect x="912.5" y="894.0" width="40.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="932.5" y="909.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">写入</text>
+<line x1="24" y1="1318.0" x2="1841.0" y2="1318.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32" y="1336.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+</svg>
