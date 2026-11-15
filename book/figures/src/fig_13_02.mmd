@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  subgraph FourPlanes["1. 四面可观测性原始记录源 (Four Observability Surfaces)"]
+    P_TRACE["记录面 A：项目级 Monitoring & OpenTelemetry Trace<br/>主键：trace_id / task_id / attempt_id<br/>采集：端到端延迟、重试膨胀比、遥测 Token 计数 [G1/D1]"]
+    P_CONV["记录面 B：BigQuery 原生对话日志导出表<br/>主键：session_id (注意：仅代表单轮问答对粒度)<br/>采集：用户原始提问、模型回复文本、点踩反馈 [G1]"]
+    P_AUDIT["记录面 C：Cloud Audit Logs (data_access)<br/>主键：principalEmail / resourceName / requestMetadata<br/>采集：IAM 鉴权裁决、目录读取与越权拦截事件 [G1]"]
+    P_JOBS["记录面 D：INFORMATION_SCHEMA.JOBS_BY_PROJECT<br/>主键：job_id / parent_job_id / labels(task_id, attempt_id)<br/>采集：statement_type、total_bytes_billed、total_slot_ms [G1]"]
+  end
+
+  subgraph DedupEngine["2. 因果缝合与 SCRIPT 父子作业防重账引擎 (Anti-Double-Counting Engine)"]
+    CORR["全局关联缝合器 (Correlation Joiner) [D1]<br/>以 (task_id, attempt_id) 串联单轮 session_id 与底层 job_id[]"]
+    SCRIPT_FILTER{"SCRIPT 多语句父子作业去重门禁 [G1/D1]<br/>检查 parent_job_id 与 statement_type"}
+    DROP_PARENT["剔除容器汇总行或子行防 2x 虚增 (拒绝 30+10+20+5=65)<br/>口径 A：WHERE parent_job_id IS NULL (30 + 5 = 35)<br/>口径 B：WHERE statement_type != 'SCRIPT' (10 + 20 + 5 = 35)"]
+
+    CORR --> SCRIPT_FILTER --> DROP_PARENT
+  end
+
+  subgraph FinOpsLedger["3. 遥测用量与 Cloud Billing Export SKU 三栏式成本归因账本 [G1/D1]"]
+    BILL_EXP[("Cloud Billing Detailed Export<br/>(实际计费 SKU / 折扣后净额 / Invoice Month)")]
+    SPLIT{"区分运行期遥测指标与财务出账 SKU<br/>(严禁将遥测 Token / Slot-ms 直接乘单价冒充财务账单)"}
+    COL1["第一栏：直接归因成本 (Direct Attributed Cost)<br/>按 labels.task_id / agent_id 精确匹配的按需扫描与 API SKU"]
+    COL2["第二栏：共享容量分摊成本 (Shared Slot Allocation)<br/>BigQuery Edition Autoscaling Slots 按任务实际 total_slot_ms 占比分摊"]
+    COL3["第三栏：未归因公共平台成本 (Unattributed Platform Overhead)<br/>空闲基线槽位、目录存储、未带标签的系统后台开销独立单列"]
+    CPST["输出单有效任务综合成本 (CPST)<br/>与 SRE 熔断降级配额联动 [D1]"]
+
+    DROP_PARENT --> SPLIT
+    BILL_EXP --> SPLIT
+    SPLIT --> COL1 & COL2 & COL3
+    COL1 & COL2 & COL3 --> CPST
+  end
+
+  P_TRACE & P_CONV & P_AUDIT & P_JOBS --> CORR

@@ -1,0 +1,20 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  subgraph CS_FIN["财务领域 Context set (type='context-set')"]
+    F_ROOT["entries/agents<br/>财务根索引"] --> F_TBL["财务表上下文条目<br/>assets/bigquery/.../orders"]
+    F_ROOT --> F_CON["财务概念与口径文档<br/>documents/concepts/net_sales_v2"]
+    F_ROOT --> F_TPL["财务 Query Template<br/>已验证季度结账查询"]
+  end
+
+  subgraph CS_OPS["运营领域 Context set (type='context-set')"]
+    M_ROOT["entries/agents<br/>运营根索引"] --> M_TBL["运营表上下文条目<br/>assets/bigquery/.../orders"]
+    M_ROOT --> M_CON["运营概念文档<br/>documents/concepts/gmv_realtime"]
+  end
+
+  subgraph SRC["共享物理资产目录层 (@bigquery EntryGroup)"]
+    E_ORD["源资产 Entry: sales.orders<br/>物理 Schema / 系统画像 / 基础元数据"]
+    E_REF["源资产 Entry: sales.refunds<br/>物理 Schema / 系统画像"]
+  end
+
+  F_TBL -->|"EntryLink (type: reference)"| E_ORD
+  M_TBL -->|"EntryLink (type: reference)"| E_ORD

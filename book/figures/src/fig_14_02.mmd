@@ -1,0 +1,13 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  EV["收到跨期演化触发事件<br/>(语义发布包激活 release_v2 /<br/>上游数据批次关账就绪事件 S1)"] --> MATCH["1. 受影响历史交付记录检索 [D1]<br/>(查询订阅了该 metric_id + report_period<br/>且处于 PRELIMINARY 或需跨期可比重述的活跃交付节点 r1)"]
+
+  MATCH --> IDEMP{"2. 重述五元组幂等性预检 [X1][D1]<br/>检查 (task_id, semantic_release_id, snapshot_sha256,<br/>readiness_evidence_hash, target_lineage_status) 是否已存在?"}
+  IDEMP -->|"已存在对应修订记录 r2"| SKIP["幂等短路: 直接返回既有 r2 记录<br/>(阻断重复到达事件制造 r3 / r4 冗余版本与告警风暴)"]
+
+  IDEMP -->|"尚未生成该版本修订"| RERUN["3. 派生新修订尝试并执行受控重算<br/>(锁定新版 release_v2 或新快照 S1 提交查询)"]
+  RERUN --> REVER{"4. 重新执行完整 L1-L6 核验闭环 [D1]<br/>(核对 AST 粒度、分页完整性、S1 就绪水位与独立基准)"}
+  REVER -->|"重新验收未通过"| HOLD["阻断重述发布: HOLD_FOR_REVIEW<br/>(保持 r1 原状态与活跃指针不变, 发出工程复核告警)"]
+
+  REVER -->|"重新验收通过"| DIFF["5. 结构化差异归因计算 [X1][D1]<br/>(计算 delta_minor = r2.value_minor - r1.value_minor,<br/>绑定触发原因码: METRIC_DEFINITION_UPGRADE vs LATE_REFUND_INGESTION)"]
+  DIFF --> APPEND["6. 只追加写入重述账本 (Append-Only RevisionLedger)<br/>- 插入新版本记录 r2 (parent_release_id = r1.release_record_id)<br/>- 强制校验 r1 原始金额与 record_content_sha256 零字节篡改<br/>- 原子更新谱系活跃指针并按订阅策略推送重述通知"]

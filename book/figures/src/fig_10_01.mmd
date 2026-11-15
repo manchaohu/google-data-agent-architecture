@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+    subgraph EditPlane["1. 代码草拟与版本基线层 (Edit & Source Plane)"]
+        WS["Workspace (可变开发工作区)<br/>Agent 或工程师草拟修改 .sqlx / .js"]
+        Git["Git Commitish (不可变提交哈希 / 分支)<br/>经 Code Review 合并的权威源码基线"]
+    end
+
+    subgraph CompilePlane["2. 隔离编译与环境发布层 (Hermetic Compile & Release Plane)"]
+        ReleaseCfg["ReleaseConfig (环境发布配置: 如 prod / staging)<br/>绑定 gitCommitish + codeCompilationConfig + cronSchedule"]
+        CompRes["CompilationResult (不可变编译产物快照)<br/>固化 resolvedGitCommitSha + Action DAG (canonicalTarget & target)<br/>工作区实时编译结果 24h 过期；被替换的旧发布编译结果最多保留 24h"]
+    end
+
+    subgraph ExecPlane["3. 工作流调度与运行时调用层 (Workflow Schedule & Invocation Plane)"]
+        WfCfg["WorkflowConfig (定时工作流调度配置)<br/>绑定 releaseConfig + InvocationConfig + Custom ServiceAccount"]
+        WfInv["WorkflowInvocation (单次具体运行实例)<br/>锁定 resolvedCompilationResult 唯一快照 + 执行状态机"]
+        Actions["WorkflowInvocationAction[] (动作级执行节点)<br/>STATE: PENDING -> RUNNING -> SUCCEEDED / FAILED / CANCELLED / SKIPPED"]
+    end
+
+    WS -->|"开发态即时编译"| CompRes
+    Git --> ReleaseCfg
+    ReleaseCfg -->|"自动/手动编译并更新 releaseCompilationResult 指针"| CompRes
+    ReleaseCfg --> WfCfg
+    WfCfg -->|"定时触发或手动触发"| WfInv
+    CompRes -->|"直接指定 compilationResult 触发"| WfInv
+    WfInv --> Actions
+    Actions -->|"以严格 actAs 裁决后的 Custom SA 身份调用"| BQJobs[("BigQuery 物理作业<br/>(DDL / DML / Assertion Views)")]

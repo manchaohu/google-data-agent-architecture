@@ -1,0 +1,22 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart LR
+    subgraph ReadOnlyDomain["安全域 A：面向业务方的只读分析运行时 (ADK 进程)"]
+        Orchestrator["分析编排器 (SequentialAgent)"] --> BQRead["MCP Toolbox<br/>(只读查询工具)"]
+        Orchestrator --> VerifyGate["第9章核验网关<br/>(检出上游脏数据异常)"]
+    end
+
+    subgraph A2ABoundary["跨信任域 A2A 协议边界 (HTTPS + 独立 IAM 鉴权)"]
+        AgentCard["/.well-known/agent.json<br/>(AgentCard & AgentSkill 契约)"]
+        A2ATask["A2A 远端任务 (message:send / stream)<br/>+ 结构化异常证据输入"]
+        A2AArtifact["A2A Artifact<br/>(CompilationResult + Diff + 验收回执)"]
+    end
+
+    subgraph EngDomain["安全域 B：受控数据工程运行时 (Data Engineering Agent)"]
+        EngRunner["工程编排器 (LoopAgent)"] --> SkillLoader["加载本地 SKILL.md<br/>(SQLX 幂等修复规范)"]
+        EngRunner --> DfMCP["Dataform Remote MCP<br/>(工作区写 + 隔离编译 + 断言)"]
+    end
+
+    VerifyGate -->|"1. 发现需修复上游管道"| A2ATask
+    A2ATask -->|"2. 跨进程/跨身份域委托"| EngRunner
+    EngRunner -->|"3. 交付不可变工程产物"| A2AArtifact
+    A2AArtifact -->|"4. 汇总呈现并申请发布审批"| Orchestrator

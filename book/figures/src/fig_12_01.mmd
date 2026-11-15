@@ -1,0 +1,11 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+    Caller["调用方主体 (开发者 / Agent 编排器 / CI 管道)"] -->|"发起 createRepository / createWorkflowConfig / createWorkflowInvocation"| PathSel{"调用来源路径分流 [G1]"}
+    PathSel -->|"路径 A：指定 workflowConfig 调用"| WfConfigSA["1. WorkflowConfig.serviceAccount<br/>(调度配置显式绑定的自定义 SA)"]
+    PathSel -->|"路径 B：直接指定 compilationResult 调用"| InvSA["1. InvocationConfig.serviceAccount<br/>(单次运行显式指定的自定义 SA)"]
+    WfConfigSA -->|"若未配置则回退"| RepoSA["2. Repository.serviceAccount<br/>(仓库级默认自定义 SA)"]
+    InvSA -->|"若未指定则回退"| RepoSA
+    RepoSA -.->|"3. 仅当非严格模式且以上全空时退化<br/>(严格 actAs 模式下必须配置有效自定义 SA)"| DefaultAgent["Default Dataform Service Agent<br/>(service-PROJECT_NUM@gcp-sa-dataform...)"]
+    WfConfigSA & InvSA & RepoSA --> IAMGate{"严格 actAs 权限校验门禁 [G1]<br/>调用方是否对本次解析出的有效 Custom SA<br/>拥有 iam.serviceAccounts.actAs 权限?"}
+    IAMGate -->|"否 (缺失 actAs 权限)"| Deny["403 PERMISSION_DENIED<br/>(硬性阻断借高权限服务账号越权执行)"]
+    IAMGate -->|"是 (通过严格 actAs 校验)"| BQExec["以解析出的有效 Custom SA 身份<br/>在仓库所在项目调用 BigQuery 执行 DDL/DML"]

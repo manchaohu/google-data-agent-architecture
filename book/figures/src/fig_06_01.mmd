@@ -1,0 +1,21 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  INIT["接收用户提问并初始化任务草稿<br/>State = DRAFTING (分配 task_id, revision_no = 1)"] --> PARSE["意图解析与上下文供给预检<br/>核对目标指标、时间区间、分组粒度与调用身份权限 [G1/D1]"]
+
+  PARSE --> GATE{"入口四态路由裁决机 [D1]"}
+  GATE -->|"无权访问或越界请求"| REJ["State = REJECTED<br/>按安全披露策略拒绝，不下发任何作业"]
+  GATE -->|"存在多口径冲突或时间/分母缺失"| WAIT["State = WAITING_CLARIFICATION<br/>挂起执行并返回结构化澄清选项"]
+  WAIT -->|"用户补充澄清参数"| PARSE
+
+  GATE -->|"契约完备，冻结 analysis_basis"| EXEC["State = EXECUTING<br/>创建 attempt_id = 1，构造 ChatRequest 下发受控执行 [G1/D1]"]
+  EXEC --> VER["State = VERIFIED<br/>通过第9章核验门禁，绑定可信执行证据链交付"]
+
+  VER --> FOLLOW{"多轮后续追问意图分类器 [D1]"}
+
+  FOLLOW -->|"分支 1：同口径、同基准下收窄/下钻过滤<br/>(如：仅看华东区或产品 B 明细)"| BR_ATT["保持原 task_id 与 revision_no 不变<br/>复用原 analysis_basis，新增 Attempt (attempt_id + 1)"]
+  BR_ATT --> EXEC
+
+  FOLLOW -->|"分支 2：切换指标口径版本或分析基准<br/>(如：从 v1 折后额切换为 v2 扣退净额，或改选 RESTATED_CURRENT)"| BR_REV["保持 task_id 不变，递增契约修订号 (revision_no + 1)<br/>重新冻结新 analysis_basis，清空旧口径缓存绑定"]
+  BR_REV --> EXEC
+
+  FOLLOW -->|"分支 3：从只读分析转向数据工程改表/改管道<br/>(如：将该迟到退款清洗逻辑固化入 Dataform 每日生产表)"| BR_HAND["State = HANDED_OFF (关闭当前只读任务)<br/>强制派生全新工程变更任务 (new task_id)，移交第10章工程轨道"]

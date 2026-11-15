@@ -1,0 +1,6 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart LR
+    WriteStage["1. Write (隔离写入阶段)<br/>物化写入带版本/临时后缀的候选表<br/>dwd_commerce.fct_order_settlement_staging"] --> AuditStage{"2. Audit (断言与对账门禁)<br/>运行 uniqueKey / nonNull / 跨表勾稽断言<br/>(dependOnDependencyAssertions = true)"}
+    AuditStage -->|"任一断言 FAILED"| Abort["熔断中止 (下游依赖动作置为 SKIPPED)<br/>线上正式表/视图完好无损"]
+    AuditStage -->|"全部断言 SUCCEEDED"| PublishStage["3. Publish (原子发布阶段)<br/>通过受控视图切换或 Table Copy/Rename<br/>更新对外契约表 dwd_commerce.fct_order_settlement"]
+    PublishStage --> Consumers["外部消费端<br/>(Looker / Data Agent / 高管报表)"]

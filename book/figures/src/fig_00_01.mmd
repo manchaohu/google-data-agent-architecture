@@ -1,0 +1,39 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart LR
+  subgraph Roles["四类核心读者角色 (Reader Personas)"]
+    R_ARCH["① 企业数据架构师与 AI 平台负责人<br/>关注：六平面边界 / 选型矩阵 / 演进门禁"]
+    R_DATA["② 数据平台与数仓工程团队 (Dataform / BigQuery)<br/>关注：语义层 / 隔离编译 / 作业去重 / 重述账本"]
+    R_GOV["③ 数据治理、合规与安全负责人<br/>关注：目录契约 / actAs 鉴权 / RLS·CLS / 六层核验"]
+    R_DEV["④ 企业 AI 应用研发工程师 (ADK / MCP / A2A)<br/>关注：任务契约 / 流式解码 / 断流恢复 / 多代理协同"]
+  end
+
+  subgraph P1_2["基础与语义供给篇 (第一、二篇)"]
+    C01_02["第1–2章：双轨交付边界与六平面参考架构<br/>(全员必读基线：TaskContract / 五类状态不变量)"]
+    C03_04["第3–4章：Knowledge Catalog 与 Context Graph<br/>(Entry·Aspect·Context set / lookupContext 10资源上限)"]
+    C05["第5章：指标契约、语义模型与 Verified Queries<br/>(五层映射 / 发布包哈希门禁 / 五元组缓存 K_cache)"]
+  end
+
+  subgraph P3["运行时与证据核验篇 (第三篇)"]
+    C06_07["第6–7章：任务规划、SQL/Python 与流式执行证据图<br/>(analysis_basis / jobs.get 回查 / pageToken 分页补齐)"]
+    C08_09["第8–9章：四层状态恢复与 L1–L6 六层递进核验<br/>(流闪断幂等恢复 / 算术贡献 vs 因果推断剥离)"]
+  end
+
+  subgraph P4_5["工程生产、安全治理与演进落地篇 (第四、五篇)"]
+    C10["第10章：Data Engineering Agent 与 Dataform<br/>(Hermetic 编译 / 24h 过期 / 断言阻断 / 三分治恢复)"]
+    C11["第11章：MCP、Skills、ADK 与 A2A 跨组件协作<br/>(五层所有权 / L1–L3 渐进披露 / 3^3=27 重试护栏)"]
+    C12_13["第12–13章：身份安全、可观测性与 FinOps 成本归因<br/>(严格 actAs / 防间接注入 / SCRIPT 防重账 10+20+5=35)"]
+    C14_15["第14–15章：语义演化、结果重述账本与企业分阶段落地<br/>(250->230 三因正交解耦 / Adopt vs Build / T01–T15 门禁)"]
+  end
+
+  R_ARCH --> C01_02
+  R_DATA --> C01_02
+  R_GOV --> C01_02
+  R_DEV --> C01_02
+
+  C01_02 --> C03_04 --> C05
+  C01_02 --> C06_07 --> C08_09
+
+  R_ARCH --> C14_15
+  R_DATA --> C05 --> C10 --> C14_15
+  R_GOV --> C03_04 --> C08_09 --> C12_13 --> C14_15
+  R_DEV --> C06_07 --> C11 --> C12_13

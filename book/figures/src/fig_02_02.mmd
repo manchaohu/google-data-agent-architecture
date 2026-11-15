@@ -1,0 +1,13 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart LR
+  U["业务用户"] --> APP["企业业务应用<br/>任务契约 / 口径与水位门禁 [D1]"]
+  U --> UI["BigQuery 托管对话界面 [G1]"]
+  APP --> CA["Conversational Analytics API v1 (:chat)<br/>conversationReference / dataAgentContext / inlineContext / clientManagedResourceContext [G1]"]
+  UI --> CA_SVC["托管分析运行时与 Agent 配置<br/>指令 / 表字段描述 / Verified Queries [G1]"]
+  CA --> CA_SVC
+  KC["Knowledge Catalog<br/>Entry / Aspect / Context set / lookupContext [G1]"] -.->|"公开API由应用组装 [G1]<br/>托管内部直连边界待逐项确认 [U]"| APP
+
+  CA_SVC --> ENG["BigQuery / Looker / 受支持数据库<br/>按调用身份与数据源权限只读执行 [G1]"]
+  CA_SVC --> MSG["流式 Message 响应<br/>text / data(matchedQuery, generatedSql, bigQueryJob, result) / chart / error [G1]"]
+  MSG --> VER["应用侧证据收集与结果核验层<br/>jobs.get / jobs.getQueryResults / 基准对账 [D1]"]
+  VER --> APP

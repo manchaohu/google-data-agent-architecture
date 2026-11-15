@@ -1,0 +1,22 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  IN["接收候选执行产物<br/>(流式 Message 序列 + 候选 SQL + 底层作业句柄 + 初始结果集)"] --> L1{"L1 传输与流事件完整性核验 [G1/D1]<br/>流是否正常闭合? 有无末尾 error 事件或半截 JSON?"}
+  L1 -->|"流闪断或末尾报错"| OUT_REC["分流 1：触发第8章先对账后恢复协议<br/>(严禁将残缺流文本当作结论展示)"]
+
+  L1 -->|"流完整闭合"| L2{"L2 引擎物理终态与 AST 一致性核验 [G1/D1]<br/>jobs.get 确认 DONE 且无 errorResult?<br/>真实执行 SQL AST 与契约口径/主表粒度一致?"}
+  L2 -->|"作业失败或 1:N 直接 JOIN 扇出失真 (DA-006)"| OUT_BLK["分流 2：硬性阻断 (BLOCKED_DEFECT)<br/>拦截 200元/250元 算错结果，转受控重规划或修复模型"]
+
+  L2 -->|"引擎终态与粒度合规"| L3{"L3 结果集分页与行数无截断核验 (落实 R1-01) [G1/D1]<br/>jobs.getQueryResults 校验内联行数 == totalRows?<br/>(若具备回查权限则自动遍历 pageToken 拉齐)"}
+  L3 -->|"跨源无句柄且仅获截断预览"| OUT_EXP["分流 3：降级为探索性线索 (EXPLORATORY)<br/>仅作内部参考，严禁用于正式经营汇报"]
+
+  L3 -->|"结果集 100% 完整无截断"| L4{"L4 时间开闭区间与分区就绪水位核验 [X1/D1]<br/>max(partition_ts) 是否覆盖报告期末且上游关账批次已齐备?"}
+  L4 -->|"上游批次未关账 (如 S0 缺跨期迟到退款)"| OUT_PRE["分流 4：降级为初步结果 (PRELIMINARY)<br/>显式加注水位未齐警示徽标，登记待 S1 到达自动重述"]
+
+  L4 -->|"分区水位已关账齐备 (S1)"| L5{"L5 独立黄金基准与算术守恒对账 [X1/D1]<br/>分项贡献加总(-10 - 80 + 50 = -40元)是否严格等于总差额?<br/>与独立语义基准误差 <= 10^-6?"}
+  L5 -->|"算术不守恒或与黄金基准冲突"| OUT_BLK2["分流 5：对账阻断 (BLOCKED_RECON_MISMATCH)<br/>算术不守恒或偏离黄金基准，转人工复核"]
+
+  L5 -->|"算术守恒且基准吻合"| L6{"L6 算术贡献与外部因果推断剥离门禁 (落实 R1-05) [D1]<br/>生成文本是否混入未经数据证实的外部归因(如猜测缺货/降价)?"}
+  L6 -->|"检出越界因果断言"| FIX_TXT["分流 6：剥离未证实因果猜测并移入 FOLLOWUP_QUESTIONS<br/>由确定性模板重写算术贡献陈述后放行"]
+  L6 -->|"纯算术贡献陈述且证据链闭合"| PASS_DIRECT["直通验证：算术陈述与证据链 100% 闭合"]
+  FIX_TXT --> OUT_FRM["正式业务放行 (PASSED_FORMAL)<br/>签发不可变 DeliverableReleaseRecord 并归档完整证据图谱"]
+  PASS_DIRECT --> OUT_FRM

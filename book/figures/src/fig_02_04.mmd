@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  subgraph L_METHOD["工作方法层 (Method Supply)"]
+    SK_FILE["Agent Skills 文件目录 (SKILL.md)<br/>L1元数据 / L2指令 / L3参考与脚本 [G1/G2]"]
+  end
+
+  subgraph L_RUNTIME["宿主与应用运行层 (Host & Application Runtime)"]
+    IDE["开发宿主 (IDE / CLI Coding Agent)<br/>加载 DAK 插件配置 (v1.2.0) [G1/G2]"]
+    ADK["自建企业应用运行时 (Google ADK)<br/>Runner / Event Loop / Session & State Scopes [G1]"]
+  end
+
+  subgraph L_TOOL["工具与能力接入层 (Tooling & Capability Access)"]
+    STDIO["DAK 本地 stdio 代理进程<br/>dak-bigquery / dak-data-agent-kit [G2]"]
+    TBX["自部署 MCP Toolbox for Databases<br/>集中工具定义 / 连接池 / 参数化查询 [G1]"]
+    RMCP["Google Cloud 托管远程 MCP 端点<br/>BigQuery / Knowledge Catalog / Dataform MCP [G1]"]
+  end
+
+  subgraph L_DELEGATE["跨服务独立委托层 (Cross-Service Delegation)"]
+    A2A_P["远端 A2A Agent 服务 (如 DEA API 或跨部门自建 Agent)<br/>Agent Card (AgentSkill) / Message / Task / Artifact [G1]"]
+  end
+
+  SK_FILE --> IDE
+  SK_FILE --> ADK
+  IDE --> STDIO
+  STDIO --> RMCP
+  IDE -.->|"注意审查 CLI / Shell 后备路径权限 [D1]"| CLOUD["底层 Google Cloud 数据与工程资源<br/>BigQuery / Dataform / Knowledge Catalog / GCS"]
+  ADK --> TBX
+  ADK --> RMCP
+  ADK --> A2A_P
+  TBX --> CLOUD
+  RMCP --> CLOUD
+  A2A_P --> CLOUD
