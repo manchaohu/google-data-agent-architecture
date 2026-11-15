@@ -110,3 +110,43 @@
 3. 用脚本重建书前页目录与图表索引，更新 `book/README.md`；
 4. 核实 `NEW_FACTS.md` 中的新事实；
 5. 交作者审阅。
+
+## 自检脚本加固：用于第 2 轮交付的验收（2026-11-15）
+
+第 2 轮任务包已发给 Gemini，原稿不再改动。全书评审中发现的问题，凡能用脚本判断的，都加进了 `tools/check_r2.py`，在 Kiro 验收第 2 轮稿时使用。Gemini 手上的第 2 轮包里仍是旧版脚本，所以新增项可能在第 2 轮稿中报出，需要再返工一轮或由 Kiro 修正。
+
+### 新增 ERROR
+
+- 范围：附录（`appendices/`）纳入检查；参考资料一节也检查假名、Drive 链接、转义、工程日志用语和事实错误。
+- 残留：日文假名；工程日志用语（`google_api_calls`、`agent_runs`、"出版总装"、"工程对比表"）。
+- 证据标签：写法变体（［G1, D1］、［G1/Preview］、（G1）、半角 [G1]）；G1–G4、D1–D4、X1 被用作门禁或模式编号（讲解标签体系本身时不报）。
+- 结构：正文内联 Mermaid；代码块被拆成一词一行；章内与跨章整段重复；图表标题编号重复；引用不存在的节号、表号、图号或章号。
+- 实验编号：DA-0xx 不在事实台账中（疑似编造）；附录 A 存在时，正文引用的编号必须列入附录 A。
+- 全书必须出现的已核实事实：F02 `big_query_max_billed_bytes`、F03 `ca-bq-job`、F04 `data-agent-kit-plugin`、F05 `2026-07-28`、F08 `invocationConfig.serviceAccount`。
+- 事实：A2A v0.3 与 `/.well-known/agent.json`（F06）；MCP 2025-06-18 / 2025-11-25（F05）；"四级"服务账号优先级（F08）；`genai-toolbox`（F11，"原名"等合法提及除外）；`DataAgentReference`（F12）；lookupContext 的 HTTP 400（F15）；会话日志 `user_question` / `thumbs_up_down` 列（新增 F17）；`releaseCommitish`；`incrementalTableConfig.uniqueKey`；`deleteConversation` 与 2026-03-30 同句；第 1 轮 DAK 编造项（`dc569bb`、`gemini-extension.json`、`dak-bq`、`GoogleCloudPlatform/data-agent-kit`、"5 类连接器"、"16 个 Skills"）；"3 × 3 = 9"。
+
+### 新增 WARN
+
+LaTeX 公式；繁体残字；代码块未标语言或语言标错；有序列表编号不连续；单一归属关键词在非归属章出现超过 2 次（selected tables、3 MB、schema 流与 Python 停用、四种上下文模式）；`listMessages` 1,000 与 `QueryData`（无法核实）；"评分卡/Scorecard"（F13）；依赖失败写成 DISABLED；24 小时过期范围写宽；F09（由 ERROR 改为 WARN，否定句不报）。
+
+### 修正
+
+- F01 原来对所有 `2026-03-30` 报错，但这一天也是 `ca-bq-job` 标签和新增数据源的正确日期。现在只在与 schema 流、Python 停用同句时报错。
+- 事实检查前先把"2026 年 3 月 30 日"统一为 ISO 日期。原稿 ch06 用的就是中文日期，旧规则漏报。
+
+### 校准结果
+
+| 稿件 | ERROR | WARN | 新增项命中的主要问题 |
+| :--- | ---: | ---: | :--- |
+| 阶段 0 原稿（`book/`） | 466 | 414 | 标签变体与复用、5 处整段重复（ch03 一处、ch09 四处）、列表编号、缺失的 F02–F04 |
+| R1.1 原稿（`main`） | 530 | 416 | 另有 25 处内联 Mermaid、6 个被拆碎的代码块 |
+| Gemini 第 1 轮稿 | 149 | 85 | 编造的实验编号 DA-001、002、004、011、013、014、015；ch12 有两张"表 12-1"，正文引用的表 12-2、表 10-3 不存在；DAK 编造项 41 处；"四级"服务账号 16 处；假名 2 处（ch07 参考资料、ch14）；繁体残字 3 处 |
+
+第 1 轮审查（`review/gemini-round1.md`）手工找到的正文问题，新脚本都能自动报出。`NEW_FACTS.md` 编号和 `CHANGELOG_R2.md` 统计不在正文里，仍需人工核对。另外它还发现了 3 类人工审查漏掉的问题：编造的实验编号、重复的表号和失效的表引用。
+
+### 脚本无法判断、验收时需人工核对的事项
+
+- ch14 时间线：v2 口径的批准日期必须早于 DA-009 补数使用它的日期（原稿 v2 于 11-08 批准，却用于 10-03 的 S1）。
+- ch14 修订语义：r2 是新 task 还是同一 task 的新 attempt，须与 baseline 第 4 节一致。
+- ch12 服务账号回退规则在全章内只有一种说法，且与 ch10 一致。
+- 图 6-1 是否补上"默认收敛态"与重规划回路，图 8-1 托管 `:chat` 分支是否还在用客户端标签检索作业。

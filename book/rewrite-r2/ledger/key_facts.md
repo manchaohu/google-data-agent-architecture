@@ -24,6 +24,7 @@
 | F14 | Data Cloud connectors 博客日期 2026-11-05，称"Gemini Enterprise" | ch02 参考资料 28 | 博客日期 **2026-11-06**，页面用语为 "Gemini for business" | sources.tsv S039 |
 | F15 | lookupContext 超过 10 个资源"返回 HTTP 400" | ch04 4.3.2 | 官方只说最多 10 个资源，未说明错误码。改为"超过上限的请求会被拒绝" | ch04 分析报告 |
 | F16 | lookupContext 的 BASIC / STANDARD 视图"REST 未公开"［U］ | ch04 4.3.2、表 4-3 | 检索页面把 BASIC / STANDARD 描述为可配置的上下文视图，但 REST v1 `options` 仍未列出对应键。保留［U］，措辞改为"文档说明可配置，但 REST 参数未列出" | sources.tsv S078 |
+| F17 | 会话日志导出表含 `user_question`、`thumbs_up_down` 等列；`session_id` 作为会话级标识 | ch13 13.1.1、表 13-1 | 官方表结构没有这两列。用户问题在 `USER_MESSAGE_RECEIVED` 事件的 `content.text_summary`；`session_id` 只对应一轮问答，跨轮串联要用 `attributes` 中的 conversation ID；另有 `trace_id`、`span_id` 可做关联（2026-11-15 核实） | [Conversation log schema](https://docs.cloud.google.com/bigquery/docs/conversation-log-schema) |
 
 ## 2. 核实无误的事实（书中写法可保留）
 
