@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300pt" height="1250pt" viewBox="0 0 1300.0 1250.0">
+<defs>
+  <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1E3A8A"/>
+  </marker>
+  <marker id="seq-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+  </marker>
+  <marker id="seq-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1300.0" height="1250.0" fill="#FFFFFF"/>
+<rect x="12" y="12" width="1276.0" height="1226.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 12 20 Q 12 12 20 12 L 1280.0 12 Q 1288.0 12 1288.0 20 L 1288.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
+<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 8-1｜跨层状态分离映射与流断连/超时幂等恢复时序图（Sequence Diagram）</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 8 章｜会话、状态和恢复 · 节 8.4 · 证据等级 ［G1, D1］</text>
+<line x1="170.0" y1="156.0" x2="170.0" y2="1188.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<rect x="50.0" y="100.0" width="240.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+<text x="170.0" y="123.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#0F172A">业务客户端 / 会话层</text>
+<text x="170.0" y="143.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#334155">(Session)</text>
+<line x1="490.0" y1="156.0" x2="490.0" y2="1188.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<rect x="370.0" y="100.0" width="240.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+<text x="490.0" y="123.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#0F172A">应用编排器与状态账本</text>
+<text x="490.0" y="143.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#334155">(Task &amp; Attempt Store)</text>
+<line x1="810.0" y1="156.0" x2="810.0" y2="1188.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<rect x="690.0" y="100.0" width="240.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+<text x="810.0" y="123.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#0F172A">CA API / 代理网关</text>
+<text x="810.0" y="143.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#334155">(:chat Stream)</text>
+<line x1="1130.0" y1="156.0" x2="1130.0" y2="1188.0" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,4"/>
+<rect x="1010.0" y="100.0" width="240.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+<text x="1130.0" y="123.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#0F172A">BigQuery / Dataform 控制面</text>
+<text x="1130.0" y="143.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#334155">(Job / Invocation)</text>
+<line x1="170.0" y1="200.0" x2="490.0" y2="200.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="161.5" y="179.0" width="337.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="330.0" y="193.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">1. 发起分析或变更请求 (携带 session_id, client_request_id)</text>
+<path d="M 490.0 230.0 L 532.0 230.0 L 532.0 250.0 L 494.0 250.0" fill="none" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#seq-solid)"/>
+<rect x="538.0" y="224.0" width="458.0" height="24" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+<text x="547.0" y="240.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#0F172A">2. 冻结 TaskContract (task_id, revision_no=1) · 创建首次尝试 attempt_id=att_01</text>
+<line x1="490.0" y1="294.0" x2="810.0" y2="294.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="516.5" y="273.0" width="267.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="650.0" y="287.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">3. 开启流式调用 (:chat / workflowInvocations)</text>
+<line x1="810.0" y1="338.0" x2="1130.0" y2="338.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="780.5" y="317.0" width="379.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="970.0" y="331.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">4. 提交底层物理作业 (注入 Job Labels: task_id, attempt_id=att_01)</text>
+<line x1="810.0" y1="382.0" x2="490.0" y2="382.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="502.0" y="361.0" width="296.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="650.0" y="375.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">5. 流式返回 bigQueryJob / invocation 句柄 (job_01)</text>
+<path d="M 490.0 412.0 L 532.0 412.0 L 532.0 432.0 L 494.0 432.0" fill="none" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#seq-solid)"/>
+<rect x="538.0" y="406.0" width="333.0" height="24" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+<text x="547.0" y="422.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#0F172A">6. 持久化外部句柄映射 (att_01 -&gt; job_01, state=RUNNING)</text>
+<line x1="810.0" y1="476.0" x2="490.0" y2="476.0" stroke="#DC2626" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-err)"/>
+<rect x="500.0" y="455.0" width="300.0" height="19" rx="3" fill="#FEF2F2" fill-opacity="0.95"/>
+<text x="650.0" y="469.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="bold" fill="#991B1B">7. HTTP/2 流意外闪断或 DEADLINE_EXCEEDED 超时!</text>
+<rect x="430.0" y="498.0" width="760.0" height="30" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="810.0" y="517.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12" font-weight="bold" fill="#78350F">阶段一：严禁盲目立即重发请求，必须先凭已保存句柄或标签向底层控制面对账 [D1]</text>
+<line x1="490.0" y1="564.0" x2="1130.0" y2="564.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="626.0" y="543.0" width="368.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="810.0" y="557.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">8. 调用 jobs.get(job_01) 或按 labels.attempt_id=att_01 检索终态</text>
+<rect x="56" y="586.0" width="1188.0" height="28" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+<text x="74" y="604.0" font-family="Noto Sans CJK SC, sans-serif" font-size="12" font-weight="bold" fill="#0F172A">[alt] 分支 A：底层作业 job_01 已成功完成 (state == DONE &amp; errorResult == null)</text>
+<line x1="1130.0" y1="652.0" x2="490.0" y2="652.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="710.5" y="631.0" width="199.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="810.0" y="645.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">9. 返回 DONE 终态与完整结果引用</text>
+<line x1="490.0" y1="696.0" x2="1130.0" y2="696.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="670.0" y="675.0" width="280.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="810.0" y="689.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">10. 调用 jobs.getQueryResults 拉齐完整分页结果</text>
+<line x1="490.0" y1="740.0" x2="170.0" y2="740.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="125.0" y="719.0" width="410.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="330.0" y="733.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">11. 将 att_01 标为 RECOVERED_COMPLETED，交付结果与 job_01 证据链</text>
+<rect x="56" y="762.0" width="1188.0" height="28" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+<text x="74" y="780.0" font-family="Noto Sans CJK SC, sans-serif" font-size="12" font-weight="bold" fill="#0F172A">[alt] 分支 B：底层作业 job_01 仍在运行 (RUNNING / PENDING)</text>
+<line x1="1130.0" y1="828.0" x2="490.0" y2="828.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="562.0" y="807.0" width="496.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="810.0" y="821.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">12. 返回 RUNNING 状态及已消耗 Slot/Bytes；在预算窗口内等待或超预算调用 jobs.cancel</text>
+<rect x="56" y="850.0" width="1188.0" height="28" rx="4" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.2"/>
+<text x="74" y="868.0" font-family="Noto Sans CJK SC, sans-serif" font-size="12" font-weight="bold" fill="#0F172A">[alt] 分支 C：确认原作业已失败 (FAILED) 或从未到达引擎</text>
+<line x1="1130.0" y1="916.0" x2="490.0" y2="916.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="716.5" y="895.0" width="187.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="810.0" y="909.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">13. 返回 FAILED 或查无作业记录</text>
+<path d="M 490.0 946.0 L 532.0 946.0 L 532.0 966.0 L 494.0 966.0" fill="none" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#seq-solid)"/>
+<rect x="538.0" y="940.0" width="452.0" height="24" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+<text x="547.0" y="956.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#0F172A">14. 封存旧尝试 (att_01 -&gt; ABORTED_STALE)，派生新尝试 att_02 并切换活跃指针</text>
+<line x1="490.0" y1="1010.0" x2="810.0" y2="1010.0" stroke="#1E3A8A" stroke-width="1.7"  marker-end="url(#seq-solid)"/>
+<rect x="528.0" y="989.0" width="244.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="650.0" y="1003.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">15. 发起带新幂等键 att_02 的受控重试请求</text>
+<line x1="810.0" y1="1054.0" x2="490.0" y2="1054.0" stroke="#DC2626" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-err)"/>
+<rect x="417.5" y="1033.0" width="465.0" height="19" rx="3" fill="#FEF2F2" fill-opacity="0.95"/>
+<text x="650.0" y="1047.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="bold" fill="#991B1B">16. 迟到的旧尝试 att_01 残留回执到达 -&gt; 因 != 当前活跃 att_02 被幂等护栏直接丢弃!</text>
+<line x1="810.0" y1="1098.0" x2="490.0" y2="1098.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="515.5" y="1077.0" width="269.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="650.0" y="1091.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">17. 返回新尝试 att_02 的完整作业回执 (job_02)</text>
+<line x1="490.0" y1="1142.0" x2="170.0" y2="1142.0" stroke="#475569" stroke-width="1.7" stroke-dasharray="6,4" marker-end="url(#seq-dashed)"/>
+<rect x="226.0" y="1121.0" width="208.0" height="19" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
+<text x="330.0" y="1135.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" font-weight="normal" fill="#0F172A">18. 核验通过后正式交付 att_02 结果</text>
+<line x1="24" y1="1210.0" x2="1276.0" y2="1210.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32" y="1228.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">时序图规范：实线箭头 = 同步请求/控制面调用 ｜ 虚线箭头 = 异步流事件/状态回执 ｜ 红色虚线 = 流闪断/超时与迟到回执拦截 ｜ [alt] 色带 = 三路对账恢复分支</text>
+</svg>
