@@ -1,0 +1,12 @@
+# Generated experiment runs
+outputs/
+**/__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.venv/
+venv/
+.pytest_cache/
+.DS_Store

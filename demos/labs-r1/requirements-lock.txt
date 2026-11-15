@@ -1,0 +1,15 @@
+# 《Google Data Agent 架构解析》配套代码实验依赖版本锁定清单
+# Book Commit: 1c3b52b35c2719e8c288d59c204fb8a520fd09fe (R1.1 v1.0, 2026-11-14)
+# Actual Verified Python Version: Python 3.11.2 (with built-in sqlite3 3.40.1)
+#
+# Offline Execution Guarantee:
+# - All 7 labs (LAB-01..LAB-06, DEMO-01) and 22 automated regression tests run 100% offline
+#   using Python 3.11 standard library (`sqlite3`, `decimal`, `hashlib`, `unittest`, `subprocess`)
+#   plus the bundled `vendor/duckdb` compatibility layer.
+# - In environments with internet or local wheels, optional native packages below are supported:
+
+pandas==2.2.3
+pyarrow==26.0.0
+# Optional native C++ engine & test runner when installing from PyPI:
+# duckdb==1.1.3
+# pytest==8.3.3
