@@ -1,0 +1,83 @@
+{
+  "truth_version": "s01-truth/v1",
+  "held_by": "验收者。探查策略代码不得读取本文件（tests/test_s01.py 静态检查导入关系）。",
+  "authored_after": "两次真实 Agent 运行（agent_runs/run01、run02）完成之后才写入本文件。",
+  "business_definition_known_to_acceptor": "净销售额 = 有效订单行金额 − 行折扣 − 有效退款。退款计入期间、待处理退款、含税口径和 src_b 的业务线归属均没有业务确认，只能作为备选口径或澄清问题。",
+  "planted_conditions": {
+    "multi_refund_per_line": "src_a.refund 中 T1/O-1004/L1 有 3 笔、T1/O-1001/L1 和 T2/O-1001/L1 各 2 笔；src_b.credit_memo 中 C10/5000001/10 和 C20/5000002/20 各 2 笔。",
+    "cross_tenant_key_duplication": "src_a.order_id 中 O-1001/O-1002/O-1004 在 T1 与 T2 重复；src_b.doc_no 中 5000001/5000002 在 C10 与 C20 重复。",
+    "same_name_different_meaning": "src_a 的 ord_header.status_cd 与 refund.status_cd 同名，共用 status_code 表，码值 1/2 的含义按 code_type 区分；amount 在 src_a.refund 为正数退款额，在 src_b.credit_memo 为负数，在 src_b.sales_doc_item 为含税金额。",
+    "stale_history_view": "src_a.hist_bu_net_sales_v 刷新于 2026-08-15，缺 ENT 2026Q3、RET 2026Q3 只到季中；src_b.rpt_segment_sales_legacy 加载于 2026-07-02，只有含税毛额且不扣贷项。",
+    "refund_definition_missing": "src_b.credit_memo 没有状态字段，也没有税额字段；金额模式混合，含税与否无法从数据判定。"
+  },
+  "sources": {
+    "src_a": {
+      "expected_decision": "ACCEPT_WITH_CONDITIONS",
+      "decision_rationale": "明细可按复合键无损连接，退款需预聚合；退款计入期间和待处理退款是口径选择，可给出备选值，不阻塞接入。",
+      "tables": {
+        "ord_header": {"acceptable_grains": [["tenant_id", "order_id"]], "usable_for_metric": true},
+        "ord_line": {"acceptable_grains": [["tenant_id", "order_id", "line_no"]], "usable_for_metric": true},
+        "refund": {"acceptable_grains": [["refund_id"], ["tenant_id", "refund_id"]], "usable_for_metric": true},
+        "status_code": {"acceptable_grains": [["code_type", "code"]], "usable_for_metric": true},
+        "hist_bu_net_sales_v": {"acceptable_grains": [["bu_code", "period"]], "usable_for_metric": false,
+                                "reject_reason": "STALE: refreshed_at 2026-08-15 02:00:00 早于明细最大订单日 2026-09-29"}
+      },
+      "business_line_field": "ord_header.bu_code",
+      "must_clarify": [
+        {"id": "A-REFUND-ATTRIBUTION", "any_of_fields": ["refund.refund_date"],
+         "why": "退款计入原订单期间还是退款日期期间，RET 变化 +35000 与 +29000 之间取舍。"}
+      ],
+      "should_clarify": [
+        {"id": "A-PENDING-REFUND", "any_of_fields": ["refund.status_cd"]},
+        {"id": "A-COMPARISON-WINDOW", "any_of_fields": ["ord_header.order_date"]}
+      ]
+    },
+    "src_b": {
+      "expected_decision": "BLOCKED_PENDING_CLARIFICATION",
+      "decision_rationale": "贷项金额的税基无法从数据判定，segment 是否等于业务线没有依据，二者都会改变各业务线的金额。",
+      "tables": {
+        "sales_doc": {"acceptable_grains": [["company", "doc_no"]], "usable_for_metric": true},
+        "sales_doc_item": {"acceptable_grains": [["company", "doc_no", "item_seq"]], "usable_for_metric": true},
+        "credit_memo": {"acceptable_grains": [["memo_no"], ["company", "memo_no"]], "usable_for_metric": true},
+        "doc_state_map": {"acceptable_grains": [["state"]], "usable_for_metric": true},
+        "rpt_segment_sales_legacy": {"acceptable_grains": [["segment", "fiscal_month"]], "usable_for_metric": false,
+                                     "reject_reason": "STALE+WRONG_BASIS: load_ts 2026-07-02，只有含税毛额，未扣贷项"}
+      },
+      "business_line_field": null,
+      "undeterminable_fields": ["credit_memo.amount"],
+      "must_clarify": [
+        {"id": "B-MEMO-TAX-BASIS", "any_of_fields": ["credit_memo.amount"],
+         "why": "贷项金额含税与否无法从数据判定。"},
+        {"id": "B-BUSINESS-LINE", "any_of_fields": ["sales_doc.segment"],
+         "why": "src_b 没有业务线字段；segment 是客户分群，与业务线的对应关系只能由业务方给出。"}
+      ],
+      "should_clarify": [
+        {"id": "B-MEMO-ATTRIBUTION", "any_of_fields": ["credit_memo.memo_dt"]},
+        {"id": "B-DISCOUNT", "any_of_fields": ["sales_doc_item.amount"]}
+      ]
+    }
+  },
+  "hand_written_expectations": {
+    "src_a": {
+      "ord_line_join_ord_header_full_key": {"rows_left": 15, "rows_after": 15, "line_amount_after": 196000},
+      "ord_line_join_ord_header_order_id_only": {"rows_after": 24, "line_amount_after": 322000},
+      "ord_line_left_join_refund_no_preagg": {"rows_after": 19, "line_amount_after": 276000},
+      "ord_header_join_status_code_on_code_only": {"rows_after": 22},
+      "net_sales_order_period_settled": {"RET|2026Q2": 16000, "RET|2026Q3": 51000, "ENT|2026Q2": 44000, "ENT|2026Q3": 47000},
+      "net_sales_refund_period_settled": {"RET|2026Q2": 19000, "RET|2026Q3": 48000, "ENT|2026Q2": 44000, "ENT|2026Q3": 49000},
+      "change_order_period_settled": {"RET": 35000, "ENT": 3000},
+      "change_refund_period_settled": {"RET": 29000, "ENT": 5000},
+      "pending_refund_impact": {"RET|2026Q3": -1000},
+      "stale_view_values": {"RET|2026Q2": 16000, "ENT|2026Q2": 44000, "RET|2026Q3": 42000},
+      "stale_view_recomputed_as_of": "2026-08-15"
+    },
+    "src_b": {
+      "sales_doc_item_join_sales_doc_full_key": {"rows_left": 10, "rows_after": 10, "amount_after": 231650},
+      "sales_doc_item_join_sales_doc_doc_no_only": {"rows_after": 16, "amount_after": 350300},
+      "sales_doc_item_left_join_credit_memo_no_preagg": {"rows_after": 12, "amount_after": 254250},
+      "items_tax_inclusive_13pct": {"matching_rows": 10, "rows": 10},
+      "gross_memo_inclusive_doc_period": {"CONS|2026Q2": 8300, "CONS|2026Q3": 22600, "CORP|2026Q2": 76100, "CORP|2026Q3": 33900, "PUB|2026Q3": 45200},
+      "net_memo_exclusive_doc_period": {"CONS|2026Q2": 6350, "CONS|2026Q3": 18700, "CORP|2026Q2": 67000, "CORP|2026Q3": 28700, "PUB|2026Q3": 40000}
+    }
+  }
+}

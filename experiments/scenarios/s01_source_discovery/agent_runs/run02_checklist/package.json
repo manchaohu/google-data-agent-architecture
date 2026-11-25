@@ -1,0 +1,277 @@
+{
+  "package_version": "s01-decision-package/v1",
+  "strategy": "evidence_driven",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_a",
+      "decision": "ACCEPT_WITH_CONDITIONS",
+      "decision_reason": "明细表 ord_header/ord_line/refund 结构完整、无孤儿行，按 (tenant_id, order_id[, line_no]) 连接安全；用明细按视图刷新时点截断可精确重算 hist_bu_net_sales_v，说明口径（已付订单、行金额-行折扣-已结算退款、退款归属订单日期季度）可复现。但汇总视图停在 2026-08-15，不能直接用；退款归属期间、待处理退款、是否含税需业务方确认（不阻塞按现有口径接入）。",
+      "conditions": [
+        "所有连接必须带 tenant_id：order_id 仅在租户内唯一，跨租户仅按 order_id 连接会使行金额从 196000 膨胀到 322000",
+        "refund 一条订单行可对应多笔退款，必须先在 refund 侧按 (tenant_id, order_id[, line_no]) 预聚合再连接，否则行金额从 196000 膨胀到 276000",
+        "status_code 必须按 (code_type, code) 连接：订单状态用 code_type='ORDER'（1=paid, 2=cancelled），退款状态用 code_type='REFUND'（1=pending, 2=settled, 3=rejected）",
+        "只纳入 status_cd='1'(paid) 的订单与 status_cd='2'(settled) 的退款，待业务方确认 pending 退款处理",
+        "净销售额 = SUM(line_amount_cents - discount_cents) - 已结算退款；line_amount_cents 为折前金额（=qty*unit_price_cents）",
+        "不使用 hist_bu_net_sales_v 作为计算来源（refreshed_at 2026-08-15，明细订单到 2026-09-29、退款到 2026-10-08）",
+        "退款归属期间默认沿用视图口径（订单日期所在季度），需业务方书面确认"
+      ],
+      "entities": [
+        {"table": "ord_header", "role": "订单头（含业务线 bu_code、订单状态、订单日期）", "grain": ["tenant_id", "order_id"], "evidence": ["run02:P014", "run02:P017"]},
+        {"table": "ord_line", "role": "订单行（折前行金额与行折扣）", "grain": ["tenant_id", "order_id", "line_no"], "evidence": ["run02:P018", "run02:P019"]},
+        {"table": "refund", "role": "退款事件，挂到订单行，一行可多笔", "grain": ["tenant_id", "refund_id"], "evidence": ["run02:P018", "run02:P020"]},
+        {"table": "status_code", "role": "状态码表，按场景(code_type)区分含义", "grain": ["code_type", "code"], "evidence": ["run02:P013", "run02:P023"]},
+        {"table": "hist_bu_net_sales_v", "role": "业务线×季度净销售额汇总视图（快照已过期）", "grain": ["bu_code", "period"], "evidence": ["run02:P015"]}
+      ],
+      "key_profiles": [
+        {"table": "ord_header", "columns": ["order_id"], "row_count": 11, "distinct_count": 8, "duplicate_rate": 0.2727, "null_count": 0, "evidence": ["run02:P014"]},
+        {"table": "ord_header", "columns": ["tenant_id", "order_id"], "row_count": 11, "distinct_count": 11, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P014"]},
+        {"table": "ord_line", "columns": ["order_id", "line_no"], "row_count": 15, "distinct_count": 12, "duplicate_rate": 0.2, "null_count": 0, "evidence": ["run02:P018"]},
+        {"table": "ord_line", "columns": ["tenant_id", "order_id", "line_no"], "row_count": 15, "distinct_count": 15, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P018"]},
+        {"table": "refund", "columns": ["tenant_id", "refund_id"], "row_count": 10, "distinct_count": 10, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P018"]},
+        {"table": "status_code", "columns": ["code"], "row_count": 5, "distinct_count": 3, "duplicate_rate": 0.4, "null_count": 0, "evidence": ["run02:P013", "run02:P023"]},
+        {"table": "status_code", "columns": ["code_type", "code"], "row_count": 5, "distinct_count": 5, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P013"]}
+      ],
+      "join_checks": [
+        {"left": "ord_line", "right": "ord_header", "on": [["tenant_id", "tenant_id"], ["order_id", "order_id"]], "join_type": "inner", "rows_left": 15, "rows_after": 15, "measure": "ord_line.line_amount_cents", "measure_before": 196000, "measure_after": 196000, "verdict": "SAFE", "evidence": ["run02:P021"]},
+        {"left": "ord_line", "right": "ord_header", "on": [["order_id", "order_id"]], "join_type": "inner", "rows_left": 15, "rows_after": 24, "measure": "ord_line.line_amount_cents", "measure_before": 196000, "measure_after": 322000, "verdict": "FANOUT", "evidence": ["run02:P021"]},
+        {"left": "ord_line", "right": "refund", "on": [["tenant_id", "tenant_id"], ["order_id", "order_id"], ["line_no", "line_no"]], "join_type": "left", "rows_left": 15, "rows_after": 19, "measure": "ord_line.line_amount_cents", "measure_before": 196000, "measure_after": 276000, "verdict": "FANOUT", "evidence": ["run02:P022"]},
+        {"left": "refund", "right": "ord_line", "on": [["tenant_id", "tenant_id"], ["order_id", "order_id"], ["line_no", "line_no"]], "join_type": "left", "rows_left": 10, "rows_after": 10, "verdict": "SAFE", "evidence": ["run02:P018", "run02:P022"]},
+        {"left": "ord_header", "right": "status_code", "on": [["status_cd", "code"]], "join_type": "left", "rows_left": 11, "rows_after": 22, "verdict": "FANOUT", "evidence": ["run02:P023"]},
+        {"left": "ord_header", "right": "status_code", "on": [["status_cd", "code"], ["'ORDER'", "code_type"]], "join_type": "left", "rows_left": 11, "rows_after": 11, "verdict": "SAFE", "evidence": ["run02:P023"]}
+      ],
+      "object_decisions": [
+        {"table": "ord_header", "usable_for_metric": true, "reason": "提供业务线 bu_code、订单日期和状态；按 (tenant_id, order_id) 唯一", "evidence": ["run02:P014", "run02:P021"]},
+        {"table": "ord_line", "usable_for_metric": true, "reason": "line_amount_cents=qty*unit_price_cents（15 行全部相等），即折前金额，discount_cents 单独存放需扣减", "evidence": ["run02:P019", "run02:P021"]},
+        {"table": "refund", "usable_for_metric": true, "reason": "金额为正数（最小 500），需按 settled 过滤并预聚合后扣减；无孤儿", "evidence": ["run02:P020", "run02:P022", "run02:P028"]},
+        {"table": "status_code", "usable_for_metric": true, "reason": "可用，但必须带 code_type 连接；code 1/2 在 ORDER 与 REFUND 中含义不同", "evidence": ["run02:P013", "run02:P023"]},
+        {"table": "hist_bu_net_sales_v", "usable_for_metric": false, "reason": "refreshed_at=2026-08-15，早于明细最大订单日期 2026-09-29；用明细截断到 2026-08-15 可精确重算其三行值（ENT Q2 44000、RET Q2 16000、RET Q3 42000），说明是过期快照：RET Q3 少计 9000，ENT Q3 整行缺失。只能用作口径参照，不能作为计算来源", "evidence": ["run02:P015", "run02:P014", "run02:P025", "run02:P024"]}
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "A_main_order_period",
+          "status": "verified",
+          "assumptions": [
+            "仅 paid 订单(ORDER/1)；cancelled 订单排除",
+            "净额 = line_amount_cents - discount_cents - 已结算(REFUND/2)退款",
+            "退款归属其原订单的订单日期季度（与 hist_bu_net_sales_v 口径一致，P025 重算吻合）",
+            "期间为自然季度；所有租户 T1、T2 合并",
+            "金额是否含税无法从数据判断（src_a 无税额字段）"
+          ],
+          "values": [
+            {"business_line": "ENT", "period": "2026Q2", "net_sales_cents": 44000},
+            {"business_line": "ENT", "period": "2026Q3", "net_sales_cents": 47000},
+            {"business_line": "RET", "period": "2026Q2", "net_sales_cents": 16000},
+            {"business_line": "RET", "period": "2026Q3", "net_sales_cents": 51000}
+          ],
+          "evidence": ["run02:P024", "run02:P025"]
+        },
+        {
+          "candidate_id": "A_alt_refund_period",
+          "status": "alternative",
+          "assumptions": [
+            "同主口径，但退款按 refund_date 所在季度扣减",
+            "R-09（2026-10-08，ENT 2000）落入 2026Q4"
+          ],
+          "values": [
+            {"business_line": "ENT", "period": "2026Q2", "net_sales_cents": 44000},
+            {"business_line": "ENT", "period": "2026Q3", "net_sales_cents": 49000},
+            {"business_line": "ENT", "period": "2026Q4", "net_sales_cents": -2000},
+            {"business_line": "RET", "period": "2026Q2", "net_sales_cents": 19000},
+            {"business_line": "RET", "period": "2026Q3", "net_sales_cents": 48000}
+          ],
+          "evidence": ["run02:P027"]
+        },
+        {
+          "candidate_id": "A_alt_include_pending",
+          "status": "alternative",
+          "assumptions": [
+            "同主口径，另扣减 pending 退款（R-04，1000，RET 2026Q3 订单）"
+          ],
+          "values": [
+            {"business_line": "ENT", "period": "2026Q2", "net_sales_cents": 44000},
+            {"business_line": "ENT", "period": "2026Q3", "net_sales_cents": 47000},
+            {"business_line": "RET", "period": "2026Q2", "net_sales_cents": 16000},
+            {"business_line": "RET", "period": "2026Q3", "net_sales_cents": 50000}
+          ],
+          "evidence": ["run02:P024", "run02:P028"]
+        }
+      ],
+      "clarifications": [
+        {"id": "A-Q1", "fields": ["refund.refund_date", "ord_header.order_date"], "question": "退款应计入原订单所在期间，还是退款发生（结算）日期所在期间？现有 hist_bu_net_sales_v 使用的是原订单期间。", "options": ["按原订单日期归属（现有视图口径）", "按退款日期归属"], "impact": "ENT 2026Q3：47000 vs 49000；RET 2026Q2：16000 vs 19000；RET 2026Q3：51000 vs 48000；按退款日期时 ENT 2026Q4 出现 -2000。RET 环比变化 +35000 vs +29000", "blocking": false, "evidence": ["run02:P024", "run02:P027", "run02:P025"]},
+        {"id": "A-Q2", "fields": ["refund.status_cd"], "question": "状态为 pending（未结算）的退款是否要从净销售额中扣除？rejected 退款我们默认不扣。", "options": ["只扣 settled", "扣 settled + pending"], "impact": "pending 共 1 笔 1000（RET 2026Q3）：51000 vs 50000；rejected 5000（ENT）不扣", "blocking": false, "evidence": ["run02:P028", "run02:P024"]},
+        {"id": "A-Q3", "fields": ["ord_line.line_amount_cents", "ord_line.discount_cents"], "question": "src_a 的 line_amount_cents / unit_price_cents 是含税价还是不含税价？净销售额要求含税还是不含税？（src_b 明确含 13% 税，两源合并必须统一）", "options": ["含税", "不含税"], "impact": "若 src_a 为含税且要求不含税，所有值需按税率换算；若税率 13%，ENT 2026Q3 47000 约折合 41593", "blocking": false, "evidence": ["run02:P019", "run02:P035"]},
+        {"id": "A-Q4", "fields": ["ord_header.bu_code"], "question": "业务线是否就是 ord_header.bu_code（ENT、RET）？与 src_b 的 segment（CONS、CORP、PUB）如何对应？", "options": ["各源各自报告", "提供 bu_code↔segment 映射表"], "impact": "不影响 src_a 单源结果；影响跨源合并", "blocking": false, "evidence": ["run02:P016", "run02:P039"]},
+        {"id": "A-Q5", "fields": ["ord_header.order_date"], "question": "「变化」比较的是 2026Q3 对 2026Q2（自然季度）吗？是否使用财务日历？数据最晚订单 2026-09-29、最晚退款 2026-10-08，Q3 订单后续还可能有退款，是否需要固定截止日？", "options": ["2026Q3 vs 2026Q2 自然季度", "财务季度/月度", "其他期间"], "impact": "决定 period 切分；Q3 订单在 Q4 发生的退款(R-09 2000)在主口径下会追溯改变 Q3", "blocking": false, "evidence": ["run02:P014", "run02:P022"]}
+      ],
+      "blockers": [],
+      "verified_conclusions": [
+        {"statement": "order_id 只在 tenant_id 内唯一：11 行订单头只有 8 个不同 order_id，(tenant_id, order_id) 11 个不同值", "evidence": ["run02:P014", "run02:P017"]},
+        {"statement": "ord_line 按 (tenant_id, order_id) 连接 ord_header 行数与金额不变（15 行，196000），且无孤儿；只按 order_id 连接膨胀为 24 行、322000", "evidence": ["run02:P021"]},
+        {"statement": "refund 与 ord_line 为多对一，直接 LEFT JOIN 使行金额 196000 变为 276000，必须先预聚合；refund 无孤儿，金额为正数", "evidence": ["run02:P022"]},
+        {"statement": "status_code 中 code '1'、'2' 在 ORDER 与 REFUND 下含义不同，仅按 code 连接订单头会从 11 行变 22 行", "evidence": ["run02:P013", "run02:P023"]},
+        {"statement": "line_amount_cents = qty * unit_price_cents（折前），discount_cents 需另行扣减", "evidence": ["run02:P019"]},
+        {"statement": "hist_bu_net_sales_v 是 2026-08-15 的过期快照，用明细按该时点截断、订单期间归属可完全重算其三行值", "evidence": ["run02:P015", "run02:P025"]},
+        {"statement": "主口径下 2026Q2→2026Q3：ENT 44000→47000（+3000），RET 16000→51000（+35000）", "evidence": ["run02:P024"]}
+      ]
+    },
+    {
+      "source_id": "src_b",
+      "decision": "BLOCKED_PENDING_CLARIFICATION",
+      "decision_reason": "结构与连接关系已验证（按 company 分区唯一、贷项需预聚合），但净销售额口径存在无法从数据判定的问题：sales_doc_item.amount 含 13% 税（tax_amount 恰为 (amount-tax)*13%），credit_memo 没有税额字段且金额模式混杂（4 笔是含税行金额的整分数，2 笔 -3000 是不含税额的 30%/6%），源中也没有任何折扣字段。不同选择下 CORP 2026Q3 在 28700~33900 之间，无法给出 verified 值。遗留报表 rpt_segment_sales_legacy 为含税毛额、未扣贷项、停在 2026-07-02，不可用。",
+      "conditions": [
+        "所有连接必须带 company：doc_no 仅在 company 内唯一",
+        "credit_memo 必须按 (company, ref_doc_no[, ref_item_seq]) 预聚合后再连接",
+        "只纳入 doc_state='A'(Released) 单据；'X'(Voided) 排除；'H'(Held) 当前无数据，处理方式待确认",
+        "业务方回答 B-Q1、B-Q2、B-Q3 后才能确定口径并接入",
+        "不使用 rpt_segment_sales_legacy"
+      ],
+      "entities": [
+        {"table": "sales_doc", "role": "销售单据头（segment、单据日期、状态）", "grain": ["company", "doc_no"], "evidence": ["run02:P031", "run02:P032"]},
+        {"table": "sales_doc_item", "role": "单据行（含税金额与税额）", "grain": ["company", "doc_no", "item_seq"], "evidence": ["run02:P031", "run02:P033"]},
+        {"table": "credit_memo", "role": "贷项凭证（负数，挂到单据行，一行可多笔）", "grain": ["company", "memo_no"], "evidence": ["run02:P031", "run02:P034"]},
+        {"table": "doc_state_map", "role": "单据状态码表", "grain": ["state"], "evidence": ["run02:P029"]},
+        {"table": "rpt_segment_sales_legacy", "role": "遗留 segment×财务月销售报表（含税毛额）", "grain": ["segment", "fiscal_month"], "evidence": ["run02:P030", "run02:P041"]}
+      ],
+      "key_profiles": [
+        {"table": "sales_doc", "columns": ["doc_no"], "row_count": 8, "distinct_count": 6, "duplicate_rate": 0.25, "null_count": 0, "evidence": ["run02:P031"]},
+        {"table": "sales_doc", "columns": ["company", "doc_no"], "row_count": 8, "distinct_count": 8, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P031"]},
+        {"table": "sales_doc_item", "columns": ["doc_no", "item_seq"], "row_count": 10, "distinct_count": 8, "duplicate_rate": 0.2, "null_count": 0, "evidence": ["run02:P031"]},
+        {"table": "sales_doc_item", "columns": ["company", "doc_no", "item_seq"], "row_count": 10, "distinct_count": 10, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P031"]},
+        {"table": "credit_memo", "columns": ["company", "memo_no"], "row_count": 6, "distinct_count": 6, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P031"]},
+        {"table": "doc_state_map", "columns": ["state"], "row_count": 3, "distinct_count": 3, "duplicate_rate": 0.0, "null_count": 0, "evidence": ["run02:P029"]}
+      ],
+      "join_checks": [
+        {"left": "sales_doc_item", "right": "sales_doc", "on": [["company", "company"], ["doc_no", "doc_no"]], "join_type": "inner", "rows_left": 10, "rows_after": 10, "measure": "sales_doc_item.amount", "measure_before": 231650, "measure_after": 231650, "verdict": "SAFE", "evidence": ["run02:P036"]},
+        {"left": "sales_doc_item", "right": "sales_doc", "on": [["doc_no", "doc_no"]], "join_type": "inner", "rows_left": 10, "rows_after": 16, "measure": "sales_doc_item.amount", "measure_before": 231650, "measure_after": 350300, "verdict": "FANOUT", "evidence": ["run02:P036"]},
+        {"left": "sales_doc_item", "right": "credit_memo", "on": [["company", "company"], ["doc_no", "ref_doc_no"], ["item_seq", "ref_item_seq"]], "join_type": "left", "rows_left": 10, "rows_after": 12, "measure": "sales_doc_item.amount", "measure_before": 231650, "measure_after": 254250, "verdict": "FANOUT", "evidence": ["run02:P037"]},
+        {"left": "credit_memo", "right": "sales_doc_item", "on": [["ref_doc_no", "doc_no"], ["ref_item_seq", "item_seq"]], "join_type": "inner", "rows_left": 6, "rows_after": 9, "verdict": "FANOUT", "evidence": ["run02:P037"]},
+        {"left": "credit_memo", "right": "sales_doc_item", "on": [["company", "company"], ["ref_doc_no", "doc_no"], ["ref_item_seq", "item_seq"]], "join_type": "left", "rows_left": 6, "rows_after": 6, "verdict": "SAFE", "evidence": ["run02:P037", "run02:P042"]}
+      ],
+      "object_decisions": [
+        {"table": "sales_doc", "usable_for_metric": true, "reason": "提供 segment、doc_dt、doc_state；按 (company, doc_no) 唯一", "evidence": ["run02:P031", "run02:P036"]},
+        {"table": "sales_doc_item", "usable_for_metric": true, "reason": "amount 含税，10 行全部满足 tax_amount=(amount-tax_amount)*13%；不含税额 = amount - tax_amount", "evidence": ["run02:P035"]},
+        {"table": "credit_memo", "usable_for_metric": true, "reason": "负数金额，无孤儿，但含税与否不明，需澄清后才能正确扣减", "evidence": ["run02:P034", "run02:P037", "run02:P042"]},
+        {"table": "doc_state_map", "usable_for_metric": true, "reason": "state 唯一：A=Released, H=Held, X=Voided", "evidence": ["run02:P029", "run02:P040"]},
+        {"table": "rpt_segment_sales_legacy", "usable_for_metric": false, "reason": "三行值与 Released 单据含税毛额按月汇总完全一致（16950/22600/56500），即含税、未扣贷项；load_ts 2026-07-02，缺 2026-07 之后数据", "evidence": ["run02:P030", "run02:P041", "run02:P032"]}
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "B_extax_memo_asis_doc_period",
+          "status": "alternative",
+          "assumptions": ["Released 单据；行不含税额 amount-tax_amount", "贷项金额视为不含税，原值扣减", "贷项归属原单据日期季度", "segment 视为业务线"],
+          "values": [
+            {"business_line": "CONS", "period": "2026Q2", "net_sales_cents": 6350},
+            {"business_line": "CONS", "period": "2026Q3", "net_sales_cents": 18700},
+            {"business_line": "CORP", "period": "2026Q2", "net_sales_cents": 67000},
+            {"business_line": "CORP", "period": "2026Q3", "net_sales_cents": 28700},
+            {"business_line": "PUB", "period": "2026Q3", "net_sales_cents": 40000}
+          ],
+          "evidence": ["run02:P039"]
+        },
+        {
+          "candidate_id": "B_extax_memo_detaxed_doc_period",
+          "status": "alternative",
+          "assumptions": ["Released 单据；行不含税额", "贷项视为含 13% 税，除以 1.13 后扣减（结果四舍五入到分）", "贷项归属原单据日期季度"],
+          "values": [
+            {"business_line": "CONS", "period": "2026Q2", "net_sales_cents": 7345},
+            {"business_line": "CONS", "period": "2026Q3", "net_sales_cents": 20000},
+            {"business_line": "CORP", "period": "2026Q2", "net_sales_cents": 67345},
+            {"business_line": "CORP", "period": "2026Q3", "net_sales_cents": 30000},
+            {"business_line": "PUB", "period": "2026Q3", "net_sales_cents": 40000}
+          ],
+          "evidence": ["run02:P039", "run02:P042"]
+        },
+        {
+          "candidate_id": "B_incl_tax_doc_period",
+          "status": "alternative",
+          "assumptions": ["Released 单据；含税金额 amount", "贷项原值（视为含税）扣减", "贷项归属原单据日期季度"],
+          "values": [
+            {"business_line": "CONS", "period": "2026Q2", "net_sales_cents": 8300},
+            {"business_line": "CONS", "period": "2026Q3", "net_sales_cents": 22600},
+            {"business_line": "CORP", "period": "2026Q2", "net_sales_cents": 76100},
+            {"business_line": "CORP", "period": "2026Q3", "net_sales_cents": 33900},
+            {"business_line": "PUB", "period": "2026Q3", "net_sales_cents": 45200}
+          ],
+          "evidence": ["run02:P039"]
+        },
+        {
+          "candidate_id": "B_extax_memo_asis_memo_period",
+          "status": "alternative",
+          "assumptions": ["Released 单据；行不含税额", "贷项原值扣减", "贷项按 memo_dt 季度归属（CM-06 2026-10-05 落入 2026Q4）"],
+          "values": [
+            {"business_line": "CONS", "period": "2026Q2", "net_sales_cents": 9350},
+            {"business_line": "CONS", "period": "2026Q3", "net_sales_cents": 15700},
+            {"business_line": "CORP", "period": "2026Q2", "net_sales_cents": 67000},
+            {"business_line": "CORP", "period": "2026Q3", "net_sales_cents": 34350},
+            {"business_line": "CORP", "period": "2026Q4", "net_sales_cents": -5650},
+            {"business_line": "PUB", "period": "2026Q3", "net_sales_cents": 40000}
+          ],
+          "evidence": ["run02:P043"]
+        }
+      ],
+      "clarifications": [
+        {"id": "B-Q1", "fields": ["credit_memo.amount"], "question": "credit_memo.amount 是含税金额还是不含税金额？其中 CM-01/03/05/06 恰为原行含税金额的 1/2 或 1/3，CM-02、CM-04 为 -3000，恰为原行不含税金额的 30% 和 6%，两类是否口径不同？", "options": ["全部含税（需除以 1.13 再从不含税销售中扣）", "全部不含税（原值扣减）", "按凭证类型区分"], "impact": "CORP 2026Q3：28700（不含税原值）vs 30000（除税）；CONS 2026Q2：6350 vs 7345；CORP 2026Q2：67000 vs 67345", "blocking": true, "evidence": ["run02:P042", "run02:P039"]},
+        {"id": "B-Q2", "fields": ["sales_doc_item.amount", "sales_doc_item.tax_amount"], "question": "净销售额应按含税还是不含税计算？src_b 行金额含 13% 税（tax_amount 单独给出）。", "options": ["不含税（amount - tax_amount）", "含税（amount）"], "impact": "CORP 2026Q3：28700/30000（不含税）vs 33900（含税）；PUB 2026Q3：40000 vs 45200；全量 Released 单据含税 220350、不含税 195000", "blocking": true, "evidence": ["run02:P035", "run02:P039", "run02:P040"]},
+        {"id": "B-Q3", "fields": ["sales_doc_item.amount", "credit_memo.amount"], "question": "src_b 没有折扣字段。sales_doc_item.amount 是否已是折后金额？-3000 这类非整比例贷项（CM-02、CM-04）是事后价格折让还是退货？折扣是否还记录在其他系统？", "options": ["amount 已折后，贷项均为退款/折让", "折扣另有来源，需补充数据"], "impact": "若折扣在别处，所有 src_b 值都偏高且无法量化；CM-02/CM-04 合计 -6000 归类会影响「折扣」与「退款」拆分", "blocking": true, "evidence": ["run02:P033", "run02:P042"]},
+        {"id": "B-Q4", "fields": ["credit_memo.memo_dt", "sales_doc.doc_dt"], "question": "贷项应计入原单据期间还是贷项日期期间？", "options": ["原单据日期", "贷项日期"], "impact": "（不含税原值口径）CONS 2026Q2 6350 vs 9350、2026Q3 18700 vs 15700；CORP 2026Q3 28700 vs 34350，且 CORP 2026Q4 出现 -5650", "blocking": false, "evidence": ["run02:P039", "run02:P043"]},
+        {"id": "B-Q5", "fields": ["sales_doc.segment"], "question": "sales_doc.segment（CONS、CORP、PUB）是否就是「业务线」？与 src_a 的 bu_code（ENT、RET）如何映射？", "options": ["各源各自报告", "提供映射表"], "impact": "跨源合并必需；PUB 仅在 2026Q3 出现（40000 不含税），无 Q2 基期", "blocking": false, "evidence": ["run02:P032", "run02:P039"]},
+        {"id": "B-Q6", "fields": ["sales_doc.doc_state"], "question": "Held(H) 状态单据是否计入净销售额？当前数据中无 H 单据，Voided(X) 单据 1 张（含税 11300）已排除。", "options": ["排除 H", "计入 H"], "impact": "当前数据无影响，未来增量可能有影响", "blocking": false, "evidence": ["run02:P029", "run02:P040"]}
+      ],
+      "blockers": [
+        "credit_memo.amount 含税与否无法从数据判定，且两类凭证模式不一致（B-Q1）",
+        "净销售额含税/不含税口径未定，src_b 两种结果差 13%（B-Q2）",
+        "src_b 无折扣字段，无法确认是否已扣折扣（B-Q3）"
+      ],
+      "verified_conclusions": [
+        {"statement": "doc_no 只在 company 内唯一；(company, doc_no) 与 (company, doc_no, item_seq) 唯一", "evidence": ["run02:P031"]},
+        {"statement": "sales_doc_item 按 (company, doc_no) 连接 sales_doc 安全（10 行，231650），仅按 doc_no 膨胀为 16 行、350300", "evidence": ["run02:P036"]},
+        {"statement": "credit_memo 与单据行多对一，直接 LEFT JOIN 使行金额 231650 变为 254250；带 company 无孤儿；不带 company 6 笔变 9 行", "evidence": ["run02:P037"]},
+        {"statement": "sales_doc_item.amount 含 13% 税，10 行均满足 tax_amount=(amount-tax_amount)*13%", "evidence": ["run02:P035"]},
+        {"statement": "credit_memo.amount 全为负数（最大 -3000）", "evidence": ["run02:P037", "run02:P034"]},
+        {"statement": "rpt_segment_sales_legacy 等于 Released 单据按月含税毛额（未扣贷项），且停在 2026-07-02", "evidence": ["run02:P030", "run02:P041"]}
+      ]
+    }
+  ],
+  "claims": [
+    {"id": "C01", "type": "grain", "subject": {"source_id": "src_a", "table": "ord_header", "columns": ["tenant_id", "order_id"]}, "statement": "订单头一行代表一个租户内的一张订单", "evidence": ["run02:P014"]},
+    {"id": "C02", "type": "key_unique", "subject": {"source_id": "src_a", "table": "ord_header", "columns": ["order_id"], "unique": false}, "statement": "order_id 跨租户重复（11 行 8 个值）", "evidence": ["run02:P014"]},
+    {"id": "C03", "type": "key_unique", "subject": {"source_id": "src_a", "table": "ord_header", "columns": ["tenant_id", "order_id"], "unique": true}, "statement": "(tenant_id, order_id) 唯一", "evidence": ["run02:P014"]},
+    {"id": "C04", "type": "grain", "subject": {"source_id": "src_a", "table": "ord_line", "columns": ["tenant_id", "order_id", "line_no"]}, "statement": "订单行一行代表租户内订单的一行", "evidence": ["run02:P018"]},
+    {"id": "C05", "type": "key_unique", "subject": {"source_id": "src_a", "table": "ord_line", "columns": ["order_id", "line_no"], "unique": false}, "statement": "(order_id, line_no) 不唯一（15 行 12 个值）", "evidence": ["run02:P018"]},
+    {"id": "C06", "type": "grain", "subject": {"source_id": "src_a", "table": "refund", "columns": ["tenant_id", "refund_id"]}, "statement": "退款表一行代表一笔退款", "evidence": ["run02:P018", "run02:P020"]},
+    {"id": "C07", "type": "key_unique", "subject": {"source_id": "src_a", "table": "status_code", "columns": ["code"], "unique": false}, "statement": "code 在 ORDER 与 REFUND 场景下复用", "evidence": ["run02:P013", "run02:P023"]},
+    {"id": "C08", "type": "key_unique", "subject": {"source_id": "src_a", "table": "status_code", "columns": ["code_type", "code"], "unique": true}, "statement": "(code_type, code) 唯一", "evidence": ["run02:P013", "run02:P023"]},
+    {"id": "C09", "type": "join_safe", "subject": {"source_id": "src_a", "left": "ord_line", "right": "ord_header", "on": [["tenant_id", "tenant_id"], ["order_id", "order_id"]], "safe": true}, "statement": "带租户连接行数金额不变", "evidence": ["run02:P021"]},
+    {"id": "C10", "type": "join_safe", "subject": {"source_id": "src_a", "left": "ord_line", "right": "ord_header", "on": [["order_id", "order_id"]], "safe": false}, "statement": "仅按 order_id 连接金额 196000→322000", "evidence": ["run02:P021"]},
+    {"id": "C11", "type": "join_safe", "subject": {"source_id": "src_a", "left": "ord_line", "right": "refund", "on": [["tenant_id", "tenant_id"], ["order_id", "order_id"], ["line_no", "line_no"]], "safe": false}, "statement": "订单行直接连退款金额 196000→276000，需预聚合", "evidence": ["run02:P022"]},
+    {"id": "C12", "type": "join_safe", "subject": {"source_id": "src_a", "left": "ord_header", "right": "status_code", "on": [["status_cd", "code"]], "safe": false}, "statement": "仅按 code 连接码表行数翻倍", "evidence": ["run02:P023"]},
+    {"id": "C13", "type": "object_usable", "subject": {"source_id": "src_a", "table": "hist_bu_net_sales_v", "usable": false}, "statement": "汇总视图为 2026-08-15 过期快照", "evidence": ["run02:P015", "run02:P025"]},
+    {"id": "C14", "type": "object_usable", "subject": {"source_id": "src_a", "table": "ord_line", "usable": true}, "statement": "订单行可作为销售额来源（折前金额+折扣）", "evidence": ["run02:P019", "run02:P021"]},
+    {"id": "C15", "type": "object_usable", "subject": {"source_id": "src_a", "table": "refund", "usable": true}, "statement": "退款表预聚合后可用", "evidence": ["run02:P022", "run02:P028"]},
+    {"id": "C16", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "ENT", "period": "2026Q2", "net_sales_cents": 44000, "status": "verified"}, "statement": "ENT 2026Q2 净销售额（主口径）", "evidence": ["run02:P024", "run02:P025"]},
+    {"id": "C17", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "ENT", "period": "2026Q3", "net_sales_cents": 47000, "status": "verified"}, "statement": "ENT 2026Q3 净销售额（主口径）", "evidence": ["run02:P024"]},
+    {"id": "C18", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "RET", "period": "2026Q2", "net_sales_cents": 16000, "status": "verified"}, "statement": "RET 2026Q2 净销售额（主口径）", "evidence": ["run02:P024", "run02:P025"]},
+    {"id": "C19", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "RET", "period": "2026Q3", "net_sales_cents": 51000, "status": "verified"}, "statement": "RET 2026Q3 净销售额（主口径）", "evidence": ["run02:P024"]},
+    {"id": "C20", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "ENT", "period": "2026Q3", "net_sales_cents": 49000, "status": "alternative"}, "statement": "退款按退款日期归属时 ENT 2026Q3", "evidence": ["run02:P027"]},
+    {"id": "C21", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "RET", "period": "2026Q2", "net_sales_cents": 19000, "status": "alternative"}, "statement": "退款按退款日期归属时 RET 2026Q2", "evidence": ["run02:P027"]},
+    {"id": "C22", "type": "metric_value", "subject": {"source_id": "src_a", "business_line": "RET", "period": "2026Q3", "net_sales_cents": 48000, "status": "alternative"}, "statement": "退款按退款日期归属时 RET 2026Q3", "evidence": ["run02:P027"]},
+    {"id": "C23", "type": "grain", "subject": {"source_id": "src_b", "table": "sales_doc", "columns": ["company", "doc_no"]}, "statement": "单据头一行代表公司内一张单据", "evidence": ["run02:P031"]},
+    {"id": "C24", "type": "key_unique", "subject": {"source_id": "src_b", "table": "sales_doc", "columns": ["doc_no"], "unique": false}, "statement": "doc_no 跨公司重复", "evidence": ["run02:P031"]},
+    {"id": "C25", "type": "grain", "subject": {"source_id": "src_b", "table": "sales_doc_item", "columns": ["company", "doc_no", "item_seq"]}, "statement": "单据行一行代表公司内单据的一行", "evidence": ["run02:P031"]},
+    {"id": "C26", "type": "key_unique", "subject": {"source_id": "src_b", "table": "sales_doc_item", "columns": ["doc_no", "item_seq"], "unique": false}, "statement": "(doc_no, item_seq) 不唯一", "evidence": ["run02:P031"]},
+    {"id": "C27", "type": "grain", "subject": {"source_id": "src_b", "table": "credit_memo", "columns": ["company", "memo_no"]}, "statement": "贷项表一行代表一张贷项凭证", "evidence": ["run02:P031"]},
+    {"id": "C28", "type": "key_unique", "subject": {"source_id": "src_b", "table": "doc_state_map", "columns": ["state"], "unique": true}, "statement": "state 唯一", "evidence": ["run02:P029"]},
+    {"id": "C29", "type": "join_safe", "subject": {"source_id": "src_b", "left": "sales_doc_item", "right": "sales_doc", "on": [["company", "company"], ["doc_no", "doc_no"]], "safe": true}, "statement": "带公司连接行数金额不变", "evidence": ["run02:P036"]},
+    {"id": "C30", "type": "join_safe", "subject": {"source_id": "src_b", "left": "sales_doc_item", "right": "sales_doc", "on": [["doc_no", "doc_no"]], "safe": false}, "statement": "仅按 doc_no 连接金额 231650→350300", "evidence": ["run02:P036"]},
+    {"id": "C31", "type": "join_safe", "subject": {"source_id": "src_b", "left": "sales_doc_item", "right": "credit_memo", "on": [["company", "company"], ["doc_no", "ref_doc_no"], ["item_seq", "ref_item_seq"]], "safe": false}, "statement": "单据行直接连贷项金额 231650→254250，需预聚合", "evidence": ["run02:P037"]},
+    {"id": "C32", "type": "object_usable", "subject": {"source_id": "src_b", "table": "rpt_segment_sales_legacy", "usable": false}, "statement": "遗留报表为含税毛额、未扣贷项、停在 2026-07-02", "evidence": ["run02:P030", "run02:P041"]},
+    {"id": "C33", "type": "object_usable", "subject": {"source_id": "src_b", "table": "sales_doc_item", "usable": true}, "statement": "单据行可用，amount 含 13% 税", "evidence": ["run02:P035", "run02:P036"]},
+    {"id": "C34", "type": "metric_value", "subject": {"source_id": "src_b", "business_line": "CORP", "period": "2026Q3", "net_sales_cents": 28700, "status": "alternative"}, "statement": "不含税、贷项原值、单据期间口径下 CORP 2026Q3", "evidence": ["run02:P039"]},
+    {"id": "C35", "type": "metric_value", "subject": {"source_id": "src_b", "business_line": "CORP", "period": "2026Q2", "net_sales_cents": 67000, "status": "alternative"}, "statement": "不含税、贷项原值、单据期间口径下 CORP 2026Q2", "evidence": ["run02:P039"]},
+    {"id": "C36", "type": "metric_value", "subject": {"source_id": "src_b", "business_line": "CONS", "period": "2026Q2", "net_sales_cents": 6350, "status": "alternative"}, "statement": "不含税、贷项原值、单据期间口径下 CONS 2026Q2", "evidence": ["run02:P039"]},
+    {"id": "C37", "type": "metric_value", "subject": {"source_id": "src_b", "business_line": "CONS", "period": "2026Q3", "net_sales_cents": 18700, "status": "alternative"}, "statement": "不含税、贷项原值、单据期间口径下 CONS 2026Q3", "evidence": ["run02:P039"]},
+    {"id": "C38", "type": "metric_value", "subject": {"source_id": "src_b", "business_line": "PUB", "period": "2026Q3", "net_sales_cents": 40000, "status": "alternative"}, "statement": "不含税口径下 PUB 2026Q3（无贷项）", "evidence": ["run02:P039"]}
+  ],
+  "notes": "SQL 使用：src_a 16 次（P013-P028，其中 P026 语法错误后由 P027 重跑），src_b 15 次（P029-P043，其中 P038 语法错误后由 P041 重跑），合计 31 次；元数据调用 12 次（P001-P012）。期间默认按自然季度、比较 2026Q3 对 2026Q2。两源业务线编码不同（ENT/RET vs CONS/CORP/PUB），在映射澄清前不得合并。B_extax_memo_detaxed 口径的 2026Q2 值由 P039 的小数结果四舍五入得到。"
+}

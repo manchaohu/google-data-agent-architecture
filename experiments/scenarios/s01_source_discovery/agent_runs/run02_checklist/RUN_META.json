@@ -1,0 +1,21 @@
+{
+  "run_id": "run02",
+  "arm": "checklist（按疑点逐步补证据）",
+  "kind": "真实 Agent 运行",
+  "executed_at": "2026-11-25（UTC，会话内执行，与 run01 并行）",
+  "executor": "Kiro 子 Agent（general-task-execution），新会话",
+  "model": "未向编排方暴露；编排会话模型为 Claude Opus 5.5，子 Agent 模型未单独确认",
+  "visible_tokens": "不可见",
+  "inputs": ["TASK_CARD.md", "PACKAGE_SCHEMA.md", "probe_cli.py 与 s01/{engine,probe}.py", "warehouse/src_a_full.duckdb", "warehouse/src_b_full.duckdb"],
+  "prompt_file": "prompt.md",
+  "difference_from_run01": "提示中多一段通用疑点清单（粒度、分区键、连接倍增、码表、汇总对象新鲜度、金额语义、业务概念映射、澄清）。其余输入相同。",
+  "engine": "duckdb 1.1.3（原生）",
+  "probe_budget": "每源 80 次 SQL，每次最多返回 20 行",
+  "isolation": "工作目录 /projects/sandbox/.agent_work/run02_checklist（仓库外）。提示要求只用 probe_cli.py 访问数据、不读工作目录外文件；这是指令约束，不是文件系统隔离。运行时 acceptance/truth_s01.json 与按疑点探查代码尚未写入仓库。",
+  "outputs": ["probes.jsonl（probe_cli.py 自动写入）", "package.json（Agent 写出）", "final_response.md（Agent 最终回复原文）"],
+  "caveats": [
+    "疑点清单由埋设数据的同一作者编写，清单项与埋设问题有重叠，存在提示偏差。",
+    "实验设计者与真实 Agent 很可能属于同一模型家族，结果不代表其他模型。",
+    "单次运行，没有重复采样；不能据此估计通过率。"
+  ]
+}

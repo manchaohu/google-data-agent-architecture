@@ -1,0 +1,4 @@
+# S01 依赖。核心流程只需 Python 3.10+ 标准库；安装 duckdb 后默认使用原生 DuckDB 作为探查引擎，
+# 并额外执行 DuckDB 与 SQLite 的跨引擎一致性检查（G10）。
+# 实测环境：Python 3.11.15，duckdb 1.1.3，sqlite 3.40.0。
+duckdb==1.1.3
