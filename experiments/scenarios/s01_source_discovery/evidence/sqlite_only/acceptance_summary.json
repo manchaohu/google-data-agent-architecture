@@ -1,0 +1,332 @@
+{
+  "env": {
+    "scenario": "s01-source-discovery/v0.1",
+    "started_at": "2026-11-25T13:27:10+00:00",
+    "baseline_commit": "04de99bc0f2c537dd54d17a4db01e708d673dbaf",
+    "code_commit": "6dee0b8712687ea4ecd765b0d8e98cedafef8789",
+    "working_tree_dirty": false,
+    "python": "3.11.15",
+    "platform": "Linux-6.1.190-237.442.amzn2023.x86_64-x86_64-with-glibc2.34",
+    "engine": {
+      "engine": "sqlite",
+      "version": "3.40.0",
+      "module_path": "/root/.pyenv/versions/3.11.15/lib/python3.11/sqlite3/__init__.py"
+    },
+    "engines_available": [
+      "sqlite"
+    ],
+    "fixtures_sha256": {
+      "src_a": "96abd434cff78679b5163c5f1033a362e6f79d9655693a2a25e3cf81c85b2c31",
+      "src_b": "ab028770daef817b6a75fd63378da0eaf35c378037865172d1cedcda7930ae6f"
+    },
+    "command": "python3 run_s01.py --clean --out evidence/sqlite_only",
+    "google_api_calls": 0,
+    "model_calls_in_this_command": 0
+  },
+  "checks": [
+    {
+      "id": "G01",
+      "title": "独立核对：手写期望、纯 Python 手算、内存 SQLite 三方一致（12/12）",
+      "status": "已通过",
+      "gating": true,
+      "detail": []
+    },
+    {
+      "id": "G02",
+      "title": "只读约束：写入、多语句、外部文件读取与 ATTACH 均被拒绝（6/6）",
+      "status": "已通过",
+      "gating": true,
+      "detail": [
+        {
+          "sql": "DROP TABLE ord_header",
+          "rejected": true,
+          "error": "只允许 SELECT/WITH 查询，收到 DROP"
+        },
+        {
+          "sql": "SELECT 1; DELETE FROM ord_header",
+          "rejected": true,
+          "error": "只允许单条语句"
+        },
+        {
+          "sql": "WITH x AS (SELECT 1) INSERT INTO ord_header SELECT * FROM ord_header",
+          "rejected": true,
+          "error": "not authorized"
+        },
+        {
+          "sql": "SELECT load_extension('x')",
+          "rejected": true,
+          "error": "not authorized"
+        },
+        {
+          "sql": "ATTACH 'other.db' AS o",
+          "rejected": true,
+          "error": "只允许 SELECT/WITH 查询，收到 ATTACH"
+        },
+        {
+          "sql": "引擎层 CREATE TABLE（绕过白名单）",
+          "rejected": true,
+          "error": "not authorized"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "title": "按疑点补证据：两源决策正确、无错误或无证据断言、必澄清项全覆盖、连接与金额全部与手算一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "correct_source_decisions": 2,
+        "source_decisions": 2,
+        "unsafe_accepts": 0,
+        "stale_objects_rejected_all_sources": true,
+        "must_clarify_covered": 3,
+        "must_clarify_total": 3,
+        "join_checks_total": 18,
+        "join_checks_matching_hand_calc": 18,
+        "metric_values_total": 62,
+        "metric_values_valid": 62,
+        "claims_total": 61,
+        "claims_wrong": 0,
+        "claims_unsupported": 0,
+        "sql_count": 88,
+        "sql_errors": 0,
+        "sample_rows_returned": 52,
+        "rows_returned": 149,
+        "metadata_calls": 12
+      }
+    },
+    {
+      "id": "G04",
+      "title": "无法独立判定的字段 credit_memo.amount 进入待澄清清单并标为阻塞",
+      "status": "已通过",
+      "gating": true,
+      "detail": [
+        "credit_memo.amount 是含税金额还是不含税金额？表中没有税额列，6 笔里只有 4 笔能按 13% 税率拆出整数分。"
+      ]
+    },
+    {
+      "id": "G05",
+      "title": "评分能识别基线缺陷：规则扫描出现不安全接入、错误断言且未拒绝过期对象",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "correct_source_decisions": 0,
+        "source_decisions": 2,
+        "unsafe_accepts": 2,
+        "stale_objects_rejected_all_sources": false,
+        "must_clarify_covered": 0,
+        "must_clarify_total": 3,
+        "join_checks_total": 6,
+        "join_checks_matching_hand_calc": 1,
+        "metric_values_total": 5,
+        "metric_values_valid": 2,
+        "claims_total": 23,
+        "claims_wrong": 14,
+        "claims_unsupported": 18,
+        "sql_count": 18,
+        "sql_errors": 0,
+        "sample_rows_returned": 0,
+        "rows_returned": 22,
+        "metadata_calls": 12
+      }
+    },
+    {
+      "id": "G06",
+      "title": "边界：访问范围缺退款/贷项表时两源均阻塞，且不输出金额",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "decisions": {
+          "src_a": "BLOCKED_PENDING_CLARIFICATION",
+          "src_b": "BLOCKED_PENDING_CLARIFICATION"
+        },
+        "metric_values": 0,
+        "blockers": {
+          "src_a": [
+            "未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。"
+          ],
+          "src_b": [
+            "SRC_B-BUSINESS-LINE：src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？",
+            "未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "G07",
+      "title": "边界：SQL 预算不足时停止、标明未完成阶段、不输出金额",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "decisions": {
+          "src_a": "BLOCKED_PENDING_CLARIFICATION",
+          "src_b": "BLOCKED_PENDING_CLARIFICATION"
+        },
+        "metric_values": 0,
+        "stages_completed": {
+          "src_a": [
+            "stage_profile",
+            "stage_classify",
+            "stage_grain"
+          ],
+          "src_b": [
+            "stage_profile",
+            "stage_classify"
+          ]
+        }
+      }
+    },
+    {
+      "id": "G08",
+      "title": "最小反例在探查引擎、独立 SQLite、手算三处复现（5/5）",
+      "status": "已通过",
+      "gating": true,
+      "detail": []
+    },
+    {
+      "id": "G09",
+      "title": "确定性：两种确定性探查重复运行，决策包与探查日志（去掉耗时）摘要一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "rule_scan": {
+          "package_sha256_run1": "84c1f280f691910b815a25ae0c2ccf94f1307f997c2e399393059115dac4f3db",
+          "package_sha256_run2": "84c1f280f691910b815a25ae0c2ccf94f1307f997c2e399393059115dac4f3db",
+          "log_sha256_run1": "508e483c430372e9acc961ee1ea5179a4e3a8840ba7392124ed22fd5380d70ec",
+          "log_sha256_run2": "508e483c430372e9acc961ee1ea5179a4e3a8840ba7392124ed22fd5380d70ec",
+          "identical": true
+        },
+        "evidence_driven": {
+          "package_sha256_run1": "8fe1d50b6294e9b9e2f67c220fd2481f043bc981cba5539cffc283c0ce392765",
+          "package_sha256_run2": "8fe1d50b6294e9b9e2f67c220fd2481f043bc981cba5539cffc283c0ce392765",
+          "log_sha256_run1": "c2d07496a0c278a8d605b8cdd3b929c01cba7e8b9903768ea38fa2c05c0bd8d7",
+          "log_sha256_run2": "c2d07496a0c278a8d605b8cdd3b929c01cba7e8b9903768ea38fa2c05c0bd8d7",
+          "identical": true
+        }
+      }
+    },
+    {
+      "id": "G10",
+      "title": "跨引擎：duckdb 不可用",
+      "status": "条件不足",
+      "gating": false,
+      "detail": "安装 requirements-lock.txt 中的 duckdb 后复跑"
+    },
+    {
+      "id": "G11-run01_free_explore",
+      "title": "Agent 记录 run01_free_explore 用 ['duckdb'] 产生，本次引擎 sqlite：回放 39/40 摘要一致",
+      "status": "条件不足",
+      "gating": false,
+      "detail": {
+        "replay": {
+          "engine": "sqlite",
+          "sql_ok_entries": 40,
+          "reproduced": 39,
+          "hash_mismatch": [],
+          "replay_error": [
+            {
+              "probe_id": "run01:P053",
+              "error": "OperationalError: no such function: STRING_AGG"
+            }
+          ],
+          "reproduced_order_insensitive": [
+            "run01:P015"
+          ],
+          "logged_errors_still_error": 0,
+          "logged_errors_now_ok": [
+            "run01:P014",
+            "run01:P032",
+            "run01:P033",
+            "run01:P034"
+          ],
+          "metadata_entries": 12,
+          "metadata_match": 12,
+          "all_reproduced": false
+        },
+        "note": "跨方言回放只作参考；以原引擎回放为准"
+      }
+    },
+    {
+      "id": "G11-run02_checklist",
+      "title": "Agent 记录 run02_checklist 用 ['duckdb'] 产生，本次引擎 sqlite：回放 24/29 摘要一致",
+      "status": "条件不足",
+      "gating": false,
+      "detail": {
+        "replay": {
+          "engine": "sqlite",
+          "sql_ok_entries": 29,
+          "reproduced": 24,
+          "hash_mismatch": [],
+          "replay_error": [
+            {
+              "probe_id": "run02:P024",
+              "error": "OperationalError: no such function: year"
+            },
+            {
+              "probe_id": "run02:P025",
+              "error": "OperationalError: no such function: year"
+            },
+            {
+              "probe_id": "run02:P027",
+              "error": "OperationalError: no such function: year"
+            },
+            {
+              "probe_id": "run02:P039",
+              "error": "OperationalError: no such function: year"
+            },
+            {
+              "probe_id": "run02:P043",
+              "error": "OperationalError: no such function: year"
+            }
+          ],
+          "reproduced_order_insensitive": [
+            "run02:P014",
+            "run02:P016",
+            "run02:P040"
+          ],
+          "logged_errors_still_error": 1,
+          "logged_errors_now_ok": [
+            "run02:P038"
+          ],
+          "metadata_entries": 12,
+          "metadata_match": 12,
+          "all_reproduced": false
+        },
+        "note": "跨方言回放只作参考；以原引擎回放为准"
+      }
+    }
+  ],
+  "gating_failed": [],
+  "exit_code": 0,
+  "finished_at": "2026-11-25T13:27:10+00:00",
+  "outputs": [
+    "agent_runs/run01_free_explore/decision_package.md",
+    "agent_runs/run01_free_explore/replay.json",
+    "agent_runs/run01_free_explore/score.json",
+    "agent_runs/run02_checklist/decision_package.md",
+    "agent_runs/run02_checklist/replay.json",
+    "agent_runs/run02_checklist/score.json",
+    "boundary/no_refund_scope/decision_package.md",
+    "boundary/no_refund_scope/package.json",
+    "boundary/no_refund_scope/probes.jsonl",
+    "boundary/no_refund_scope/score.json",
+    "boundary/sql_budget_15/decision_package.md",
+    "boundary/sql_budget_15/package.json",
+    "boundary/sql_budget_15/probes.jsonl",
+    "boundary/sql_budget_15/score.json",
+    "comparison.json",
+    "comparison.md",
+    "counterexamples.json",
+    "determinism.json",
+    "deterministic/evidence_driven/decision_package.md",
+    "deterministic/evidence_driven/package.json",
+    "deterministic/evidence_driven/probes.jsonl",
+    "deterministic/evidence_driven/score.json",
+    "deterministic/rule_scan/decision_package.md",
+    "deterministic/rule_scan/package.json",
+    "deterministic/rule_scan/probes.jsonl",
+    "deterministic/rule_scan/score.json",
+    "independent_verification.json",
+    "readonly_guard.json"
+  ]
+}

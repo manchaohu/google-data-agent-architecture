@@ -1,0 +1,23 @@
+$ PYTHONPATH=<duckdb 1.1.3 site> python3 -m unittest discover -s tests -v
+test_agent_logs_replay_and_score (test_s01.TestAgentRunRecords.test_agent_logs_replay_and_score) ... ok
+test_counterexamples_reproduce (test_s01.TestIndependentVerification.test_counterexamples_reproduce) ... ok
+test_hand_calc_matches_hand_written_expectations (test_s01.TestIndependentVerification.test_hand_calc_matches_hand_written_expectations) ... ok
+test_independent_sql_agrees_with_hand_calc (test_s01.TestIndependentVerification.test_independent_sql_agrees_with_hand_calc) ... ok
+test_join_row_counts_before_and_after (test_s01.TestIndependentVerification.test_join_row_counts_before_and_after) ... ok
+test_strategies_never_import_acceptance (test_s01.TestIsolation.test_strategies_never_import_acceptance)
+探查代码不得导入验收真值、手算或评分模块。 ... ok
+test_duckdb_external_access_disabled (test_s01.TestReadOnlyProbe.test_duckdb_external_access_disabled) ... ok
+test_rejects_writes_and_multi_statements (test_s01.TestReadOnlyProbe.test_rejects_writes_and_multi_statements) ... ok
+test_sample_cap_and_budget (test_s01.TestReadOnlyProbe.test_sample_cap_and_budget) ... ok
+test_fabricated_package_is_flagged (test_s01.TestScorerNegativeControl.test_fabricated_package_is_flagged) ... ok
+test_boundary_budget_blocks_without_numbers (test_s01.TestStrategies.test_boundary_budget_blocks_without_numbers) ... ok
+test_boundary_missing_refund_scope_blocks (test_s01.TestStrategies.test_boundary_missing_refund_scope_blocks) ... ok
+test_deterministic (test_s01.TestStrategies.test_deterministic) ... ok
+test_evidence_driven_passes_acceptance (test_s01.TestStrategies.test_evidence_driven_passes_acceptance) ... ok
+test_rule_scan_is_caught_by_scorer (test_s01.TestStrategies.test_rule_scan_is_caught_by_scorer) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.669s
+
+OK
+exit_code=0

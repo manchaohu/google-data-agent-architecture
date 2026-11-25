@@ -1,0 +1,972 @@
+{
+  "package_version": "s01-decision-package/v1",
+  "strategy": "rule_scan",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_a",
+      "decision": "ACCEPT",
+      "decision_reason": "R4：所需对象齐全，按命名规则推断出主外键与汇总表。",
+      "conditions": [],
+      "entities": [
+        {
+          "table": "hist_bu_net_sales_v",
+          "role": "summary",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "role": "fact",
+          "grain": [
+            "order_id"
+          ],
+          "evidence": [
+            "rule_scan:P004"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "role": "fact",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P006"
+          ]
+        },
+        {
+          "table": "refund",
+          "role": "fact",
+          "grain": [
+            "refund_id"
+          ],
+          "evidence": [
+            "rule_scan:P008"
+          ]
+        },
+        {
+          "table": "status_code",
+          "role": "code_table",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P010"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "ord_header",
+          "columns": [
+            "tenant_id"
+          ],
+          "row_count": 11,
+          "distinct_count": 2,
+          "duplicate_rate": 0.8182,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P005"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "columns": [
+            "order_id"
+          ],
+          "row_count": 11,
+          "distinct_count": 8,
+          "duplicate_rate": 0.2727,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P005"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "columns": [
+            "tenant_id"
+          ],
+          "row_count": 15,
+          "distinct_count": 2,
+          "duplicate_rate": 0.8667,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P007"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "columns": [
+            "order_id"
+          ],
+          "row_count": 15,
+          "distinct_count": 8,
+          "duplicate_rate": 0.4667,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P007"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "columns": [
+            "line_no"
+          ],
+          "row_count": 15,
+          "distinct_count": 2,
+          "duplicate_rate": 0.8667,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P007"
+          ]
+        },
+        {
+          "table": "refund",
+          "columns": [
+            "tenant_id"
+          ],
+          "row_count": 10,
+          "distinct_count": 2,
+          "duplicate_rate": 0.8,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        },
+        {
+          "table": "refund",
+          "columns": [
+            "refund_id"
+          ],
+          "row_count": 10,
+          "distinct_count": 10,
+          "duplicate_rate": 0.0,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        },
+        {
+          "table": "refund",
+          "columns": [
+            "order_id"
+          ],
+          "row_count": 10,
+          "distinct_count": 4,
+          "duplicate_rate": 0.6,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        },
+        {
+          "table": "refund",
+          "columns": [
+            "line_no"
+          ],
+          "row_count": 10,
+          "distinct_count": 2,
+          "duplicate_rate": 0.8,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        },
+        {
+          "table": "status_code",
+          "columns": [
+            "code"
+          ],
+          "row_count": 5,
+          "distinct_count": 3,
+          "duplicate_rate": 0.4,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P011"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 22,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P012"
+          ]
+        },
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 15,
+          "rows_after": 24,
+          "measure": "ord_line.line_amount_cents",
+          "measure_before": null,
+          "measure_after": 322000,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P013"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 18,
+          "measure": "refund.amount",
+          "measure_before": null,
+          "measure_after": 49000,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P014"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 19,
+          "measure": "refund.amount",
+          "measure_before": null,
+          "measure_after": 51000,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P015"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "hist_bu_net_sales_v",
+          "usable_for_metric": true,
+          "reason": "R3：名称与列匹配业务需求",
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P004"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P006"
+          ]
+        },
+        {
+          "table": "refund",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P008"
+          ]
+        },
+        {
+          "table": "status_code",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P010"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "src_a_summary_hist_bu_net_sales_v",
+          "status": "verified",
+          "assumptions": [
+            "R3：直接使用汇总表 hist_bu_net_sales_v"
+          ],
+          "values": [
+            {
+              "business_line": "ENT",
+              "period": "2026Q2",
+              "net_sales_cents": 44000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q2",
+              "net_sales_cents": 16000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q3",
+              "net_sales_cents": 42000
+            }
+          ],
+          "evidence": [
+            "rule_scan:P016"
+          ]
+        }
+      ],
+      "clarifications": [],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "发现 5 张表，4 条命名推断连接",
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "src_b",
+      "decision": "ACCEPT",
+      "decision_reason": "R4：所需对象齐全，按命名规则推断出主外键与汇总表。",
+      "conditions": [],
+      "entities": [
+        {
+          "table": "credit_memo",
+          "role": "fact",
+          "grain": [
+            "memo_no"
+          ],
+          "evidence": [
+            "rule_scan:P018"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "role": "code_table",
+          "grain": [
+            "state"
+          ],
+          "evidence": [
+            "rule_scan:P020"
+          ]
+        },
+        {
+          "table": "rpt_segment_sales_legacy",
+          "role": "summary",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P022"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "role": "fact",
+          "grain": [
+            "doc_no"
+          ],
+          "evidence": [
+            "rule_scan:P024"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "role": "fact",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P026"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "credit_memo",
+          "columns": [
+            "memo_no"
+          ],
+          "row_count": 6,
+          "distinct_count": 6,
+          "duplicate_rate": 0.0,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P019"
+          ]
+        },
+        {
+          "table": "credit_memo",
+          "columns": [
+            "ref_doc_no"
+          ],
+          "row_count": 6,
+          "distinct_count": 3,
+          "duplicate_rate": 0.5,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P019"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "columns": [
+            "state"
+          ],
+          "row_count": 3,
+          "distinct_count": 3,
+          "duplicate_rate": 0.0,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P021"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "columns": [
+            "doc_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 6,
+          "duplicate_rate": 0.25,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P025"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "columns": [
+            "doc_no"
+          ],
+          "row_count": 10,
+          "distinct_count": 6,
+          "duplicate_rate": 0.4,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P027"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "sales_doc",
+          "right": "doc_state_map",
+          "on": [
+            [
+              "doc_state",
+              "state"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 8,
+          "rows_after": 8,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P028"
+          ]
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 16,
+          "measure": "sales_doc_item.amount",
+          "measure_before": null,
+          "measure_after": 350300,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P029"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "rpt_segment_sales_legacy",
+          "usable_for_metric": true,
+          "reason": "R3：名称与列匹配业务需求",
+          "evidence": [
+            "rule_scan:P022"
+          ]
+        },
+        {
+          "table": "credit_memo",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P018"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P020"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P024"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P026"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "src_b_summary_rpt_segment_sales_legacy",
+          "status": "verified",
+          "assumptions": [
+            "R3：直接使用汇总表 rpt_segment_sales_legacy"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 16950
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 79100
+            }
+          ],
+          "evidence": [
+            "rule_scan:P030"
+          ]
+        }
+      ],
+      "clarifications": [],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "发现 5 张表，2 条命名推断连接",
+          "evidence": [
+            "rule_scan:P018"
+          ]
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C001",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "columns": [
+          "order_id"
+        ]
+      },
+      "statement": "R1：order_id 去重率 0.73，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P004"
+      ]
+    },
+    {
+      "id": "C002",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "columns": [
+          "order_id"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P004"
+      ]
+    },
+    {
+      "id": "C003",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "refund",
+        "columns": [
+          "refund_id"
+        ]
+      },
+      "statement": "R1：refund_id 去重率 1.00，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C004",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "refund",
+        "columns": [
+          "refund_id"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C005",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_header",
+        "right": "status_code",
+        "on": [
+          [
+            "status_cd",
+            "code"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P004"
+      ]
+    },
+    {
+      "id": "C006",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_line",
+        "right": "ord_header",
+        "on": [
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P006"
+      ]
+    },
+    {
+      "id": "C007",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "ord_header",
+        "on": [
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C008",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "status_code",
+        "on": [
+          [
+            "status_cd",
+            "code"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C009",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "ENT",
+        "period": "2026Q2",
+        "net_sales_cents": 44000,
+        "status": "verified"
+      },
+      "statement": "来自 hist_bu_net_sales_v",
+      "evidence": [
+        "rule_scan:P016"
+      ]
+    },
+    {
+      "id": "C010",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q2",
+        "net_sales_cents": 16000,
+        "status": "verified"
+      },
+      "statement": "来自 hist_bu_net_sales_v",
+      "evidence": [
+        "rule_scan:P016"
+      ]
+    },
+    {
+      "id": "C011",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q3",
+        "net_sales_cents": 42000,
+        "status": "verified"
+      },
+      "statement": "来自 hist_bu_net_sales_v",
+      "evidence": [
+        "rule_scan:P016"
+      ]
+    },
+    {
+      "id": "C012",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "hist_bu_net_sales_v",
+        "usable": true
+      },
+      "statement": "R3 选中的汇总表",
+      "evidence": [
+        "rule_scan:P002"
+      ]
+    },
+    {
+      "id": "C013",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "credit_memo",
+        "columns": [
+          "memo_no"
+        ]
+      },
+      "statement": "R1：memo_no 去重率 1.00，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P018"
+      ]
+    },
+    {
+      "id": "C014",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_b",
+        "table": "credit_memo",
+        "columns": [
+          "memo_no"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P018"
+      ]
+    },
+    {
+      "id": "C015",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "doc_state_map",
+        "columns": [
+          "state"
+        ]
+      },
+      "statement": "R1：state 去重率 1.00，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P020"
+      ]
+    },
+    {
+      "id": "C016",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_b",
+        "table": "doc_state_map",
+        "columns": [
+          "state"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P020"
+      ]
+    },
+    {
+      "id": "C017",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "columns": [
+          "doc_no"
+        ]
+      },
+      "statement": "R1：doc_no 去重率 0.75，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P024"
+      ]
+    },
+    {
+      "id": "C018",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "columns": [
+          "doc_no"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P024"
+      ]
+    },
+    {
+      "id": "C019",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "sales_doc",
+        "right": "doc_state_map",
+        "on": [
+          [
+            "doc_state",
+            "state"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P024"
+      ]
+    },
+    {
+      "id": "C020",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "sales_doc_item",
+        "right": "sales_doc",
+        "on": [
+          [
+            "doc_no",
+            "doc_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P026"
+      ]
+    },
+    {
+      "id": "C021",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CONS",
+        "period": "2026Q2",
+        "net_sales_cents": 16950,
+        "status": "verified"
+      },
+      "statement": "来自 rpt_segment_sales_legacy",
+      "evidence": [
+        "rule_scan:P030"
+      ]
+    },
+    {
+      "id": "C022",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q2",
+        "net_sales_cents": 79100,
+        "status": "verified"
+      },
+      "statement": "来自 rpt_segment_sales_legacy",
+      "evidence": [
+        "rule_scan:P030"
+      ]
+    },
+    {
+      "id": "C023",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "rpt_segment_sales_legacy",
+        "usable": true
+      },
+      "statement": "R3 选中的汇总表",
+      "evidence": [
+        "rule_scan:P022"
+      ]
+    }
+  ],
+  "notes": "规则式扫描：结构结论只依据命名和列统计，未做唯一性、连接倍增或新鲜度校验。"
+}

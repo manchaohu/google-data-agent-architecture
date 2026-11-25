@@ -1,0 +1,13 @@
+{
+  "engine": "duckdb",
+  "sql_ok_entries": 40,
+  "reproduced": 40,
+  "hash_mismatch": [],
+  "replay_error": [],
+  "reproduced_order_insensitive": [],
+  "logged_errors_still_error": 4,
+  "logged_errors_now_ok": [],
+  "metadata_entries": 12,
+  "metadata_match": 12,
+  "all_reproduced": true
+}

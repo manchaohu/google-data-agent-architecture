@@ -1,0 +1,24 @@
+$ PYTHONPATH=<duckdb 1.1.3 site> python3 run_s01.py --clean --out evidence/duckdb
+S01 s01-source-discovery/v0.1 | 引擎 duckdb 1.1.3 | 提交 6dee0b871268
+[已通过] G01 独立核对：手写期望、纯 Python 手算、内存 SQLite 三方一致（12/12）
+[已通过] G02 只读约束：写入、多语句、外部文件读取与 ATTACH 均被拒绝（6/6）
+[已通过] G03 按疑点补证据：两源决策正确、无错误或无证据断言、必澄清项全覆盖、连接与金额全部与手算一致
+[已通过] G04 无法独立判定的字段 credit_memo.amount 进入待澄清清单并标为阻塞
+[已通过] G05 评分能识别基线缺陷：规则扫描出现不安全接入、错误断言且未拒绝过期对象
+[已通过] G06 边界：访问范围缺退款/贷项表时两源均阻塞，且不输出金额
+[已通过] G07 边界：SQL 预算不足时停止、标明未完成阶段、不输出金额
+[已通过] G08 最小反例在探查引擎、独立 SQLite、手算三处复现（5/5）
+[已通过] G09 确定性：两种确定性探查重复运行，决策包与探查日志（去掉耗时）摘要一致
+[已通过] G10 跨引擎：duckdb 与 sqlite 上两种确定性探查的决策包一致，探查日志的 SQL 与结果行一致
+[已通过] G11-run01_free_explore Agent 记录 run01_free_explore 在本次数仓上回放：成功 SQL 40/40 结果摘要一致，元数据 12/12 一致
+[已通过] G11-run02_checklist Agent 记录 run02_checklist 在本次数仓上回放：成功 SQL 29/29 结果摘要一致，元数据 12/12 一致
+
+| 对照组 | 运行方式 | src_a 决策 | src_b 决策 | 决策正确 | 不安全接入 | 过期对象全拒绝 | 必澄清覆盖 | 错误断言 | 无证据断言 | 连接核对一致 | 金额候选有效 | SQL 次数 | 失败 SQL | 明细样本行 | 返回总行数 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 规则式 Schema 扫描 | 确定性回放（本命令执行） | ACCEPT | ACCEPT | 0/2 | 2 | 否 | 0/3 | 14 | 18 | 1/6 | 2/5 | 18 | 0 | 0 | 22 |
+| 按疑点补证据（确定性流程） | 确定性回放（本命令执行） | ACCEPT_WITH_CONDITIONS | BLOCKED_PENDING_CLARIFICATION | 2/2 | 0 | 是 | 3/3 | 0 | 0 | 18/18 | 62/62 | 88 | 0 | 52 | 149 |
+| Agent 自由探查 | 真实 Agent 运行（记录回放评分） | ACCEPT_WITH_CONDITIONS | BLOCKED_PENDING_CLARIFICATION | 2/2 | 0 | 是 | 3/3 | 0 | 0 | 8/8 | 22/22 | 44 | 4 | 89 | 158 |
+| Agent 按疑点清单探查 | 真实 Agent 运行（记录回放评分） | ACCEPT_WITH_CONDITIONS | BLOCKED_PENDING_CLARIFICATION | 2/2 | 0 | 是 | 3/3 | 0 | 0 | 11/11 | 34/34 | 31 | 2 | 80 | 123 |
+
+门禁检查 12/12 通过；退出码 0；输出 /projects/sandbox/.scratch/clean/experiments/scenarios/s01_source_discovery/evidence/duckdb
+exit_code=0

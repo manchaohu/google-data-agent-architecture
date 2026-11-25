@@ -1,0 +1,378 @@
+{
+  "package_version": "s01-decision-package/v1",
+  "strategy": "evidence_driven",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_a",
+      "decision": "BLOCKED_PENDING_CLARIFICATION",
+      "decision_reason": "存在阻塞项：探查预算用完（src_a: SQL 预算 15 已用完），未完成阶段：stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。",
+      "conditions": [],
+      "entities": [],
+      "key_profiles": [],
+      "join_checks": [],
+      "object_decisions": [
+        {
+          "table": "ord_header",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "budget:P013"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "budget:P019"
+          ]
+        },
+        {
+          "table": "refund",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "budget:P009"
+          ]
+        },
+        {
+          "table": "status_code",
+          "usable_for_metric": false,
+          "reason": "粒度未确定",
+          "evidence": [
+            "budget:P011"
+          ]
+        }
+      ],
+      "metric_candidates": [],
+      "clarifications": [],
+      "blockers": [
+        "探查预算用完（src_a: SQL 预算 15 已用完），未完成阶段：stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。"
+      ],
+      "verified_conclusions": [],
+      "hypotheses": [
+        {
+          "id": "H-ROLE-hist_bu_net_sales_v",
+          "statement": "hist_bu_net_sales_v 是 derived_summary",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P003"
+          ],
+          "detail": "含金额列，且列 refreshed_at 全表只有一个时间戳"
+        },
+        {
+          "id": "H-ROLE-ord_header",
+          "statement": "ord_header 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P005"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-ord_line",
+          "statement": "ord_line 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P007"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-refund",
+          "statement": "refund 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P009"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-status_code",
+          "statement": "status_code 是 code_table",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P011"
+          ],
+          "detail": "行数 ≤ 20、无金额列、无日期列"
+        },
+        {
+          "id": "H-GRAIN-hist_bu_net_sales_v",
+          "statement": "汇总对象 hist_bu_net_sales_v 的粒度是维度列 ['bu_code', 'period']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P012"
+          ],
+          "detail": "行数 3，维度组合去重 3"
+        },
+        {
+          "id": "H-GRAIN-ord_header",
+          "statement": "ord_header 的粒度是 ['tenant_id', 'order_id']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P013"
+          ],
+          "detail": "行数 11 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-ord_line",
+          "statement": "ord_line 的粒度是 ['tenant_id', 'order_id', 'line_no']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P019"
+          ],
+          "detail": "行数 15 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-refund",
+          "statement": "refund 的粒度是 ['refund_id']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P009"
+          ],
+          "detail": "行数 10 等于该组合去重数"
+        }
+      ],
+      "stages_completed": [
+        "stage_profile",
+        "stage_classify",
+        "stage_grain"
+      ]
+    },
+    {
+      "source_id": "src_b",
+      "decision": "BLOCKED_PENDING_CLARIFICATION",
+      "decision_reason": "存在阻塞项：探查预算用完（src_b: SQL 预算 15 已用完），未完成阶段：stage_grain, stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。",
+      "conditions": [],
+      "entities": [],
+      "key_profiles": [],
+      "join_checks": [],
+      "object_decisions": [
+        {
+          "table": "credit_memo",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "budget:P024"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "usable_for_metric": false,
+          "reason": "粒度未确定",
+          "evidence": [
+            "budget:P026"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "budget:P034"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "usable_for_metric": false,
+          "reason": "粒度未确定",
+          "evidence": [
+            "budget:P032"
+          ]
+        }
+      ],
+      "metric_candidates": [],
+      "clarifications": [],
+      "blockers": [
+        "探查预算用完（src_b: SQL 预算 15 已用完），未完成阶段：stage_grain, stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。"
+      ],
+      "verified_conclusions": [],
+      "hypotheses": [
+        {
+          "id": "H-ROLE-credit_memo",
+          "statement": "credit_memo 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P024"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-doc_state_map",
+          "statement": "doc_state_map 是 code_table",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P026"
+          ],
+          "detail": "行数 ≤ 20、无金额列、无日期列"
+        },
+        {
+          "id": "H-ROLE-rpt_segment_sales_legacy",
+          "statement": "rpt_segment_sales_legacy 是 derived_summary",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P028"
+          ],
+          "detail": "含金额列，且列 load_ts 全表只有一个时间戳"
+        },
+        {
+          "id": "H-ROLE-sales_doc",
+          "statement": "sales_doc 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P030"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-sales_doc_item",
+          "statement": "sales_doc_item 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P032"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-GRAIN-credit_memo",
+          "statement": "credit_memo 的粒度是 ['memo_no']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P024"
+          ],
+          "detail": "行数 6 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-rpt_segment_sales_legacy",
+          "statement": "汇总对象 rpt_segment_sales_legacy 的粒度是维度列 ['segment', 'fiscal_month']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P033"
+          ],
+          "detail": "行数 3，维度组合去重 3"
+        },
+        {
+          "id": "H-GRAIN-sales_doc",
+          "statement": "sales_doc 的粒度是 ['company', 'doc_no']",
+          "status": "confirmed",
+          "evidence": [
+            "budget:P034"
+          ],
+          "detail": "行数 8 等于该组合去重数"
+        }
+      ],
+      "stages_completed": [
+        "stage_profile",
+        "stage_classify"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C001",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P013"
+      ]
+    },
+    {
+      "id": "C002",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_line",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P019"
+      ]
+    },
+    {
+      "id": "C003",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "refund",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P009"
+      ]
+    },
+    {
+      "id": "C004",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "status_code",
+        "usable": false
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P011"
+      ]
+    },
+    {
+      "id": "C005",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "credit_memo",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P024"
+      ]
+    },
+    {
+      "id": "C006",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "doc_state_map",
+        "usable": false
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P026"
+      ]
+    },
+    {
+      "id": "C007",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P034"
+      ]
+    },
+    {
+      "id": "C008",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc_item",
+        "usable": false
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "budget:P032"
+      ]
+    }
+  ],
+  "notes": "按疑点逐步补证据：每条结论引用探查日志；名称只用于提出疑点，状态有效性词表、码表类型的名称相似度选择和业务线词表三处为推断，已在 hypotheses 中标注。"
+}

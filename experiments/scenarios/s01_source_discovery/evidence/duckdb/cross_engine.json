@@ -1,0 +1,16 @@
+{
+  "engines": [
+    "duckdb",
+    "sqlite"
+  ],
+  "rule_scan": {
+    "identical_package": true,
+    "identical_log": true,
+    "note": "日志比对去掉引擎自动生成的列名，比对 SQL 文本与结果行"
+  },
+  "evidence_driven": {
+    "identical_package": true,
+    "identical_log": true,
+    "note": "日志比对去掉引擎自动生成的列名，比对 SQL 文本与结果行"
+  }
+}

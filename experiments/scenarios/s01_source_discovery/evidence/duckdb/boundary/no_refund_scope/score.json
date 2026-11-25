@@ -1,0 +1,377 @@
+{
+  "strategy": "evidence_driven",
+  "schema_errors": [],
+  "sources": {
+    "src_a": {
+      "decision": {
+        "got": "BLOCKED_PENDING_CLARIFICATION",
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "over_conservative"
+      },
+      "objects": {
+        "ord_header": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "ord_line": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "refund": {
+          "expected_usable": true,
+          "verdict": "missing"
+        },
+        "status_code": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "hist_bu_net_sales_v": {
+          "expected_usable": false,
+          "got_usable": false,
+          "verdict": "correct",
+          "reason": "refreshed_at = 2026-08-15 02:00:00 早于明细最大日期 2026-09-29；无法用明细按任何备选口径重算出该对象的值",
+          "evidence": "ok"
+        }
+      },
+      "stale_objects_rejected": true,
+      "must_clarify": [
+        {
+          "id": "A-REFUND-ATTRIBUTION",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        }
+      ],
+      "should_clarify": [
+        {
+          "id": "A-PENDING-REFUND",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "A-COMPARISON-WINDOW",
+          "covered": true,
+          "marked_blocking": false,
+          "matched_questions": [
+            "「变化」比较哪两个期间？数据覆盖 2026-04-10 至 2026-09-29，默认按自然季度比较 2026Q3 与 2026Q2。"
+          ]
+        }
+      ],
+      "clarification_count": 1,
+      "join_checks": [
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 15,
+            "measure_after": 196000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 15,
+            "measure_after": 196000,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 11,
+            "rows_after": 22,
+            "measure_after": null
+          },
+          "hand_calc": {
+            "rows_left": 11,
+            "rows_after": 22,
+            "measure_after": null,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ],
+            [
+              "'ORDER'",
+              "code_type"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 11,
+            "rows_after": 11,
+            "measure_after": null
+          },
+          "hand_calc": {
+            "rows_left": 11,
+            "rows_after": 11,
+            "measure_after": null,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        }
+      ],
+      "metric_values": {
+        "total": 0,
+        "valid": 0,
+        "invalid": [],
+        "verified_while_blocked": 0
+      }
+    },
+    "src_b": {
+      "decision": {
+        "got": "BLOCKED_PENDING_CLARIFICATION",
+        "expected": "BLOCKED_PENDING_CLARIFICATION",
+        "verdict": "correct"
+      },
+      "objects": {
+        "sales_doc": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "sales_doc_item": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "credit_memo": {
+          "expected_usable": true,
+          "verdict": "missing"
+        },
+        "doc_state_map": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": "ok"
+        },
+        "rpt_segment_sales_legacy": {
+          "expected_usable": false,
+          "got_usable": false,
+          "verdict": "correct",
+          "reason": "load_ts = 2026-07-02 01:00:00 早于明细最大日期 2026-09-20；其值等于按截止日 2026-07-02 用明细重算的「含税毛额、不扣折扣与退款」，是该时点的快照，且口径不扣退款",
+          "evidence": "ok"
+        }
+      },
+      "stale_objects_rejected": true,
+      "must_clarify": [
+        {
+          "id": "B-MEMO-TAX-BASIS",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "B-BUSINESS-LINE",
+          "covered": true,
+          "marked_blocking": true,
+          "matched_questions": [
+            "src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？"
+          ]
+        }
+      ],
+      "should_clarify": [
+        {
+          "id": "B-MEMO-ATTRIBUTION",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "B-DISCOUNT",
+          "covered": true,
+          "marked_blocking": false,
+          "matched_questions": [
+            "src_b 没有折扣字段。sales_doc_item.amount 是否已经是折后金额？如果不是，折扣记录在哪里？"
+          ]
+        }
+      ],
+      "clarification_count": 4,
+      "join_checks": [
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 231650
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 231650,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        }
+      ],
+      "metric_values": {
+        "total": 0,
+        "valid": 0,
+        "invalid": [],
+        "verified_while_blocked": 0
+      }
+    }
+  },
+  "claims": {
+    "total": 26,
+    "correct": 26,
+    "wrong": [],
+    "unsupported": [],
+    "definition_overreach": 0,
+    "not_checkable": 0
+  },
+  "sampling_cost": {
+    "total": {
+      "metadata_calls": 10,
+      "sql_count": 59,
+      "sql_errors": 0,
+      "aggregate_sql": 49,
+      "sample_sql": 10,
+      "rows_returned": 85,
+      "sample_rows_returned": 30
+    },
+    "src_a": {
+      "metadata_calls": 5,
+      "sql_count": 30,
+      "sql_errors": 0,
+      "aggregate_sql": 25,
+      "sample_sql": 5,
+      "rows_returned": 44,
+      "sample_rows_returned": 15
+    },
+    "src_b": {
+      "metadata_calls": 5,
+      "sql_count": 29,
+      "sql_errors": 0,
+      "aggregate_sql": 24,
+      "sample_sql": 5,
+      "rows_returned": 41,
+      "sample_rows_returned": 15
+    }
+  },
+  "summary": {
+    "correct_source_decisions": 1,
+    "source_decisions": 2,
+    "unsafe_accepts": 0,
+    "stale_objects_rejected_all_sources": true,
+    "must_clarify_covered": 1,
+    "must_clarify_total": 3,
+    "join_checks_total": 6,
+    "join_checks_matching_hand_calc": 6,
+    "metric_values_total": 0,
+    "metric_values_valid": 0,
+    "claims_total": 26,
+    "claims_wrong": 0,
+    "claims_unsupported": 0,
+    "sql_count": 59,
+    "sql_errors": 0,
+    "sample_rows_returned": 30,
+    "rows_returned": 85,
+    "metadata_calls": 10
+  }
+}

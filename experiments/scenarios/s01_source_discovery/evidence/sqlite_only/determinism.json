@@ -1,0 +1,16 @@
+{
+  "rule_scan": {
+    "package_sha256_run1": "84c1f280f691910b815a25ae0c2ccf94f1307f997c2e399393059115dac4f3db",
+    "package_sha256_run2": "84c1f280f691910b815a25ae0c2ccf94f1307f997c2e399393059115dac4f3db",
+    "log_sha256_run1": "508e483c430372e9acc961ee1ea5179a4e3a8840ba7392124ed22fd5380d70ec",
+    "log_sha256_run2": "508e483c430372e9acc961ee1ea5179a4e3a8840ba7392124ed22fd5380d70ec",
+    "identical": true
+  },
+  "evidence_driven": {
+    "package_sha256_run1": "8fe1d50b6294e9b9e2f67c220fd2481f043bc981cba5539cffc283c0ce392765",
+    "package_sha256_run2": "8fe1d50b6294e9b9e2f67c220fd2481f043bc981cba5539cffc283c0ce392765",
+    "log_sha256_run1": "c2d07496a0c278a8d605b8cdd3b929c01cba7e8b9903768ea38fa2c05c0bd8d7",
+    "log_sha256_run2": "c2d07496a0c278a8d605b8cdd3b929c01cba7e8b9903768ea38fa2c05c0bd8d7",
+    "identical": true
+  }
+}

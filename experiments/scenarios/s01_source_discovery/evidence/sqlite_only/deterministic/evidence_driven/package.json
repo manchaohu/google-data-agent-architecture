@@ -1,0 +1,3348 @@
+{
+  "package_version": "s01-decision-package/v1",
+  "strategy": "evidence_driven",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_a",
+      "decision": "ACCEPT_WITH_CONDITIONS",
+      "decision_reason": "明细可按接入条件无损计算；3 个口径问题不阻塞接入，已给出 4 套备选口径的金额。",
+      "conditions": [
+        "ord_header 的键必须带 tenant_id：(tenant_id, order_id)；单用 (order_id) 有 3 行重复。",
+        "ord_line 的键必须带 tenant_id：(tenant_id, order_id, line_no)；单用 (order_id, line_no) 有 3 行重复。",
+        "refund 必须先按 (tenant_id, order_id, line_no) 预聚合再连接 ord_line；直接连接使 ord_line.line_amount_cents 从 196000 变成 276000。",
+        "ord_header.status_cd 连接 status_code 时必须带 code_type = 'ORDER'；只按 code 连接行数 11 → 22。",
+        "refund.status_cd 连接 status_code 时必须带 code_type = 'REFUND'；只按 code 连接行数 10 → 19。",
+        "行净额 = ord_line.line_amount_cents − ord_line.discount_cents。",
+        "业务线取 ord_header.bu_code（按列名推断，请业务方确认取值清单）。"
+      ],
+      "entities": [
+        {
+          "table": "hist_bu_net_sales_v",
+          "role": "derived_summary",
+          "grain": [
+            "bu_code",
+            "period"
+          ],
+          "evidence": [
+            "evidence_driven:P012"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "role": "order_header（无父表）",
+          "grain": [
+            "tenant_id",
+            "order_id"
+          ],
+          "evidence": [
+            "evidence_driven:P013"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "role": "order_line（挂在头表下，含金额）",
+          "grain": [
+            "tenant_id",
+            "order_id",
+            "line_no"
+          ],
+          "evidence": [
+            "evidence_driven:P019"
+          ]
+        },
+        {
+          "table": "refund",
+          "role": "refund_like（挂在行表下，含金额）",
+          "grain": [
+            "refund_id"
+          ],
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "table": "status_code",
+          "role": "code_table",
+          "grain": [
+            "code_type",
+            "code"
+          ],
+          "evidence": [
+            "evidence_driven:P011"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "ord_header",
+          "columns": [
+            "order_id"
+          ],
+          "row_count": 11,
+          "distinct_count": 8,
+          "duplicate_rate": 0.2727,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P023"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "columns": [
+            "tenant_id",
+            "order_id"
+          ],
+          "row_count": 11,
+          "distinct_count": 11,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P013"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "columns": [
+            "order_id",
+            "line_no"
+          ],
+          "row_count": 15,
+          "distinct_count": 12,
+          "duplicate_rate": 0.2,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P025"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "columns": [
+            "tenant_id",
+            "order_id",
+            "line_no"
+          ],
+          "row_count": 15,
+          "distinct_count": 15,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P019"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 15,
+          "rows_after": 15,
+          "measure": "ord_line.line_amount_cents",
+          "measure_before": 196000,
+          "measure_after": 196000,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P026"
+          ]
+        },
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 15,
+          "rows_after": 24,
+          "measure": "ord_line.line_amount_cents",
+          "measure_before": 196000,
+          "measure_after": 322000,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P027"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "ord_header",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 10,
+          "measure": "refund.amount",
+          "measure_before": 28000,
+          "measure_after": 28000,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P029"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 18,
+          "measure": "refund.amount",
+          "measure_before": 28000,
+          "measure_after": 49000,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P030"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "ord_line",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ],
+            [
+              "line_no",
+              "line_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 10,
+          "measure": "refund.amount",
+          "measure_before": 28000,
+          "measure_after": 28000,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P032"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "ord_line",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ],
+            [
+              "line_no",
+              "line_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 18,
+          "measure": "refund.amount",
+          "measure_before": 28000,
+          "measure_after": 49000,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P033"
+          ]
+        },
+        {
+          "left": "ord_line",
+          "right": "refund",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ],
+            [
+              "line_no",
+              "line_no"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 15,
+          "rows_after": 19,
+          "measure": "ord_line.line_amount_cents",
+          "measure_before": 196000,
+          "measure_after": 276000,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P035"
+          ]
+        },
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 22,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P039"
+          ]
+        },
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ],
+            [
+              "'ORDER'",
+              "code_type"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 11,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P039"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 19,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P045"
+          ]
+        },
+        {
+          "left": "refund",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ],
+            [
+              "'REFUND'",
+              "code_type"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 10,
+          "measure": null,
+          "measure_before": null,
+          "measure_after": null,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P045"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "hist_bu_net_sales_v",
+          "usable_for_metric": false,
+          "reason": "refreshed_at = 2026-08-15 02:00:00 早于明细最大日期 2026-09-29；其值等于按截止日 2026-08-15 用明细重算的「行净额（扣折扣）、扣截止日前有效退款、退款计入原单据期间」，是该时点的快照",
+          "evidence": [
+            "evidence_driven:P003",
+            "evidence_driven:P049",
+            "evidence_driven:P051",
+            "evidence_driven:P052"
+          ]
+        },
+        {
+          "table": "ord_header",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P013"
+          ]
+        },
+        {
+          "table": "ord_line",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P019"
+          ]
+        },
+        {
+          "table": "refund",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "table": "status_code",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P036"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "src_a_alt1",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "扣减状态 settled",
+            "扣 discount_cents",
+            "头表状态 paid",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "ENT",
+              "period": "2026Q2",
+              "net_sales_cents": 44000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q3",
+              "net_sales_cents": 47000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q2",
+              "net_sales_cents": 16000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q3",
+              "net_sales_cents": 51000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "ENT",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 44000,
+              "q3": 47000,
+              "change_cents": 3000,
+              "note": ""
+            },
+            {
+              "business_line": "RET",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 16000,
+              "q3": 51000,
+              "change_cents": 35000,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P047",
+            "evidence_driven:P048"
+          ]
+        },
+        {
+          "candidate_id": "src_a_alt2",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "扣减状态 settled/pending",
+            "扣 discount_cents",
+            "头表状态 paid",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "ENT",
+              "period": "2026Q2",
+              "net_sales_cents": 44000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q3",
+              "net_sales_cents": 47000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q2",
+              "net_sales_cents": 16000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q3",
+              "net_sales_cents": 50000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "ENT",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 44000,
+              "q3": 47000,
+              "change_cents": 3000,
+              "note": ""
+            },
+            {
+              "business_line": "RET",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 16000,
+              "q3": 50000,
+              "change_cents": 34000,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P047",
+            "evidence_driven:P048"
+          ]
+        },
+        {
+          "candidate_id": "src_a_alt3",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "扣减状态 settled",
+            "扣 discount_cents",
+            "头表状态 paid",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "ENT",
+              "period": "2026Q2",
+              "net_sales_cents": 44000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q3",
+              "net_sales_cents": 49000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q4",
+              "net_sales_cents": -2000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q2",
+              "net_sales_cents": 19000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q3",
+              "net_sales_cents": 48000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "ENT",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 44000,
+              "q3": 49000,
+              "change_cents": 5000,
+              "note": ""
+            },
+            {
+              "business_line": "RET",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 19000,
+              "q3": 48000,
+              "change_cents": 29000,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P047",
+            "evidence_driven:P048"
+          ]
+        },
+        {
+          "candidate_id": "src_a_alt4",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "扣减状态 settled/pending",
+            "扣 discount_cents",
+            "头表状态 paid",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "ENT",
+              "period": "2026Q2",
+              "net_sales_cents": 44000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q3",
+              "net_sales_cents": 49000
+            },
+            {
+              "business_line": "ENT",
+              "period": "2026Q4",
+              "net_sales_cents": -2000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q2",
+              "net_sales_cents": 19000
+            },
+            {
+              "business_line": "RET",
+              "period": "2026Q3",
+              "net_sales_cents": 47000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "ENT",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 44000,
+              "q3": 49000,
+              "change_cents": 5000,
+              "note": ""
+            },
+            {
+              "business_line": "RET",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 19000,
+              "q3": 47000,
+              "change_cents": 28000,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P047",
+            "evidence_driven:P048"
+          ]
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "SRC_A-REFUND-STATUS",
+          "fields": [
+            "refund.status_cd"
+          ],
+          "question": "状态为 1=pending 的退款是否扣减？",
+          "options": [
+            "只扣有效退款",
+            "有效与待处理都扣"
+          ],
+          "impact": "扣减待处理退款的影响：RET 2026Q3 -1000 分",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P036",
+            "evidence_driven:P044",
+            "evidence_driven:P045"
+          ]
+        },
+        {
+          "id": "SRC_A-WINDOW",
+          "fields": [
+            "ord_header.order_date"
+          ],
+          "question": "「变化」比较哪两个期间？数据覆盖 2026-04-10 至 2026-09-29，默认按自然季度比较 2026Q3 与 2026Q2。",
+          "options": [
+            "2026Q3 对 2026Q2（自然季度）",
+            "按财务日历"
+          ],
+          "impact": "改变全部数值",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "id": "SRC_A-REFUND-ATTRIBUTION",
+          "fields": [
+            "refund.refund_date",
+            "ord_header.order_date"
+          ],
+          "question": "refund 计入原单据日期所在期间，还是 refund_date 所在期间？",
+          "options": [
+            "原单据期间（会追溯改写已出数期间）",
+            "退款发生期间"
+          ],
+          "impact": "原单据期间 vs 退款期间（src_a_alt1 vs src_a_alt3）：ENT 变化 +3000 vs +5000 分; RET 变化 +35000 vs +29000 分",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "ord_line.line_amount_cents = qty × unit_price_cents（15/15 行），是折前金额",
+          "evidence": [
+            "evidence_driven:P046"
+          ]
+        },
+        {
+          "statement": "ord_line.discount_cents 在 0 与 line_amount_cents 之间（15/15 行），净额需扣减折扣",
+          "evidence": [
+            "evidence_driven:P046"
+          ]
+        },
+        {
+          "statement": "refund.amount 全部为正数（500 至 6000）",
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "statement": "ord_header.status_cd 有效值 ['1']（paid），排除 ['2']",
+          "evidence": [
+            "evidence_driven:P036",
+            "evidence_driven:P038",
+            "evidence_driven:P039"
+          ]
+        },
+        {
+          "statement": "ord_header.order_date 范围 2026-04-10 至 2026-09-29；refund.refund_date 范围 2026-04-20 至 2026-10-08",
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "id": "H-ROLE-hist_bu_net_sales_v",
+          "statement": "hist_bu_net_sales_v 是 derived_summary",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P003"
+          ],
+          "detail": "含金额列，且列 refreshed_at 全表只有一个时间戳"
+        },
+        {
+          "id": "H-ROLE-ord_header",
+          "statement": "ord_header 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P005"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-ord_line",
+          "statement": "ord_line 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P007"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-refund",
+          "statement": "refund 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P009"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-status_code",
+          "statement": "status_code 是 code_table",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P011"
+          ],
+          "detail": "行数 ≤ 20、无金额列、无日期列"
+        },
+        {
+          "id": "H-GRAIN-hist_bu_net_sales_v",
+          "statement": "汇总对象 hist_bu_net_sales_v 的粒度是维度列 ['bu_code', 'period']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P012"
+          ],
+          "detail": "行数 3，维度组合去重 3"
+        },
+        {
+          "id": "H-GRAIN-ord_header",
+          "statement": "ord_header 的粒度是 ['tenant_id', 'order_id']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P013"
+          ],
+          "detail": "行数 11 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-ord_line",
+          "statement": "ord_line 的粒度是 ['tenant_id', 'order_id', 'line_no']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P019"
+          ],
+          "detail": "行数 15 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-refund",
+          "statement": "refund 的粒度是 ['refund_id']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P009"
+          ],
+          "detail": "行数 10 等于该组合去重数"
+        },
+        {
+          "id": "H-PART-ord_header",
+          "statement": "ord_header.order_id 只在 tenant_id 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P022",
+            "evidence_driven:P023"
+          ],
+          "detail": "3 个键值跨 tenant_id 重复"
+        },
+        {
+          "id": "H-PART-ord_line",
+          "statement": "ord_line.order_id+line_no 只在 tenant_id 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P024",
+            "evidence_driven:P025"
+          ],
+          "detail": "3 个键值跨 tenant_id 重复"
+        },
+        {
+          "id": "H-JOIN-ord_line-ord_header-PART",
+          "statement": "ord_line→ord_header 漏掉 tenant_id 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P027"
+          ],
+          "detail": "15 → 24 行；金额 196000 → 322000"
+        },
+        {
+          "id": "H-JOIN-refund-ord_header-PART",
+          "statement": "refund→ord_header 漏掉 tenant_id 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P030"
+          ],
+          "detail": "10 → 18 行；金额 28000 → 49000"
+        },
+        {
+          "id": "H-JOIN-refund-ord_line-PART",
+          "statement": "refund→ord_line 漏掉 tenant_id 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P033"
+          ],
+          "detail": "10 → 18 行；金额 28000 → 49000"
+        },
+        {
+          "id": "H-JOIN-refund-ord_line-1N",
+          "statement": "ord_line:refund 为一对多，需要预聚合",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P035"
+          ],
+          "detail": "单个父记录最多 3 条子记录"
+        },
+        {
+          "id": "H-HIERARCHY",
+          "statement": "明细层级 ord_header → ord_line → refund",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P026",
+            "evidence_driven:P029",
+            "evidence_driven:P032"
+          ],
+          "detail": ""
+        },
+        {
+          "id": "H-CODE-ord_header.status_cd",
+          "statement": "ord_header.status_cd 引用 status_code.code，需按 code_type 区分含义",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P036",
+            "evidence_driven:P038",
+            "evidence_driven:P039"
+          ],
+          "detail": "码值同时被 ['ORDER', 'REFUND'] 覆盖，按名称相似度选 ORDER（推断）"
+        },
+        {
+          "id": "H-CODE-refund.status_cd",
+          "statement": "refund.status_cd 引用 status_code.code，需按 code_type 区分含义",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P036",
+            "evidence_driven:P044",
+            "evidence_driven:P045"
+          ],
+          "detail": "码值覆盖唯一"
+        },
+        {
+          "id": "H-BUSINESS-LINE",
+          "statement": "业务线 = ord_header.bu_code",
+          "status": "inferred",
+          "evidence": [
+            "evidence_driven:P005"
+          ],
+          "detail": "列名属于业务线词表；取值无字典说明"
+        },
+        {
+          "id": "H-DERIVED-hist_bu_net_sales_v",
+          "statement": "hist_bu_net_sales_v 可作为本指标来源",
+          "status": "refuted",
+          "evidence": [
+            "evidence_driven:P003",
+            "evidence_driven:P049",
+            "evidence_driven:P051",
+            "evidence_driven:P052"
+          ],
+          "detail": "refreshed_at = 2026-08-15 02:00:00 早于明细最大日期 2026-09-29；其值等于按截止日 2026-08-15 用明细重算的「行净额（扣折扣）、扣截止日前有效退款、退款计入原单据期间」，是该时点的快照"
+        }
+      ],
+      "stages_completed": [
+        "stage_profile",
+        "stage_classify",
+        "stage_grain",
+        "stage_partition",
+        "stage_relationships",
+        "stage_code_tables",
+        "stage_measures",
+        "stage_semantics",
+        "stage_metric",
+        "stage_derived"
+      ]
+    },
+    {
+      "source_id": "src_b",
+      "decision": "BLOCKED_PENDING_CLARIFICATION",
+      "decision_reason": "存在阻塞项：SRC_B-REFUND-TAX-BASIS：credit_memo.amount 是含税金额还是不含税金额？表中没有税额列，6 笔里只有 4 笔能按 13% 税率拆出整数分。；SRC_B-BUSINESS-LINE：src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？",
+      "conditions": [
+        "sales_doc 的键必须带 company：(company, doc_no)；单用 (doc_no) 有 2 行重复。",
+        "sales_doc_item 的键必须带 company：(company, doc_no, item_seq)；单用 (doc_no, item_seq) 有 2 行重复。",
+        "credit_memo 必须先按 (company, ref_doc_no, ref_item_seq) 预聚合再连接 sales_doc_item；直接连接使 sales_doc_item.amount 从 231650 变成 254250。"
+      ],
+      "entities": [
+        {
+          "table": "credit_memo",
+          "role": "refund_like（挂在行表下，含金额）",
+          "grain": [
+            "memo_no"
+          ],
+          "evidence": [
+            "evidence_driven:P055"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "role": "code_table",
+          "grain": [
+            "state"
+          ],
+          "evidence": [
+            "evidence_driven:P057"
+          ]
+        },
+        {
+          "table": "rpt_segment_sales_legacy",
+          "role": "derived_summary",
+          "grain": [
+            "segment",
+            "fiscal_month"
+          ],
+          "evidence": [
+            "evidence_driven:P064"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "role": "order_header（无父表）",
+          "grain": [
+            "company",
+            "doc_no"
+          ],
+          "evidence": [
+            "evidence_driven:P065"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "role": "order_line（挂在头表下，含金额）",
+          "grain": [
+            "company",
+            "doc_no",
+            "item_seq"
+          ],
+          "evidence": [
+            "evidence_driven:P071"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "sales_doc",
+          "columns": [
+            "doc_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 6,
+          "duplicate_rate": 0.25,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P076"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "columns": [
+            "company",
+            "doc_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 8,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P065"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "columns": [
+            "doc_no",
+            "item_seq"
+          ],
+          "row_count": 10,
+          "distinct_count": 8,
+          "duplicate_rate": 0.2,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P078"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "columns": [
+            "company",
+            "doc_no",
+            "item_seq"
+          ],
+          "row_count": 10,
+          "distinct_count": 10,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P071"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "credit_memo",
+          "right": "sales_doc",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "ref_doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 6,
+          "rows_after": 6,
+          "measure": "credit_memo.amount",
+          "measure_before": -34250,
+          "measure_after": -34250,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P079"
+          ]
+        },
+        {
+          "left": "credit_memo",
+          "right": "sales_doc",
+          "on": [
+            [
+              "ref_doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 6,
+          "rows_after": 11,
+          "measure": "credit_memo.amount",
+          "measure_before": -34250,
+          "measure_after": -57200,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P080"
+          ]
+        },
+        {
+          "left": "credit_memo",
+          "right": "sales_doc_item",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "ref_doc_no",
+              "doc_no"
+            ],
+            [
+              "ref_item_seq",
+              "item_seq"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 6,
+          "rows_after": 6,
+          "measure": "credit_memo.amount",
+          "measure_before": -34250,
+          "measure_after": -34250,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P082"
+          ]
+        },
+        {
+          "left": "credit_memo",
+          "right": "sales_doc_item",
+          "on": [
+            [
+              "ref_doc_no",
+              "doc_no"
+            ],
+            [
+              "ref_item_seq",
+              "item_seq"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 6,
+          "rows_after": 9,
+          "measure": "credit_memo.amount",
+          "measure_before": -34250,
+          "measure_after": -45900,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P083"
+          ]
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "credit_memo",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "doc_no",
+              "ref_doc_no"
+            ],
+            [
+              "item_seq",
+              "ref_item_seq"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 10,
+          "rows_after": 12,
+          "measure": "sales_doc_item.amount",
+          "measure_before": 231650,
+          "measure_after": 254250,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P085"
+          ]
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 10,
+          "measure": "sales_doc_item.amount",
+          "measure_before": 231650,
+          "measure_after": 231650,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P086"
+          ]
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 10,
+          "rows_after": 16,
+          "measure": "sales_doc_item.amount",
+          "measure_before": 231650,
+          "measure_after": 350300,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P087"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "rpt_segment_sales_legacy",
+          "usable_for_metric": false,
+          "reason": "load_ts = 2026-07-02 01:00:00 早于明细最大日期 2026-09-20；其值等于按截止日 2026-07-02 用明细重算的「含税毛额、不扣折扣与退款」，是该时点的快照，且口径不扣退款",
+          "evidence": [
+            "evidence_driven:P059",
+            "evidence_driven:P099",
+            "evidence_driven:P100"
+          ]
+        },
+        {
+          "table": "credit_memo",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P055"
+          ]
+        },
+        {
+          "table": "doc_state_map",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P089"
+          ]
+        },
+        {
+          "table": "sales_doc",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P065"
+          ]
+        },
+        {
+          "table": "sales_doc_item",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P071"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "src_b_alt1",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "销售不含税",
+            "贷项金额视为不含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 6350
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 18700
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 67000
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 28700
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 40000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 6350,
+              "q3": 18700,
+              "change_cents": 12350,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 67000,
+              "q3": 28700,
+              "change_cents": -38300,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 40000,
+              "change_cents": 40000,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt2",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "销售不含税",
+            "贷项金额视为不含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 9350
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 15700
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 67000
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 34350
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q4",
+              "net_sales_cents": -5650
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 40000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 9350,
+              "q3": 15700,
+              "change_cents": 6350,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 67000,
+              "q3": 34350,
+              "change_cents": -32650,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 40000,
+              "change_cents": 40000,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt3",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "销售不含税",
+            "贷项金额视为含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 7345
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 20000
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 67345
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 30000
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 40000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7345,
+              "q3": 20000,
+              "change_cents": 12655,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 67345,
+              "q3": 30000,
+              "change_cents": -37345,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 40000,
+              "change_cents": 40000,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt4",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "销售不含税",
+            "贷项金额视为含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 10000
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 17345
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 67345
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 35000
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q4",
+              "net_sales_cents": -5000
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 40000
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 10000,
+              "q3": 17345,
+              "change_cents": 7345,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 67345,
+              "q3": 35000,
+              "change_cents": -32345,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 40000,
+              "change_cents": 40000,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt5",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "销售含税",
+            "贷项金额视为不含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 7176
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 21131
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 75710
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 32431
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 45200
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7176,
+              "q3": 21131,
+              "change_cents": 13955,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 75710,
+              "q3": 32431,
+              "change_cents": -43279,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 45200,
+              "change_cents": 45200,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt6",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "销售含税",
+            "贷项金额视为不含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 10566
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 17741
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 75710
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 38816
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q4",
+              "net_sales_cents": -6385
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 45200
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 10566,
+              "q3": 17741,
+              "change_cents": 7175,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 75710,
+              "q3": 38816,
+              "change_cents": -36894,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 45200,
+              "change_cents": 45200,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt7",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入原单据期间",
+            "销售含税",
+            "贷项金额视为含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 8300
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 22600
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 76100
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 33900
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 45200
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 8300,
+              "q3": 22600,
+              "change_cents": 14300,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 76100,
+              "q3": 33900,
+              "change_cents": -42200,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 45200,
+              "change_cents": 45200,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        },
+        {
+          "candidate_id": "src_b_alt8",
+          "status": "alternative",
+          "assumptions": [
+            "退款计入退款日期期间",
+            "销售含税",
+            "贷项金额视为含税",
+            "头表状态 Released",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "CONS",
+              "period": "2026Q2",
+              "net_sales_cents": 11300
+            },
+            {
+              "business_line": "CONS",
+              "period": "2026Q3",
+              "net_sales_cents": 19600
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q2",
+              "net_sales_cents": 76100
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q3",
+              "net_sales_cents": 39550
+            },
+            {
+              "business_line": "CORP",
+              "period": "2026Q4",
+              "net_sales_cents": -5650
+            },
+            {
+              "business_line": "PUB",
+              "period": "2026Q3",
+              "net_sales_cents": 45200
+            }
+          ],
+          "changes_q2_to_q3": [
+            {
+              "business_line": "CONS",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 11300,
+              "q3": 19600,
+              "change_cents": 8300,
+              "note": ""
+            },
+            {
+              "business_line": "CORP",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 76100,
+              "q3": 39550,
+              "change_cents": -36550,
+              "note": ""
+            },
+            {
+              "business_line": "PUB",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": null,
+              "q3": 45200,
+              "change_cents": 45200,
+              "note": "Q2 无数据"
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P097",
+            "evidence_driven:P098"
+          ]
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "SRC_B-DISCOUNT",
+          "fields": [
+            "sales_doc_item.amount"
+          ],
+          "question": "src_b 没有折扣字段。sales_doc_item.amount 是否已经是折后金额？如果不是，折扣记录在哪里？",
+          "options": [
+            "已是折后金额",
+            "折扣在其他系统，需补接入"
+          ],
+          "impact": "无法量化：数据中没有折扣信息",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P062"
+          ]
+        },
+        {
+          "id": "SRC_B-REFUND-TAX-BASIS",
+          "fields": [
+            "credit_memo.amount"
+          ],
+          "question": "credit_memo.amount 是含税金额还是不含税金额？表中没有税额列，6 笔里只有 4 笔能按 13% 税率拆出整数分。",
+          "options": [
+            "含税",
+            "不含税",
+            "按单据类型不同"
+          ],
+          "impact": "不含税口径下，贷项视为不含税 vs 含税（分）：CONS 2026Q2: 6350 vs 7345; CONS 2026Q3: 18700 vs 20000; CORP 2026Q2: 67000 vs 67345; CORP 2026Q3: 28700 vs 30000",
+          "blocking": true,
+          "evidence": [
+            "evidence_driven:P096"
+          ]
+        },
+        {
+          "id": "SRC_B-HEADER-STATUS",
+          "fields": [
+            "sales_doc.doc_state"
+          ],
+          "question": "状态 H=Held 的单据是否计入已成交？",
+          "options": [
+            "计入",
+            "不计入"
+          ],
+          "impact": "见状态分布",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P089",
+            "evidence_driven:P093"
+          ]
+        },
+        {
+          "id": "SRC_B-REFUND-EFFECTIVE",
+          "fields": [
+            "credit_memo.amount"
+          ],
+          "question": "credit_memo 没有状态字段。表中每一笔是否都已生效、都应扣减？",
+          "options": [
+            "全部扣减",
+            "另有审批状态来源"
+          ],
+          "impact": "全部扣减时按本源备选口径计",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P054"
+          ]
+        },
+        {
+          "id": "SRC_B-BUSINESS-LINE",
+          "fields": [
+            "sales_doc.segment"
+          ],
+          "question": "src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？",
+          "options": [
+            "是业务线",
+            "是客户分群或其他维度，另给映射"
+          ],
+          "impact": "决定按什么维度出数",
+          "blocking": true,
+          "evidence": [
+            "evidence_driven:P092"
+          ]
+        },
+        {
+          "id": "SRC_B-WINDOW",
+          "fields": [
+            "sales_doc.doc_dt"
+          ],
+          "question": "「变化」比较哪两个期间？数据覆盖 2026-04-12 至 2026-09-20，默认按自然季度比较 2026Q3 与 2026Q2。",
+          "options": [
+            "2026Q3 对 2026Q2（自然季度）",
+            "按财务日历"
+          ],
+          "impact": "改变全部数值",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P061",
+            "evidence_driven:P055"
+          ]
+        },
+        {
+          "id": "SRC_B-REFUND-ATTRIBUTION",
+          "fields": [
+            "credit_memo.memo_dt",
+            "sales_doc.doc_dt"
+          ],
+          "question": "credit_memo 计入原单据日期所在期间，还是 memo_dt 所在期间？",
+          "options": [
+            "原单据期间（会追溯改写已出数期间）",
+            "退款发生期间"
+          ],
+          "impact": "原单据期间 vs 退款期间（src_b_alt1 vs src_b_alt2）：CONS 变化 +12350 vs +6350 分; CORP 变化 -38300 vs -32650 分; PUB 变化 +40000 vs +40000 分",
+          "blocking": false,
+          "evidence": [
+            "evidence_driven:P061",
+            "evidence_driven:P055"
+          ]
+        }
+      ],
+      "blockers": [
+        "SRC_B-REFUND-TAX-BASIS：credit_memo.amount 是含税金额还是不含税金额？表中没有税额列，6 笔里只有 4 笔能按 13% 税率拆出整数分。",
+        "SRC_B-BUSINESS-LINE：src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？"
+      ],
+      "verified_conclusions": [
+        {
+          "statement": "sales_doc_item.amount 含税：tax_amount / (amount − tax_amount) 在全部行恒为 0.1300",
+          "evidence": [
+            "evidence_driven:P095"
+          ]
+        },
+        {
+          "statement": "credit_memo.amount 全部为负数（-11300 至 -3000）",
+          "evidence": [
+            "evidence_driven:P055"
+          ]
+        },
+        {
+          "statement": "sales_doc.doc_state 有效值 ['A']（Released），排除 ['X']",
+          "evidence": [
+            "evidence_driven:P089",
+            "evidence_driven:P093"
+          ]
+        },
+        {
+          "statement": "sales_doc.doc_dt 范围 2026-04-12 至 2026-09-20；credit_memo.memo_dt 范围 2026-04-30 至 2026-10-05",
+          "evidence": [
+            "evidence_driven:P061",
+            "evidence_driven:P055"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "id": "H-ROLE-credit_memo",
+          "statement": "credit_memo 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P055"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-doc_state_map",
+          "statement": "doc_state_map 是 code_table",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P057"
+          ],
+          "detail": "行数 ≤ 20、无金额列、无日期列"
+        },
+        {
+          "id": "H-ROLE-rpt_segment_sales_legacy",
+          "statement": "rpt_segment_sales_legacy 是 derived_summary",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P059"
+          ],
+          "detail": "含金额列，且列 load_ts 全表只有一个时间戳"
+        },
+        {
+          "id": "H-ROLE-sales_doc",
+          "statement": "sales_doc 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P061"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-sales_doc_item",
+          "statement": "sales_doc_item 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P063"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-GRAIN-credit_memo",
+          "statement": "credit_memo 的粒度是 ['memo_no']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P055"
+          ],
+          "detail": "行数 6 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-rpt_segment_sales_legacy",
+          "statement": "汇总对象 rpt_segment_sales_legacy 的粒度是维度列 ['segment', 'fiscal_month']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P064"
+          ],
+          "detail": "行数 3，维度组合去重 3"
+        },
+        {
+          "id": "H-GRAIN-sales_doc",
+          "statement": "sales_doc 的粒度是 ['company', 'doc_no']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P065"
+          ],
+          "detail": "行数 8 等于该组合去重数"
+        },
+        {
+          "id": "H-GRAIN-sales_doc_item",
+          "statement": "sales_doc_item 的粒度是 ['company', 'doc_no', 'item_seq']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P071"
+          ],
+          "detail": "行数 10 等于该组合去重数"
+        },
+        {
+          "id": "H-PART-sales_doc",
+          "statement": "sales_doc.doc_no 只在 company 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P075",
+            "evidence_driven:P076"
+          ],
+          "detail": "2 个键值跨 company 重复"
+        },
+        {
+          "id": "H-PART-sales_doc_item",
+          "statement": "sales_doc_item.doc_no+item_seq 只在 company 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P077",
+            "evidence_driven:P078"
+          ],
+          "detail": "2 个键值跨 company 重复"
+        },
+        {
+          "id": "H-JOIN-credit_memo-sales_doc-PART",
+          "statement": "credit_memo→sales_doc 漏掉 company 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P080"
+          ],
+          "detail": "6 → 11 行；金额 -34250 → -57200"
+        },
+        {
+          "id": "H-JOIN-credit_memo-sales_doc_item-PART",
+          "statement": "credit_memo→sales_doc_item 漏掉 company 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P083"
+          ],
+          "detail": "6 → 9 行；金额 -34250 → -45900"
+        },
+        {
+          "id": "H-JOIN-credit_memo-sales_doc_item-1N",
+          "statement": "sales_doc_item:credit_memo 为一对多，需要预聚合",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P084",
+            "evidence_driven:P085"
+          ],
+          "detail": "单个父记录最多 2 条子记录"
+        },
+        {
+          "id": "H-JOIN-sales_doc_item-sales_doc-PART",
+          "statement": "sales_doc_item→sales_doc 漏掉 company 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P087"
+          ],
+          "detail": "10 → 16 行；金额 231650 → 350300"
+        },
+        {
+          "id": "H-HIERARCHY",
+          "statement": "明细层级 sales_doc → sales_doc_item → credit_memo",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P079",
+            "evidence_driven:P082",
+            "evidence_driven:P086"
+          ],
+          "detail": ""
+        },
+        {
+          "id": "H-CODE-sales_doc.doc_state",
+          "statement": "sales_doc.doc_state 引用 doc_state_map.state",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P089",
+            "evidence_driven:P093"
+          ],
+          "detail": "码值全部被覆盖，码列单独唯一"
+        },
+        {
+          "id": "H-MEASURE-sales_doc_item-TAX",
+          "statement": "sales_doc_item.amount 含税",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P095"
+          ],
+          "detail": "税率 13/100"
+        },
+        {
+          "id": "H-MEASURE-credit_memo-TAX",
+          "statement": "credit_memo.amount 的税基可由数据判定",
+          "status": "refuted",
+          "evidence": [
+            "evidence_driven:P096"
+          ],
+          "detail": "credit_memo 无税额列；6 笔中 4 笔按含税换算得整数分，0 笔等于原行含税全额，两种税基都与数据相容"
+        },
+        {
+          "id": "H-BUSINESS-LINE",
+          "statement": "src_b 有业务线字段",
+          "status": "undetermined",
+          "evidence": [
+            "evidence_driven:P061",
+            "evidence_driven:P092"
+          ],
+          "detail": "头表维度列 ['segment'] 都不在业务线词表内"
+        },
+        {
+          "id": "H-DERIVED-rpt_segment_sales_legacy",
+          "statement": "rpt_segment_sales_legacy 可作为本指标来源",
+          "status": "refuted",
+          "evidence": [
+            "evidence_driven:P059",
+            "evidence_driven:P099",
+            "evidence_driven:P100"
+          ],
+          "detail": "load_ts = 2026-07-02 01:00:00 早于明细最大日期 2026-09-20；其值等于按截止日 2026-07-02 用明细重算的「含税毛额、不扣折扣与退款」，是该时点的快照，且口径不扣退款"
+        }
+      ],
+      "stages_completed": [
+        "stage_profile",
+        "stage_classify",
+        "stage_grain",
+        "stage_partition",
+        "stage_relationships",
+        "stage_code_tables",
+        "stage_measures",
+        "stage_semantics",
+        "stage_metric",
+        "stage_derived"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C001",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "columns": [
+          "order_id"
+        ],
+        "unique": false
+      },
+      "statement": "ord_header 去掉 tenant_id 后 11 行只有 8 个不同键，3 个键值在多个 tenant_id 下出现",
+      "evidence": [
+        "evidence_driven:P022",
+        "evidence_driven:P023"
+      ]
+    },
+    {
+      "id": "C002",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_line",
+        "columns": [
+          "order_id",
+          "line_no"
+        ],
+        "unique": false
+      },
+      "statement": "ord_line 去掉 tenant_id 后 15 行只有 12 个不同键，3 个键值在多个 tenant_id 下出现",
+      "evidence": [
+        "evidence_driven:P024",
+        "evidence_driven:P025"
+      ]
+    },
+    {
+      "id": "C003",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_line",
+        "right": "ord_header",
+        "on": [
+          [
+            "tenant_id",
+            "tenant_id"
+          ],
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "ord_line→ord_header 按全键连接 15 行 → 15 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P026"
+      ]
+    },
+    {
+      "id": "C004",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_line",
+        "right": "ord_header",
+        "on": [
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 tenant_id 时 15 行 → 24 行",
+      "evidence": [
+        "evidence_driven:P027"
+      ]
+    },
+    {
+      "id": "C005",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "ord_header",
+        "on": [
+          [
+            "tenant_id",
+            "tenant_id"
+          ],
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "refund→ord_header 按全键连接 10 行 → 10 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P029"
+      ]
+    },
+    {
+      "id": "C006",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "ord_header",
+        "on": [
+          [
+            "order_id",
+            "order_id"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 tenant_id 时 10 行 → 18 行",
+      "evidence": [
+        "evidence_driven:P030"
+      ]
+    },
+    {
+      "id": "C007",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "ord_line",
+        "on": [
+          [
+            "tenant_id",
+            "tenant_id"
+          ],
+          [
+            "order_id",
+            "order_id"
+          ],
+          [
+            "line_no",
+            "line_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "refund→ord_line 按全键连接 10 行 → 10 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P032"
+      ]
+    },
+    {
+      "id": "C008",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "ord_line",
+        "on": [
+          [
+            "order_id",
+            "order_id"
+          ],
+          [
+            "line_no",
+            "line_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 tenant_id 时 10 行 → 18 行",
+      "evidence": [
+        "evidence_driven:P033"
+      ]
+    },
+    {
+      "id": "C009",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_line",
+        "right": "refund",
+        "on": [
+          [
+            "tenant_id",
+            "tenant_id"
+          ],
+          [
+            "order_id",
+            "order_id"
+          ],
+          [
+            "line_no",
+            "line_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "ord_line 每行最多对应 3 条 refund，直接连接 15 行 → 19 行，金额 196000 → 276000",
+      "evidence": [
+        "evidence_driven:P034",
+        "evidence_driven:P035"
+      ]
+    },
+    {
+      "id": "C010",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "hist_bu_net_sales_v",
+        "columns": [
+          "bu_code",
+          "period"
+        ]
+      },
+      "statement": "hist_bu_net_sales_v 行数等于 (bu_code, period) 去重数",
+      "evidence": [
+        "evidence_driven:P012"
+      ]
+    },
+    {
+      "id": "C011",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "columns": [
+          "tenant_id",
+          "order_id"
+        ]
+      },
+      "statement": "ord_header 行数等于 (tenant_id, order_id) 去重数",
+      "evidence": [
+        "evidence_driven:P013"
+      ]
+    },
+    {
+      "id": "C012",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_line",
+        "columns": [
+          "tenant_id",
+          "order_id",
+          "line_no"
+        ]
+      },
+      "statement": "ord_line 行数等于 (tenant_id, order_id, line_no) 去重数",
+      "evidence": [
+        "evidence_driven:P019"
+      ]
+    },
+    {
+      "id": "C013",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "refund",
+        "columns": [
+          "refund_id"
+        ]
+      },
+      "statement": "refund 行数等于 (refund_id) 去重数",
+      "evidence": [
+        "evidence_driven:P009"
+      ]
+    },
+    {
+      "id": "C014",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "ord_header",
+        "right": "status_code",
+        "on": [
+          [
+            "status_cd",
+            "code"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "只按 code 连接 11 行 → 22 行",
+      "evidence": [
+        "evidence_driven:P039"
+      ]
+    },
+    {
+      "id": "C015",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "status_code",
+        "columns": [
+          "code"
+        ],
+        "unique": false
+      },
+      "statement": "status_code.code 在不同 code_type 下重复",
+      "evidence": [
+        "evidence_driven:P036"
+      ]
+    },
+    {
+      "id": "C016",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_a",
+        "table": "status_code",
+        "columns": [
+          "code_type",
+          "code"
+        ]
+      },
+      "statement": "status_code 按 (code_type, code) 唯一",
+      "evidence": [
+        "evidence_driven:P036"
+      ]
+    },
+    {
+      "id": "C017",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_a",
+        "left": "refund",
+        "right": "status_code",
+        "on": [
+          [
+            "status_cd",
+            "code"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "只按 code 连接 10 行 → 19 行",
+      "evidence": [
+        "evidence_driven:P045"
+      ]
+    },
+    {
+      "id": "C018",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_a",
+        "table": "status_code",
+        "columns": [
+          "code"
+        ],
+        "unique": false
+      },
+      "statement": "status_code.code 在不同 code_type 下重复",
+      "evidence": [
+        "evidence_driven:P036"
+      ]
+    },
+    {
+      "id": "C019",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "ENT",
+        "period": "2026Q2",
+        "net_sales_cents": 44000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt1：退款计入原单据期间；扣减状态 settled；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C020",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "ENT",
+        "period": "2026Q3",
+        "net_sales_cents": 47000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt1：退款计入原单据期间；扣减状态 settled；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C021",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q2",
+        "net_sales_cents": 16000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt1：退款计入原单据期间；扣减状态 settled；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C022",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q3",
+        "net_sales_cents": 51000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt1：退款计入原单据期间；扣减状态 settled；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C023",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "ENT",
+        "period": "2026Q2",
+        "net_sales_cents": 44000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt2：退款计入原单据期间；扣减状态 settled/pending；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C024",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "ENT",
+        "period": "2026Q3",
+        "net_sales_cents": 47000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt2：退款计入原单据期间；扣减状态 settled/pending；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C025",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q2",
+        "net_sales_cents": 16000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt2：退款计入原单据期间；扣减状态 settled/pending；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C026",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_a",
+        "business_line": "RET",
+        "period": "2026Q3",
+        "net_sales_cents": 50000,
+        "status": "alternative"
+      },
+      "statement": "src_a_alt2：退款计入原单据期间；扣减状态 settled/pending；扣 discount_cents；头表状态 paid；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P047",
+        "evidence_driven:P048"
+      ]
+    },
+    {
+      "id": "C027",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "hist_bu_net_sales_v",
+        "usable": false
+      },
+      "statement": "refreshed_at = 2026-08-15 02:00:00 早于明细最大日期 2026-09-29；其值等于按截止日 2026-08-15 用明细重算的「行净额（扣折扣）、扣截止日前有效退款、退款计入原单据期间」，是该时点的快照",
+      "evidence": [
+        "evidence_driven:P003",
+        "evidence_driven:P049",
+        "evidence_driven:P051",
+        "evidence_driven:P052"
+      ]
+    },
+    {
+      "id": "C028",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_header",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P013"
+      ]
+    },
+    {
+      "id": "C029",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "ord_line",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P019"
+      ]
+    },
+    {
+      "id": "C030",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "refund",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P009"
+      ]
+    },
+    {
+      "id": "C031",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_a",
+        "table": "status_code",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P036"
+      ]
+    },
+    {
+      "id": "C032",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "columns": [
+          "doc_no"
+        ],
+        "unique": false
+      },
+      "statement": "sales_doc 去掉 company 后 8 行只有 6 个不同键，2 个键值在多个 company 下出现",
+      "evidence": [
+        "evidence_driven:P075",
+        "evidence_driven:P076"
+      ]
+    },
+    {
+      "id": "C033",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc_item",
+        "columns": [
+          "doc_no",
+          "item_seq"
+        ],
+        "unique": false
+      },
+      "statement": "sales_doc_item 去掉 company 后 10 行只有 8 个不同键，2 个键值在多个 company 下出现",
+      "evidence": [
+        "evidence_driven:P077",
+        "evidence_driven:P078"
+      ]
+    },
+    {
+      "id": "C034",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "credit_memo",
+        "right": "sales_doc",
+        "on": [
+          [
+            "company",
+            "company"
+          ],
+          [
+            "ref_doc_no",
+            "doc_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "credit_memo→sales_doc 按全键连接 6 行 → 6 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P079"
+      ]
+    },
+    {
+      "id": "C035",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "credit_memo",
+        "right": "sales_doc",
+        "on": [
+          [
+            "ref_doc_no",
+            "doc_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 company 时 6 行 → 11 行",
+      "evidence": [
+        "evidence_driven:P080"
+      ]
+    },
+    {
+      "id": "C036",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "credit_memo",
+        "right": "sales_doc_item",
+        "on": [
+          [
+            "company",
+            "company"
+          ],
+          [
+            "ref_doc_no",
+            "doc_no"
+          ],
+          [
+            "ref_item_seq",
+            "item_seq"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "credit_memo→sales_doc_item 按全键连接 6 行 → 6 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P082"
+      ]
+    },
+    {
+      "id": "C037",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "credit_memo",
+        "right": "sales_doc_item",
+        "on": [
+          [
+            "ref_doc_no",
+            "doc_no"
+          ],
+          [
+            "ref_item_seq",
+            "item_seq"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 company 时 6 行 → 9 行",
+      "evidence": [
+        "evidence_driven:P083"
+      ]
+    },
+    {
+      "id": "C038",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "sales_doc_item",
+        "right": "credit_memo",
+        "on": [
+          [
+            "company",
+            "company"
+          ],
+          [
+            "doc_no",
+            "ref_doc_no"
+          ],
+          [
+            "item_seq",
+            "ref_item_seq"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "sales_doc_item 每行最多对应 2 条 credit_memo，直接连接 10 行 → 12 行，金额 231650 → 254250",
+      "evidence": [
+        "evidence_driven:P084",
+        "evidence_driven:P085"
+      ]
+    },
+    {
+      "id": "C039",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "sales_doc_item",
+        "right": "sales_doc",
+        "on": [
+          [
+            "company",
+            "company"
+          ],
+          [
+            "doc_no",
+            "doc_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "sales_doc_item→sales_doc 按全键连接 10 行 → 10 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P086"
+      ]
+    },
+    {
+      "id": "C040",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_b",
+        "left": "sales_doc_item",
+        "right": "sales_doc",
+        "on": [
+          [
+            "doc_no",
+            "doc_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 company 时 10 行 → 16 行",
+      "evidence": [
+        "evidence_driven:P087"
+      ]
+    },
+    {
+      "id": "C041",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "credit_memo",
+        "columns": [
+          "memo_no"
+        ]
+      },
+      "statement": "credit_memo 行数等于 (memo_no) 去重数",
+      "evidence": [
+        "evidence_driven:P055"
+      ]
+    },
+    {
+      "id": "C042",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "rpt_segment_sales_legacy",
+        "columns": [
+          "segment",
+          "fiscal_month"
+        ]
+      },
+      "statement": "rpt_segment_sales_legacy 行数等于 (segment, fiscal_month) 去重数",
+      "evidence": [
+        "evidence_driven:P064"
+      ]
+    },
+    {
+      "id": "C043",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "columns": [
+          "company",
+          "doc_no"
+        ]
+      },
+      "statement": "sales_doc 行数等于 (company, doc_no) 去重数",
+      "evidence": [
+        "evidence_driven:P065"
+      ]
+    },
+    {
+      "id": "C044",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc_item",
+        "columns": [
+          "company",
+          "doc_no",
+          "item_seq"
+        ]
+      },
+      "statement": "sales_doc_item 行数等于 (company, doc_no, item_seq) 去重数",
+      "evidence": [
+        "evidence_driven:P071"
+      ]
+    },
+    {
+      "id": "C045",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_b",
+        "table": "doc_state_map",
+        "columns": [
+          "state"
+        ]
+      },
+      "statement": "doc_state_map 按 state 唯一",
+      "evidence": [
+        "evidence_driven:P089"
+      ]
+    },
+    {
+      "id": "C046",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CONS",
+        "period": "2026Q2",
+        "net_sales_cents": 6350,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt1：退款计入原单据期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C047",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CONS",
+        "period": "2026Q3",
+        "net_sales_cents": 18700,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt1：退款计入原单据期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C048",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q2",
+        "net_sales_cents": 67000,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt1：退款计入原单据期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C049",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q3",
+        "net_sales_cents": 28700,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt1：退款计入原单据期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C050",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "PUB",
+        "period": "2026Q3",
+        "net_sales_cents": 40000,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt1：退款计入原单据期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C051",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CONS",
+        "period": "2026Q2",
+        "net_sales_cents": 9350,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C052",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CONS",
+        "period": "2026Q3",
+        "net_sales_cents": 15700,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C053",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q2",
+        "net_sales_cents": 67000,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C054",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q3",
+        "net_sales_cents": 34350,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C055",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "CORP",
+        "period": "2026Q4",
+        "net_sales_cents": -5650,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C056",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_b",
+        "business_line": "PUB",
+        "period": "2026Q3",
+        "net_sales_cents": 40000,
+        "status": "alternative"
+      },
+      "statement": "src_b_alt2：退款计入退款日期期间；销售不含税；贷项金额视为不含税；头表状态 Released；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P097",
+        "evidence_driven:P098"
+      ]
+    },
+    {
+      "id": "C057",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "rpt_segment_sales_legacy",
+        "usable": false
+      },
+      "statement": "load_ts = 2026-07-02 01:00:00 早于明细最大日期 2026-09-20；其值等于按截止日 2026-07-02 用明细重算的「含税毛额、不扣折扣与退款」，是该时点的快照，且口径不扣退款",
+      "evidence": [
+        "evidence_driven:P059",
+        "evidence_driven:P099",
+        "evidence_driven:P100"
+      ]
+    },
+    {
+      "id": "C058",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "credit_memo",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P055"
+      ]
+    },
+    {
+      "id": "C059",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "doc_state_map",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P089"
+      ]
+    },
+    {
+      "id": "C060",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P065"
+      ]
+    },
+    {
+      "id": "C061",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_b",
+        "table": "sales_doc_item",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P071"
+      ]
+    }
+  ],
+  "notes": "按疑点逐步补证据：每条结论引用探查日志；名称只用于提出疑点，状态有效性词表、码表类型的名称相似度选择和业务线词表三处为推断，已在 hypotheses 中标注。"
+}

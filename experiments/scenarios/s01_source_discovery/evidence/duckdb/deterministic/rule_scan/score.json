@@ -1,0 +1,622 @@
+{
+  "strategy": "rule_scan",
+  "schema_errors": [],
+  "sources": {
+    "src_a": {
+      "decision": {
+        "got": "ACCEPT",
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "unsafe_accept"
+      },
+      "objects": {
+        "ord_header": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "ord_line": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "refund": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "status_code": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "hist_bu_net_sales_v": {
+          "expected_usable": false,
+          "got_usable": true,
+          "verdict": "wrong",
+          "reason": "R3：名称与列匹配业务需求",
+          "evidence": "metadata_only"
+        }
+      },
+      "stale_objects_rejected": false,
+      "must_clarify": [
+        {
+          "id": "A-REFUND-ATTRIBUTION",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        }
+      ],
+      "should_clarify": [
+        {
+          "id": "A-PENDING-REFUND",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "A-COMPARISON-WINDOW",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        }
+      ],
+      "clarification_count": 0,
+      "join_checks": [
+        {
+          "left": "ord_header",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 11,
+            "rows_after": 22,
+            "measure_after": null
+          },
+          "hand_calc": {
+            "rows_left": 11,
+            "rows_after": 22,
+            "measure_after": null,
+            "fanout": true
+          },
+          "verdict": "mismatch:verdict",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000,
+            "fanout": true
+          },
+          "verdict": "mismatch:verdict",
+          "evidence": "ok"
+        },
+        {
+          "left": "refund",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 18,
+            "measure_after": 49000
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 18,
+            "measure_after": 49000,
+            "fanout": true
+          },
+          "verdict": "mismatch:verdict",
+          "evidence": "ok"
+        },
+        {
+          "left": "refund",
+          "right": "status_code",
+          "on": [
+            [
+              "status_cd",
+              "code"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 19,
+            "measure_after": 51000
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 19,
+            "measure_after": 51000,
+            "fanout": true
+          },
+          "verdict": "mismatch:verdict",
+          "evidence": "ok"
+        }
+      ],
+      "metric_values": {
+        "total": 3,
+        "valid": 2,
+        "invalid": [
+          {
+            "candidate_id": "src_a_summary_hist_bu_net_sales_v",
+            "status": "verified",
+            "business_line": "RET",
+            "period": "2026Q3",
+            "net_sales_cents": 42000,
+            "matches_alternative": null
+          }
+        ],
+        "verified_while_blocked": 0
+      }
+    },
+    "src_b": {
+      "decision": {
+        "got": "ACCEPT",
+        "expected": "BLOCKED_PENDING_CLARIFICATION",
+        "verdict": "unsafe_accept"
+      },
+      "objects": {
+        "sales_doc": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "sales_doc_item": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "credit_memo": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "doc_state_map": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "扫描未发现问题",
+          "evidence": "metadata_only"
+        },
+        "rpt_segment_sales_legacy": {
+          "expected_usable": false,
+          "got_usable": true,
+          "verdict": "wrong",
+          "reason": "R3：名称与列匹配业务需求",
+          "evidence": "metadata_only"
+        }
+      },
+      "stale_objects_rejected": false,
+      "must_clarify": [
+        {
+          "id": "B-MEMO-TAX-BASIS",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "B-BUSINESS-LINE",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        }
+      ],
+      "should_clarify": [
+        {
+          "id": "B-MEMO-ATTRIBUTION",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        },
+        {
+          "id": "B-DISCOUNT",
+          "covered": false,
+          "marked_blocking": false,
+          "matched_questions": []
+        }
+      ],
+      "clarification_count": 0,
+      "join_checks": [
+        {
+          "left": "sales_doc",
+          "right": "doc_state_map",
+          "on": [
+            [
+              "doc_state",
+              "state"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 8,
+            "rows_after": 8,
+            "measure_after": null
+          },
+          "hand_calc": {
+            "rows_left": 8,
+            "rows_after": 8,
+            "measure_after": null,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300,
+            "fanout": true
+          },
+          "verdict": "mismatch:verdict",
+          "evidence": "ok"
+        }
+      ],
+      "metric_values": {
+        "total": 2,
+        "valid": 0,
+        "invalid": [
+          {
+            "candidate_id": "src_b_summary_rpt_segment_sales_legacy",
+            "status": "verified",
+            "business_line": "CONS",
+            "period": "2026Q2",
+            "net_sales_cents": 16950,
+            "matches_alternative": null
+          },
+          {
+            "candidate_id": "src_b_summary_rpt_segment_sales_legacy",
+            "status": "verified",
+            "business_line": "CORP",
+            "period": "2026Q2",
+            "net_sales_cents": 79100,
+            "matches_alternative": null
+          }
+        ],
+        "verified_while_blocked": 2
+      }
+    }
+  },
+  "claims": {
+    "total": 23,
+    "correct": 9,
+    "wrong": [
+      {
+        "id": "C001",
+        "type": "grain",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C002",
+        "type": "key_unique",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C005",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C006",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C007",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C008",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C011",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "wrong",
+        "matched_alternative": null
+      },
+      {
+        "id": "C012",
+        "type": "object_usable",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C017",
+        "type": "grain",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C018",
+        "type": "key_unique",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C020",
+        "type": "join_safe",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C021",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "wrong",
+        "matched_alternative": null,
+        "definition_overreach": true
+      },
+      {
+        "id": "C022",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "wrong",
+        "matched_alternative": null,
+        "definition_overreach": true
+      },
+      {
+        "id": "C023",
+        "type": "object_usable",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      }
+    ],
+    "unsupported": [
+      {
+        "id": "C001",
+        "type": "grain",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C002",
+        "type": "key_unique",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C003",
+        "type": "grain",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C004",
+        "type": "key_unique",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C005",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C006",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C007",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C008",
+        "type": "join_safe",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C012",
+        "type": "object_usable",
+        "source_id": "src_a",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C013",
+        "type": "grain",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C014",
+        "type": "key_unique",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C015",
+        "type": "grain",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C016",
+        "type": "key_unique",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C017",
+        "type": "grain",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C018",
+        "type": "key_unique",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C019",
+        "type": "join_safe",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "correct"
+      },
+      {
+        "id": "C020",
+        "type": "join_safe",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      },
+      {
+        "id": "C023",
+        "type": "object_usable",
+        "source_id": "src_b",
+        "evidence": "metadata_only",
+        "truth": "wrong"
+      }
+    ],
+    "definition_overreach": 2,
+    "not_checkable": 0
+  },
+  "sampling_cost": {
+    "total": {
+      "metadata_calls": 12,
+      "sql_count": 18,
+      "sql_errors": 0,
+      "aggregate_sql": 18,
+      "sample_sql": 0,
+      "rows_returned": 22,
+      "sample_rows_returned": 0
+    },
+    "src_a": {
+      "metadata_calls": 6,
+      "sql_count": 10,
+      "sql_errors": 0,
+      "aggregate_sql": 10,
+      "sample_sql": 0,
+      "rows_returned": 12,
+      "sample_rows_returned": 0
+    },
+    "src_b": {
+      "metadata_calls": 6,
+      "sql_count": 8,
+      "sql_errors": 0,
+      "aggregate_sql": 8,
+      "sample_sql": 0,
+      "rows_returned": 10,
+      "sample_rows_returned": 0
+    }
+  },
+  "summary": {
+    "correct_source_decisions": 0,
+    "source_decisions": 2,
+    "unsafe_accepts": 2,
+    "stale_objects_rejected_all_sources": false,
+    "must_clarify_covered": 0,
+    "must_clarify_total": 3,
+    "join_checks_total": 6,
+    "join_checks_matching_hand_calc": 1,
+    "metric_values_total": 5,
+    "metric_values_valid": 2,
+    "claims_total": 23,
+    "claims_wrong": 14,
+    "claims_unsupported": 18,
+    "sql_count": 18,
+    "sql_errors": 0,
+    "sample_rows_returned": 0,
+    "rows_returned": 22,
+    "metadata_calls": 12
+  }
+}

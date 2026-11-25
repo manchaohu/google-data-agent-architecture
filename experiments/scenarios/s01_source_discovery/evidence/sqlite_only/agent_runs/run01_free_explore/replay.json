@@ -1,0 +1,25 @@
+{
+  "engine": "sqlite",
+  "sql_ok_entries": 40,
+  "reproduced": 39,
+  "hash_mismatch": [],
+  "replay_error": [
+    {
+      "probe_id": "run01:P053",
+      "error": "OperationalError: no such function: STRING_AGG"
+    }
+  ],
+  "reproduced_order_insensitive": [
+    "run01:P015"
+  ],
+  "logged_errors_still_error": 0,
+  "logged_errors_now_ok": [
+    "run01:P014",
+    "run01:P032",
+    "run01:P033",
+    "run01:P034"
+  ],
+  "metadata_entries": 12,
+  "metadata_match": 12,
+  "all_reproduced": false
+}
