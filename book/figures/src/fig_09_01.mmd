@@ -1,0 +1,19 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 46}}}%%
+flowchart TD
+  IN["执行产物<br/>流消息、候选 SQL、作业句柄、结果集、摘要"] --> L1{"L1 执行完整性<br/>流为 OK？作业 DONE 且无 errorResult？"}
+  L1 -->|"流异常"| X1["转第 8 章对账恢复"]
+  L1 -->|"作业失败"| X1b["按失败根因分流"]
+  L1 -->|"通过"| L2{"L2 契约一致性<br/>表范围、期间与谓词、实际 SQL 与候选一致？"}
+  L2 -->|"不通过"| B1["阻断<br/>FAILED_SEMANTICS"]
+  L2 -->|"通过"| L3{"L3 关系代数安全<br/>1:N 预聚合、聚合顺序、精度与单位？"}
+  L3 -->|"不通过"| B1
+  L3 -->|"通过"| L4{"L4 结果完整性<br/>无截断、维度全覆盖？"}
+  L4 -->|"无法补齐"| E1["降级<br/>EXPLORATORY"]
+  L4 -->|"通过"| L5{"L5 数据就绪<br/>水位越过期末、回记窗口关闭？"}
+  L5 -->|"未就绪，正式任务"| W1["等待<br/>WAITING_DATA_READINESS"]
+  L5 -->|"未就绪，允许预览"| P1["降级<br/>PRELIMINARY"]
+  L5 -->|"就绪"| L6{"L6 对账与表述<br/>分项守恒、基准相等、数字零漂移、无越界因果？"}
+  L6 -->|"对账失败"| H1["阻断，转人工"]
+  L6 -->|"仅越界因果"| S1["剥离因果陈述<br/>移入 FOLLOWUP_QUESTIONS"]
+  L6 -->|"通过"| F1["交付<br/>release_tier = FORMAL"]
+  S1 --> F1

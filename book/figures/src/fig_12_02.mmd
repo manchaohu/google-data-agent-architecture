@@ -1,0 +1,9 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart LR
+    Attacker["外部恶意输入<br/>(退货备注植入伪造系统指令)"] -->|"写入业务库同步至数仓"| BQTable[("BigQuery 明细表<br/>(含非授信自由文本列)")]
+    Analyst["内部分析师提问:<br/>总结本周退货原因"] --> Orchestrator["Agent 编排器"]
+    Orchestrator -->|"1. 执行合法只读查询"| BQTable
+    BQTable -->|"2. 返回含恶意指令的 DataResult"| Sanitizer["输入消毒与结构化隔离网关<br/>(Untrusted Data Delimiter & DLP)"]
+    Sanitizer -->|"3. 标记为只读数据字面量"| LLM["LLM 推理节点"]
+    LLM -->|"4. 企图调用外部写工具/跨表读取"| PolicyEngine["动作级策略裁决网关<br/>(Tool ACL + 人类审批门禁)"]
+    PolicyEngine -->|"5. 触发异常外发熔断"| Block["阻断执行并写入安全审计告警"]

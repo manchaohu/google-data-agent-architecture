@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  subgraph Task1["首次业务任务实例 (Task T_01, 时间 t1)"]
+    S1_STAGE["轴一: 单次任务生命周期 (TaskLifecycleStage)<br/>DRAFTING -> EXECUTING -> PENDING_VERIFICATION -> COMPLETED<br/>(完成后永久冻结为 COMPLETED, 严禁事后原地改写)"]
+    S1_VER["轴二: 单次核验结果 (VerificationStatus)<br/>PASSED_PRELIMINARY (如 S0 水位未齐) 或 PASSED_FORMAL (如 v1 原报)"]
+    R1["原交付物节点 r1 (DeliverableRelease)<br/>绑定 definition_version / release_id / snapshot_id / as_of_ts<br/>输出数值 V_0 = 250 元<br/>发布等级 PRELIMINARY 或 FORMAL; 谱系状态 ACTIVE"]
+    S1_STAGE --> S1_VER --> R1
+  end
+
+  subgraph Trigger["跨期演化触发事件 (时间 t2 > t1)"]
+    EV_DEF["触发源 A: 语义演化<br/>批准新发布包 release_v2 (升级计算公式)<br/>且用户发起 RESTATED_CURRENT 可比分析"]
+    EV_DATA["触发源 B: 迟到数据补齐<br/>新快照 S1 (含跨期迟到记录) 到达<br/>且批次关账、跨源对账与质量断言通过"]
+  end
+
+  subgraph Task2["重算/修订任务实例 (Task T_02 或新 Revision, 时间 t2)"]
+    S2_STAGE["轴一: Task T_02 自身生命周期<br/>EXECUTING -> PENDING_VERIFICATION -> COMPLETED"]
+    S2_VER["轴二: 重新执行完整 L1-L6 核验<br/>VerificationStatus = PASSED_FORMAL"]
+    R2["新交付物节点 r2 (DeliverableRelease)<br/>parent_release_id = r1<br/>输出数值 V_1 = 230 元<br/>发布等级 FORMAL; 谱系状态 ACTIVE<br/>原因码 METRIC_DEFINITION_UPGRADE 或 LATE_DATA_INGESTION"]
+    S2_STAGE --> S2_VER --> R2
+  end
+
+  R1 -.->|"保留 r1 原始数值 V_0 与原始证据不可变<br/>仅将 r1 谱系投影标记为 SUPERSEDED, 修订原因由 r2 记录"| R2
+  EV_DEF --> Task2
+  EV_DATA --> Task2

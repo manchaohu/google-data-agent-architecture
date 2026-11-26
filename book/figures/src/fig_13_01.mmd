@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+    subgraph AppPlane["1. 应用编排与流式网关层 (OpenTelemetry Trace / Span)"]
+        Req["用户提问进入网关"] --> TraceGen["注入三级追踪标识:<br/>conversation_id / task_id / attempt_id"]
+        TraceGen --> SpanPlan["Span: 意图解析与 TaskContract 冻结<br/>记录 analysis_basis_hash & input_tokens"]
+        SpanPlan --> SpanStream["Span: 流式解码与工具拦截<br/>从 systemMessage.data 捕获 generatedSql & bigQueryJob"]
+        SpanStream --> SpanVerify["Span: 第9章结果核验网关<br/>记录 schema/grain/reconciliation 校验结论"]
+    end
+
+    subgraph CloudLogPlane["2. Google Cloud 原生日志平面"]
+        AuditLog["Cloud Audit Logs<br/>(cloudaudit.googleapis.com/data_access)<br/>GeminiDataAnalytics.queryData"]
+        ConvExport["BigQuery 对话历史导出表<br/>(session_id = 单轮问答对标识,<br/>thumbs_up_down 用户反馈)"]
+    end
+
+    subgraph EnginePlane["3. BigQuery 物理计算引擎平面"]
+        BQJob["BigQuery 物理作业执行<br/>(注入 Job Labels: task_id, attempt_id, agent_id)"]
+        InfoSchema["region-xx.INFORMATION_SCHEMA.JOBS_BY_PROJECT<br/>(job_id, parent_job_id, statement_type,<br/>total_bytes_billed, total_slot_ms)"]
+    end
+
+    TraceGen -.->|"clientManagedResourceContext:<br/>conversationId / agentId"| AuditLog
+    TraceGen -.->|"单轮请求映射"| ConvExport
+    SpanStream ==>|"1. 捕获 projectId + location + jobId<br/>2. 或自管 jobs.insert 注入 labels"| BQJob
+    BQJob --> InfoSchema
+    SpanVerify -->|"写入"| JoinSink[("企业统一可观测数仓<br/>(Trace Spans ⋈ INFORMATION_SCHEMA.JOBS ⋈ 用户反馈)")]
+    ConvExport --> JoinSink
+    InfoSchema --> JoinSink

@@ -1,0 +1,31 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+    subgraph Layer1["1. 交互宿主与入口层 (Host & Entry Layer)"]
+        CLI["开发态宿主: Gemini CLI / VS Code Gemini Code Assist"]
+        Web["生产态入口: 企业 BI 门户 / 调度触发器 / Slack 机器人"]
+    end
+
+    subgraph Layer2["2. 应用内运行时与状态机层 (In-Process Runtime: Google ADK)"]
+        Runner["ADK Runner & Event Loop<br/>(管理 SessionState: 无前缀 / user: / app: / temp:)"]
+        WfAgents["确定性工作流代理 (SequentialAgent / ParallelAgent / LoopAgent)<br/>与推理节点 (LlmAgent)"]
+        Runner --> WfAgents
+    end
+
+    subgraph Layer3["3. 领域作业方法供给层 (Methodology Layer: Agent Skills)"]
+        SkillDir["本地/仓库技能包目录<br/>(SKILL.md: L1 YAML 摘要 -> L2 正文规程 -> L3 附带模板/脚本)"]
+    end
+
+    subgraph Layer4["4. 确定性工具与数据连接层 (Tool & Data Plane: MCP & Toolbox)"]
+        MCPToolbox["MCP Toolbox for Databases<br/>(受控参数化 SQL 工具池 / 连接池与 OAuth 管理)"]
+        DfMCP["Dataform Remote MCP / BigQuery 官方 MCP<br/>(隔离工作区编辑 / Hermetic 编译 / Dry Run)"]
+    end
+
+    subgraph Layer5["5. 跨服务与跨信任域委托层 (Cross-Agent Delegation: A2A Protocol)"]
+        RemoteAgent["远端专业自治代理 (如 Data Engineering Agent)<br/>暴露 /.well-known/agent.json (AgentCard & AgentSkill[])<br/>通过 A2A message:send / stream 交换 Task 与 Artifact"]
+    end
+
+    CLI & Web --> Runner
+    WfAgents -.->|"按需渐进加载 (Progressive Disclosure)"| SkillDir
+    WfAgents ==>|"MCP tools/call (stdio / Streamable HTTP)"| MCPToolbox & DfMCP
+    WfAgents ==>|"跨信任域目标委托 (A2A message:send / stream)"| RemoteAgent
+    RemoteAgent ==>|"内部调用受控工程工具"| DfMCP

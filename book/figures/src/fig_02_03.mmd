@@ -1,0 +1,20 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  U["数据工程师 / 工程变更系统"] -->|"A2A 协议: message:send / stream<br/>携带 GcpResource + ConversationToken [G1]"| DEA["Data Engineering Agent (托管服务)<br/>意图解析 / 抽样画像 / 生成 Agent Plan / 修改 SQLX / 编译修复 [G1]"]
+  HOST["外部编码宿主 / 自建工程 Agent"] -->|"MCP 协议: OAuth 2.0 + IAM<br/>tools/list & tools/call [G1]"| DMCP["Dataform Remote MCP (独立端点)<br/>工作区读写 / Git操作 / 编译 / 触发或取消调用 [G1]"]
+
+  DEA --> WS["Dataform Development Workspace<br/>SQLX / Declarations / Unit Tests / Assertions [G1]"]
+  DMCP --> WS
+  KC["Knowledge Catalog & BigQuery<br/>表结构 / 最高100万行抽样画像 / 语义上下文 [G1]"] --> DEA
+
+  WS -->|"Hermetic 无网络隔离编译 [G1]"| COMP["CompilationResult<br/>canonicalTarget / target / dependencyTargets / sqlScript [G1]"]
+  DMCP --> COMP
+  COMP --> GATE["工程审阅与质量门禁 [D1/G1]<br/>1. 源码Diff与动作图写集比对<br/>2. Dataform Unit Tests (<=100行mock)<br/>3. 开发环境 Assertions 与 Git PR 审批"]
+
+  GATE -->|"合并受保护分支"| REL["ReleaseConfiguration<br/>Git Commitish + 编译覆盖 -> releaseCompilationResult [G1]"]
+  REL --> WF["WorkflowConfiguration<br/>Targets/Tags / 依赖扩展 / 调度计划 / 自定义 Service Account [G1]"]
+  WF -->|"严格 actAs 权限校验 [G1]"| INV["WorkflowInvocation<br/>绑定 resolvedCompilationResult [G1]"]
+  DMCP -.->|"具备授权时可触发或取消"| INV
+  INV -->|"以自定义服务账号在仓库所在项目创建作业 [G1]"| BQ["BigQuery 物理执行<br/>按 Action DAG 执行表更新与运行时 Assertions [G1]"]
+  BQ -.->|"成功动作后异步同步元数据 (带重试) [G1]"| KC
+  BQ --> WAP["业务验收与消费入口切换 / 动作级恢复 [D1]"]

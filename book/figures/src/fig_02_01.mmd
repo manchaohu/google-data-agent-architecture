@@ -1,0 +1,49 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  subgraph P1["1. 任务与交互契约层 (Task & Interaction Plane)"]
+    T_IN["请求入口与意图路由"] --> T_CON["任务契约 (Task Contract)<br/>目标 / 口径版本 / 允许动作 / 验收标准"]
+    T_CON --> T_GATE1["澄清与计划确认门禁"]
+  end
+
+  subgraph P2["2. 语义与上下文供给层 (Context Supply Plane)"]
+    C_CAT["资产目录与领域覆盖层"] --> C_SUP["按需发现与预绑定组装"]
+    C_TPL["指标契约与已验证查询模板"] --> C_SUP
+  end
+
+  subgraph P3["3. 受控执行与工具层 (Execution & Tooling Plane)"]
+    E_AN["分析执行通道<br/>受控查询 / Verified Query / 参数化工具"]
+    E_DE["工程变更通道<br/>Workspace编辑 / 隔离编译 / Workflow调用"]
+  end
+
+  subgraph P4["4. 运行状态与证据层 (Runtime State & Evidence Plane)"]
+    S_MAP["多级状态与外部句柄映射<br/>Session / Task / Job / Compilation / Invocation"]
+    S_EVD["不可变执行证据图<br/>候选SQL / 实际作业 / 动作状态 / 分页回执"]
+  end
+
+  subgraph P5["5. 结果核验与交付放行层 (Verification & Acceptance Plane)"]
+    V_CHK["分层核验器<br/>终态 / 分页完整性 / 就绪水位 / 写集与基准对账"]
+    V_PUB["交付与修订门禁<br/>探索线索 / 初步结果 / 正式放行 / 历史重述"]
+  end
+
+  subgraph P6["6. 横切控制面、身份与可观测性治理层 (Cross-Cutting Governance Plane)"]
+    G_IAM["多层身份与权限裁决<br/>用户 / Agent IAM / 工具OAuth / actAs服务账号"]
+    G_OBS["多面观测、评估与成本归因<br/>对话日志 / Audit / Trace / Job账单 / 回归基准"]
+  end
+
+  T_GATE1 --> C_SUP
+  C_SUP --> E_AN
+  C_SUP --> E_DE
+  E_AN --> S_MAP
+  E_DE --> S_MAP
+  S_MAP --> S_EVD
+  S_EVD --> V_CHK
+  V_CHK --> V_PUB
+
+  V_CHK -.->|"口径冲突：澄清"| T_GATE1
+  V_CHK -.->|"数据未齐：等待或受限放行"| V_PUB
+  V_CHK -.->|"写集越界或部分写入：阻断并按动作核查"| E_DE
+
+  G_IAM -.->|"范围过滤"| P2
+  G_IAM -.->|"执行裁决"| P3
+  G_OBS -.->|"采集与审计"| P4
+  G_OBS -.->|"质量与成本核验"| P5

@@ -1,0 +1,7 @@
+%%{init: {'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'primaryColor': '#EFF6FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#1E3A8A', 'secondaryColor': '#FEF3C7', 'secondaryTextColor': '#78350F', 'secondaryBorderColor': '#D97706', 'tertiaryColor': '#F8FAFC', 'tertiaryTextColor': '#1E293B', 'tertiaryBorderColor': '#94A3B8', 'lineColor': '#334155', 'fontFamily': 'Noto Sans CJK SC, sans-serif', 'fontSize': '13px'}, 'flowchart': {'htmlLabels': true, 'curve': 'basis', 'nodeSpacing': 40, 'rankSpacing': 52}, 'sequence': {'actorMargin': 60, 'messageMargin': 38, 'boxMargin': 12}}}%%
+flowchart TD
+  G["EntryGroup<br/>管理与权限容器"] -->|"包含"| E["Entry<br/>资产或知识条目实例"]
+  T["EntryType<br/>条目类型定义"] -->|"约束 entryType (不可变)"| E
+  T -->|"requiredAspects"| S["AspectType<br/>MetadataTemplate 结构模板"]
+  S -->|"定义字段结构与类型"| A["Aspect<br/>具体元数据实例"]
+  E -->|"aspects 映射 (按类型与路径附着)"| A

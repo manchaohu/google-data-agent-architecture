@@ -6,7 +6,7 @@
 
 第三篇聚焦于数据 Agent 的 运行时核心平面（Runtime & Execution Plane） ，沿着一条分析请求从进入到交付的完整生命周期展开：
 
-1. 第 6 章（问题理解、任务建立与执行规划） ：剖析意图解析器与任务编排器如何拦截模糊提问，将其收敛为强类型的任务契约（ TaskContract ）与分析基准（ analysis\_basis ），并在 Google 公开请求契约（ ChatRequest 的四种互斥上下文模式）与应用侧有向无环图（DAG）执行计划之间建立确定性映射。  
+1. 第 6 章（问题理解、任务建立与执行规划） ：剖析意图解析器与任务编排器如何拦截模糊提问，将其收敛为强类型的任务契约（ TaskContract ）与分析基准（ analysis_basis ），并在 Google 公开请求契约（ ChatRequest 的四种互斥上下文模式）与应用侧有向无环图（DAG）执行计划之间建立确定性映射。  
 2. 第 7 章（SQL、Python 与工具执行） ：深入混合执行底座，解析 SQL 生成器、干跑（Dry Run）校验器、流式解码器与分页拉取器如何协同工作，阐明为何必须将 SQL 与 Python 视为受控的确定性算子而非自由文本生成，并重点剖析 DataResult 3 MB 载荷上限与 jobs.getQueryResults 分页接管机制。  
-3. 第 8 章（会话、状态和恢复） ：拆解会话（Session）、业务任务（Task）与单次执行尝试（ attempt\_id ）的三层状态机，划清客户端托管上下文（ clientManagedResourceContext ）与云端持久化会话的边界，并给出流式断连对账、幂等重试以及“取消不等于回滚（Cancel ≠ Rollback）”的分布式恢复原语。  
+3. 第 8 章（会话、状态和恢复） ：拆解会话（Session）、业务任务（Task）与单次执行尝试（ attempt_id ）的三层状态机，划清客户端托管上下文（ clientManagedResourceContext ）与云端持久化会话的边界，并给出流式断连对账、幂等重试以及“取消不等于回滚（Cancel ≠ Rollback）”的分布式恢复原语。  
 4. 第 9 章（可信结果与证据） ：构建结果核验网关与证据图构建器，说明如何用双通道载荷将模型推理过程与可审计的外部契约证据（SQL 文本、 jobId 、扫描字节、快照时间戳）物理隔离，并通过结构不变量断言拦截“语法正确但口径失真”的静默算错。
