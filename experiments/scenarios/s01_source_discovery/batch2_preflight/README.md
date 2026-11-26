@@ -54,6 +54,7 @@ A/B 对照（`run_preflight_demo.py` 内置，样例 `examples/request_needs_ver
     --request B=examples/request_rejected_wrong_amount.json
   # A → 待核验(needs_verification, exit 3, 不放行)；B → 业务拒绝(rejected, exit 1, 不放行)
   ```
+- **崩溃边界（本轮补）**：只有「退出码与判定 JSON 一致」才采信——退出码 1 且判定 JSON 明确为 `rejected` 才计业务拒绝；**缺判定 JSON、退出码与判定不一致、或未知退出码（如崩溃 139）一律记 `run_error`（运行故障）**，保留 stderr。出现任何 `run_error` 或 `input_error` 时整批 `collection_clean=false`，收集器返回非零，防止把运行故障计入 A/B 污染结果。真实复现：候选非字典使 CLI 内部抛 `AttributeError`、exit 1、无判定 JSON，收集器归为 `run_error` 并返回 2。
 
 **结论**：`ed6d0f1` 之上已补环境门禁与收集分类；本环境 DuckDB 1.1.3 可用，36 项回归全部实际执行（0 跳过），A/B 端到端一对通过且分类自洽。满足「正式派发前核对 DuckDB 可用、回放用例实际执行、收集脚本区分 3/1」的前置条件，可按冻结计划启动 24 次盲测（本轮仍未启动）。
 
@@ -126,9 +127,10 @@ A/B 对照（`run_preflight_demo.py` 内置，样例 `examples/request_needs_ver
 
 | 命令 | 退出码 |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 0（36/36：16 原回归 + 10 误通过回归 + 5 证据不足/业务错误收口回归 + 5 环境门禁/收集分类回归） |
+| `python3 -m unittest discover -s tests` | 0（43/43：含 12 条环境门禁/收集分类/崩溃边界回归） |
 | `python3 preflight_env_gate.py`（有 DuckDB / 无 DuckDB） | 0 / 2（缺 DuckDB 或回放被跳过时禁止派发） |
-| `python3 ab_collect.py --request A=...missing_evidence --request B=...wrong_amount` | 0（A 待核验 exit3 / B 业务拒绝 exit1，分类自洽） |
+| `python3 ab_collect.py --request A=...missing_evidence --request B=...wrong_amount` | 0（A 待核验 exit3 / B 业务拒绝 exit1，收集干净） |
+| `python3 ab_collect.py --request X=<使 CLI 崩溃的请求>` | 2（run_error 运行故障，collection_clean=false，保留 stderr） |
 | `python3 -m unittest tests.test_false_passes` | 0（10/10；修实现前这 8 条失败，详见提交历史） |
 | `python3 -m unittest tests.test_insufficient_vs_error` | 0（5/5；收口前 2 条 needs_verification 用例失败） |
 | `preflight_cli.py --request examples/request_rejected_after_cutoff.json --require-pass` | 1（rejected） |

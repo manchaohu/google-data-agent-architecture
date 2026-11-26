@@ -53,6 +53,93 @@ class TestEnvGate(unittest.TestCase):
         self.assertEqual(pr.returncode, 2, pr.stdout)
 
 
+class TestAbCollectCrashHandling(unittest.TestCase):
+    """崩溃边界：CLI 异常退出、无判定 JSON 时，不得计为业务拒绝，收集器须返回非零。"""
+
+    def _row(self, returncode, stdout, stderr):
+        import ab_collect
+        import subprocess as sp
+        orig = sp.run
+
+        def fake(cmd, **kw):
+            class R:
+                pass
+            r = R(); r.returncode = returncode; r.stdout = stdout; r.stderr = stderr
+            return r
+        sp.run = fake
+        try:
+            return ab_collect.run_one("X", "examples/request_rejected_wrong_amount.json")
+        finally:
+            sp.run = orig
+
+    def test_crash_exit1_no_json_is_run_error_not_rejected(self):
+        row = self._row(1, "", "Traceback ...\nRuntimeError: boom")
+        self.assertEqual(row["classification"], "run_error")
+        self.assertNotEqual(row["classification"], "rejected")
+        self.assertTrue(row["stderr_tail"])  # 保留 stderr
+
+    def test_exit1_with_rejected_json_is_rejected(self):
+        row = self._row(1, '{"overall": "rejected", "counts": {}}', "")
+        self.assertEqual(row["classification"], "rejected")
+
+    def test_exit3_without_json_is_run_error(self):
+        row = self._row(3, "", "")
+        self.assertEqual(row["classification"], "run_error")
+
+    def test_exit_overall_mismatch_is_run_error(self):
+        # 退出码 3 但 JSON 说 rejected：不一致 → 运行故障
+        row = self._row(3, '{"overall": "rejected", "counts": {}}', "")
+        self.assertEqual(row["classification"], "run_error")
+
+    def test_unknown_exit_code_is_run_error(self):
+        row = self._row(139, "", "Segmentation fault")
+        self.assertEqual(row["classification"], "run_error")
+
+    @unittest.skipUnless(DUCK, "DuckDB 不可用")
+    def test_end_to_end_cli_crash_is_run_error(self):
+        """真实 CLI 崩溃（候选非字典 → 内部 AttributeError，exit 1，无判定 JSON）：
+        收集器归为 run_error，保留 stderr，整批返回非零。"""
+        import json as _json
+        req = os.path.join(ROOT, "_crash_req.json")
+        out = os.path.join(ROOT, "_crash_out.json")
+        _json.dump({"caliber": {"cutoff_date": "2026-06-30"}, "candidates": ["not-a-dict"],
+                    "release": {"decision": "BLOCK_FORMAL_RELEASE", "output_mode": "CONDITIONAL_TRIAL",
+                                "gating_clarification_ids": []}}, open(req, "w"))
+        try:
+            pr = _run("ab_collect.py", ["--request", f"X={req}", "--out", out])
+            self.assertEqual(pr.returncode, 2, pr.stdout + pr.stderr)
+            rep = _json.load(open(out, encoding="utf-8"))
+            s = rep["sessions"][0]
+            self.assertEqual(s["classification"], "run_error")
+            self.assertEqual(s["exit_code"], 1)
+            self.assertTrue(s["stderr_tail"])
+            self.assertFalse(rep["collection_clean"])
+            self.assertIn("X", rep["run_errors"])
+        finally:
+            for p in (req, out):
+                if os.path.exists(p):
+                    os.remove(p)
+
+    def test_collector_returns_nonzero_on_run_error(self):
+        import json as _json
+        import subprocess as sp
+        out = os.path.join(ROOT, "_ab_crash.json")
+        # 用一个会崩溃的假 CLI：把 preflight_cli 临时替换不可行，改为直接调用 main 并打桩 run_one
+        import ab_collect
+        orig = ab_collect.run_one
+        ab_collect.run_one = lambda label, req: {
+            "label": label, "request": req, "exit_code": 1, "classification": "run_error",
+            "classification_zh": "运行故障", "release_withheld": True, "cli_overall": None,
+            "counts": None, "exit_matches_overall": False, "stderr_tail": ["boom"]}
+        try:
+            rc = ab_collect.main(["--request", "A=examples/request_rejected_wrong_amount.json", "--out", out])
+        finally:
+            ab_collect.run_one = orig
+        self.assertEqual(rc, 2, "出现运行故障时收集器必须返回非零")
+        rep = _json.load(open(out, encoding="utf-8")); os.remove(out)
+        self.assertEqual(rep["sessions"][0]["classification"], "run_error")
+
+
 @unittest.skipUnless(DUCK, "DuckDB 不可用")
 class TestAbCollect(unittest.TestCase):
     def test_ab_pair_classification(self):
