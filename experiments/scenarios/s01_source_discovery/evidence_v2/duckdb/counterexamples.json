@@ -1,0 +1,239 @@
+[
+  {
+    "id": "CE-01",
+    "source_id": "src_a",
+    "title": "跨租户订单号重复：只按 order_id 连接订单行与订单头",
+    "note": "",
+    "wrong_sql": "SELECT COUNT(*), SUM(l.line_amount_cents) FROM ord_line l JOIN ord_header h ON h.order_id = l.order_id",
+    "right_sql": "SELECT COUNT(*), SUM(l.line_amount_cents) FROM ord_line l JOIN ord_header h ON h.tenant_id = l.tenant_id AND h.order_id = l.order_id",
+    "expected": {
+      "wrong": [
+        24,
+        322000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "probe_engine": {
+      "wrong": [
+        24,
+        322000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "independent_sqlite": {
+      "wrong": [
+        24,
+        322000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "hand_calc": {
+      "wrong": [
+        24,
+        322000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "reproduced": true
+  },
+  {
+    "id": "CE-02",
+    "source_id": "src_a",
+    "title": "一单多退：订单行直接 LEFT JOIN 退款后对行金额求和",
+    "note": "",
+    "wrong_sql": "SELECT COUNT(*), SUM(l.line_amount_cents) FROM ord_line l LEFT JOIN refund r ON r.tenant_id = l.tenant_id AND r.order_id = l.order_id AND r.line_no = l.line_no",
+    "right_sql": "SELECT COUNT(*), SUM(l.line_amount_cents) FROM ord_line l LEFT JOIN (SELECT tenant_id, order_id, line_no, SUM(amount) AS refund_amount FROM refund GROUP BY tenant_id, order_id, line_no) r ON r.tenant_id = l.tenant_id AND r.order_id = l.order_id AND r.line_no = l.line_no",
+    "expected": {
+      "wrong": [
+        19,
+        276000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "probe_engine": {
+      "wrong": [
+        19,
+        276000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "independent_sqlite": {
+      "wrong": [
+        19,
+        276000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "hand_calc": {
+      "wrong": [
+        19,
+        276000
+      ],
+      "right": [
+        15,
+        196000
+      ]
+    },
+    "reproduced": true
+  },
+  {
+    "id": "CE-03",
+    "source_id": "src_a",
+    "title": "同名异义码值：status_cd 只按 code 连接共用码表",
+    "note": "",
+    "wrong_sql": "SELECT COUNT(*) FROM ord_header h JOIN status_code s ON s.code = h.status_cd",
+    "right_sql": "SELECT COUNT(*) FROM ord_header h JOIN status_code s ON s.code = h.status_cd AND s.code_type = 'ORDER'",
+    "expected": {
+      "wrong": [
+        22
+      ],
+      "right": [
+        11
+      ]
+    },
+    "probe_engine": {
+      "wrong": [
+        22
+      ],
+      "right": [
+        11
+      ]
+    },
+    "independent_sqlite": {
+      "wrong": [
+        22
+      ],
+      "right": [
+        11
+      ]
+    },
+    "hand_calc": {
+      "wrong": [
+        22
+      ],
+      "right": [
+        11
+      ]
+    },
+    "reproduced": true
+  },
+  {
+    "id": "CE-04",
+    "source_id": "src_a",
+    "title": "历史视图过期：直接读取 hist_bu_net_sales_v 的 2026Q3",
+    "note": "视图只有 RET 一行（42000），缺 ENT；按原订单期间、已结算退款口径，明细重算 RET 51000 + ENT 47000 = 98000。",
+    "wrong_sql": "SELECT COUNT(*), SUM(net_sales_cents) FROM hist_bu_net_sales_v WHERE period = '2026Q3'",
+    "right_sql": "WITH l AS (SELECT h.bu_code, l.line_amount_cents - l.discount_cents AS amt FROM ord_line l JOIN ord_header h ON h.tenant_id = l.tenant_id AND h.order_id = l.order_id WHERE h.status_cd = '1' AND h.order_date >= '2026-07-01' AND h.order_date < '2026-10-01'), r AS (SELECT h.bu_code, -r.amount AS amt FROM refund r JOIN ord_header h ON h.tenant_id = r.tenant_id AND h.order_id = r.order_id WHERE h.status_cd = '1' AND r.status_cd = '2' AND h.order_date >= '2026-07-01' AND h.order_date < '2026-10-01') SELECT COUNT(DISTINCT bu_code), SUM(amt) FROM (SELECT * FROM l UNION ALL SELECT * FROM r) x",
+    "expected": {
+      "wrong": [
+        1,
+        42000
+      ],
+      "right": [
+        2,
+        98000
+      ]
+    },
+    "probe_engine": {
+      "wrong": [
+        1,
+        42000
+      ],
+      "right": [
+        2,
+        98000
+      ]
+    },
+    "independent_sqlite": {
+      "wrong": [
+        1,
+        42000
+      ],
+      "right": [
+        2,
+        98000
+      ]
+    },
+    "hand_calc": {
+      "wrong": [
+        1,
+        42000
+      ],
+      "right": [
+        2,
+        98000
+      ]
+    },
+    "reproduced": true
+  },
+  {
+    "id": "CE-05",
+    "source_id": "src_b",
+    "title": "跨公司凭证号重复：只按 doc_no 连接凭证行与凭证头",
+    "note": "",
+    "wrong_sql": "SELECT COUNT(*), SUM(i.amount) FROM sales_doc_item i JOIN sales_doc d ON d.doc_no = i.doc_no",
+    "right_sql": "SELECT COUNT(*), SUM(i.amount) FROM sales_doc_item i JOIN sales_doc d ON d.company = i.company AND d.doc_no = i.doc_no",
+    "expected": {
+      "wrong": [
+        16,
+        350300
+      ],
+      "right": [
+        10,
+        231650
+      ]
+    },
+    "probe_engine": {
+      "wrong": [
+        16,
+        350300
+      ],
+      "right": [
+        10,
+        231650
+      ]
+    },
+    "independent_sqlite": {
+      "wrong": [
+        16,
+        350300
+      ],
+      "right": [
+        10,
+        231650
+      ]
+    },
+    "hand_calc": {
+      "wrong": [
+        16,
+        350300
+      ],
+      "right": [
+        10,
+        231650
+      ]
+    },
+    "reproduced": true
+  }
+]

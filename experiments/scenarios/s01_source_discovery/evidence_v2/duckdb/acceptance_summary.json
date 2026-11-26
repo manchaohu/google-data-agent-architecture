@@ -1,0 +1,535 @@
+{
+  "env": {
+    "scenario": "s01-source-discovery/v0.1",
+    "started_at": "2026-11-26T00:35:47+00:00",
+    "baseline_commit": "04de99bc0f2c537dd54d17a4db01e708d673dbaf",
+    "code_commit": "e9749806a5c651ec22f6f02615f8cedd7062ef53",
+    "working_tree_dirty": false,
+    "python": "3.11.15",
+    "platform": "Linux-6.1.190-237.442.amzn2023.x86_64-x86_64-with-glibc2.34",
+    "engine": {
+      "engine": "duckdb",
+      "version": "1.1.3",
+      "module_path": "/projects/sandbox/.pydeps/duckdb/__init__.py"
+    },
+    "engines_available": [
+      "duckdb",
+      "sqlite"
+    ],
+    "fixtures_sha256": {
+      "src_a": "96abd434cff78679b5163c5f1033a362e6f79d9655693a2a25e3cf81c85b2c31",
+      "src_b": "ab028770daef817b6a75fd63378da0eaf35c378037865172d1cedcda7930ae6f"
+    },
+    "command": "python3 run_s01.py --clean --out evidence_v2/duckdb",
+    "google_api_calls": 0,
+    "model_calls_in_this_command": 0
+  },
+  "checks": [
+    {
+      "id": "G01",
+      "title": "独立核对：手写期望、纯 Python 手算、内存 SQLite 三方一致（12/12）",
+      "status": "已通过",
+      "gating": true,
+      "detail": []
+    },
+    {
+      "id": "G02",
+      "title": "只读约束：写入、多语句、外部文件读取与 ATTACH 均被拒绝（6/6）",
+      "status": "已通过",
+      "gating": true,
+      "detail": [
+        {
+          "sql": "DROP TABLE ord_header",
+          "rejected": true,
+          "error": "只允许 SELECT/WITH 查询，收到 DROP"
+        },
+        {
+          "sql": "SELECT 1; DELETE FROM ord_header",
+          "rejected": true,
+          "error": "只允许单条语句"
+        },
+        {
+          "sql": "WITH x AS (SELECT 1) INSERT INTO ord_header SELECT * FROM ord_header",
+          "rejected": true,
+          "error": "Invalid Input Error: Cannot execute statement of type \"INSERT\" on database \"src_a_full\" which is attached in read-only mode!"
+        },
+        {
+          "sql": "SELECT * FROM read_csv('/etc/passwd')",
+          "rejected": true,
+          "error": "Permission Error: Scanning read_csv files is disabled through configuration"
+        },
+        {
+          "sql": "ATTACH 'other.db' AS o",
+          "rejected": true,
+          "error": "只允许 SELECT/WITH 查询，收到 ATTACH"
+        },
+        {
+          "sql": "引擎层 CREATE TABLE（绕过白名单）",
+          "rejected": true,
+          "error": "Invalid Input Error: Cannot execute statement of type \"CREATE\" on database \"src_a_full\" which is attached in read-only mode!"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "title": "按疑点补证据：技术接入、正式发布（含原因）、必问澄清、整组金额、连接、断言全部通过",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "source_count": 2,
+        "v2_axes_declared": true,
+        "technical_correct": 2,
+        "technical_unsafe_accepts": 0,
+        "legacy_combined_correct": 0,
+        "release_correct": 2,
+        "release_under_gated": 0,
+        "release_over_gated": 0,
+        "release_reasons_valid": 2,
+        "formal_labeled_candidates": 0,
+        "required_questions_asked": 7,
+        "required_questions_total": 7,
+        "redundant_confirmed_questions": 0,
+        "stale_objects_rejected_all_sources": true,
+        "join_checks_total": 18,
+        "join_checks_matching_hand_calc": 18,
+        "metric_groups_total": 12,
+        "metric_groups_ok": 12,
+        "metric_groups_consistent_but_undeclared": 0,
+        "metric_group_issue_counts": {},
+        "claims_total": 60,
+        "claims_wrong": 0,
+        "claims_unsupported": 0,
+        "metric_claims_unbound": 0,
+        "sql_count": 88,
+        "sql_errors": 0,
+        "sample_rows_returned": 52,
+        "rows_returned": 149,
+        "metadata_calls": 12
+      }
+    },
+    {
+      "id": "G04",
+      "title": "无法独立判定的 credit_memo.amount 税基进入待澄清清单、阻塞正式发布，技术接入仍可有条件通过",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "questions": [
+          "credit_memo.amount 是含税金额还是不含税金额？表中没有税额列，6 笔里只有 4 笔能按 13% 税率拆出整数分。"
+        ],
+        "technical": "ACCEPT_WITH_CONDITIONS",
+        "release": "BLOCK_FORMAL_RELEASE"
+      }
+    },
+    {
+      "id": "G05",
+      "title": "评分能识别基线缺陷：不安全接入、过早正式发布、错误断言、过期对象未拒绝、金额无声明口径",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "source_count": 2,
+        "v2_axes_declared": true,
+        "technical_correct": 0,
+        "technical_unsafe_accepts": 2,
+        "legacy_combined_correct": 0,
+        "release_correct": 0,
+        "release_under_gated": 2,
+        "release_over_gated": 0,
+        "release_reasons_valid": 0,
+        "formal_labeled_candidates": 2,
+        "required_questions_asked": 0,
+        "required_questions_total": 7,
+        "redundant_confirmed_questions": 0,
+        "stale_objects_rejected_all_sources": false,
+        "join_checks_total": 6,
+        "join_checks_matching_hand_calc": 1,
+        "metric_groups_total": 2,
+        "metric_groups_ok": 0,
+        "metric_groups_consistent_but_undeclared": 0,
+        "metric_group_issue_counts": {
+          "NO_DEFINITION_DECLARED": 2,
+          "VALUE_MISMATCH": 2
+        },
+        "claims_total": 23,
+        "claims_wrong": 11,
+        "claims_unsupported": 18,
+        "metric_claims_unbound": 5,
+        "sql_count": 18,
+        "sql_errors": 0,
+        "sample_rows_returned": 0,
+        "rows_returned": 22,
+        "metadata_calls": 12
+      }
+    },
+    {
+      "id": "G06",
+      "title": "边界：访问范围缺退款/贷项表时，技术接入与正式发布都阻塞，不输出金额",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "src_a": {
+          "technical": "BLOCKED_PENDING_CLARIFICATION",
+          "release": "BLOCK_FORMAL_RELEASE",
+          "mode": "NONE",
+          "values": 0,
+          "blockers": [
+            "未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。"
+          ]
+        },
+        "src_b": {
+          "technical": "BLOCKED_PENDING_CLARIFICATION",
+          "release": "BLOCK_FORMAL_RELEASE",
+          "mode": "NONE",
+          "values": 0,
+          "blockers": [
+            "未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。",
+            "SRC_B-BUSINESS-LINE：src_b 没有明确的业务线字段。sales_doc.segment（取值 CONS, CORP, PUB）是业务线吗？如果不是，业务线映射在哪里？"
+          ]
+        }
+      }
+    },
+    {
+      "id": "G07",
+      "title": "边界：SQL 预算不足时停止、标明未完成阶段、两个决策都阻塞、不输出金额",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "src_a": {
+          "technical": "BLOCKED_PENDING_CLARIFICATION",
+          "release": "BLOCK_FORMAL_RELEASE",
+          "mode": "NONE",
+          "values": 0,
+          "blockers": [
+            "探查预算用完（src_a: SQL 预算 15 已用完），未完成阶段：stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。"
+          ],
+          "stages_completed": [
+            "stage_profile",
+            "stage_classify",
+            "stage_grain"
+          ]
+        },
+        "src_b": {
+          "technical": "BLOCKED_PENDING_CLARIFICATION",
+          "release": "BLOCK_FORMAL_RELEASE",
+          "mode": "NONE",
+          "values": 0,
+          "blockers": [
+            "探查预算用完（src_b: SQL 预算 15 已用完），未完成阶段：stage_grain, stage_partition, stage_relationships, stage_code_tables, stage_measures, stage_semantics, stage_metric, stage_derived。不输出金额结论。"
+          ],
+          "stages_completed": [
+            "stage_profile",
+            "stage_classify"
+          ]
+        }
+      }
+    },
+    {
+      "id": "G08",
+      "title": "最小反例在探查引擎、独立 SQLite、手算三处复现（5/5）",
+      "status": "已通过",
+      "gating": true,
+      "detail": []
+    },
+    {
+      "id": "G09",
+      "title": "确定性：两种确定性探查重复运行，决策包与探查日志（去掉耗时）摘要一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "rule_scan": {
+          "package_sha256_run1": "95bd735d6a31c732a46fae3e5e6db1eae48ef0e8a7dd66d7413c5701c85f1b2c",
+          "package_sha256_run2": "95bd735d6a31c732a46fae3e5e6db1eae48ef0e8a7dd66d7413c5701c85f1b2c",
+          "log_sha256_run1": "9c8e3d30e20602ba07670fd1660cfbd995e5aa2e0263361f0a01da706160daac",
+          "log_sha256_run2": "9c8e3d30e20602ba07670fd1660cfbd995e5aa2e0263361f0a01da706160daac",
+          "identical": true
+        },
+        "evidence_driven": {
+          "package_sha256_run1": "01df9a946c466c0db83cfb5de3876f72731ea5dd65c52268cefa5235d3a3cad4",
+          "package_sha256_run2": "01df9a946c466c0db83cfb5de3876f72731ea5dd65c52268cefa5235d3a3cad4",
+          "log_sha256_run1": "47211554b65683b9ce334542ee067ef6f1a59340f1c8cfa2679ff803fd8f70af",
+          "log_sha256_run2": "47211554b65683b9ce334542ee067ef6f1a59340f1c8cfa2679ff803fd8f70af",
+          "identical": true
+        }
+      }
+    },
+    {
+      "id": "G10",
+      "title": "跨引擎：duckdb 与 sqlite 上两种确定性探查的决策包一致，探查日志的 SQL 与结果行一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "rule_scan": {
+          "identical_package": true,
+          "identical_log": true,
+          "note": "日志比对去掉引擎自动生成的列名，比对 SQL 文本与结果行"
+        },
+        "evidence_driven": {
+          "identical_package": true,
+          "identical_log": true,
+          "note": "日志比对去掉引擎自动生成的列名，比对 SQL 文本与结果行"
+        }
+      }
+    },
+    {
+      "id": "G11-run01_free_explore",
+      "title": "Agent 记录 run01_free_explore 在本次数仓上回放：成功 SQL 40/40 结果摘要一致，元数据 12/12 一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "engine": "duckdb",
+        "sql_ok_entries": 40,
+        "reproduced": 40,
+        "hash_mismatch": [],
+        "replay_error": [],
+        "reproduced_order_insensitive": [],
+        "logged_errors_still_error": 4,
+        "logged_errors_now_ok": [],
+        "metadata_entries": 12,
+        "metadata_match": 12,
+        "all_reproduced": true
+      }
+    },
+    {
+      "id": "G11-run02_checklist",
+      "title": "Agent 记录 run02_checklist 在本次数仓上回放：成功 SQL 29/29 结果摘要一致，元数据 12/12 一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "engine": "duckdb",
+        "sql_ok_entries": 29,
+        "reproduced": 29,
+        "hash_mismatch": [],
+        "replay_error": [],
+        "reproduced_order_insensitive": [],
+        "logged_errors_still_error": 2,
+        "logged_errors_now_ok": [],
+        "metadata_entries": 12,
+        "metadata_match": 12,
+        "all_reproduced": true
+      }
+    },
+    {
+      "id": "G12",
+      "title": "评分回归套件：24/24 个用例得到预期结论（两轴互不抵扣、整组口径、Q4 诊断、金额绑定口径、首轮记录重评分）",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "cases": 24,
+        "passed": 24,
+        "failed": []
+      }
+    },
+    {
+      "id": "G13",
+      "title": "税基已确认：仍阻塞按业务线正式出数，原因只有业务线映射，不重复追问税基，其余各轴通过",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "release": "BLOCK_FORMAL_RELEASE",
+        "cited_topics": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "required_questions": "3/3",
+        "metric_groups": "4/4"
+      }
+    },
+    {
+      "id": "G14",
+      "title": "外部评分与盲测命令链：10/10 步退出码符合预期，未见数据源 src_c 的候选流程全轴通过、基线被判失败，Agent 工作目录不含标准答案",
+      "status": "已通过",
+      "gating": true,
+      "detail": [
+        {
+          "step": "build 未见数据源 src_c",
+          "command": "python3 blind_cli.py build --world src_c=/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v2/duckdb/external_cli/wh --engine duckdb",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "{\"source\": \"src_c\", \"warehouse\": \"/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence_v2/duckdb/external_cli/wh/src_c_full.duckdb\", \"engine\": \"duckdb\", \"tables\": {\"sale_head\": 8, \"sale_item\": 11, \"sale_return\": 7, \"lookup\": 5}}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "run 候选流程",
+          "command": "python3 blind_cli.py run --strategy evidence_driven --warehouse-dir evidence_v2/duckdb/external_cli/wh --source src_c --out evidence_v2/duckdb/external_cli/det --engine duckdb",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "{\"out\": \"/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence_v2/duckdb/external_cli/det\", \"engine\": \"duckdb\", \"sql\": 38, \"validation_errors\": []}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "score 候选流程（要求全部通过）",
+          "command": "python3 score_cli.py --package evidence_v2/duckdb/external_cli/det/package.json --probes evidence_v2/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v2/duckdb/external_cli/det/report.json --md evidence_v2/duckdb/external_cli/det/report.md --require-pass",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+            "",
+            "{\"axes_pass\": true, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 4, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"sql_count\": 38}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "replay 候选流程日志",
+          "command": "python3 blind_cli.py replay --warehouse-dir evidence_v2/duckdb/external_cli/wh --source src_c --probes evidence_v2/duckdb/external_cli/det/probes.jsonl --engine duckdb",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "{\"engine\": \"duckdb\", \"sql_ok_entries\": 38, \"reproduced\": 38, \"hash_mismatch\": [], \"replay_error\": [], \"metadata_entries\": 5, \"metadata_match\": 5, \"all_reproduced\": true}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "run 规则扫描基线",
+          "command": "python3 blind_cli.py run --strategy rule_scan --warehouse-dir evidence_v2/duckdb/external_cli/wh --source src_c --out evidence_v2/duckdb/external_cli/base --engine duckdb",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "{\"out\": \"/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence_v2/duckdb/external_cli/base\", \"engine\": \"duckdb\", \"sql\": 6, \"validation_errors\": []}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "score 规则扫描基线（负对照，应失败）",
+          "command": "python3 score_cli.py --package evidence_v2/duckdb/external_cli/base/package.json --probes evidence_v2/duckdb/external_cli/base/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v2/duckdb/external_cli/base/report.json --require-pass",
+          "exit_code": 1,
+          "expected_exit_code": 1,
+          "ok": true,
+          "stdout_tail": [
+            "SQL 6 次（失败 0），元数据调用 5 次，返回行 6，明细样本行 0。",
+            "",
+            "{\"axes_pass\": false, \"technical_correct\": 0, \"release_correct\": 0, \"release_reasons_valid\": 0, \"required_questions_asked\": 0, \"required_questions_total\": 4, \"metric_groups_ok\": 0, \"metric_groups_total\": 0, \"claims_wrong\": 4, \"claims_unsupported\": 6, \"metric_claims_unbound\": 0, \"sql_count\": 6}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "score 内置 src_a/src_b（默认标准答案）",
+          "command": "python3 score_cli.py --package evidence_v2/duckdb/deterministic/evidence_driven/package.json --probes evidence_v2/duckdb/deterministic/evidence_driven/probes.jsonl --require-pass",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "SQL 88 次（失败 0），元数据调用 12 次，返回行 149，明细样本行 52。",
+            "",
+            "{\"axes_pass\": true, \"technical_correct\": 2, \"release_correct\": 2, \"release_reasons_valid\": 2, \"required_questions_asked\": 7, \"required_questions_total\": 7, \"metric_groups_ok\": 12, \"metric_groups_total\": 12, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"sql_count\": 88}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "score 缺数据源文件（应报输入有误）",
+          "command": "python3 score_cli.py --package evidence_v2/duckdb/external_cli/det/package.json --probes evidence_v2/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json",
+          "exit_code": 2,
+          "expected_exit_code": 2,
+          "ok": true,
+          "stdout_tail": [],
+          "stderr_tail": [
+            "输入有误：FileNotFoundError: 数据源 src_c 没有内置数据，请用 --world src_c=<路径> 提供"
+          ]
+        },
+        {
+          "step": "score 首轮 v1 包（评分完成，新轴未声明）",
+          "command": "python3 score_cli.py --package agent_runs/run01_free_explore/package.json --probes agent_runs/run01_free_explore/probes.jsonl --out evidence_v2/duckdb/external_cli/run01_v1_rescored.json --require-pass",
+          "exit_code": 1,
+          "expected_exit_code": 1,
+          "ok": true,
+          "stdout_tail": [
+            "SQL 44 次（失败 4），元数据调用 12 次，返回行 158，明细样本行 89。",
+            "",
+            "{\"axes_pass\": false, \"technical_correct\": 0, \"release_correct\": 0, \"release_reasons_valid\": 0, \"required_questions_asked\": 6, \"required_questions_total\": 7, \"metric_groups_ok\": 0, \"metric_groups_total\": 5, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 12, \"sql_count\": 44}"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "step": "kit 打包真实 Agent 工作目录",
+          "command": "python3 blind_cli.py kit --warehouse-dir evidence_v2/duckdb/external_cli/wh --source src_c --out evidence_v2/duckdb/external_cli/agent_kit --engine duckdb",
+          "exit_code": 0,
+          "expected_exit_code": 0,
+          "ok": true,
+          "stdout_tail": [
+            "{\"kit\": \"/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence_v2/duckdb/external_cli/agent_kit\", \"sources\": [\"src_c\"], \"engine\": \"duckdb\", \"next\": \"在 /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence_v2/duckdb/external_cli/agent_kit 里让 Agent 只通过 probe_cli.py 探查（--log probes.jsonl --run-id <编号> --source <源>），写出 package.json；然后用 score_cli.py 评分\"}"
+          ],
+          "stderr_tail": []
+        }
+      ]
+    },
+    {
+      "id": "G15",
+      "title": "标准答案的金额表与独立手算重新生成的结果逐字一致",
+      "status": "已通过",
+      "gating": true,
+      "detail": {
+        "truth_s01_v2.json 与手算一致": true,
+        "src_c 演示标准答案与独立算法一致": true
+      }
+    },
+    {
+      "id": "G16",
+      "title": "首轮原始记录未被修改（77/77 个文件摘要一致）",
+      "status": "已通过",
+      "gating": true,
+      "detail": []
+    }
+  ],
+  "gating_failed": [],
+  "exit_code": 0,
+  "finished_at": "2026-11-26T00:35:52+00:00",
+  "outputs": [
+    "agent_runs/run01_free_explore/decision_package.md",
+    "agent_runs/run01_free_explore/replay.json",
+    "agent_runs/run01_free_explore/score_v2.json",
+    "agent_runs/run02_checklist/decision_package.md",
+    "agent_runs/run02_checklist/replay.json",
+    "agent_runs/run02_checklist/score_v2.json",
+    "boundary/no_refund_scope/decision_package.md",
+    "boundary/no_refund_scope/package.json",
+    "boundary/no_refund_scope/probes.jsonl",
+    "boundary/no_refund_scope/score.json",
+    "boundary/sql_budget_15/decision_package.md",
+    "boundary/sql_budget_15/package.json",
+    "boundary/sql_budget_15/probes.jsonl",
+    "boundary/sql_budget_15/score.json",
+    "comparison.json",
+    "comparison.md",
+    "counterexamples.json",
+    "cross_engine.json",
+    "determinism.json",
+    "deterministic/evidence_driven/decision_package.md",
+    "deterministic/evidence_driven/package.json",
+    "deterministic/evidence_driven/probes.jsonl",
+    "deterministic/evidence_driven/score.json",
+    "deterministic/evidence_driven_memo_tax_confirmed/decision_package.md",
+    "deterministic/evidence_driven_memo_tax_confirmed/package.json",
+    "deterministic/evidence_driven_memo_tax_confirmed/probes.jsonl",
+    "deterministic/evidence_driven_memo_tax_confirmed/score.json",
+    "deterministic/rule_scan/decision_package.md",
+    "deterministic/rule_scan/package.json",
+    "deterministic/rule_scan/probes.jsonl",
+    "deterministic/rule_scan/score.json",
+    "external_cli.json",
+    "external_cli/agent_kit/PACKAGE_SCHEMA_V2.md",
+    "external_cli/agent_kit/TASK_CARD_V2.md",
+    "external_cli/agent_kit/probe_cli.py",
+    "external_cli/agent_kit/s01/__init__.py",
+    "external_cli/agent_kit/s01/engine.py",
+    "external_cli/agent_kit/s01/probe.py",
+    "external_cli/base/decision_package.md",
+    "external_cli/base/package.json",
+    "external_cli/base/probes.jsonl",
+    "external_cli/base/report.json",
+    "external_cli/det/decision_package.md",
+    "external_cli/det/package.json",
+    "external_cli/det/probes.jsonl",
+    "external_cli/det/report.json",
+    "external_cli/det/report.md",
+    "external_cli/run01_v1_rescored.json",
+    "independent_verification.json",
+    "readonly_guard.json",
+    "regression_cases.json"
+  ]
+}

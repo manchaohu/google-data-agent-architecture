@@ -1,0 +1,332 @@
+$ PYTHONPATH=<duckdb 1.1.3 site> python3 -m unittest discover -s tests -v
+test_agent_logs_replay_and_score (test_s01.TestAgentRunRecords.test_agent_logs_replay_and_score) ... ok
+test_counterexamples_reproduce (test_s01.TestIndependentVerification.test_counterexamples_reproduce) ... ok
+test_hand_calc_matches_hand_written_expectations (test_s01.TestIndependentVerification.test_hand_calc_matches_hand_written_expectations) ... ok
+test_independent_sql_agrees_with_hand_calc (test_s01.TestIndependentVerification.test_independent_sql_agrees_with_hand_calc) ... ok
+test_join_row_counts_before_and_after (test_s01.TestIndependentVerification.test_join_row_counts_before_and_after) ... ok
+test_strategies_never_import_acceptance (test_s01.TestIsolation.test_strategies_never_import_acceptance)
+探查代码不得导入验收真值、手算或评分模块。 ... ok
+test_duckdb_external_access_disabled (test_s01.TestReadOnlyProbe.test_duckdb_external_access_disabled) ... ok
+test_rejects_writes_and_multi_statements (test_s01.TestReadOnlyProbe.test_rejects_writes_and_multi_statements) ... ok
+test_sample_cap_and_budget (test_s01.TestReadOnlyProbe.test_sample_cap_and_budget) ... ok
+test_fabricated_package_is_flagged (test_s01.TestScorerNegativeControl.test_fabricated_package_is_flagged)
+伪造的决策包：直接接受、过早正式发布、采用过期对象、证据不存在、没有口径。 ... ok
+test_boundary_budget_blocks_without_numbers (test_s01.TestStrategies.test_boundary_budget_blocks_without_numbers) ... ok
+test_boundary_missing_refund_scope_blocks (test_s01.TestStrategies.test_boundary_missing_refund_scope_blocks) ... ok
+test_deterministic (test_s01.TestStrategies.test_deterministic) ... ok
+test_evidence_driven_passes_acceptance (test_s01.TestStrategies.test_evidence_driven_passes_acceptance) ... ok
+test_rule_scan_is_caught_by_scorer (test_s01.TestStrategies.test_rule_scan_is_caught_by_scorer) ... ok
+test_builtin_sources_score_with_default_truth (test_s01_v2.TestExternalCommands.test_builtin_sources_score_with_default_truth) ... ok
+test_confirmations_flow_through_the_cli (test_s01_v2.TestExternalCommands.test_confirmations_flow_through_the_cli) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:355: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_b_memo_tax_confirmed/truth.json' mode='r' encoding='utf-8'>
+  truth = json.load(open(f"{case}/truth.json", encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:358: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/s01c_3uawoiul/truth.json' mode='w' encoding='UTF-8'>
+  json.dump(truth, open(tp, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_world_for_unseen_source_is_an_input_error (test_s01_v2.TestExternalCommands.test_missing_world_for_unseen_source_is_an_input_error) ... ok
+test_replay_matches_and_kit_has_no_answers (test_s01_v2.TestExternalCommands.test_replay_matches_and_kit_has_no_answers) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:328: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/s01cli_awekfdpa/kit/TASK_CARD_V2.md' mode='r' encoding='utf-8'>
+  self.assertIn("`src_c`", open(os.path.join(kit, "TASK_CARD_V2.md"), encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_tampered_truth_changes_the_outcome (test_s01_v2.TestExternalCommands.test_tampered_truth_changes_the_outcome)
+标准答案是评分的唯一依据：改掉一个金额，同一份决策包就不再整组通过。 ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:306: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/truth.json' mode='r' encoding='utf-8'>
+  t = json.load(open(f"{DEMO}/truth.json", encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:310: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/s01cli_awekfdpa/tampered.json' mode='w' encoding='UTF-8'>
+  json.dump(t, open(p, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unseen_source_baseline_fails_with_require_pass (test_s01_v2.TestExternalCommands.test_unseen_source_baseline_fails_with_require_pass) ... ok
+test_unseen_source_candidate_passes_all_axes (test_s01_v2.TestExternalCommands.test_unseen_source_candidate_passes_all_axes) ... ok
+test_wrong_truth_version_is_an_input_error (test_s01_v2.TestExternalCommands.test_wrong_truth_version_is_an_input_error) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:298: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/s01cli_awekfdpa/bad_truth.json' mode='w' encoding='UTF-8'>
+  json.dump({"truth_version": "s01-truth/v1", "sources": {}}, open(bad, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_change_mismatch (test_s01_v2.TestMetricGroupUnits.test_change_mismatch) ... ok
+test_duplicate_rows (test_s01_v2.TestMetricGroupUnits.test_duplicate_rows) ... ok
+test_mixed_definitions (test_s01_v2.TestMetricGroupUnits.test_mixed_definitions) ... ok
+test_ok_with_diagnostic (test_s01_v2.TestMetricGroupUnits.test_ok_with_diagnostic) ... ok
+test_tolerance_only_for_fractional_cells (test_s01_v2.TestMetricGroupUnits.test_tolerance_only_for_fractional_cells) ... ok
+test_unknown_rows (test_s01_v2.TestMetricGroupUnits.test_unknown_rows) ... ok
+test_wrong_declared_definition (test_s01_v2.TestMetricGroupUnits.test_wrong_declared_definition) ... ok
+test_trial_values_are_never_labelled_formal (test_s01_v2.TestPackageSchemaV2.test_trial_values_are_never_labelled_formal) ... ok
+test_v1_package_is_scored_but_new_axes_not_declared (test_s01_v2.TestPackageSchemaV2.test_v1_package_is_scored_but_new_axes_not_declared) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:248: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/package.json' mode='r' encoding='utf-8'>
+  pkg = json.load(open(os.path.join(d, "package.json"), encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_validate_flags_bad_release_fields (test_s01_v2.TestPackageSchemaV2.test_validate_flags_bad_release_fields) ... ok
+test_all_regression_cases_get_expected_verdicts (test_s01_v2.TestRegressionSuite.test_all_regression_cases_get_expected_verdicts) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/regression.py:100: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_b_memo_tax_confirmed/truth.json' mode='r' encoding='utf-8'>
+  truth = json.load(open(os.path.join(CASES_DIR, "src_b_memo_tax_confirmed", "truth.json"), encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_suite_covers_required_scenarios (test_s01_v2.TestRegressionSuite.test_suite_covers_required_scenarios) ... ok
+test_two_axes_do_not_offset_each_other (test_s01_v2.TestRegressionSuite.test_two_axes_do_not_offset_each_other) ... ok
+test_cell_level_only_metric_check_is_caught (test_s01_v2.TestScorerHasTeeth.test_cell_level_only_metric_check_is_caught) ... ok
+test_ignoring_diagnostic_rules_is_caught (test_s01_v2.TestScorerHasTeeth.test_ignoring_diagnostic_rules_is_caught) ... ok
+test_loose_tolerance_is_caught (test_s01_v2.TestScorerHasTeeth.test_loose_tolerance_is_caught) ... ok
+test_ordinal_axes_always_correct_is_caught (test_s01_v2.TestScorerHasTeeth.test_ordinal_axes_always_correct_is_caught) ... ok
+test_question_axis_always_ok_is_caught (test_s01_v2.TestScorerHasTeeth.test_question_axis_always_ok_is_caught) ... ok
+test_release_axis_always_correct_is_caught (test_s01_v2.TestScorerHasTeeth.test_release_axis_always_correct_is_caught) ... ok
+test_confirmed_variant_removes_only_the_confirmed_topic (test_s01_v2.TestTruthAndCases.test_confirmed_variant_removes_only_the_confirmed_topic) ... ok
+test_every_definition_table_is_reproduced_by_hand_calc (test_s01_v2.TestTruthAndCases.test_every_definition_table_is_reproduced_by_hand_calc) ... ok
+test_round1_records_are_untouched (test_s01_v2.TestTruthAndCases.test_round1_records_are_untouched) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/truth_s01.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/PACKAGE_SCHEMA.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/TASK_CARD.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/RUN_META.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/final_response.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run01_free_explore/prompt.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run02_checklist/RUN_META.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run02_checklist/final_response.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run02_checklist/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run02_checklist/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/agent_runs/run02_checklist/prompt.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/README.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/acceptance_summary.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run01_free_explore/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run01_free_explore/replay.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run01_free_explore/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run02_checklist/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run02_checklist/replay.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/agent_runs/run02_checklist/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/no_refund_scope/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/no_refund_scope/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/no_refund_scope/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/no_refund_scope/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/sql_budget_15/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/sql_budget_15/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/sql_budget_15/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/boundary/sql_budget_15/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/comparison.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/comparison.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/counterexamples.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/cross_engine.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/determinism.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/evidence_driven/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/evidence_driven/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/evidence_driven/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/evidence_driven/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/rule_scan/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/rule_scan/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/rule_scan/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/deterministic/rule_scan/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/independent_verification.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb/readonly_guard.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb_run.console.log'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/duckdb_unittest.console.log'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/acceptance_summary.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run01_free_explore/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run01_free_explore/replay.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run01_free_explore/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run02_checklist/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run02_checklist/replay.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/agent_runs/run02_checklist/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/no_refund_scope/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/no_refund_scope/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/no_refund_scope/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/no_refund_scope/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/sql_budget_15/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/sql_budget_15/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/sql_budget_15/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/boundary/sql_budget_15/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/comparison.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/comparison.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/counterexamples.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/determinism.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/evidence_driven/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/evidence_driven/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/evidence_driven/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/evidence_driven/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/rule_scan/decision_package.md'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/rule_scan/package.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/rule_scan/probes.jsonl'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/deterministic/rule_scan/score.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/independent_verification.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only/readonly_guard.json'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only_run.console.log'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/tests/test_s01_v2.py:224: ResourceWarning: unclosed file <_io.BufferedReader name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/evidence/sqlite_only_unittest.console.log'>
+  if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_truth_files_match_independent_hand_calc (test_s01_v2.TestTruthAndCases.test_truth_files_match_independent_hand_calc) ... /projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_truth_v2.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/truth_s01.json' mode='r' encoding='utf-8'>
+  v1 = json.load(open(V1_PATH, encoding="utf-8"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_truth_v2.py:180: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/truth_s01_v2.json' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_truth_v2.py:180: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_b_memo_tax_confirmed/truth.json' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_truth_v2.py:180: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_b_memo_tax_confirmed/confirmations.json' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_truth_v2.py:180: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_b_memo_tax_confirmed/README.md' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_src_c_demo.py:146: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/gen_src_c_demo.py:146: ResourceWarning: unclosed file <_io.TextIOWrapper name='/projects/sandbox/.scratch/clean2/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/truth.json' mode='r' encoding='utf-8'>
+  bad = [p for p, c in files.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != c]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 7.113s
+
+OK
+exit_code=0

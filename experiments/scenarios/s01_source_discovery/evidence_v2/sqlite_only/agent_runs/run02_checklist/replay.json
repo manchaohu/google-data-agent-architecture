@@ -1,0 +1,40 @@
+{
+  "engine": "sqlite",
+  "sql_ok_entries": 29,
+  "reproduced": 24,
+  "hash_mismatch": [],
+  "replay_error": [
+    {
+      "probe_id": "run02:P024",
+      "error": "OperationalError: no such function: year"
+    },
+    {
+      "probe_id": "run02:P025",
+      "error": "OperationalError: no such function: year"
+    },
+    {
+      "probe_id": "run02:P027",
+      "error": "OperationalError: no such function: year"
+    },
+    {
+      "probe_id": "run02:P039",
+      "error": "OperationalError: no such function: year"
+    },
+    {
+      "probe_id": "run02:P043",
+      "error": "OperationalError: no such function: year"
+    }
+  ],
+  "reproduced_order_insensitive": [
+    "run02:P014",
+    "run02:P016",
+    "run02:P040"
+  ],
+  "logged_errors_still_error": 1,
+  "logged_errors_now_ok": [
+    "run02:P038"
+  ],
+  "metadata_entries": 12,
+  "metadata_match": 12,
+  "all_reproduced": false
+}

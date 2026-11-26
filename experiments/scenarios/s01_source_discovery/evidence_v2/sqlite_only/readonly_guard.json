@@ -1,0 +1,32 @@
+[
+  {
+    "sql": "DROP TABLE ord_header",
+    "rejected": true,
+    "error": "只允许 SELECT/WITH 查询，收到 DROP"
+  },
+  {
+    "sql": "SELECT 1; DELETE FROM ord_header",
+    "rejected": true,
+    "error": "只允许单条语句"
+  },
+  {
+    "sql": "WITH x AS (SELECT 1) INSERT INTO ord_header SELECT * FROM ord_header",
+    "rejected": true,
+    "error": "not authorized"
+  },
+  {
+    "sql": "SELECT load_extension('x')",
+    "rejected": true,
+    "error": "not authorized"
+  },
+  {
+    "sql": "ATTACH 'other.db' AS o",
+    "rejected": true,
+    "error": "只允许 SELECT/WITH 查询，收到 ATTACH"
+  },
+  {
+    "sql": "引擎层 CREATE TABLE（绕过白名单）",
+    "rejected": true,
+    "error": "not authorized"
+  }
+]
