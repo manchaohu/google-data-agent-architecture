@@ -1,0 +1,305 @@
+{
+  "package_version": "s01-decision-package/v2",
+  "strategy": "rule_scan",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_c",
+      "technical_onboarding": {
+        "decision": "ACCEPT",
+        "reason": "R4：所需对象齐全，按命名规则推断出主外键与汇总表。",
+        "conditions": []
+      },
+      "metric_release": {
+        "decision": "FORMAL_RELEASE",
+        "output_mode": "FORMAL",
+        "reason": "R4：扫描器不产生澄清问题，视为可直接出数。",
+        "gating_clarification_ids": []
+      },
+      "entities": [
+        {
+          "table": "lookup",
+          "role": "fact",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        },
+        {
+          "table": "sale_head",
+          "role": "fact",
+          "grain": [
+            "sale_no"
+          ],
+          "evidence": [
+            "rule_scan:P004"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "role": "fact",
+          "grain": [],
+          "evidence": [
+            "rule_scan:P006"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "role": "fact",
+          "grain": [
+            "return_id"
+          ],
+          "evidence": [
+            "rule_scan:P008"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "sale_head",
+          "columns": [
+            "sale_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 6,
+          "duplicate_rate": 0.25,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P005"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "columns": [
+            "sale_no"
+          ],
+          "row_count": 11,
+          "distinct_count": 6,
+          "duplicate_rate": 0.4545,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P007"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "columns": [
+            "return_id"
+          ],
+          "row_count": 7,
+          "distinct_count": 7,
+          "duplicate_rate": 0.0,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "columns": [
+            "sale_no"
+          ],
+          "row_count": 7,
+          "distinct_count": 5,
+          "duplicate_rate": 0.2857,
+          "null_count": null,
+          "evidence": [
+            "rule_scan:P009"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "sale_item",
+          "right": "sale_head",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 16,
+          "measure": "sale_item.amount",
+          "measure_before": null,
+          "measure_after": 55500,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P010"
+          ]
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_head",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 7,
+          "rows_after": 11,
+          "measure": "sale_return.ret_amount",
+          "measure_before": null,
+          "measure_after": 8700,
+          "verdict": "SAFE",
+          "evidence": [
+            "rule_scan:P011"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "lookup",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        },
+        {
+          "table": "sale_head",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P004"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P006"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "usable_for_metric": true,
+          "reason": "扫描未发现问题",
+          "evidence": [
+            "rule_scan:P008"
+          ]
+        }
+      ],
+      "metric_candidates": [],
+      "clarifications": [],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "发现 4 张表，2 条命名推断连接",
+          "evidence": [
+            "rule_scan:P002"
+          ]
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C001",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_head",
+        "columns": [
+          "sale_no"
+        ]
+      },
+      "statement": "R1：sale_no 去重率 0.75，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P004"
+      ]
+    },
+    {
+      "id": "C002",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_head",
+        "columns": [
+          "sale_no"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P004"
+      ]
+    },
+    {
+      "id": "C003",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_return",
+        "columns": [
+          "return_id"
+        ]
+      },
+      "statement": "R1：return_id 去重率 1.00，按命名规则视为主键",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C004",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_return",
+        "columns": [
+          "return_id"
+        ],
+        "unique": true
+      },
+      "statement": "R1 推断的主键",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    },
+    {
+      "id": "C005",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_item",
+        "right": "sale_head",
+        "on": [
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P006"
+      ]
+    },
+    {
+      "id": "C006",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_return",
+        "right": "sale_head",
+        "on": [
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "R2：外键指向推断主键，按规则视为安全连接",
+      "evidence": [
+        "rule_scan:P008"
+      ]
+    }
+  ],
+  "notes": "规则式扫描：结构结论只依据命名和列统计，未做唯一性、连接倍增或新鲜度校验。"
+}

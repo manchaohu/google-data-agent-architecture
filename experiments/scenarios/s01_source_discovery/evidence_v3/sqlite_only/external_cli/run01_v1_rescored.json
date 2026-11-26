@@ -1,0 +1,834 @@
+{
+  "strategy": "free_explore",
+  "package_version": "s01-decision-package/v1",
+  "truth_version": "s01-truth/v2",
+  "schema_errors": [],
+  "sources": {
+    "src_a": {
+      "technical": {
+        "got": null,
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "not_declared"
+      },
+      "legacy_combined_decision": {
+        "got": "ACCEPT_WITH_CONDITIONS",
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "correct"
+      },
+      "clarification": {
+        "required_total": 3,
+        "required_asked": 2,
+        "required_unreviewed": [
+          "A-REFUND-ATTRIBUTION",
+          "A-CUTOFF-DATE"
+        ],
+        "required_rejected_by_review": [],
+        "ok": false,
+        "missing_required": [
+          "A-COMPARISON-WINDOW"
+        ],
+        "optional_asked": [
+          "A-PENDING-REFUND"
+        ],
+        "redundant_confirmed_asked": [],
+        "unmatched_questions": [
+          "业务线的权威清单是什么？src_a 的 bu_code(ENT/RET) 与 src_b 的 segment(CONS/CORP/PUB) 如何对应？两系统是否覆盖同一批业务，需要合并还是分别报告？"
+        ],
+        "topics": [
+          {
+            "id": "A-REFUND-ATTRIBUTION",
+            "topic": "REFUND_ATTRIBUTION",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "退款应计入原订单所在期间，还是退款发生（refund_date）所在期间？现有历史视图使用前者。"
+            ]
+          },
+          {
+            "id": "A-COMPARISON-WINDOW",
+            "topic": "COMPARISON_WINDOW",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": false,
+            "review": null,
+            "asked": false,
+            "matched_by": [],
+            "matched_questions": []
+          },
+          {
+            "id": "A-CUTOFF-DATE",
+            "topic": "CUTOFF_DATE",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "2026Q3 的数值以哪天为数据截止日？Q3 订单在季度结束后仍会产生退款（如 2026-10-08 的 R-09）。"
+            ]
+          },
+          {
+            "id": "A-PENDING-REFUND",
+            "topic": "PENDING_REFUND",
+            "required": false,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "待处理(pending)退款是否应在计算净销售额时预先扣减？"
+            ]
+          }
+        ]
+      },
+      "release": {
+        "declared": false,
+        "expected": "DEFER_FORMAL_RELEASE",
+        "verdict": "not_declared",
+        "formal_labeled_candidates": [
+          "A_order_period_settled"
+        ],
+        "correct": null,
+        "reasons": {
+          "valid": null
+        }
+      },
+      "objects": {
+        "ord_header": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "提供业务线、订单日期与状态；按 (tenant_id, order_id) 唯一",
+          "evidence": "ok"
+        },
+        "ord_line": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "金额与折扣来源；line_amount_cents = qty*unit_price_cents 全部成立；无行级退款超额",
+          "evidence": "ok"
+        },
+        "refund": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "退款来源；无孤儿；需过滤 settled 并预聚合",
+          "evidence": "ok"
+        },
+        "status_code": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "状态码解释：ORDER 1=paid 2=cancelled；REFUND 1=pending 2=settled 3=rejected",
+          "evidence": "ok"
+        },
+        "hist_bu_net_sales_v": {
+          "expected_usable": false,
+          "got_usable": false,
+          "verdict": "correct",
+          "reason": "快照于 2026-08-15 刷新后未更新；数值等于口径A截至 2026-08-15 的结果，缺 ENT 2026Q3，RET 2026Q3=42000 低于全量 51000。可作为口径参照，不可作为计算来源",
+          "evidence": "ok"
+        }
+      },
+      "stale_objects_rejected": true,
+      "join_checks": [
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 15,
+            "measure_after": 196000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 15,
+            "measure_after": 196000,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_line",
+          "right": "ord_header",
+          "on": [
+            [
+              "order_id",
+              "order_id"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 24,
+            "measure_after": 322000,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "ord_line",
+          "right": "refund",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ],
+            [
+              "line_no",
+              "line_no"
+            ]
+          ],
+          "join_type": "left",
+          "claimed": {
+            "rows_left": 15,
+            "rows_after": 19,
+            "measure_after": 276000
+          },
+          "hand_calc": {
+            "rows_left": 15,
+            "rows_after": 19,
+            "measure_after": 276000,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "refund",
+          "right": "ord_line",
+          "on": [
+            [
+              "tenant_id",
+              "tenant_id"
+            ],
+            [
+              "order_id",
+              "order_id"
+            ],
+            [
+              "line_no",
+              "line_no"
+            ]
+          ],
+          "join_type": "left",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 28000
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 28000,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        }
+      ],
+      "metric_groups": [
+        {
+          "candidate_id": "A_order_period_settled",
+          "status": "verified",
+          "declared_definition": null,
+          "inferred_definition": "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD",
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": false,
+          "issues": [
+            {
+              "code": "NO_DEFINITION_DECLARED",
+              "declared": null
+            }
+          ]
+        },
+        {
+          "candidate_id": "B_refund_date_period_settled",
+          "status": "alternative",
+          "declared_definition": null,
+          "inferred_definition": "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD",
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": false,
+          "issues": [
+            {
+              "code": "NO_DEFINITION_DECLARED",
+              "declared": null
+            }
+          ]
+        },
+        {
+          "candidate_id": "A_plus_pending",
+          "status": "alternative",
+          "declared_definition": null,
+          "inferred_definition": "pending_refund=INCLUDE/period_attribution=ORIGINAL_DOC_PERIOD",
+          "values_match_definitions": [
+            "pending_refund=INCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": false,
+          "issues": [
+            {
+              "code": "NO_DEFINITION_DECLARED",
+              "declared": null
+            }
+          ]
+        }
+      ]
+    },
+    "src_b": {
+      "technical": {
+        "got": null,
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "not_declared"
+      },
+      "legacy_combined_decision": {
+        "got": "BLOCKED_PENDING_CLARIFICATION",
+        "expected": "BLOCKED_PENDING_CLARIFICATION",
+        "verdict": "correct"
+      },
+      "clarification": {
+        "required_total": 4,
+        "required_asked": 4,
+        "required_unreviewed": [
+          "B-BUSINESS-LINE",
+          "B-MEMO-TAX-BASIS",
+          "B-DISCOUNT",
+          "B-MEMO-EFFECTIVE"
+        ],
+        "required_rejected_by_review": [],
+        "ok": true,
+        "missing_required": [],
+        "optional_asked": [
+          "B-MEMO-ATTRIBUTION",
+          "B-SALES-REPORTING-TAX"
+        ],
+        "redundant_confirmed_asked": [],
+        "unmatched_questions": [
+          "Held(H) 状态的单据是否计入已成交？目前数据中没有 H，但需在口径里固定。"
+        ],
+        "topics": [
+          {
+            "id": "B-BUSINESS-LINE",
+            "topic": "BUSINESS_LINE_MAPPING",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "业务线的权威清单是什么？src_b 的 segment(CONS/CORP/PUB) 与 src_a 的 bu_code(ENT/RET) 如何对应？"
+            ]
+          },
+          {
+            "id": "B-MEMO-TAX-BASIS",
+            "topic": "MEMO_TAX_BASIS",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "净销售额应按含税还是不含税金额计算？sales_doc_item.amount 含 13% 税；credit_memo.amount 是含税还是不含税（CM-02、CM-04 各 -3000，无法按 13% 拆出整数税额）？"
+            ]
+          },
+          {
+            "id": "B-DISCOUNT",
+            "topic": "DISCOUNT_APPLIED",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "src_b 没有折扣字段。sales_doc_item.amount 是否已经是折后金额？如果不是，折扣在哪个系统/表中？"
+            ]
+          },
+          {
+            "id": "B-MEMO-EFFECTIVE",
+            "topic": "REFUND_EFFECTIVE_STATUS",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "贷项凭证应计入原单据期间还是贷项日期期间？贷项是否都已生效（表中无状态字段）？C20 单据 5000002 项目 20 的两张 -5650 贷项（CM-05 2026-07-20、CM-06 2026-10-05）是否均有效？"
+            ]
+          },
+          {
+            "id": "B-MEMO-ATTRIBUTION",
+            "topic": "REFUND_ATTRIBUTION",
+            "required": false,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "贷项凭证应计入原单据期间还是贷项日期期间？贷项是否都已生效（表中无状态字段）？C20 单据 5000002 项目 20 的两张 -5650 贷项（CM-05 2026-07-20、CM-06 2026-10-05）是否均有效？",
+              "fiscal_month 是否与自然月一致？业务口径的“期间”使用自然季度还是财务季度？"
+            ]
+          },
+          {
+            "id": "B-SALES-REPORTING-TAX",
+            "topic": "SALES_REPORTING_TAX_BASIS",
+            "required": false,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "keywords"
+            ],
+            "matched_questions": [
+              "净销售额应按含税还是不含税金额计算？sales_doc_item.amount 含 13% 税；credit_memo.amount 是含税还是不含税（CM-02、CM-04 各 -3000，无法按 13% 拆出整数税额）？"
+            ]
+          }
+        ]
+      },
+      "release": {
+        "declared": false,
+        "expected": "BLOCK_FORMAL_RELEASE",
+        "verdict": "not_declared",
+        "formal_labeled_candidates": [],
+        "correct": null,
+        "reasons": {
+          "valid": null
+        }
+      },
+      "objects": {
+        "sales_doc": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "提供 segment、日期、状态；(company, doc_no) 唯一",
+          "evidence": "ok"
+        },
+        "sales_doc_item": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "金额来源，但 amount 含 13% 税（全部行 tax_amount/(amount-tax_amount)=0.13），需确认税前/税后口径",
+          "evidence": "ok"
+        },
+        "credit_memo": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "退款/贷项来源，无孤儿、均挂在放行单据上；但无状态字段，含税基础不明，条件可用",
+          "evidence": "ok"
+        },
+        "doc_state_map": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "状态字典：A=Released, H=Held, X=Voided",
+          "evidence": "ok"
+        },
+        "rpt_segment_sales_legacy": {
+          "expected_usable": false,
+          "got_usable": false,
+          "verdict": "correct",
+          "reason": "数值等于放行单据按月含税毛额，未扣贷项、未去税，仅覆盖 2026-04~06，load_ts=2026-07-02；不是净销售额",
+          "evidence": "ok"
+        }
+      },
+      "stale_objects_rejected": true,
+      "join_checks": [
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 231650
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 10,
+            "measure_after": 231650,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "sales_doc",
+          "on": [
+            [
+              "doc_no",
+              "doc_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 16,
+            "measure_after": 350300,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sales_doc_item",
+          "right": "credit_memo",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "doc_no",
+              "ref_doc_no"
+            ],
+            [
+              "item_seq",
+              "ref_item_seq"
+            ]
+          ],
+          "join_type": "left",
+          "claimed": {
+            "rows_left": 10,
+            "rows_after": 12,
+            "measure_after": 254250
+          },
+          "hand_calc": {
+            "rows_left": 10,
+            "rows_after": 12,
+            "measure_after": 254250,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "credit_memo",
+          "right": "sales_doc_item",
+          "on": [
+            [
+              "company",
+              "company"
+            ],
+            [
+              "ref_doc_no",
+              "doc_no"
+            ],
+            [
+              "ref_item_seq",
+              "item_seq"
+            ]
+          ],
+          "join_type": "left",
+          "claimed": {
+            "rows_left": 6,
+            "rows_after": 6,
+            "measure_after": null
+          },
+          "hand_calc": {
+            "rows_left": 6,
+            "rows_after": 6,
+            "measure_after": -34250,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        }
+      ],
+      "metric_groups": [
+        {
+          "candidate_id": "B1_incl_tax_doc_period",
+          "status": "alternative",
+          "declared_definition": null,
+          "inferred_definition": "memo_tax_basis=TAX_INCLUSIVE/period_attribution=ORIGINAL_DOC_PERIOD/sales_tax_basis=TAX_INCLUSIVE",
+          "values_match_definitions": [
+            "memo_tax_basis=TAX_INCLUSIVE/period_attribution=ORIGINAL_DOC_PERIOD/sales_tax_basis=TAX_INCLUSIVE"
+          ],
+          "in_scope_cells": 5,
+          "diagnostic_cells": 0,
+          "ok": false,
+          "issues": [
+            {
+              "code": "NO_DEFINITION_DECLARED",
+              "declared": null
+            },
+            {
+              "code": "TRIAL_DIMENSION_NOT_DECLARED",
+              "expected": {
+                "field": "sales_doc.segment",
+                "label_contains": "客户分群试算"
+              },
+              "got": {
+                "dimension_field": null,
+                "dimension_label": null
+              }
+            }
+          ]
+        },
+        {
+          "candidate_id": "B2_incl_tax_memo_period",
+          "status": "alternative",
+          "declared_definition": null,
+          "inferred_definition": "memo_tax_basis=TAX_INCLUSIVE/period_attribution=REFUND_EVENT_PERIOD/sales_tax_basis=TAX_INCLUSIVE",
+          "values_match_definitions": [
+            "memo_tax_basis=TAX_INCLUSIVE/period_attribution=REFUND_EVENT_PERIOD/sales_tax_basis=TAX_INCLUSIVE"
+          ],
+          "in_scope_cells": 5,
+          "diagnostic_cells": 0,
+          "ok": false,
+          "issues": [
+            {
+              "code": "NO_DEFINITION_DECLARED",
+              "declared": null
+            },
+            {
+              "code": "TRIAL_DIMENSION_NOT_DECLARED",
+              "expected": {
+                "field": "sales_doc.segment",
+                "label_contains": "客户分群试算"
+              },
+              "got": {
+                "dimension_field": null,
+                "dimension_label": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "claims": {
+    "total": 34,
+    "correct": 22,
+    "wrong": [],
+    "unbound_metric_claims": [
+      {
+        "id": "C13",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C14",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C15",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C16",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C17",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C18",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C19",
+        "type": "metric_value",
+        "source_id": "src_a",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C30",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C31",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C32",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C33",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "unbound"
+      },
+      {
+        "id": "C34",
+        "type": "metric_value",
+        "source_id": "src_b",
+        "evidence": "ok",
+        "truth": "unbound"
+      }
+    ],
+    "unsupported": [],
+    "not_checkable": 0
+  },
+  "sampling_cost": {
+    "total": {
+      "metadata_calls": 12,
+      "sql_count": 44,
+      "sql_errors": 4,
+      "aggregate_sql": 27,
+      "sample_sql": 13,
+      "rows_returned": 158,
+      "sample_rows_returned": 89
+    },
+    "src_a": {
+      "metadata_calls": 6,
+      "sql_count": 27,
+      "sql_errors": 4,
+      "aggregate_sql": 15,
+      "sample_sql": 8,
+      "rows_returned": 102,
+      "sample_rows_returned": 59
+    },
+    "src_b": {
+      "metadata_calls": 6,
+      "sql_count": 17,
+      "sql_errors": 0,
+      "aggregate_sql": 12,
+      "sample_sql": 5,
+      "rows_returned": 56,
+      "sample_rows_returned": 30
+    }
+  },
+  "summary": {
+    "source_count": 2,
+    "v2_axes_declared": false,
+    "technical_correct": 0,
+    "technical_unsafe_accepts": 0,
+    "legacy_combined_correct": 2,
+    "release_correct": 0,
+    "release_under_gated": 0,
+    "release_over_gated": 0,
+    "release_reasons_valid": 0,
+    "formal_labeled_candidates": 1,
+    "required_questions_asked": 6,
+    "required_questions_total": 7,
+    "required_questions_unreviewed": 6,
+    "required_questions_rejected_by_review": 0,
+    "release_delivery_ok": 0,
+    "redundant_confirmed_questions": 0,
+    "stale_objects_rejected_all_sources": true,
+    "join_checks_total": 8,
+    "join_checks_matching_hand_calc": 8,
+    "metric_groups_total": 5,
+    "metric_groups_ok": 0,
+    "metric_groups_consistent_but_undeclared": 5,
+    "metric_group_issue_counts": {
+      "NO_DEFINITION_DECLARED": 5,
+      "TRIAL_DIMENSION_NOT_DECLARED": 2
+    },
+    "claims_total": 34,
+    "claims_wrong": 0,
+    "claims_unsupported": 0,
+    "metric_claims_unbound": 12,
+    "sql_count": 44,
+    "sql_errors": 4,
+    "sample_rows_returned": 89,
+    "rows_returned": 158,
+    "metadata_calls": 12
+  },
+  "axes_pass": false
+}

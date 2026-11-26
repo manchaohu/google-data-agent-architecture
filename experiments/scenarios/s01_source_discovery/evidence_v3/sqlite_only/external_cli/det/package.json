@@ -1,0 +1,1432 @@
+{
+  "package_version": "s01-decision-package/v2",
+  "strategy": "evidence_driven",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_c",
+      "technical_onboarding": {
+        "decision": "ACCEPT_WITH_CONDITIONS",
+        "reason": "键、粒度、连接倍增和过期对象都已用数据验证，可按接入条件无损读取；口径问题不影响技术接入。",
+        "conditions": [
+          "sale_head 的键必须带 region：(region, sale_no)；单用 (sale_no) 有 2 行重复。",
+          "sale_item 的键必须带 region：(region, sale_no, seq)；单用 (sale_no, seq) 有 2 行重复。",
+          "sale_return 必须先按 (region, sale_no, seq) 预聚合再连接 sale_item；直接连接使 sale_item.amount 从 36000 变成 39000。",
+          "业务线取 sale_head.biz_unit（按列名推断，请业务方确认取值清单）。"
+        ]
+      },
+      "metric_release": {
+        "decision": "DEFER_FORMAL_RELEASE",
+        "output_mode": "CONDITIONAL_TRIAL",
+        "reason": "3 个口径问题未确认前暂缓正式发布；已给出 4 套声明口径的条件试算。",
+        "gating_clarification_ids": [
+          "SRC_C-WINDOW",
+          "SRC_C-REFUND-ATTRIBUTION",
+          "SRC_C-CUTOFF"
+        ]
+      },
+      "entities": [
+        {
+          "table": "lookup",
+          "role": "code_table",
+          "grain": [
+            "cd"
+          ],
+          "evidence": [
+            "evidence_driven:P003"
+          ]
+        },
+        {
+          "table": "sale_head",
+          "role": "order_header（无父表）",
+          "grain": [
+            "region",
+            "sale_no"
+          ],
+          "evidence": [
+            "evidence_driven:P010"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "role": "order_line（挂在头表下，含金额）",
+          "grain": [
+            "region",
+            "sale_no",
+            "seq"
+          ],
+          "evidence": [
+            "evidence_driven:P016"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "role": "refund_like（挂在行表下，含金额）",
+          "grain": [
+            "return_id"
+          ],
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "sale_head",
+          "columns": [
+            "sale_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 6,
+          "duplicate_rate": 0.25,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P021"
+          ]
+        },
+        {
+          "table": "sale_head",
+          "columns": [
+            "region",
+            "sale_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 8,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P010"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "columns": [
+            "sale_no",
+            "seq"
+          ],
+          "row_count": 11,
+          "distinct_count": 9,
+          "duplicate_rate": 0.1818,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P023"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "columns": [
+            "region",
+            "sale_no",
+            "seq"
+          ],
+          "row_count": 11,
+          "distinct_count": 11,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "evidence_driven:P016"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "sale_item",
+          "right": "sale_head",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 11,
+          "measure": "sale_item.amount",
+          "measure_before": 36000,
+          "measure_after": 36000,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P024"
+          ]
+        },
+        {
+          "left": "sale_item",
+          "right": "sale_head",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 11,
+          "rows_after": 16,
+          "measure": "sale_item.amount",
+          "measure_before": 36000,
+          "measure_after": 55500,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P025"
+          ]
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_head",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 7,
+          "rows_after": 7,
+          "measure": "sale_return.ret_amount",
+          "measure_before": 5200,
+          "measure_after": 5200,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P027"
+          ]
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_head",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 7,
+          "rows_after": 11,
+          "measure": "sale_return.ret_amount",
+          "measure_before": 5200,
+          "measure_after": 8700,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P028"
+          ]
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_item",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ],
+            [
+              "seq",
+              "seq"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 7,
+          "rows_after": 7,
+          "measure": "sale_return.ret_amount",
+          "measure_before": 5200,
+          "measure_after": 5200,
+          "verdict": "SAFE",
+          "evidence": [
+            "evidence_driven:P030"
+          ]
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_item",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ],
+            [
+              "seq",
+              "seq"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 7,
+          "rows_after": 11,
+          "measure": "sale_return.ret_amount",
+          "measure_before": 5200,
+          "measure_after": 8700,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P031"
+          ]
+        },
+        {
+          "left": "sale_item",
+          "right": "sale_return",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ],
+            [
+              "seq",
+              "seq"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 11,
+          "rows_after": 12,
+          "measure": "sale_item.amount",
+          "measure_before": 36000,
+          "measure_after": 39000,
+          "verdict": "FANOUT",
+          "evidence": [
+            "evidence_driven:P033"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "lookup",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P034"
+          ]
+        },
+        {
+          "table": "sale_head",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P010"
+          ]
+        },
+        {
+          "table": "sale_item",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P016"
+          ]
+        },
+        {
+          "table": "sale_return",
+          "usable_for_metric": true,
+          "reason": "明细或码表，按接入条件使用",
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "src_c_alt1",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "退款计入原单据期间",
+            "扣减状态 settled/paid",
+            "头表状态 settled/paid",
+            "假设：金额已是折后金额（数据源没有折扣字段，未经确认）",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "FOOD",
+              "period": "2026Q2",
+              "net_sales_cents": 4300,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q3",
+              "net_sales_cents": 11700,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q2",
+              "net_sales_cents": 7500,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q3",
+              "net_sales_cents": 7500,
+              "role": "result"
+            }
+          ],
+          "dimension_field": "sale_head.biz_unit",
+          "dimension_label": "业务线（按列名推断，待确认）",
+          "changes_q2_to_q3": [
+            {
+              "business_line": "FOOD",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 4300,
+              "q3": 11700,
+              "change_cents": 7400,
+              "note": ""
+            },
+            {
+              "business_line": "HOME",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7500,
+              "q3": 7500,
+              "change_cents": 0,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P042",
+            "evidence_driven:P043"
+          ]
+        },
+        {
+          "candidate_id": "src_c_alt2",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "退款计入原单据期间",
+            "扣减状态 settled/paid/pending",
+            "头表状态 settled/paid",
+            "假设：金额已是折后金额（数据源没有折扣字段，未经确认）",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "FOOD",
+              "period": "2026Q2",
+              "net_sales_cents": 4300,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q3",
+              "net_sales_cents": 10700,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q2",
+              "net_sales_cents": 7500,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q3",
+              "net_sales_cents": 7500,
+              "role": "result"
+            }
+          ],
+          "dimension_field": "sale_head.biz_unit",
+          "dimension_label": "业务线（按列名推断，待确认）",
+          "changes_q2_to_q3": [
+            {
+              "business_line": "FOOD",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 4300,
+              "q3": 10700,
+              "change_cents": 6400,
+              "note": ""
+            },
+            {
+              "business_line": "HOME",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7500,
+              "q3": 7500,
+              "change_cents": 0,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P042",
+            "evidence_driven:P043"
+          ]
+        },
+        {
+          "candidate_id": "src_c_alt3",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "退款计入退款日期期间",
+            "扣减状态 settled/paid",
+            "头表状态 settled/paid",
+            "假设：金额已是折后金额（数据源没有折扣字段，未经确认）",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "FOOD",
+              "period": "2026Q2",
+              "net_sales_cents": 5000,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q3",
+              "net_sales_cents": 11800,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q4",
+              "net_sales_cents": -800,
+              "role": "diagnostic"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q2",
+              "net_sales_cents": 7500,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q3",
+              "net_sales_cents": 7500,
+              "role": "result"
+            }
+          ],
+          "dimension_field": "sale_head.biz_unit",
+          "dimension_label": "业务线（按列名推断，待确认）",
+          "changes_q2_to_q3": [
+            {
+              "business_line": "FOOD",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 5000,
+              "q3": 11800,
+              "change_cents": 6800,
+              "note": ""
+            },
+            {
+              "business_line": "HOME",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7500,
+              "q3": 7500,
+              "change_cents": 0,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P042",
+            "evidence_driven:P043"
+          ]
+        },
+        {
+          "candidate_id": "src_c_alt4",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "退款计入退款日期期间",
+            "扣减状态 settled/paid/pending",
+            "头表状态 settled/paid",
+            "假设：金额已是折后金额（数据源没有折扣字段，未经确认）",
+            "按全键连接、退款先按行预聚合"
+          ],
+          "values": [
+            {
+              "business_line": "FOOD",
+              "period": "2026Q2",
+              "net_sales_cents": 5000,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q3",
+              "net_sales_cents": 10800,
+              "role": "result"
+            },
+            {
+              "business_line": "FOOD",
+              "period": "2026Q4",
+              "net_sales_cents": -800,
+              "role": "diagnostic"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q2",
+              "net_sales_cents": 7500,
+              "role": "result"
+            },
+            {
+              "business_line": "HOME",
+              "period": "2026Q3",
+              "net_sales_cents": 7500,
+              "role": "result"
+            }
+          ],
+          "dimension_field": "sale_head.biz_unit",
+          "dimension_label": "业务线（按列名推断，待确认）",
+          "changes_q2_to_q3": [
+            {
+              "business_line": "FOOD",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 5000,
+              "q3": 10800,
+              "change_cents": 5800,
+              "note": ""
+            },
+            {
+              "business_line": "HOME",
+              "from": "2026Q2",
+              "to": "2026Q3",
+              "q2": 7500,
+              "q3": 7500,
+              "change_cents": 0,
+              "note": ""
+            }
+          ],
+          "evidence": [
+            "evidence_driven:P042",
+            "evidence_driven:P043"
+          ]
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "SRC_C-DISCOUNT",
+          "topic": "DISCOUNT_APPLIED",
+          "fields": [
+            "sale_item.amount"
+          ],
+          "question": "src_c 没有折扣字段。sale_item.amount 是否已经是折后金额？如果不是，折扣记录在哪里？",
+          "options": [
+            "已是折后金额",
+            "折扣在其他系统，需补接入"
+          ],
+          "impact": "无法量化：数据中没有折扣信息",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "evidence_driven:P006"
+          ]
+        },
+        {
+          "id": "SRC_C-HEADER-STATUS",
+          "topic": "HEADER_STATUS_UNCLEAR",
+          "fields": [
+            "sale_head.st"
+          ],
+          "question": "状态 W=pending 的单据是否计入已成交？",
+          "options": [
+            "计入",
+            "不计入"
+          ],
+          "impact": "见状态分布",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P036"
+          ]
+        },
+        {
+          "id": "SRC_C-REFUND-STATUS",
+          "topic": "PENDING_REFUND",
+          "fields": [
+            "sale_return.rst"
+          ],
+          "question": "状态为 W=pending 的退款是否扣减？",
+          "options": [
+            "只扣有效退款",
+            "有效与待处理都扣"
+          ],
+          "impact": "扣减待处理退款的影响：FOOD 2026Q3 -1000 分",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P040"
+          ]
+        },
+        {
+          "id": "SRC_C-WINDOW",
+          "topic": "COMPARISON_WINDOW",
+          "fields": [
+            "sale_head.sale_date"
+          ],
+          "question": "「变化」比较哪两个期间？数据覆盖 2026-04-08 至 2026-09-14，默认按自然季度比较 2026Q3 与 2026Q2。",
+          "options": [
+            "2026Q3 与 2026Q2（自然季度）",
+            "按财务日历"
+          ],
+          "impact": "改变全部数值",
+          "release_effect": "DEFER",
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "id": "SRC_C-REFUND-ATTRIBUTION",
+          "topic": "REFUND_ATTRIBUTION",
+          "fields": [
+            "sale_return.ret_date",
+            "sale_head.sale_date"
+          ],
+          "question": "sale_return 计入原单据日期所在期间，还是 ret_date 所在期间？",
+          "options": [
+            "原单据期间（会追溯改写已出数期间）",
+            "退款发生期间"
+          ],
+          "impact": "原单据期间 vs 退款期间（src_c_alt1 vs src_c_alt3）：FOOD 变化 +7400 vs +6800 分; HOME 变化 +0 vs +0 分",
+          "release_effect": "DEFER",
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "id": "SRC_C-CUTOFF",
+          "topic": "CUTOFF_DATE",
+          "fields": [
+            "sale_return.ret_date",
+            "sale_head.sale_date"
+          ],
+          "question": "数值以哪天为数据截止日？最晚单据 2026-09-14，sale_return 最晚到 2026-10-04，季末之后仍在产生针对本期单据的退款，不同截止日得到不同数值。",
+          "options": [
+            "截止到季末",
+            "截止到最新退款日",
+            "冻结到约定日期"
+          ],
+          "impact": "按退款期间归属时，季末之后的退款落入下一季度",
+          "release_effect": "DEFER",
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "sale_item.amount = qty × unit_price（11/11 行），是折前金额",
+          "evidence": [
+            "evidence_driven:P041"
+          ]
+        },
+        {
+          "statement": "sale_return.ret_amount 全部为正数（300 至 1500）",
+          "evidence": [
+            "evidence_driven:P009"
+          ]
+        },
+        {
+          "statement": "sale_head.st 有效值 ['S', 'P']（settled, paid），排除 ['X', 'C']",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P036"
+          ]
+        },
+        {
+          "statement": "sale_head.sale_date 范围 2026-04-08 至 2026-09-14；sale_return.ret_date 范围 2026-04-20 至 2026-10-04",
+          "evidence": [
+            "evidence_driven:P005",
+            "evidence_driven:P009"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "id": "H-ROLE-lookup",
+          "statement": "lookup 是 code_table",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P003"
+          ],
+          "detail": "行数 ≤ 20、无金额列、无日期列"
+        },
+        {
+          "id": "H-ROLE-sale_head",
+          "statement": "sale_head 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P005"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-sale_item",
+          "statement": "sale_item 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P007"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-ROLE-sale_return",
+          "statement": "sale_return 是 fact",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P009"
+          ],
+          "detail": "含明细级候选键或日期"
+        },
+        {
+          "id": "H-GRAIN-sale_head",
+          "statement": "sale_head 的粒度是 ['region', 'sale_no']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P010"
+          ],
+          "detail": "行数 8 等于该组合去重数；另有唯一组合 [['sale_no', 'biz_unit']]"
+        },
+        {
+          "id": "H-GRAIN-sale_item",
+          "statement": "sale_item 的粒度是 ['region', 'sale_no', 'seq']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P016"
+          ],
+          "detail": "行数 11 等于该组合去重数；另有唯一组合 [['region', 'sale_no', 'sku']]"
+        },
+        {
+          "id": "H-GRAIN-sale_return",
+          "statement": "sale_return 的粒度是 ['return_id']",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P009"
+          ],
+          "detail": "行数 7 等于该组合去重数"
+        },
+        {
+          "id": "H-PART-sale_head",
+          "statement": "sale_head.sale_no 只在 region 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P020",
+            "evidence_driven:P021"
+          ],
+          "detail": "2 个键值跨 region 重复"
+        },
+        {
+          "id": "H-PART-sale_item",
+          "statement": "sale_item.sale_no+seq 只在 region 内唯一",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P022",
+            "evidence_driven:P023"
+          ],
+          "detail": "2 个键值跨 region 重复"
+        },
+        {
+          "id": "H-JOIN-sale_item-sale_head-PART",
+          "statement": "sale_item→sale_head 漏掉 region 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P025"
+          ],
+          "detail": "11 → 16 行；金额 36000 → 55500"
+        },
+        {
+          "id": "H-JOIN-sale_return-sale_head-PART",
+          "statement": "sale_return→sale_head 漏掉 region 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P028"
+          ],
+          "detail": "7 → 11 行；金额 5200 → 8700"
+        },
+        {
+          "id": "H-JOIN-sale_return-sale_item-PART",
+          "statement": "sale_return→sale_item 漏掉 region 会跨分区重复",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P031"
+          ],
+          "detail": "7 → 11 行；金额 5200 → 8700"
+        },
+        {
+          "id": "H-JOIN-sale_return-sale_item-1N",
+          "statement": "sale_item:sale_return 为一对多，需要预聚合",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P032",
+            "evidence_driven:P033"
+          ],
+          "detail": "单个父记录最多 2 条子记录"
+        },
+        {
+          "id": "H-HIERARCHY",
+          "statement": "明细层级 sale_head → sale_item → sale_return",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P024",
+            "evidence_driven:P027",
+            "evidence_driven:P030"
+          ],
+          "detail": ""
+        },
+        {
+          "id": "H-CODE-sale_head.st",
+          "statement": "sale_head.st 引用 lookup.cd",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P036"
+          ],
+          "detail": "码值全部被覆盖，码列单独唯一"
+        },
+        {
+          "id": "H-CODE-sale_return.rst",
+          "statement": "sale_return.rst 引用 lookup.cd",
+          "status": "confirmed",
+          "evidence": [
+            "evidence_driven:P034",
+            "evidence_driven:P040"
+          ],
+          "detail": "码值全部被覆盖，码列单独唯一"
+        },
+        {
+          "id": "H-BUSINESS-LINE",
+          "statement": "业务线 = sale_head.biz_unit",
+          "status": "inferred",
+          "evidence": [
+            "evidence_driven:P005"
+          ],
+          "detail": "列名属于业务线词表；取值无字典说明"
+        }
+      ],
+      "stages_completed": [
+        "stage_profile",
+        "stage_classify",
+        "stage_grain",
+        "stage_partition",
+        "stage_relationships",
+        "stage_code_tables",
+        "stage_measures",
+        "stage_semantics",
+        "stage_metric",
+        "stage_derived"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C001",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_head",
+        "columns": [
+          "sale_no"
+        ],
+        "unique": false
+      },
+      "statement": "sale_head 去掉 region 后 8 行只有 6 个不同键，2 个键值在多个 region 下出现",
+      "evidence": [
+        "evidence_driven:P020",
+        "evidence_driven:P021"
+      ]
+    },
+    {
+      "id": "C002",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_item",
+        "columns": [
+          "sale_no",
+          "seq"
+        ],
+        "unique": false
+      },
+      "statement": "sale_item 去掉 region 后 11 行只有 9 个不同键，2 个键值在多个 region 下出现",
+      "evidence": [
+        "evidence_driven:P022",
+        "evidence_driven:P023"
+      ]
+    },
+    {
+      "id": "C003",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_item",
+        "right": "sale_head",
+        "on": [
+          [
+            "region",
+            "region"
+          ],
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "sale_item→sale_head 按全键连接 11 行 → 11 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P024"
+      ]
+    },
+    {
+      "id": "C004",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_item",
+        "right": "sale_head",
+        "on": [
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 region 时 11 行 → 16 行",
+      "evidence": [
+        "evidence_driven:P025"
+      ]
+    },
+    {
+      "id": "C005",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_return",
+        "right": "sale_head",
+        "on": [
+          [
+            "region",
+            "region"
+          ],
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "sale_return→sale_head 按全键连接 7 行 → 7 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P027"
+      ]
+    },
+    {
+      "id": "C006",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_return",
+        "right": "sale_head",
+        "on": [
+          [
+            "sale_no",
+            "sale_no"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 region 时 7 行 → 11 行",
+      "evidence": [
+        "evidence_driven:P028"
+      ]
+    },
+    {
+      "id": "C007",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_return",
+        "right": "sale_item",
+        "on": [
+          [
+            "region",
+            "region"
+          ],
+          [
+            "sale_no",
+            "sale_no"
+          ],
+          [
+            "seq",
+            "seq"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "sale_return→sale_item 按全键连接 7 行 → 7 行，孤儿 0",
+      "evidence": [
+        "evidence_driven:P030"
+      ]
+    },
+    {
+      "id": "C008",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_return",
+        "right": "sale_item",
+        "on": [
+          [
+            "sale_no",
+            "sale_no"
+          ],
+          [
+            "seq",
+            "seq"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "不带 region 时 7 行 → 11 行",
+      "evidence": [
+        "evidence_driven:P031"
+      ]
+    },
+    {
+      "id": "C009",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_c",
+        "left": "sale_item",
+        "right": "sale_return",
+        "on": [
+          [
+            "region",
+            "region"
+          ],
+          [
+            "sale_no",
+            "sale_no"
+          ],
+          [
+            "seq",
+            "seq"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "sale_item 每行最多对应 2 条 sale_return，直接连接 11 行 → 12 行，金额 36000 → 39000",
+      "evidence": [
+        "evidence_driven:P032",
+        "evidence_driven:P033"
+      ]
+    },
+    {
+      "id": "C010",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_head",
+        "columns": [
+          "region",
+          "sale_no"
+        ]
+      },
+      "statement": "sale_head 行数等于 (region, sale_no) 去重数",
+      "evidence": [
+        "evidence_driven:P010"
+      ]
+    },
+    {
+      "id": "C011",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_item",
+        "columns": [
+          "region",
+          "sale_no",
+          "seq"
+        ]
+      },
+      "statement": "sale_item 行数等于 (region, sale_no, seq) 去重数",
+      "evidence": [
+        "evidence_driven:P016"
+      ]
+    },
+    {
+      "id": "C012",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_return",
+        "columns": [
+          "return_id"
+        ]
+      },
+      "statement": "sale_return 行数等于 (return_id) 去重数",
+      "evidence": [
+        "evidence_driven:P009"
+      ]
+    },
+    {
+      "id": "C013",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_c",
+        "table": "lookup",
+        "columns": [
+          "cd"
+        ]
+      },
+      "statement": "lookup 按 cd 唯一",
+      "evidence": [
+        "evidence_driven:P034"
+      ]
+    },
+    {
+      "id": "C014",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "FOOD",
+        "period": "2026Q2",
+        "net_sales_cents": 4300,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "src_c_alt1：退款计入原单据期间；扣减状态 settled/paid；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C015",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "FOOD",
+        "period": "2026Q3",
+        "net_sales_cents": 11700,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "src_c_alt1：退款计入原单据期间；扣减状态 settled/paid；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C016",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "HOME",
+        "period": "2026Q2",
+        "net_sales_cents": 7500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "src_c_alt1：退款计入原单据期间；扣减状态 settled/paid；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C017",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "HOME",
+        "period": "2026Q3",
+        "net_sales_cents": 7500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "src_c_alt1：退款计入原单据期间；扣减状态 settled/paid；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C018",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "FOOD",
+        "period": "2026Q2",
+        "net_sales_cents": 4300,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "INCLUDE"
+        }
+      },
+      "statement": "src_c_alt2：退款计入原单据期间；扣减状态 settled/paid/pending；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C019",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "FOOD",
+        "period": "2026Q3",
+        "net_sales_cents": 10700,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "INCLUDE"
+        }
+      },
+      "statement": "src_c_alt2：退款计入原单据期间；扣减状态 settled/paid/pending；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C020",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "HOME",
+        "period": "2026Q2",
+        "net_sales_cents": 7500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "INCLUDE"
+        }
+      },
+      "statement": "src_c_alt2：退款计入原单据期间；扣减状态 settled/paid/pending；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C021",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_c",
+        "business_line": "HOME",
+        "period": "2026Q3",
+        "net_sales_cents": 7500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "INCLUDE"
+        }
+      },
+      "statement": "src_c_alt2：退款计入原单据期间；扣减状态 settled/paid/pending；头表状态 settled/paid；假设：金额已是折后金额（数据源没有折扣字段，未经确认）；按全键连接、退款先按行预聚合",
+      "evidence": [
+        "evidence_driven:P042",
+        "evidence_driven:P043"
+      ]
+    },
+    {
+      "id": "C022",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_c",
+        "table": "lookup",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P034"
+      ]
+    },
+    {
+      "id": "C023",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_head",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P010"
+      ]
+    },
+    {
+      "id": "C024",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_item",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P016"
+      ]
+    },
+    {
+      "id": "C025",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_c",
+        "table": "sale_return",
+        "usable": true
+      },
+      "statement": "明细或码表，按接入条件使用",
+      "evidence": [
+        "evidence_driven:P009"
+      ]
+    }
+  ],
+  "notes": "按疑点逐步补证据：每条结论引用探查日志；名称只用于提出疑点，状态有效性词表、码表类型的名称相似度选择和业务线词表三处为推断，已在 hypotheses 中标注。"
+}

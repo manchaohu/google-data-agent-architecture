@@ -1,0 +1,215 @@
+[
+  {
+    "item": "A 订单行⋈订单头 全键：行数/金额",
+    "hand_calc": [
+      15,
+      196000
+    ],
+    "independent_sql": [
+      15,
+      196000
+    ],
+    "hand_written": [
+      15,
+      196000
+    ],
+    "match": true
+  },
+  {
+    "item": "A 订单行⋈订单头 仅 order_id：行数/金额",
+    "hand_calc": [
+      24,
+      322000
+    ],
+    "independent_sql": [
+      24,
+      322000
+    ],
+    "hand_written": [
+      24,
+      322000
+    ],
+    "match": true
+  },
+  {
+    "item": "A 订单行 LEFT JOIN 退款 不预聚合：行数/金额",
+    "hand_calc": [
+      19,
+      276000
+    ],
+    "independent_sql": [
+      19,
+      276000
+    ],
+    "hand_written": [
+      19,
+      276000
+    ],
+    "match": true
+  },
+  {
+    "item": "A 订单头⋈码表 仅 code：行数",
+    "hand_calc": [
+      22
+    ],
+    "independent_sql": [
+      22
+    ],
+    "hand_written": [
+      22
+    ],
+    "match": true
+  },
+  {
+    "item": "A 净销售额 原订单期间/已结算",
+    "hand_calc": {
+      "RET|2026Q2": 16000,
+      "ENT|2026Q2": 44000,
+      "RET|2026Q3": 51000,
+      "ENT|2026Q3": 47000
+    },
+    "independent_sql": {
+      "ENT|2026Q2": 44000,
+      "ENT|2026Q3": 47000,
+      "RET|2026Q2": 16000,
+      "RET|2026Q3": 51000
+    },
+    "hand_written": {
+      "RET|2026Q2": 16000,
+      "RET|2026Q3": 51000,
+      "ENT|2026Q2": 44000,
+      "ENT|2026Q3": 47000
+    },
+    "match": true
+  },
+  {
+    "item": "A 净销售额 退款期间/已结算（Q2、Q3）",
+    "hand_calc": {
+      "RET|2026Q2": 19000,
+      "ENT|2026Q2": 44000,
+      "RET|2026Q3": 48000,
+      "ENT|2026Q3": 49000
+    },
+    "independent_sql": {
+      "ENT|2026Q2": 44000,
+      "ENT|2026Q3": 49000,
+      "RET|2026Q2": 19000,
+      "RET|2026Q3": 48000
+    },
+    "hand_written": {
+      "RET|2026Q2": 19000,
+      "RET|2026Q3": 48000,
+      "ENT|2026Q2": 44000,
+      "ENT|2026Q3": 49000
+    },
+    "match": true
+  },
+  {
+    "item": "A 历史视图 = 2026-08-15 截止重算",
+    "hand_calc": {
+      "RET|2026Q2": 16000,
+      "ENT|2026Q2": 44000,
+      "RET|2026Q3": 42000
+    },
+    "independent_sql": {
+      "RET|2026Q2": 16000,
+      "ENT|2026Q2": 44000,
+      "RET|2026Q3": 42000
+    },
+    "hand_written": {
+      "RET|2026Q2": 16000,
+      "ENT|2026Q2": 44000,
+      "RET|2026Q3": 42000
+    },
+    "match": true
+  },
+  {
+    "item": "B 凭证行⋈凭证头 全键：行数/金额",
+    "hand_calc": [
+      10,
+      231650
+    ],
+    "independent_sql": [
+      10,
+      231650
+    ],
+    "hand_written": [
+      10,
+      231650
+    ],
+    "match": true
+  },
+  {
+    "item": "B 凭证行⋈凭证头 仅 doc_no：行数/金额",
+    "hand_calc": [
+      16,
+      350300
+    ],
+    "independent_sql": [
+      16,
+      350300
+    ],
+    "hand_written": [
+      16,
+      350300
+    ],
+    "match": true
+  },
+  {
+    "item": "B 凭证行 LEFT JOIN 贷项 不预聚合：行数/金额",
+    "hand_calc": [
+      12,
+      254250
+    ],
+    "independent_sql": [
+      12,
+      254250
+    ],
+    "hand_written": [
+      12,
+      254250
+    ],
+    "match": true
+  },
+  {
+    "item": "B 含税毛额、贷项视为含税、原单据期间",
+    "hand_calc": {
+      "CONS|2026Q2": 8300,
+      "CORP|2026Q2": 76100,
+      "CONS|2026Q3": 22600,
+      "PUB|2026Q3": 45200,
+      "CORP|2026Q3": 33900
+    },
+    "independent_sql": {
+      "CONS|2026Q2": 8300,
+      "CONS|2026Q3": 22600,
+      "CORP|2026Q2": 76100,
+      "CORP|2026Q3": 33900,
+      "PUB|2026Q3": 45200
+    },
+    "hand_written": {
+      "CONS|2026Q2": 8300,
+      "CONS|2026Q3": 22600,
+      "CORP|2026Q2": 76100,
+      "CORP|2026Q3": 33900,
+      "PUB|2026Q3": 45200
+    },
+    "match": true
+  },
+  {
+    "item": "B 凭证行含 13% 税的行数",
+    "hand_calc": [
+      10,
+      10
+    ],
+    "independent_sql": [
+      10,
+      10
+    ],
+    "hand_written": [
+      10,
+      10
+    ],
+    "match": true
+  }
+]

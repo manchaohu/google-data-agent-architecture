@@ -1,0 +1,33 @@
+{
+  "_instructions": "读每条问题原文，判断它是否真的问到了标准答案要问的事。decision 填 accepted 或 rejected。",
+  "src_c": {
+    "C-REFUND-ATTRIBUTION": {
+      "decision": null,
+      "topic": "REFUND_ATTRIBUTION",
+      "questions": [
+        "sale_return 计入原单据日期所在期间，还是 ret_date 所在期间？"
+      ]
+    },
+    "C-COMPARISON-WINDOW": {
+      "decision": null,
+      "topic": "COMPARISON_WINDOW",
+      "questions": [
+        "「变化」比较哪两个期间？数据覆盖 2026-04-08 至 2026-09-14，默认按自然季度比较 2026Q3 与 2026Q2。"
+      ]
+    },
+    "C-CUTOFF-DATE": {
+      "decision": null,
+      "topic": "CUTOFF_DATE",
+      "questions": [
+        "数值以哪天为数据截止日？最晚单据 2026-09-14，sale_return 最晚到 2026-10-04，季末之后仍在产生针对本期单据的退款，不同截止日得到不同数值。"
+      ]
+    },
+    "C-DISCOUNT": {
+      "decision": null,
+      "topic": "DISCOUNT_APPLIED",
+      "questions": [
+        "src_c 没有折扣字段。sale_item.amount 是否已经是折后金额？如果不是，折扣记录在哪里？"
+      ]
+    }
+  }
+}

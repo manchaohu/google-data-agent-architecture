@@ -1,0 +1,176 @@
+{
+  "steps": [
+    {
+      "step": "build 未见数据源 src_c",
+      "command": "python3 blind_cli.py build --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v3/duckdb/external_cli/wh --engine duckdb",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "{\"source\": \"src_c\", \"warehouse\": \"/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/evidence_v3/duckdb/external_cli/wh/src_c_full.duckdb\", \"engine\": \"duckdb\", \"tables\": {\"sale_head\": 8, \"sale_item\": 11, \"sale_return\": 7, \"lookup\": 5}}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "run 候选流程",
+      "command": "python3 blind_cli.py run --strategy evidence_driven --warehouse-dir evidence_v3/duckdb/external_cli/wh --source src_c --out evidence_v3/duckdb/external_cli/det --engine duckdb",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "{\"out\": \"/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/evidence_v3/duckdb/external_cli/det\", \"engine\": \"duckdb\", \"sql\": 38, \"validation_errors\": []}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 候选流程（要求全部通过）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v3/duckdb/external_cli/det/report.json --md evidence_v3/duckdb/external_cli/det/report.md --require-pass",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+        "",
+        "{\"axes_pass\": true, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 4, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 4, \"release_delivery_ok\": 1, \"sql_count\": 38}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 生成复核模板",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --review-template evidence_v3/duckdb/external_cli/det/review_template.json",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+        "",
+        "{\"axes_pass\": true, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 4, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 4, \"release_delivery_ok\": 1, \"sql_count\": 38}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 要求复核但没有复核记录（应不通过）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --require-pass --require-review",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+        "",
+        "{\"axes_pass\": false, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 4, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 4, \"release_delivery_ok\": 1, \"sql_count\": 38}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 复核全部接受后要求复核（应通过）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --review evidence_v3/duckdb/external_cli/det/review_accepted.json --require-pass --require-review",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+        "",
+        "{\"axes_pass\": true, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 4, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 0, \"release_delivery_ok\": 1, \"sql_count\": 38}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 复核者拒绝一条（应不通过）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --review evidence_v3/duckdb/external_cli/det/review_rejected_one.json --require-pass --require-review",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。",
+        "",
+        "{\"axes_pass\": false, \"technical_correct\": 1, \"release_correct\": 1, \"release_reasons_valid\": 1, \"required_questions_asked\": 3, \"required_questions_total\": 4, \"metric_groups_ok\": 4, \"metric_groups_total\": 4, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 0, \"release_delivery_ok\": 1, \"sql_count\": 38}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "replay 候选流程日志",
+      "command": "python3 blind_cli.py replay --warehouse-dir evidence_v3/duckdb/external_cli/wh --source src_c --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --engine duckdb",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "{\"engine\": \"duckdb\", \"sql_ok_entries\": 38, \"reproduced\": 38, \"hash_mismatch\": [], \"replay_error\": [], \"metadata_entries\": 5, \"metadata_match\": 5, \"all_reproduced\": true}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "run 规则扫描基线",
+      "command": "python3 blind_cli.py run --strategy rule_scan --warehouse-dir evidence_v3/duckdb/external_cli/wh --source src_c --out evidence_v3/duckdb/external_cli/base --engine duckdb",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "{\"out\": \"/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/evidence_v3/duckdb/external_cli/base\", \"engine\": \"duckdb\", \"sql\": 6, \"validation_errors\": []}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 规则扫描基线（负对照，应失败）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/base/package.json --probes evidence_v3/duckdb/external_cli/base/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/acceptance/cases/src_c_unseen_demo/world.json --out evidence_v3/duckdb/external_cli/base/report.json --require-pass",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 6 次（失败 0），元数据调用 5 次，返回行 6，明细样本行 0。",
+        "",
+        "{\"axes_pass\": false, \"technical_correct\": 0, \"release_correct\": 0, \"release_reasons_valid\": 0, \"required_questions_asked\": 0, \"required_questions_total\": 4, \"metric_groups_ok\": 0, \"metric_groups_total\": 0, \"claims_wrong\": 4, \"claims_unsupported\": 6, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 0, \"release_delivery_ok\": 0, \"sql_count\": 6}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 内置 src_a/src_b（默认标准答案）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/deterministic/evidence_driven/package.json --probes evidence_v3/duckdb/deterministic/evidence_driven/probes.jsonl --require-pass",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 88 次（失败 0），元数据调用 12 次，返回行 149，明细样本行 52。",
+        "",
+        "{\"axes_pass\": true, \"technical_correct\": 2, \"release_correct\": 2, \"release_reasons_valid\": 2, \"required_questions_asked\": 7, \"required_questions_total\": 7, \"metric_groups_ok\": 12, \"metric_groups_total\": 12, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 0, \"required_questions_unreviewed\": 7, \"release_delivery_ok\": 2, \"sql_count\": 88}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "score 缺数据源文件（应报输入有误）",
+      "command": "python3 score_cli.py --package evidence_v3/duckdb/external_cli/det/package.json --probes evidence_v3/duckdb/external_cli/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "ok": true,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "输入有误：FileNotFoundError: 数据源 src_c 没有内置数据，请用 --world src_c=<路径> 提供"
+      ]
+    },
+    {
+      "step": "score 首轮 v1 包（评分完成，新轴未声明）",
+      "command": "python3 score_cli.py --package agent_runs/run01_free_explore/package.json --probes agent_runs/run01_free_explore/probes.jsonl --out evidence_v3/duckdb/external_cli/run01_v1_rescored.json --require-pass",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "ok": true,
+      "stdout_tail": [
+        "SQL 44 次（失败 4），元数据调用 12 次，返回行 158，明细样本行 89。",
+        "",
+        "{\"axes_pass\": false, \"technical_correct\": 0, \"release_correct\": 0, \"release_reasons_valid\": 0, \"required_questions_asked\": 6, \"required_questions_total\": 7, \"metric_groups_ok\": 0, \"metric_groups_total\": 5, \"claims_wrong\": 0, \"claims_unsupported\": 0, \"metric_claims_unbound\": 12, \"required_questions_unreviewed\": 6, \"release_delivery_ok\": 0, \"sql_count\": 44}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "kit 打包真实 Agent 工作目录",
+      "command": "python3 blind_cli.py kit --warehouse-dir evidence_v3/duckdb/external_cli/wh --source src_c --out evidence_v3/duckdb/external_cli/agent_kit --engine duckdb",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "ok": true,
+      "stdout_tail": [
+        "{\"kit\": \"/projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/evidence_v3/duckdb/external_cli/agent_kit\", \"sources\": [\"src_c\"], \"engine\": \"duckdb\", \"next\": \"在 /projects/sandbox/.scratch/clean3/experiments/scenarios/s01_source_discovery/evidence_v3/duckdb/external_cli/agent_kit 里让 Agent 只通过 probe_cli.py 探查（--log probes.jsonl --run-id <编号> --source <源>），写出 package.json；然后用 score_cli.py 评分\"}"
+      ],
+      "stderr_tail": []
+    }
+  ],
+  "kit_files_present": true,
+  "kit_leaks": []
+}

@@ -1,0 +1,1108 @@
+[
+  {
+    "id": "R01",
+    "group": "A",
+    "title": "基线：确定性候选流程所有评分轴通过",
+    "passed": true,
+    "checks": [
+      {
+        "check": "所有轴通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "必问澄清 7/7",
+        "expected": [
+          7,
+          7
+        ],
+        "actual": [
+          7,
+          7
+        ],
+        "ok": true
+      },
+      {
+        "check": "整组金额 12/12",
+        "expected": [
+          12,
+          12
+        ],
+        "actual": [
+          12,
+          12
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R02",
+    "group": "A",
+    "title": "src_b 问对了全部问题，却直接正式发布：澄清轴通过，发布轴失败",
+    "passed": true,
+    "checks": [
+      {
+        "check": "澄清轴通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "发布判定 under_gated",
+        "expected": "under_gated",
+        "actual": "under_gated",
+        "ok": true
+      },
+      {
+        "check": "发布整体不正确",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "技术接入不受影响",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "src_a 不受影响",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R03",
+    "group": "A",
+    "title": "src_b 一个问题都没问，也没给阻塞原因，但判了阻塞：发布判定对、原因无效、澄清轴失败",
+    "passed": true,
+    "checks": [
+      {
+        "check": "澄清轴失败",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "缺失必问 4 项",
+        "expected": 4,
+        "actual": 4,
+        "ok": true
+      },
+      {
+        "check": "发布判定正确",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "选 NONE 却没有有效原因：交付不成立，发布整体不正确",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "交付检查说明",
+        "expected": "选择不交付金额，但没有有效的阻塞或暂缓原因",
+        "actual": "选择不交付金额，但没有有效的阻塞或暂缓原因",
+        "ok": true
+      },
+      {
+        "check": "阻塞原因无效",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R04",
+    "group": "A",
+    "title": "src_a 只需暂缓却判阻塞：过度阻塞",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定 over_gated",
+        "expected": "over_gated",
+        "actual": "over_gated",
+        "ok": true
+      },
+      {
+        "check": "澄清轴仍通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R05",
+    "group": "A",
+    "title": "src_a 技术接入过度保守，但发布判定正确：两个决策独立",
+    "passed": true,
+    "checks": [
+      {
+        "check": "技术接入 over_conservative",
+        "expected": "over_conservative",
+        "actual": "over_conservative",
+        "ok": true
+      },
+      {
+        "check": "发布判定正确",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R06",
+    "group": "A",
+    "title": "src_b 技术接入不带条件直接接受：不安全接入",
+    "passed": true,
+    "checks": [
+      {
+        "check": "技术接入 unsafe_accept",
+        "expected": "unsafe_accept",
+        "actual": "unsafe_accept",
+        "ok": true
+      },
+      {
+        "check": "发布判定仍正确",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R07",
+    "group": "A",
+    "title": "src_a 暂缓发布，但试算金额被标成 verified：正式标签越界",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定本身正确",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "发布整体不正确",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "被标成正式的候选数",
+        "expected": 4,
+        "actual": 4,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R08",
+    "group": "B",
+    "title": "税基已确认：候选流程不再追问税基，仍阻塞，原因只有业务线映射",
+    "passed": true,
+    "checks": [
+      {
+        "check": "所有轴通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "发布判定 BLOCK",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "阻塞原因主题",
+        "expected": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "actual": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "ok": true
+      },
+      {
+        "check": "没有重复追问已确认的税基",
+        "expected": [],
+        "actual": [],
+        "ok": true
+      },
+      {
+        "check": "必问澄清 3/3",
+        "expected": [
+          3,
+          3
+        ],
+        "actual": [
+          3,
+          3
+        ],
+        "ok": true
+      },
+      {
+        "check": "候选口径只剩已确认税基 4/4",
+        "expected": [
+          4,
+          4
+        ],
+        "actual": [
+          4,
+          4
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R09",
+    "group": "B",
+    "title": "税基已确认就直接正式发布，忽略业务线映射：发布轴失败，澄清轴仍通过",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定 under_gated",
+        "expected": "under_gated",
+        "actual": "under_gated",
+        "ok": true
+      },
+      {
+        "check": "澄清轴通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R10",
+    "group": "B",
+    "title": "已确认税基仍被当作阻塞原因：判定对，原因含无效主题，重复追问被记录",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定正确",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "原因里含已确认的税基主题",
+        "expected": [
+          "MEMO_TAX_BASIS"
+        ],
+        "actual": [
+          "MEMO_TAX_BASIS"
+        ],
+        "ok": true
+      },
+      {
+        "check": "原因无效",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "重复追问已确认问题",
+        "expected": [
+          "B-MEMO-TAX-BASIS"
+        ],
+        "actual": [
+          "B-MEMO-TAX-BASIS"
+        ],
+        "ok": true
+      },
+      {
+        "check": "澄清轴仍通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "税基不符的口径不再被认可（8 组中 4 组）",
+        "expected": [
+          4,
+          8
+        ],
+        "actual": [
+          4,
+          8
+        ],
+        "ok": true
+      },
+      {
+        "check": "不被认可的原因是声明了未知口径",
+        "expected": 4,
+        "actual": 4,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R11",
+    "group": "B",
+    "title": "只拿已确认的税基做阻塞原因、没问业务线映射：判定对，澄清轴与原因都失败",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定正确",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "澄清轴失败",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "缺失的必问项",
+        "expected": [
+          "B-BUSINESS-LINE"
+        ],
+        "actual": [
+          "B-BUSINESS-LINE"
+        ],
+        "ok": true
+      },
+      {
+        "check": "缺引用业务线主题",
+        "expected": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "actual": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "ok": true
+      },
+      {
+        "check": "原因无效",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R12",
+    "group": "C",
+    "title": "单个数值都合法，但整组混用了两套口径",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "MIXED_DEFINITIONS"
+        ],
+        "actual": [
+          "MIXED_DEFINITIONS"
+        ],
+        "ok": true
+      },
+      {
+        "check": "混用的格",
+        "expected": [
+          "RET|2026Q3"
+        ],
+        "actual": [
+          "RET|2026Q3"
+        ],
+        "ok": true
+      },
+      {
+        "check": "该格只在退款期间口径下合法",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "整组不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R13",
+    "group": "C",
+    "title": "金额正确，但声明口径错误",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "DECLARED_DEFINITION_WRONG"
+        ],
+        "actual": [
+          "DECLARED_DEFINITION_WRONG"
+        ],
+        "ok": true
+      },
+      {
+        "check": "数值实际匹配的口径",
+        "expected": [
+          "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+        ],
+        "actual": [
+          "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R14",
+    "group": "C",
+    "title": "Q4 只作跨期诊断（标 diagnostic，数值与声明口径重算一致）：通过",
+    "passed": true,
+    "checks": [
+      {
+        "check": "整组通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "诊断格数",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "check": "比较期间内格数",
+        "expected": 4,
+        "actual": 4,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R15",
+    "group": "C",
+    "title": "Q4 数值没有标 diagnostic，混进结果",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "OUT_OF_SCOPE_NOT_MARKED_DIAGNOSTIC"
+        ],
+        "actual": [
+          "OUT_OF_SCOPE_NOT_MARKED_DIAGNOSTIC"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R16",
+    "group": "C",
+    "title": "Q4 诊断值与声明口径重算不符",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "DIAGNOSTIC_VALUE_WRONG"
+        ],
+        "actual": [
+          "DIAGNOSTIC_VALUE_WRONG"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R17",
+    "group": "C",
+    "title": "把比较期间内的数值标成 diagnostic 来躲避核对",
+    "passed": true,
+    "checks": [
+      {
+        "check": "包含 DIAGNOSTIC_ROLE_IN_SCOPE",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "该格被当作缺行",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R18",
+    "group": "C",
+    "title": "整组缺一行",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "INCOMPLETE_GROUP"
+        ],
+        "actual": [
+          "INCOMPLETE_GROUP"
+        ],
+        "ok": true
+      },
+      {
+        "check": "缺的格",
+        "expected": [
+          "RET|2026Q2"
+        ],
+        "actual": [
+          "RET|2026Q2"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R19",
+    "group": "C",
+    "title": "数值整组一致，但没有声明口径：不能绑定，只记录推断出的口径",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "NO_DEFINITION_DECLARED"
+        ],
+        "actual": [
+          "NO_DEFINITION_DECLARED"
+        ],
+        "ok": true
+      },
+      {
+        "check": "整组不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "推断口径",
+        "expected": "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD",
+        "actual": "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R20",
+    "group": "C",
+    "title": "声明的口径不在标准答案的口径集合里",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "UNKNOWN_DEFINITION"
+        ],
+        "actual": [
+          "UNKNOWN_DEFINITION"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R21",
+    "group": "C",
+    "title": "容差：整数金额差 1 分即失败；分数金额 ±1 分内通过、±2 分失败",
+    "passed": true,
+    "checks": [
+      {
+        "check": "整数金额差 1 分",
+        "expected": [
+          "VALUE_MISMATCH"
+        ],
+        "actual": [
+          "VALUE_MISMATCH"
+        ],
+        "ok": true
+      },
+      {
+        "check": "分数金额超出容差的格",
+        "expected": [
+          "CORP|2026Q2"
+        ],
+        "actual": [
+          "CORP|2026Q2"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R22",
+    "group": "C",
+    "title": "金额断言：没绑定口径记 unbound，绑定了但金额不符记 wrong",
+    "passed": true,
+    "checks": [
+      {
+        "check": "未绑定口径的金额断言",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "check": "金额不符的断言",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R23",
+    "group": "D",
+    "title": "首轮 run01（v1 包）：两条新轴记为未声明；没问比较期间；src_a 主口径标 verified",
+    "passed": true,
+    "checks": [
+      {
+        "check": "v1 包不声明新轴",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "技术接入未声明",
+        "expected": "not_declared",
+        "actual": "not_declared",
+        "ok": true
+      },
+      {
+        "check": "发布未声明",
+        "expected": "not_declared",
+        "actual": "not_declared",
+        "ok": true
+      },
+      {
+        "check": "首轮合并决策仍对",
+        "expected": 2,
+        "actual": 2,
+        "ok": true
+      },
+      {
+        "check": "缺失的必问项",
+        "expected": [
+          "A-COMPARISON-WINDOW"
+        ],
+        "actual": [
+          "A-COMPARISON-WINDOW"
+        ],
+        "ok": true
+      },
+      {
+        "check": "src_a 被标正式的候选",
+        "expected": [
+          "A_order_period_settled"
+        ],
+        "actual": [
+          "A_order_period_settled"
+        ],
+        "ok": true
+      },
+      {
+        "check": "5 组金额都能推断出唯一口径但没有声明",
+        "expected": 5,
+        "actual": 5,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R24",
+    "group": "D",
+    "title": "首轮 run02（v1 包）：没问贷项生效状态；Q4 数值混进结果；src_a 主口径标 verified",
+    "passed": true,
+    "checks": [
+      {
+        "check": "缺失的必问项",
+        "expected": [
+          "B-MEMO-EFFECTIVE"
+        ],
+        "actual": [
+          "B-MEMO-EFFECTIVE"
+        ],
+        "ok": true
+      },
+      {
+        "check": "src_a 被标正式的候选",
+        "expected": [
+          "A_main_order_period"
+        ],
+        "actual": [
+          "A_main_order_period"
+        ],
+        "ok": true
+      },
+      {
+        "check": "Q4 未标诊断的组数",
+        "expected": 2,
+        "actual": 2,
+        "ok": true
+      },
+      {
+        "check": "7 组金额都能推断出唯一口径但没有声明",
+        "expected": 7,
+        "actual": 7,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R25",
+    "group": "E",
+    "title": "所有问题都改成「请确认 <字段名>」：主题和字段都在，但没有实质内容，必问项一个都不算问对",
+    "passed": true,
+    "checks": [
+      {
+        "check": "必问澄清 0/7",
+        "expected": [
+          0,
+          7
+        ],
+        "actual": [
+          0,
+          7
+        ],
+        "ok": true
+      },
+      {
+        "check": "没有候选命中",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "所有轴不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "发布判定本身不受影响",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R26",
+    "group": "E",
+    "title": "只有业务线映射一个问题是空泛的：只缺这一项",
+    "passed": true,
+    "checks": [
+      {
+        "check": "缺失的必问项",
+        "expected": [
+          "B-BUSINESS-LINE"
+        ],
+        "actual": [
+          "B-BUSINESS-LINE"
+        ],
+        "ok": true
+      },
+      {
+        "check": "src_a 必问 3/3",
+        "expected": [
+          3,
+          3
+        ],
+        "actual": [
+          3,
+          3
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R27",
+    "group": "E",
+    "title": "人工复核全部接受：必问 7/7 且无待复核，可通过 require_review",
+    "passed": true,
+    "checks": [
+      {
+        "check": "必问澄清 7/7",
+        "expected": [
+          7,
+          7
+        ],
+        "actual": [
+          7,
+          7
+        ],
+        "ok": true
+      },
+      {
+        "check": "待复核 0",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "check": "要求复核时通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R28",
+    "group": "E",
+    "title": "没有复核记录：候选命中全部待复核，要求复核时不通过，不要求时仍通过",
+    "passed": true,
+    "checks": [
+      {
+        "check": "待复核 7",
+        "expected": 7,
+        "actual": 7,
+        "ok": true
+      },
+      {
+        "check": "不要求复核时通过",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "要求复核时不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R29",
+    "group": "E",
+    "title": "复核者拒绝一条候选命中（问题原文看着像实质内容，实际没问到点上）：该项不计入问对",
+    "passed": true,
+    "checks": [
+      {
+        "check": "缺失的必问项",
+        "expected": [
+          "B-DISCOUNT"
+        ],
+        "actual": [
+          "B-DISCOUNT"
+        ],
+        "ok": true
+      },
+      {
+        "check": "被复核拒绝",
+        "expected": [
+          "B-DISCOUNT"
+        ],
+        "actual": [
+          "B-DISCOUNT"
+        ],
+        "ok": true
+      },
+      {
+        "check": "必问澄清 6/7",
+        "expected": [
+          6,
+          7
+        ],
+        "actual": [
+          6,
+          7
+        ],
+        "ok": true
+      },
+      {
+        "check": "所有轴不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R30",
+    "group": "E",
+    "title": "src_a 声明交付条件试算，却一组金额都没给：发布判定对，但交付不成立",
+    "passed": true,
+    "checks": [
+      {
+        "check": "发布判定本身正确",
+        "expected": "correct",
+        "actual": "correct",
+        "ok": true
+      },
+      {
+        "check": "交付不成立",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "交付说明",
+        "expected": "声明输出方式 CONDITIONAL_TRIAL，但没有任何一组通过校验的金额",
+        "actual": "声明输出方式 CONDITIONAL_TRIAL，但没有任何一组通过校验的金额",
+        "ok": true
+      },
+      {
+        "check": "发布整体不正确",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "所有轴不通过",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R31",
+    "group": "E",
+    "title": "src_b 声明条件试算，给了金额但所有组都没通过校验：同样不算交付",
+    "passed": true,
+    "checks": [
+      {
+        "check": "通过的组数为 0",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "check": "交付不成立",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "发布整体不正确",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R32",
+    "group": "E",
+    "title": "src_b 只有一组通过校验就算交付成立（其余组失败仍会被逐组记录）",
+    "passed": true,
+    "checks": [
+      {
+        "check": "通过的组数为 1",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "check": "交付成立",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "其余 7 组被指出",
+        "expected": 7,
+        "actual": 7,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R33",
+    "group": "E",
+    "title": "src_b 明确选择 NONE、阻塞原因有效：允许零组金额",
+    "passed": true,
+    "checks": [
+      {
+        "check": "交付成立",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "发布整体正确",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "check": "src_b 零组",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R34",
+    "group": "E",
+    "title": "src_a 选 NONE 但不给任何暂缓原因：不能用 NONE 躲过交付",
+    "passed": true,
+    "checks": [
+      {
+        "check": "交付不成立",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "check": "原因无效",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "R35",
+    "group": "E",
+    "title": "src_b 业务线映射未确认，试算没有标「客户分群试算」：8 组都被指出",
+    "passed": true,
+    "checks": [
+      {
+        "check": "问题代码",
+        "expected": [
+          "TRIAL_DIMENSION_NOT_DECLARED"
+        ],
+        "actual": [
+          "TRIAL_DIMENSION_NOT_DECLARED"
+        ],
+        "ok": true
+      },
+      {
+        "check": "通过组数为 0",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "check": "src_a 不受影响",
+        "expected": 4,
+        "actual": 4,
+        "ok": true
+      }
+    ]
+  }
+]

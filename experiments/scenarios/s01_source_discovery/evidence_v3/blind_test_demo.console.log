@@ -1,0 +1,40 @@
+$ PYTHONPATH=<duckdb 1.1.3 site> bash blind_test_demo.sh
+
+$ python3 blind_cli.py build --world src_c=acceptance/cases/src_c_unseen_demo/world.json --out /tmp/s01_blind/wh --engine auto
+{"source": "src_c", "warehouse": "/tmp/s01_blind/wh/src_c_full.duckdb", "engine": "duckdb", "tables": {"sale_head": 8, "sale_item": 11, "sale_return": 7, "lookup": 5}}
+[符合预期] 构建只读数仓：退出码 0
+
+$ python3 blind_cli.py run --strategy evidence_driven --warehouse-dir /tmp/s01_blind/wh --source src_c --out /tmp/s01_blind/det --engine auto
+{"out": "/tmp/s01_blind/det", "engine": "duckdb", "sql": 38, "validation_errors": []}
+[符合预期] 候选流程探查：退出码 0
+
+$ python3 score_cli.py --package /tmp/s01_blind/det/package.json --probes /tmp/s01_blind/det/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=acceptance/cases/src_c_unseen_demo/world.json --out /tmp/s01_blind/det/report.json --md /tmp/s01_blind/det/report.md --require-pass
+
+SQL 38 次（失败 0），元数据调用 5 次，返回行 61，明细样本行 22。
+
+{"axes_pass": true, "technical_correct": 1, "release_correct": 1, "release_reasons_valid": 1, "required_questions_asked": 4, "required_questions_total": 4, "metric_groups_ok": 4, "metric_groups_total": 4, "claims_wrong": 0, "claims_unsupported": 0, "metric_claims_unbound": 0, "required_questions_unreviewed": 4, "release_delivery_ok": 1, "sql_count": 38}
+[符合预期] 候选流程评分（要求所有轴通过）：退出码 0
+
+$ python3 blind_cli.py replay --warehouse-dir /tmp/s01_blind/wh --source src_c --probes /tmp/s01_blind/det/probes.jsonl --engine auto
+{"engine": "duckdb", "sql_ok_entries": 38, "reproduced": 38, "hash_mismatch": [], "replay_error": [], "metadata_entries": 5, "metadata_match": 5, "all_reproduced": true}
+[符合预期] 候选流程日志回放：退出码 0
+
+$ python3 blind_cli.py run --strategy rule_scan --warehouse-dir /tmp/s01_blind/wh --source src_c --out /tmp/s01_blind/base --engine auto
+{"out": "/tmp/s01_blind/base", "engine": "duckdb", "sql": 6, "validation_errors": []}
+[符合预期] 基线（规则扫描）探查：退出码 0
+
+$ python3 score_cli.py --package /tmp/s01_blind/base/package.json --probes /tmp/s01_blind/base/probes.jsonl --truth acceptance/cases/src_c_unseen_demo/truth.json --world src_c=acceptance/cases/src_c_unseen_demo/world.json --out /tmp/s01_blind/base/report.json --require-pass
+
+SQL 6 次（失败 0），元数据调用 5 次，返回行 6，明细样本行 0。
+
+{"axes_pass": false, "technical_correct": 0, "release_correct": 0, "release_reasons_valid": 0, "required_questions_asked": 0, "required_questions_total": 4, "metric_groups_ok": 0, "metric_groups_total": 0, "claims_wrong": 4, "claims_unsupported": 6, "metric_claims_unbound": 0, "required_questions_unreviewed": 0, "release_delivery_ok": 0, "sql_count": 6}
+[符合预期] 基线评分（负对照，应判失败）：退出码 1
+
+$ python3 blind_cli.py kit --warehouse-dir /tmp/s01_blind/wh --source src_c --out /tmp/s01_blind/agent_kit --engine auto
+{"kit": "/tmp/s01_blind/agent_kit", "sources": ["src_c"], "engine": "duckdb", "next": "在 /tmp/s01_blind/agent_kit 里让 Agent 只通过 probe_cli.py 探查（--log probes.jsonl --run-id <编号> --source <源>），写出 package.json；然后用 score_cli.py 评分"}
+[符合预期] 给真实 Agent 打包工作目录：退出码 0
+
+真实 Agent 盲测下一步：让 Agent 在 /tmp/s01_blind/agent_kit 里只通过 probe_cli.py 探查，写出 package.json，然后
+  python3 score_cli.py --package <kit>/package.json --probes <kit>/probes.jsonl --truth "acceptance/cases/src_c_unseen_demo/truth.json" --world "src_c=acceptance/cases/src_c_unseen_demo/world.json" --require-pass
+盲测演示全部符合预期
+exit_code=0
