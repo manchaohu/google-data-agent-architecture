@@ -2,7 +2,7 @@
 
 冻结提交 `2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1`。试跑前后 `freeze_manifest.py --check` 均为一致（`freeze_checks.log`）。
 
-## 正式矩阵已完成 8/8，评分已锁定
+## 正式矩阵已完成 8/8，已锁分并揭示
 
 原执行交付提交为 `55b226b75bc3c029030bd76959f56626105ec9e5`。8 次会话均已完成并交付决策包和探查日志。见 [运行交付](results/RESULTS_STATUS.md) 和 [盲化产物清单](results/handoff/handoff_manifest.json)。
 
@@ -11,13 +11,23 @@
 | 复核 16 条澄清问题 | 16/16，均接受 | [已提交复核表](review/review_completed.csv) |
 | 锁定 8 份评分 | 已锁定 8/8 | [锁分索引](review/score_lock.json) |
 | 归档阶段一过程证据 | 已回传并核验，8/8 | [过程日志](results/process/PROCESS_LOG.md)、[逐次记录](results/process/session_process.json)、[核验日志](results/process/verification.log) |
-| 揭示组别并回传最终结果 | 待 Kiro 核验后执行 | [Kiro 下一步指令](review/GITHUB_RELAY_PROMPTS.md#3-发给-kiro-cloud-agent) |
+| 揭示组别并回传最终结果 | 已完成并读回核验，8/8 | [阶段二报告](results/final/FINAL_REPORT.md)、[验收复核](#阶段二验收复核) |
 
 阶段一交付提交为 `b9ea4ce7e4f637cad017e280addb4996c7e0b4a9`。冻结和封存承诺核验均通过，移交哈希 16/16 一致。DuckDB 1.1.3 回放复现 163/163 条成功 SQL 和 44/44 次元数据调用。执行时的 8 条 SQL 错误保留在探查日志中。
 
 语义复核采用 GitHub 上 Kiro 提交的匿名复核表，未核验人工签核。16 条通过语义复核，冻结评分器命中 15 条，其中一条比较期间问题的语义与关键词匹配结果有分歧。锁分保留冻结评分。
 
 本批执行使用同一份格式补充 `PACKAGE_SCHEMA_V2_COMPLETE.md`。执行输入仍见 [执行包](inputs/S01_Blind_Batch1_Runner_Kiro.zip.b64)，标准答案由独立验收方保管。
+
+## 阶段二验收复核
+
+最终交付提交为 `cf788c8c1fb5ba2ffdf62a07d5b4620e24bd7f36`。从 GitHub 读回核验了清单所列 38 个文件和 8 份锁分摘要。逐次机器可读结果与锁分摘要一致。技术接入 8/8、正式发布轴 2/8、必问澄清 15/16、整组金额 13/22、全轴通过 0/8。见 [最终文件清单](results/final/result_manifest.json) 与 [锁分索引](review/score_lock.json)。
+
+[Kiro 原报告](results/final/FINAL_REPORT.md) 的读法以以下复核为准。
+
+- **发布轴。** 八次会话的决策包均声明 `BLOCK_FORMAL_RELEASE`。D1 的 0/4 表示发布轴四次未通过，不能用场景暂不能正式发布来解释。D2-S1、D2-S3 的 1/1 表示各自的阻塞决定和交付通过该轴，D2-S2、D2-S4 的金额交付检查未通过。发布轴还检查允许的输出方式和金额交付。见 [逐次结果](results/final/results.json)、[冻结评分器](https://github.com/manchaohu/google-data-agent-architecture/blob/2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1/experiments/scenarios/s01_source_discovery/acceptance/score.py)。
+- **澄清覆盖。** D1-S2 明确问了比较期间。匿名语义复核接受了这个问题，冻结匹配器未命中。原报告的「少问一项」应读作「少计一个自动命中」。见 [复核表](review/review_completed.csv) 和 [逐次结果](results/final/results.json)。
+- **成本对照。** 原汇总脚本按六项质量指标得到 D1 两对，其中一对的整组金额分别为 3/3 和 2/2。按完整锁分字段重算，D1 只有 D1-S3（A）与 D1-S1（B）一对，SQL 总次数均为 18，失败次数分别为 1 和 0，墙钟耗时分别为 264.5 秒和 282.0 秒。D2 仍为零对。本批样本量不足以判断疑点清单对成本的影响。见 [原始对照](results/final/ab_comparison.json) 与 [评分摘要](review/locked_scores/)。
 
 ## 试跑（src_c，单列，不计入矩阵）
 
