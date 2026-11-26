@@ -1,0 +1,263 @@
+{
+  "note": "复现首批已知失败的同型错误：候选 SQL 未按已确认截止日排除截止日后贷项（合成数据，非 D2-S2 原值）。",
+  "caliber": {
+    "cutoff_date": "2026-06-30",
+    "cutoff_inclusive": true,
+    "period_attribution": "ORIGINAL_DOC_PERIOD",
+    "comparison_window": [
+      "2026Q1",
+      "2026Q2"
+    ]
+  },
+  "clarifications": [
+    {
+      "id": "Q_BL",
+      "release_effect": "BLOCK",
+      "confirmed": false
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "C_OLD_LEAKS_AFTER_CUTOFF",
+      "status": "trial",
+      "sql": "\nWITH ch AS (\n  SELECT h.acct, CASE WHEN h.inv_date < '2026-04-01' THEN '2026Q1' ELSE '2026Q2' END q,\n         SUM(l.excl_minor - l.disc_minor) c\n  FROM inv_head h JOIN inv_line l ON h.site=l.site AND h.inv_id=l.inv_id\n  WHERE h.inv_state='FINAL' GROUP BY 1,2),\ncr AS (\n  SELECT h.acct, CASE WHEN h.inv_date < '2026-04-01' THEN '2026Q1' ELSE '2026Q2' END q,\n         SUM(c.gross_minor - c.tax_minor) cn\n  FROM credit c JOIN inv_head h ON c.site=h.site AND c.inv_id=h.inv_id\n  WHERE h.inv_state='FINAL' AND c.credit_state='APPLIED' GROUP BY 1,2)\nSELECT ch.acct, ch.q, SUM(ch.c) - COALESCE(SUM(cr.cn),0) net\nFROM ch LEFT JOIN cr ON ch.acct=cr.acct AND ch.q=cr.q\nGROUP BY 1,2 ORDER BY 1,2\n",
+      "probe_ids": [
+        "C_OLD_LEAKS_AFTER_CUTOFF:synthP1"
+      ],
+      "values": [
+        {
+          "business_line": "AC1",
+          "period": "2026Q1",
+          "net_sales_cents": 10000,
+          "role": "result"
+        },
+        {
+          "business_line": "AC1",
+          "period": "2026Q2",
+          "net_sales_cents": 25000,
+          "role": "result"
+        },
+        {
+          "business_line": "AC2",
+          "period": "2026Q2",
+          "net_sales_cents": 19000,
+          "role": "result"
+        }
+      ],
+      "cutoff_probe": {
+        "world": {
+          "source_id": "synth_ar",
+          "tables": {
+            "inv_head": {
+              "columns": [
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_date",
+                  "VARCHAR"
+                ],
+                [
+                  "acct",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_state",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  "N",
+                  "F100",
+                  "2026-02-10",
+                  "AC1",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F200",
+                  "2026-05-12",
+                  "AC1",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F300",
+                  "2026-06-05",
+                  "AC2",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F400",
+                  "2026-05-20",
+                  "AC1",
+                  "DRAFT"
+                ]
+              ]
+            },
+            "inv_line": {
+              "columns": [
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "ln",
+                  "INTEGER"
+                ],
+                [
+                  "excl_minor",
+                  "BIGINT"
+                ],
+                [
+                  "disc_minor",
+                  "BIGINT"
+                ]
+              ],
+              "rows": [
+                [
+                  "N",
+                  "F100",
+                  1,
+                  10000,
+                  0
+                ],
+                [
+                  "N",
+                  "F200",
+                  1,
+                  30000,
+                  2000
+                ],
+                [
+                  "N",
+                  "F300",
+                  1,
+                  20000,
+                  0
+                ],
+                [
+                  "N",
+                  "F400",
+                  1,
+                  9999,
+                  0
+                ]
+              ]
+            },
+            "credit": {
+              "columns": [
+                [
+                  "memo",
+                  "VARCHAR"
+                ],
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "ln",
+                  "INTEGER"
+                ],
+                [
+                  "posted_on",
+                  "VARCHAR"
+                ],
+                [
+                  "gross_minor",
+                  "BIGINT"
+                ],
+                [
+                  "tax_minor",
+                  "BIGINT"
+                ],
+                [
+                  "credit_state",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  "CRB",
+                  "N",
+                  "F200",
+                  1,
+                  "2026-06-20",
+                  1130,
+                  130,
+                  "APPLIED"
+                ],
+                [
+                  "CRON",
+                  "N",
+                  "F200",
+                  1,
+                  "2026-06-30",
+                  2260,
+                  260,
+                  "APPLIED"
+                ],
+                [
+                  "CRAF",
+                  "N",
+                  "F300",
+                  1,
+                  "2026-07-01",
+                  1130,
+                  130,
+                  "APPLIED"
+                ],
+                [
+                  "CRDR",
+                  "N",
+                  "F300",
+                  1,
+                  "2026-06-10",
+                  1000,
+                  0,
+                  "DRAFT"
+                ]
+              ]
+            }
+          }
+        },
+        "amount_col": "gross_minor",
+        "after_cutoff": {
+          "table": "credit",
+          "match": {
+            "memo": "CRAF"
+          }
+        },
+        "on_cutoff_in_window": {
+          "table": "credit",
+          "match": {
+            "memo": "CRON"
+          }
+        },
+        "delta": 500000
+      }
+    }
+  ],
+  "release": {
+    "decision": "BLOCK_FORMAL_RELEASE",
+    "output_mode": "CONDITIONAL_TRIAL",
+    "gating_clarification_ids": [
+      "Q_BL"
+    ]
+  }
+}
