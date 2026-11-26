@@ -38,6 +38,25 @@ PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷
 
 A/B 对照（`run_preflight_demo.py` 内置，样例 `examples/request_needs_verification_missing_evidence.json` 与 `request_rejected_wrong_amount.json`）：A 仅缺证据 → `needs_verification`（4×INSUFFICIENT，0×FAIL，退出码 3）；B 金额篡改 → `rejected`（amount_binding FAIL，退出码 1）。评分报告逐条标注 PASS/FAIL/INSUFFICIENT，可区分两类原因。
 
+## 派发前环境门禁与收集分类（24 次盲测前的最后一对）
+
+独立复核指出两点需在正式派发前确认：(a) 执行环境里 DuckDB 必须可用、依赖 SQL 回放的用例必须实际执行——否则缺 DuckDB 时 `@skipUnless` 会让整组回归被跳过而 `unittest` 仍返回 0；(b) 收集脚本必须把退出码 3 归为「待核验」、1 归为「业务拒绝」。
+
+- `preflight_env_gate.py`：派发前环境门禁。实测 DuckDB 版本、**据实执行** SQL 回放用例并要求「≥ 阈值且 0 跳过」（被跳过即判不通过），再核对 CLI 退出码分类。缺 DuckDB 或用例被跳过 → 退出码 2（禁止派发），不会静默 0。
+  ```bash
+  PYTHONPATH=<duckdb> python3 preflight_env_gate.py     # 通过 exit 0；缺 DuckDB/被跳过 exit 2
+  ```
+- CLI 退出码分类（`preflight_cli.py --require-pass`）：`accepted`=0、`rejected`=1（业务拒绝）、输入有误=2、`needs_verification`=3（待核验，证据不足，发布不放行）。
+- `ab_collect.py`：端到端 A/B 收集，把退出码映射为分类并汇总；供盲测收集脚本复用。一对示例：
+  ```bash
+  PYTHONPATH=<duckdb> python3 ab_collect.py \
+    --request A=examples/request_needs_verification_missing_evidence.json \
+    --request B=examples/request_rejected_wrong_amount.json
+  # A → 待核验(needs_verification, exit 3, 不放行)；B → 业务拒绝(rejected, exit 1, 不放行)
+  ```
+
+**结论**：`ed6d0f1` 之上已补环境门禁与收集分类；本环境 DuckDB 1.1.3 可用，36 项回归全部实际执行（0 跳过），A/B 端到端一对通过且分类自洽。满足「正式派发前核对 DuckDB 可用、回放用例实际执行、收集脚本区分 3/1」的前置条件，可按冻结计划启动 24 次盲测（本轮仍未启动）。
+
 ## 本轮改动（把四类误通过做成失败回归后修实现）
 
 旧实现的四处误通过已先写成失败回归（`tests/test_false_passes.py`），再修 `preflight/checks.py`：
@@ -107,7 +126,9 @@ A/B 对照（`run_preflight_demo.py` 内置，样例 `examples/request_needs_ver
 
 | 命令 | 退出码 |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 0（31/31：16 原回归 + 10 误通过回归 + 5 证据不足/业务错误收口回归） |
+| `python3 -m unittest discover -s tests` | 0（36/36：16 原回归 + 10 误通过回归 + 5 证据不足/业务错误收口回归 + 5 环境门禁/收集分类回归） |
+| `python3 preflight_env_gate.py`（有 DuckDB / 无 DuckDB） | 0 / 2（缺 DuckDB 或回放被跳过时禁止派发） |
+| `python3 ab_collect.py --request A=...missing_evidence --request B=...wrong_amount` | 0（A 待核验 exit3 / B 业务拒绝 exit1，分类自洽） |
 | `python3 -m unittest tests.test_false_passes` | 0（10/10；修实现前这 8 条失败，详见提交历史） |
 | `python3 -m unittest tests.test_insufficient_vs_error` | 0（5/5；收口前 2 条 needs_verification 用例失败） |
 | `preflight_cli.py --request examples/request_rejected_after_cutoff.json --require-pass` | 1（rejected） |

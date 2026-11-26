@@ -26,6 +26,7 @@ def run(label, argv, expect):
 def main() -> int:
     # 一键合成回归：仅用自带合成数据，干净环境（无首批数仓）即可运行。
     synthetic_steps = [
+        ("派发前环境门禁（DuckDB 可用 + 回放用例实际执行 + 退出码分类）", ["preflight_env_gate.py"], 0),
         ("合成回归测试（含误通过回归）", ["-m", "unittest", "discover", "-s", "tests"], 0),
         ("样例 rejected（旧 SQL 纳入截止日后贷项）",
          ["preflight_cli.py", "--request", "examples/request_rejected_after_cutoff.json", "--require-pass"], 1),
