@@ -25,7 +25,7 @@ from s01.probe import ProbeBudgetExceeded, ProbeError, ProbeLog, ProbeSession  #
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", required=True)
-    ap.add_argument("--source", required=True, choices=["src_a", "src_b"])
+    ap.add_argument("--source", required=True, help="数据源编号，对应 <warehouse-dir>/<source>_full.duckdb（或 .sqlite）")
     ap.add_argument("--warehouse-dir", default=os.path.join(HERE, "warehouse"))
     ap.add_argument("--engine", default=None)
     ap.add_argument("--run-id", default=None)

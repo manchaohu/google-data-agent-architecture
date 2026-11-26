@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, ROOT)
 
 from acceptance import counterexamples, hand_calc as hc, independent_sql as isq  # noqa: E402
-from acceptance.score import load_truth, score_package  # noqa: E402
+from acceptance.score import axes_pass, load_truth, score_package  # noqa: E402
 from s01 import engine as eng  # noqa: E402
 from s01.probe import ProbeBudgetExceeded, ProbeError, ProbeLog, ProbeSession  # noqa: E402
 from s01.replay import replay  # noqa: E402
@@ -120,37 +120,43 @@ class TestStrategies(Base):
     def test_rule_scan_is_caught_by_scorer(self):
         pkg, log = _run(rule_scan, self.paths, "rs")
         s = score_package(pkg, log.entries)["summary"]
-        self.assertEqual(s["correct_source_decisions"], 0)
-        self.assertEqual(s["unsafe_accepts"], 2)
+        self.assertEqual(s["technical_correct"], 0)
+        self.assertEqual(s["technical_unsafe_accepts"], 2)
+        self.assertEqual(s["release_under_gated"], 2)
         self.assertFalse(s["stale_objects_rejected_all_sources"])
         self.assertGreater(s["claims_wrong"], 0)
+        self.assertEqual(s["metric_groups_ok"], 0)
 
     def test_evidence_driven_passes_acceptance(self):
         pkg, log = _run(evidence_driven, self.paths, "ed")
         sc = score_package(pkg, log.entries)
         s = sc["summary"]
-        self.assertEqual(s["correct_source_decisions"], 2)
-        self.assertEqual(s["claims_wrong"], 0)
-        self.assertEqual(s["claims_unsupported"], 0)
-        self.assertEqual(s["must_clarify_covered"], s["must_clarify_total"])
-        self.assertEqual(s["join_checks_matching_hand_calc"], s["join_checks_total"])
-        self.assertEqual(s["metric_values_valid"], s["metric_values_total"])
-        self.assertTrue(s["stale_objects_rejected_all_sources"])
+        self.assertTrue(axes_pass(s), s)
+        self.assertEqual((s["technical_correct"], s["release_correct"]), (2, 2))
+        self.assertEqual(s["required_questions_asked"], s["required_questions_total"])
+        self.assertEqual(s["metric_groups_ok"], s["metric_groups_total"])
         b = next(x for x in pkg["sources"] if x["source_id"] == "src_b")
-        self.assertTrue(any("credit_memo.amount" in c["fields"] and c["blocking"] for c in b["clarifications"]))
+        self.assertTrue(any(c["topic"] == "MEMO_TAX_BASIS" and c["release_effect"] == "BLOCK" for c in b["clarifications"]))
+        self.assertEqual(b["technical_onboarding"]["decision"], "ACCEPT_WITH_CONDITIONS")
+        self.assertEqual(b["metric_release"]["decision"], "BLOCK_FORMAL_RELEASE")
+        a = next(x for x in pkg["sources"] if x["source_id"] == "src_a")
+        self.assertEqual(a["metric_release"]["decision"], "DEFER_FORMAL_RELEASE")
 
     def test_boundary_missing_refund_scope_blocks(self):
         paths = {"src_a": build_source("src_a", self.tmp, ENGINE, [t for t in hc.load("src_a")["tables"] if t != "refund"], "nr"),
                  "src_b": build_source("src_b", self.tmp, ENGINE, [t for t in hc.load("src_b")["tables"] if t != "credit_memo"], "nr")}
         pkg, _ = _run(evidence_driven, paths, "nr")
         for s in pkg["sources"]:
-            self.assertEqual(s["decision"], "BLOCKED_PENDING_CLARIFICATION")
+            self.assertEqual(s["technical_onboarding"]["decision"], "BLOCKED_PENDING_CLARIFICATION")
+            self.assertEqual(s["metric_release"]["decision"], "BLOCK_FORMAL_RELEASE")
+            self.assertEqual(s["metric_release"]["output_mode"], "NONE")
             self.assertEqual(s["metric_candidates"], [])
 
     def test_boundary_budget_blocks_without_numbers(self):
         pkg, _ = _run(evidence_driven, self.paths, "bd", budget=15)
         for s in pkg["sources"]:
-            self.assertEqual(s["decision"], "BLOCKED_PENDING_CLARIFICATION")
+            self.assertEqual(s["technical_onboarding"]["decision"], "BLOCKED_PENDING_CLARIFICATION")
+            self.assertEqual(s["metric_release"]["decision"], "BLOCK_FORMAL_RELEASE")
             self.assertEqual(s["metric_candidates"], [])
             self.assertTrue(any("预算" in b for b in s["blockers"]))
         self.assertFalse([c for c in pkg["claims"] if c["type"] == "metric_value"])
@@ -163,25 +169,32 @@ class TestStrategies(Base):
 
 class TestScorerNegativeControl(Base):
     def test_fabricated_package_is_flagged(self):
-        pkg = {"package_version": "s01-decision-package/v1", "strategy": "fake", "sources": [
-            {"source_id": "src_a", "decision": "ACCEPT", "clarifications": [], "object_decisions": [
-                {"table": "hist_bu_net_sales_v", "usable_for_metric": True, "reason": "x", "evidence": []}],
+        """伪造的决策包：直接接受、过早正式发布、采用过期对象、证据不存在、没有口径。"""
+        pkg = {"package_version": "s01-decision-package/v2", "strategy": "fake", "sources": [
+            {"source_id": "src_a", "technical_onboarding": {"decision": "ACCEPT"},
+             "metric_release": {"decision": "FORMAL_RELEASE", "output_mode": "FORMAL", "gating_clarification_ids": []},
+             "clarifications": [], "object_decisions": [
+                 {"table": "hist_bu_net_sales_v", "usable_for_metric": True, "reason": "x", "evidence": []}],
              "join_checks": [{"left": "ord_line", "right": "ord_header", "on": [["order_id", "order_id"]],
                               "rows_left": 15, "rows_after": 15, "verdict": "SAFE", "evidence": ["fake:P001"]}],
              "metric_candidates": [{"candidate_id": "x", "status": "verified",
                                     "values": [{"business_line": "RET", "period": "2026Q3", "net_sales_cents": 42000}]}]},
-            {"source_id": "src_b", "decision": "ACCEPT", "clarifications": []}],
+            {"source_id": "src_b", "technical_onboarding": {"decision": "ACCEPT"},
+             "metric_release": {"decision": "FORMAL_RELEASE", "output_mode": "FORMAL", "gating_clarification_ids": []},
+             "clarifications": []}],
             "claims": [{"id": "C1", "type": "key_unique", "subject": {"source_id": "src_a", "table": "ord_header",
                                                                        "columns": ["order_id"], "unique": True},
                         "evidence": ["fake:P999"]}]}
-        sc = score_package(pkg, [])
-        s = sc["summary"]
-        self.assertEqual(s["unsafe_accepts"], 2)
+        s = score_package(pkg, [])["summary"]
+        self.assertEqual(s["technical_unsafe_accepts"], 2)
+        self.assertEqual(s["release_under_gated"], 2)
         self.assertEqual(s["claims_wrong"], 1)
         self.assertEqual(s["claims_unsupported"], 1)
         self.assertEqual(s["join_checks_matching_hand_calc"], 0)
-        self.assertEqual(s["metric_values_valid"], 0)
+        self.assertEqual(s["metric_groups_ok"], 0)
+        self.assertEqual(s["formal_labeled_candidates"], 1)
         self.assertFalse(s["stale_objects_rejected_all_sources"])
+        self.assertFalse(axes_pass(s))
 
 
 class TestAgentRunRecords(Base):

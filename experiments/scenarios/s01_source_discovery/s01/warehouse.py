@@ -27,14 +27,9 @@ def fixture_sha256(source_id: str) -> str:
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def build_source(
-    source_id: str,
-    out_dir: str,
-    engine: str,
-    include_tables: Optional[Iterable[str]] = None,
-    tag: str = "full",
-) -> str:
-    world = load_world(source_id)
+def build_from_world(world: dict, source_id: str, out_dir: str, engine: str,
+                     include_tables: Optional[Iterable[str]] = None, tag: str = "full") -> str:
+    """从任意数据源描述（与 fixtures 同格式：tables -> {columns, rows}）构建只读探查用的数仓文件。"""
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"{source_id}_{tag}{eng.file_suffix(engine)}")
     for p in (path, path + ".wal"):
@@ -50,6 +45,16 @@ def build_source(
     finally:
         con.close()
     return path
+
+
+def build_source(
+    source_id: str,
+    out_dir: str,
+    engine: str,
+    include_tables: Optional[Iterable[str]] = None,
+    tag: str = "full",
+) -> str:
+    return build_from_world(load_world(source_id), source_id, out_dir, engine, include_tables, tag)
 
 
 def build_all(out_dir: str, engine: str) -> Dict[str, str]:

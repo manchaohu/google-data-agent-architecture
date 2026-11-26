@@ -6,11 +6,18 @@
 - 状态标签的有效性词表（paid/settled/released 视为有效，cancelled/rejected/voided 视为无效，其余待澄清）；
 - 码表类型与子表的对应在码值覆盖无法区分时，按名称相似度选择；
 - 业务线字段按词表（bu/business/biz/line）识别，识别不到即阻塞。
+
+第二轮（决策包 v2）把一个数据源的结论拆成两个决策：
+- 技术接入：键、粒度、连接和过期对象能否用数据验证。验证不完整（缺退款对象、预算用完）才阻塞。
+- 正式指标发布：由未确认的澄清问题决定。BLOCK 类（业务线映射、贷项税基等）阻塞正式出数；
+  DEFER 类（退款归属期间、比较期间、截止日等）暂缓；TRIAL_ONLY 类（折扣、贷项生效状态等）只给条件试算。
+业务方已确认的答案通过 confirmations 传入（{主题: 取值}），已确认的问题不再提出，候选口径只保留该答案。
 """
 
 from __future__ import annotations
 
 import itertools
+import json
 import re
 from fractions import Fraction
 from typing import Any, Dict, List, Optional, Tuple
@@ -48,6 +55,17 @@ def quarter_expr(col: str) -> str:
             f"WHEN {m} <= 9 THEN '3' ELSE '4' END)")
 
 
+def quarters_between(mn: str, mx: str) -> List[str]:
+    """两个 'YYYY-MM-DD' 日期之间出现的全部自然季度，按时间排序。"""
+    y, m = int(mn[:4]), int(mn[5:7])
+    last = (int(mx[:4]), (int(mx[5:7]) - 1) // 3 + 1)
+    out, cur = [], (y, (m - 1) // 3 + 1)
+    while cur <= last:
+        out.append(f"{cur[0]}Q{cur[1]}")
+        cur = (cur[0] + (cur[1] // 4), cur[1] % 4 + 1)
+    return out
+
+
 def round_half_up(x: Fraction) -> int:
     sign = -1 if x < 0 else 1
     a = abs(x)
@@ -55,14 +73,18 @@ def round_half_up(x: Fraction) -> int:
 
 
 class Explorer:
-    def __init__(self, sess: ProbeSession, pb: PackageBuilder):
+    def __init__(self, sess: ProbeSession, pb: PackageBuilder, confirmations: Optional[Dict[str, str]] = None):
+        self.conf = dict(confirmations or {})
         self.s = sess
         self.pb = pb
         self.sid = sess.source_id
         self.rep = pb.source(self.sid)
         self.rep["hypotheses"] = []
         self.t: Dict[str, Dict[str, Any]] = {}
-        self.blockers: List[str] = []
+        self.blockers: List[str] = []        # 阻塞正式发布的原因（BLOCK 类澄清）
+        self.tech_blockers: List[str] = []   # 阻塞技术接入的原因（验证不完整）
+        self.effects: Dict[str, str] = {}    # 澄清问题 id -> release_effect
+        self.scope: List[str] = []
         self.conditions: List[str] = []
         self.unresolved: List[str] = []
 
@@ -75,11 +97,15 @@ class Explorer:
         self.rep["verified_conclusions"].append({"statement": statement, "evidence": [e for e in evidence if e]})
 
     def clarify(self, cid: str, fields: List[str], question: str, options: List[str], impact: str,
-                blocking: bool, evidence: List[str]) -> None:
-        self.rep["clarifications"].append({"id": cid, "fields": fields, "question": question, "options": options,
-                                           "impact": impact, "blocking": blocking,
+                effect: str, evidence: List[str], topic: str) -> None:
+        """effect：BLOCK 阻塞正式发布 | DEFER 暂缓正式发布 | TRIAL_ONLY 只给条件试算 | NONE。"""
+        if topic in self.conf:  # 业务方已确认，不再提问
+            return
+        self.rep["clarifications"].append({"id": cid, "topic": topic, "fields": fields, "question": question,
+                                           "options": options, "impact": impact, "release_effect": effect,
                                            "evidence": [e for e in evidence if e]})
-        if blocking:
+        self.effects[cid] = effect
+        if effect == "BLOCK":
             self.blockers.append(f"{cid}：{question}")
 
     def sql(self, sql: str, purpose: str, hid: Optional[str] = None):
@@ -496,7 +522,7 @@ class Explorer:
         else:
             self.clarify(f"{self.sid.upper()}-DISCOUNT", [f"{line}.{amt}"],
                          f"{self.sid} 没有折扣字段。{line}.{amt} 是否已经是折后金额？如果不是，折扣记录在哪里？",
-                         ["已是折后金额", "折扣在其他系统，需补接入"], "无法量化：数据中没有折扣信息", False, [li["desc_pid"]])
+                         ["已是折后金额", "折扣在其他系统，需补接入"], "无法量化：数据中没有折扣信息", "TRIAL_ONLY", [li["desc_pid"]], "DISCOUNT_APPLIED")
         if tax:
             a_min, a_max, b_min, b_max = row[:4]
             if a_min is not None and abs(a_max - a_min) < 1e-9:
@@ -521,7 +547,7 @@ class Explorer:
                           f"（{rinfo['min']} 至 {rinfo['max']}）", [self.t[refund]["profile_pid"]])
             if sign == "mixed":
                 self.clarify(f"{self.sid.upper()}-REFUND-SIGN", [f"{refund}.{ra}"], f"{refund}.{ra} 正负混合，各代表什么？",
-                             [], "无法量化", True, [self.t[refund]["profile_pid"]])
+                             [], "无法量化", "BLOCK", [self.t[refund]["profile_pid"]], "REFUND_SIGN")
             rtax = [m for m in self.cols_of(refund, "measure") if TAX_RE.search(m)]
             if tax and not rtax:
                 fk = self.parent_of[refund]
@@ -542,8 +568,13 @@ class Explorer:
                 self.clarify(f"{self.sid.upper()}-REFUND-TAX-BASIS", [f"{refund}.{ra}"],
                              f"{refund}.{ra} 是含税金额还是不含税金额？表中没有税额列，"
                              f"{len(r2.rows)} 笔里只有 {incl_int} 笔能按 {float(self.tax_rate or 0):.0%} 税率拆出整数分。",
-                             ["含税", "不含税", "按单据类型不同"], "见本源各备选口径的金额差", True, [r2.probe_id])
+                             ["含税", "不含税", "按单据类型不同"], "见本源各备选口径的金额差", "BLOCK", [r2.probe_id],
+                             "MEMO_TAX_BASIS")
         self.has_tax = bool(tax)
+        if tax:
+            self.clarify(f"{self.sid.upper()}-SALES-REPORTING-TAX", [f"{line}.{amt}", f"{line}.{tax}"],
+                         f"净销售额对外报告按含税还是不含税口径？{line}.{amt} 含税，{tax} 单独给出。",
+                         ["含税", "不含税"], "见本源各备选口径的金额差", "DEFER", [r.probe_id], "SALES_REPORTING_TAX_BASIS")
 
     # ------------------------------------------------------------ 阶段 8：状态、期间与业务线
     def stage_semantics(self) -> None:
@@ -559,7 +590,8 @@ class Explorer:
             if hs["ambiguous"]:
                 vals = ", ".join(f"{k}={hs['labels'][k]}" for k in hs["ambiguous"])
                 self.clarify(f"{self.sid.upper()}-HEADER-STATUS", [f"{h}.{hs['col']}"],
-                             f"状态 {vals} 的单据是否计入已成交？", ["计入", "不计入"], "见状态分布", False, hs["evidence"])
+                             f"状态 {vals} 的单据是否计入已成交？", ["计入", "不计入"], "见状态分布", "TRIAL_ONLY", hs["evidence"],
+                             "HEADER_STATUS_UNCLEAR")
         dates = self.cols_of(h, "date")
         self.header_date = dates[0] if dates else None
         if refund:
@@ -570,13 +602,14 @@ class Explorer:
                 if not st:
                     self.clarify(f"{self.sid.upper()}-REFUND-EFFECTIVE", [f"{refund}.{self.refund_amount}"],
                                  f"{refund} 没有状态字段。表中每一笔是否都已生效、都应扣减？", ["全部扣减", "另有审批状态来源"],
-                                 "全部扣减时按本源备选口径计", False, [self.t[refund]["desc_pid"]])
+                                 "全部扣减时按本源备选口径计", "TRIAL_ONLY", [self.t[refund]["desc_pid"]],
+                                 "REFUND_EFFECTIVE_STATUS")
             elif self.refund_status["ambiguous"]:
                 rs = self.refund_status
                 vals = ", ".join(f"{k}={rs['labels'][k]}" for k in rs["ambiguous"])
                 self.clarify(f"{self.sid.upper()}-REFUND-STATUS", [f"{refund}.{rs['col']}"],
                              f"状态为 {vals} 的退款是否扣减？", ["只扣有效退款", "有效与待处理都扣"], "见备选口径金额差",
-                             False, rs["evidence"])
+                             "TRIAL_ONLY", rs["evidence"], "PENDING_REFUND")
         # 业务线
         dims = [c for c, v in self.t[h]["cols"].items() if v["class"] == "key_candidate" and not v["numeric"]
                 and c not in (self.t[h].get("grain") or []) and (h, c) not in self.code_refs and (v["distinct"] or 0) <= LOW_CARD]
@@ -596,7 +629,8 @@ class Explorer:
             self.clarify(f"{self.sid.upper()}-BUSINESS-LINE", [f"{h}.{cand}"] if cand else [],
                          f"{self.sid} 没有明确的业务线字段。{h}.{cand}（取值 {', '.join(map(str, vals))}）是业务线吗？"
                          "如果不是，业务线映射在哪里？", ["是业务线", "是客户分群或其他维度，另给映射"],
-                         "决定按什么维度出数", True, [self._dv_pid(h, cand)] if cand else [])
+                         "决定按什么维度出数", "BLOCK", [self._dv_pid(h, cand)] if cand else [],
+                         "BUSINESS_LINE_MAPPING")
         # 期间
         if self.header_date:
             hd = self.t[h]["cols"][self.header_date]
@@ -608,22 +642,32 @@ class Explorer:
                 ev.append(self.t[refund]["profile_pid"])
             self.conclude(span, ev)
             self.data_max_date = hd["max"]
+            self.scope = quarters_between(str(hd["min"])[:10], str(hd["max"])[:10])[-2:]
+            win = " 与 ".join(reversed(self.scope))
             self.clarify(f"{self.sid.upper()}-WINDOW", [f"{h}.{self.header_date}"],
-                         f"「变化」比较哪两个期间？数据覆盖 {hd['min']} 至 {hd['max']}，默认按自然季度比较 2026Q3 与 2026Q2。",
-                         ["2026Q3 对 2026Q2（自然季度）", "按财务日历"], "改变全部数值", False, ev)
+                         f"「变化」比较哪两个期间？数据覆盖 {hd['min']} 至 {hd['max']}，默认按自然季度比较 {win}。",
+                         [f"{win}（自然季度）", "按财务日历"], "改变全部数值", "DEFER", ev, "COMPARISON_WINDOW")
             if refund and self.refund_date:
+                rd = self.t[refund]["cols"][self.refund_date]
                 self.clarify(f"{self.sid.upper()}-REFUND-ATTRIBUTION", [f"{refund}.{self.refund_date}", f"{h}.{self.header_date}"],
                              f"{refund} 计入原单据日期所在期间，还是 {self.refund_date} 所在期间？",
-                             ["原单据期间（会追溯改写已出数期间）", "退款发生期间"], "见本源备选口径金额差", False, ev)
+                             ["原单据期间（会追溯改写已出数期间）", "退款发生期间"], "见本源备选口径金额差", "DEFER", ev,
+                             "REFUND_ATTRIBUTION")
+                if str(rd["max"])[:10] > str(hd["max"])[:10]:
+                    self.clarify(f"{self.sid.upper()}-CUTOFF", [f"{refund}.{self.refund_date}", f"{h}.{self.header_date}"],
+                                 f"数值以哪天为数据截止日？最晚单据 {hd['max']}，{refund} 最晚到 {rd['max']}，"
+                                 "季末之后仍在产生针对本期单据的退款，不同截止日得到不同数值。",
+                                 ["截止到季末", "截止到最新退款日", "冻结到约定日期"], "按退款期间归属时，季末之后的退款落入下一季度",
+                                 "DEFER", ev, "CUTOFF_DATE")
 
     # ------------------------------------------------------------ 阶段 9：指标备选口径
     def stage_metric(self) -> None:
         h, line, refund = self.header, self.line, self.refund
         if not (h and line and self.header_date):
-            self.blockers.append("未识别出头表-行表结构或单据日期，无法计算净销售额。")
+            self.tech_blockers.append("未识别出头表-行表结构或单据日期，无法计算净销售额。")
             return
         if not refund:
-            self.blockers.append("未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。")
+            self.tech_blockers.append("未发现退款/贷项对象。净销售额需要扣减退款，请确认退款数据位置或补充访问授权。")
             self.hyp("H-REFUND-OBJECT", "访问范围内存在退款对象", "refuted",
                      [self.t[h]["desc_pid"]] + [self.t[t]["desc_pid"] for t in self.t])
             return
@@ -655,8 +699,8 @@ class Explorer:
         refunds = [(b, p, rqq, str(st), v) for b, p, rqq, st, v in r2.rows]
         alts = []
         if self.has_tax:
-            for sb, mb, at in itertools.product(("TAX_EXCLUSIVE", "TAX_INCLUSIVE"), ("TAX_EXCLUSIVE", "TAX_INCLUSIVE"),
-                                                ("DOC_PERIOD", "REFUND_PERIOD")):
+            memo_opts = (self.conf["MEMO_TAX_BASIS"],) if "MEMO_TAX_BASIS" in self.conf else ("TAX_EXCLUSIVE", "TAX_INCLUSIVE")
+            for sb, mb, at in itertools.product(("TAX_EXCLUSIVE", "TAX_INCLUSIVE"), memo_opts, ("DOC_PERIOD", "REFUND_PERIOD")):
                 alts.append({"sales_basis": sb, "refund_basis": mb, "attribution": at, "statuses": None})
         else:
             stat_opts = [None]
@@ -700,22 +744,36 @@ class Explorer:
             parts.append("按全键连接、退款先按行预聚合")
             return parts
         ev = [r1.probe_id, r2.probe_id]
+        scope = self.scope or sorted({p for _, p in sales})[-2:]
+        attr_name = {"DOC_PERIOD": "ORIGINAL_DOC_PERIOD", "REFUND_PERIOD": "REFUND_EVENT_PERIOD"}
         for i, a in enumerate(alts):
             cid = f"{self.sid}_alt{i + 1}"
-            values = [{"business_line": b, "period": p, "net_sales_cents": v} for (b, p), v in sorted(a["values"].items())]
+            definition = {"period_attribution": attr_name[a["attribution"]]}
+            if self.has_tax:
+                definition.update({"sales_tax_basis": a["sales_basis"], "memo_tax_basis": a["refund_basis"]})
+            if rs and rs["ambiguous"]:
+                definition["pending_refund"] = "INCLUDE" if a["statuses"] and set(rs["ambiguous"]) <= set(a["statuses"]) else "EXCLUDE"
+            # 比较期间内的数值是结果；期间之外（例如退款按发生期间归属时落入的下一季度）只作跨期诊断
+            values = [{"business_line": b, "period": p, "net_sales_cents": v,
+                       "role": "result" if p in scope else "diagnostic"} for (b, p), v in sorted(a["values"].items())]
             changes = []
-            for b in sorted({b for b, _ in a["values"]}):
-                q2, q3 = a["values"].get((b, "2026Q2")), a["values"].get((b, "2026Q3"))
-                changes.append({"business_line": b, "from": "2026Q2", "to": "2026Q3", "q2": q2, "q3": q3,
-                                "change_cents": (q3 or 0) - (q2 or 0) if q2 is not None or q3 is not None else None,
-                                "note": "Q2 无数据" if q2 is None else ""})
-            a["candidate_id"], a["changes"] = cid, changes
-            self.rep["metric_candidates"].append({"candidate_id": cid, "status": "alternative", "assumptions": label(a),
-                                                  "values": values, "changes_q2_to_q3": changes, "evidence": ev})
+            if len(scope) == 2:
+                for b in sorted({b for b, _ in a["values"]}):
+                    q2, q3 = a["values"].get((b, scope[0])), a["values"].get((b, scope[1]))
+                    changes.append({"business_line": b, "from": scope[0], "to": scope[1], "q2": q2, "q3": q3,
+                                    "change_cents": (q3 or 0) - (q2 or 0) if q2 is not None or q3 is not None else None,
+                                    "note": f"{scope[0]} 无数据" if q2 is None else ""})
+            a["candidate_id"], a["changes"], a["definition"] = cid, changes, definition
+            self.rep["metric_candidates"].append({"candidate_id": cid, "status": "trial", "definition": definition,
+                                                  "scope_periods": scope, "assumptions": label(a), "values": values,
+                                                  "changes_q2_to_q3": changes, "evidence": ev})
             if i < 2:
                 for v in values:
-                    self.pb.claim("metric_value", {"source_id": self.sid, **v, "status": "alternative"},
-                                  f"{cid}：{'；'.join(label(a))}", ev)
+                    if v["role"] == "result":
+                        self.pb.claim("metric_value", {"source_id": self.sid, "business_line": v["business_line"],
+                                                       "period": v["period"], "net_sales_cents": v["net_sales_cents"],
+                                                       "status": "trial", "definition": definition},
+                                      f"{cid}：{'；'.join(label(a))}", ev)
         self.alts = alts
         if rs and rs["ambiguous"]:
             amb = [x for x in refunds if x[3] in rs["ambiguous"]]
@@ -839,21 +897,42 @@ class Explorer:
                 self.pb.claim("object_usable", {"source_id": self.sid, "table": t, "usable": usable},
                               "明细或码表，按接入条件使用", [i.get("grain_pid") or i["profile_pid"]])
         if self.unresolved:
-            self.blockers.append(f"未解决的疑点：{', '.join(self.unresolved)}")
-        rep["blockers"] = self.blockers
-        rep["conditions"] = list(dict.fromkeys(self.conditions))
-        if self.blockers:
-            rep["decision"] = "BLOCKED_PENDING_CLARIFICATION"
-            rep["decision_reason"] = "存在阻塞项：" + "；".join(self.blockers)
-            for m in rep["metric_candidates"]:
-                m["status"] = "alternative"
-        elif rep["conditions"] or rep["clarifications"]:
-            rep["decision"] = "ACCEPT_WITH_CONDITIONS"
-            rep["decision_reason"] = (f"明细可按接入条件无损计算；{len(rep['clarifications'])} 个口径问题不阻塞接入，"
-                                      f"已给出 {len(rep['metric_candidates'])} 套备选口径的金额。")
+            self.tech_blockers.append(f"未解决的疑点：{', '.join(self.unresolved)}")
+        rep["blockers"] = self.tech_blockers + self.blockers
+        conditions = list(dict.fromkeys(self.conditions))
+        to, mr = rep["technical_onboarding"], rep["metric_release"]
+        to["conditions"] = conditions
+        qs = rep["clarifications"]
+        has_values = bool(rep["metric_candidates"])
+        # 技术接入：只看结构能否用数据验证
+        if self.tech_blockers:
+            to["decision"] = "BLOCKED_PENDING_CLARIFICATION"
+            to["reason"] = "结构验证不完整：" + "；".join(self.tech_blockers)
+        elif conditions or qs:
+            to["decision"] = "ACCEPT_WITH_CONDITIONS"
+            to["reason"] = "键、粒度、连接倍增和过期对象都已用数据验证，可按接入条件无损读取；口径问题不影响技术接入。"
         else:
-            rep["decision"] = "ACCEPT"
-            rep["decision_reason"] = "未发现需要处理的疑点。"
+            to["decision"] = "ACCEPT"
+            to["reason"] = "未发现需要处理的疑点。"
+        # 正式指标发布：由未确认的澄清问题决定
+        by = lambda e: [c["id"] for c in qs if c["release_effect"] == e]
+        if self.tech_blockers:
+            mr.update(decision="BLOCK_FORMAL_RELEASE", output_mode="NONE", gating_clarification_ids=[],
+                      reason="技术接入未完成，不输出金额。")
+        elif by("BLOCK"):
+            mr.update(decision="BLOCK_FORMAL_RELEASE", output_mode="CONDITIONAL_TRIAL" if has_values else "NONE",
+                      gating_clarification_ids=by("BLOCK"),
+                      reason="存在阻塞正式出数的未确认口径：" + "；".join(self.blockers) + "。金额只作条件试算。")
+        elif by("DEFER") or by("TRIAL_ONLY"):
+            ids = by("DEFER") or by("TRIAL_ONLY")
+            mr.update(decision="DEFER_FORMAL_RELEASE", output_mode="CONDITIONAL_TRIAL" if has_values else "NONE",
+                      gating_clarification_ids=ids,
+                      reason=f"{len(ids)} 个口径问题未确认前暂缓正式发布；已给出 {len(rep['metric_candidates'])} 套声明口径的条件试算。")
+        else:
+            mr.update(decision="FORMAL_RELEASE", output_mode="FORMAL", gating_clarification_ids=[],
+                      reason="没有未确认的口径问题。")
+            for m in rep["metric_candidates"]:
+                m["status"] = "formal"
 
     def run(self) -> None:
         stages = [self.stage_profile, self.stage_classify, self.stage_grain, self.stage_partition,
@@ -866,7 +945,7 @@ class Explorer:
                 done.append(st.__name__)
         except ProbeBudgetExceeded as e:
             pending = [s.__name__ for s in stages if s.__name__ not in done]
-            self.blockers.append(f"探查预算用完（{e}），未完成阶段：{', '.join(pending)}。不输出金额结论。")
+            self.tech_blockers.append(f"探查预算用完（{e}），未完成阶段：{', '.join(pending)}。不输出金额结论。")
             self.rep["metric_candidates"] = []
             self.pb.package["claims"] = [c for c in self.pb.package["claims"]
                                          if not (c["type"] == "metric_value" and c["subject"].get("source_id") == self.sid)]
@@ -874,10 +953,12 @@ class Explorer:
         self.decide()
 
 
-def run(sessions: Dict[str, ProbeSession]) -> dict:
+def run(sessions: Dict[str, ProbeSession], confirmations: Optional[Dict[str, Dict[str, str]]] = None) -> dict:
+    """confirmations：{source_id: {主题: 取值}}，业务方已确认的答案。"""
     pb = PackageBuilder("evidence_driven")
     for sid in sorted(sessions):
-        Explorer(sessions[sid], pb).run()
+        Explorer(sessions[sid], pb, (confirmations or {}).get(sid)).run()
     pb.package["notes"] = ("按疑点逐步补证据：每条结论引用探查日志；名称只用于提出疑点，"
-                           "状态有效性词表、码表类型的名称相似度选择和业务线词表三处为推断，已在 hypotheses 中标注。")
+                           "状态有效性词表、码表类型的名称相似度选择和业务线词表三处为推断，已在 hypotheses 中标注。"
+                           + ("业务方已确认：" + json.dumps(confirmations, ensure_ascii=False) if confirmations else ""))
     return pb.package

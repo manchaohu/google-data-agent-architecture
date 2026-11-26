@@ -18,8 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "..", "fixtures")
 
 
-def load(source_id: str) -> dict:
-    with open(os.path.join(FIXTURES, f"{source_id}_world.json"), encoding="utf-8") as f:
+def load(source_id: str, path: Optional[str] = None) -> dict:
+    """读取数据源 fixtures。path 为空时读内置 fixtures，否则读验收方提供的外部文件。"""
+    with open(path or os.path.join(FIXTURES, f"{source_id}_world.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -236,3 +237,33 @@ def src_b_legacy_recompute(as_of: str = "2026-07-02") -> Dict[Tuple[str, str], i
 
 def max_date(source_id: str, table: str, column: str) -> str:
     return max(r[column] for r in table_rows(load(source_id), table))
+
+
+# ---------------------------------------------------------------- 声明口径（metric definition）
+# 第二轮评分把每组候选金额绑定到一套声明口径，整组重算。口径参数的取值如下：
+#   period_attribution：ORIGINAL_DOC_PERIOD（退款/贷项计入原单据所在期间）| REFUND_EVENT_PERIOD（计入退款/贷项发生期间）
+#   pending_refund（src_a）：EXCLUDE | INCLUDE
+#   sales_tax_basis / memo_tax_basis（src_b）：TAX_INCLUSIVE | TAX_EXCLUSIVE
+# 其余口径（只算有效单据、扣折扣、全键连接、退款先预聚合）固定，写在标准答案的 fixed_assumptions 里。
+
+_A_ATTR = {"ORIGINAL_DOC_PERIOD": "ORDER_PERIOD", "REFUND_EVENT_PERIOD": "REFUND_PERIOD"}
+_B_ATTR = {"ORIGINAL_DOC_PERIOD": "DOC_PERIOD", "REFUND_EVENT_PERIOD": "MEMO_PERIOD"}
+
+
+def definition_grid(source_id: str) -> List[Dict[str, str]]:
+    attrs = ("ORIGINAL_DOC_PERIOD", "REFUND_EVENT_PERIOD")
+    if source_id == "src_a":
+        return [{"period_attribution": at, "pending_refund": pr}
+                for at, pr in itertools.product(attrs, ("EXCLUDE", "INCLUDE"))]
+    bases = ("TAX_INCLUSIVE", "TAX_EXCLUSIVE")
+    return [{"period_attribution": at, "sales_tax_basis": sb, "memo_tax_basis": mb}
+            for at, sb, mb in itertools.product(attrs, bases, bases)]
+
+
+def definition_table(source_id: str, d: Dict[str, str]) -> Dict[Tuple[str, str], Fraction]:
+    """某套声明口径下，全部（业务线, 期间）的净销售额（分，Fraction）。含季度外期间。"""
+    if source_id == "src_a":
+        raw = src_a_net_sales(_A_ATTR[d["period_attribution"]], d["pending_refund"] == "INCLUDE")
+    else:
+        raw = src_b_net_sales(d["sales_tax_basis"], d["memo_tax_basis"], _B_ATTR[d["period_attribution"]])
+    return {k: Fraction(v) for k, v in raw.items()}

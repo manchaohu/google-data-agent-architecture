@@ -126,8 +126,9 @@ def scan_source(sess: ProbeSession, pb: PackageBuilder) -> None:
         if t not in summary:
             rep["object_decisions"].append({"table": t, "usable_for_metric": True, "reason": "扫描未发现问题",
                                             "evidence": [meta[t]["desc_pid"]]})
-    rep["decision"] = "ACCEPT"
-    rep["decision_reason"] = "R4：所需对象齐全，按命名规则推断出主外键与汇总表。"
+    rep["technical_onboarding"].update(decision="ACCEPT", reason="R4：所需对象齐全，按命名规则推断出主外键与汇总表。")
+    rep["metric_release"].update(decision="FORMAL_RELEASE", output_mode="FORMAL",
+                                 reason="R4：扫描器不产生澄清问题，视为可直接出数。")
     rep["verified_conclusions"].append({"statement": f"发现 {len(tables)} 张表，{len(joins)} 条命名推断连接",
                                         "evidence": [meta[tables[0]]["desc_pid"]]})
 

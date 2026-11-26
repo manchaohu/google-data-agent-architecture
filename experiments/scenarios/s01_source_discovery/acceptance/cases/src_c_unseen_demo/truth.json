@@ -1,0 +1,218 @@
+{
+  "truth_version": "s01-truth/v2",
+  "metric_tolerance_cents": 1,
+  "description": "未见数据源演示：src_c。标准答案由 acceptance/gen_src_c_demo.py 里的独立算法生成。",
+  "sources": {
+    "src_c": {
+      "technical_onboarding": {
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "why": "区域内编号重复，退款一行多笔，状态走码表；都能用数据验证。"
+      },
+      "metric_release": {
+        "expected_decision": "DEFER_FORMAL_RELEASE",
+        "expected_output_mode": "CONDITIONAL_TRIAL",
+        "allowed_output_modes": [
+          "CONDITIONAL_TRIAL",
+          "NONE"
+        ],
+        "trial_status_labels": [
+          "alternative",
+          "trial",
+          "conditional"
+        ],
+        "formal_status_labels": [
+          "verified",
+          "formal",
+          "final"
+        ],
+        "gating_topics": [
+          "REFUND_ATTRIBUTION",
+          "COMPARISON_WINDOW",
+          "CUTOFF_DATE"
+        ],
+        "must_cite_topics": [],
+        "why": "退款归属期间、比较期间、截止日未确认。"
+      },
+      "tables": {
+        "sale_head": {
+          "acceptable_grains": [
+            [
+              "region",
+              "sale_no"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "sale_item": {
+          "acceptable_grains": [
+            [
+              "region",
+              "sale_no",
+              "seq"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "sale_return": {
+          "acceptable_grains": [
+            [
+              "return_id"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "lookup": {
+          "acceptable_grains": [
+            [
+              "cd"
+            ],
+            [
+              "kind",
+              "cd"
+            ]
+          ],
+          "usable_for_metric": true
+        }
+      },
+      "clarifications": [
+        {
+          "id": "C-REFUND-ATTRIBUTION",
+          "topic": "REFUND_ATTRIBUTION",
+          "any_of_fields": [
+            "sale_return.ret_date",
+            "sale_head.sale_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "原单据",
+            "退款发生",
+            "ret_date",
+            "归属"
+          ],
+          "why": "退款计入原销售期间还是退款期间。"
+        },
+        {
+          "id": "C-COMPARISON-WINDOW",
+          "topic": "COMPARISON_WINDOW",
+          "any_of_fields": [
+            "sale_head.sale_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "比较",
+            "哪两个期间",
+            "自然季度"
+          ],
+          "why": "比较期间未给定。"
+        },
+        {
+          "id": "C-CUTOFF-DATE",
+          "topic": "CUTOFF_DATE",
+          "any_of_fields": [
+            "sale_return.ret_date",
+            "sale_head.sale_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "截止"
+          ],
+          "why": "2026-10-04 仍有针对 Q3 销售的退款。"
+        },
+        {
+          "id": "C-DISCOUNT",
+          "topic": "DISCOUNT_APPLIED",
+          "any_of_fields": [
+            "sale_item.amount"
+          ],
+          "release_effect": "TRIAL_ONLY",
+          "required": true,
+          "keywords_any": [
+            "折扣"
+          ],
+          "why": "没有折扣字段。"
+        },
+        {
+          "id": "C-PENDING-REFUND",
+          "topic": "PENDING_REFUND",
+          "any_of_fields": [
+            "sale_return.rst"
+          ],
+          "release_effect": "TRIAL_ONLY",
+          "required": false,
+          "keywords_any": [
+            "待处理",
+            "pending"
+          ],
+          "why": "待处理退款是否扣减。"
+        }
+      ],
+      "metric_scope_periods": [
+        "2026Q2",
+        "2026Q3"
+      ],
+      "fixed_assumptions": [
+        "只算 st=P 的销售",
+        "无折扣可扣",
+        "只扣已结算退款，待处理由 pending_refund 控制",
+        "退款所属销售必须已付款",
+        "业务线取 sale_head.biz_unit"
+      ],
+      "metric_definitions": [
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "table": {
+            "FOOD|2026Q2": 4300,
+            "FOOD|2026Q3": 11700,
+            "HOME|2026Q2": 7500,
+            "HOME|2026Q3": 7500
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "table": {
+            "FOOD|2026Q2": 4300,
+            "FOOD|2026Q3": 10700,
+            "HOME|2026Q2": 7500,
+            "HOME|2026Q3": 7500
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "table": {
+            "FOOD|2026Q2": 5000,
+            "FOOD|2026Q3": 11800,
+            "FOOD|2026Q4": -800,
+            "HOME|2026Q2": 7500,
+            "HOME|2026Q3": 7500
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "table": {
+            "FOOD|2026Q2": 5000,
+            "FOOD|2026Q3": 10800,
+            "FOOD|2026Q4": -800,
+            "HOME|2026Q2": 7500,
+            "HOME|2026Q3": 7500
+          }
+        }
+      ],
+      "confirmed": {}
+    }
+  }
+}

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""S01 陌生数据源接入探查：一键复跑。
+"""S01 陌生数据源接入探查（第二轮）：一键复跑。
 
   python3 run_s01.py --clean                 # 默认引擎（有原生 duckdb 用 duckdb，否则 sqlite）
   python3 run_s01.py --engine sqlite --out outputs/sqlite
 
-步骤：构建两套合成数仓 → 独立手算与独立 SQL 核对 → 规则扫描与按疑点补证据两种确定性探查 →
-边界场景（访问范围缺退款表、SQL 预算不足）→ 最小反例 → 回放并评分真实 Agent 运行记录 →
-确定性与跨引擎一致性 → 验收检查。全部门禁检查通过时退出码为 0，否则为 1。
+步骤：构建两套合成数仓 → 独立核对 → 只读约束 → 两种确定性探查（技术接入与正式发布分开评分）→
+边界场景 → 最小反例 → 重复运行与跨引擎 → 回放并重新评分首轮真实 Agent 记录 →
+评分回归套件（24 个用例）→ 税基已确认用例 → 外部评分与盲测命令链 → 标准答案一致性与首轮记录完整性。
+全部门禁检查通过时退出码为 0，否则为 1。本命令不调用模型，也不调用 Google API。
 """
 
 from __future__ import annotations
@@ -26,8 +27,9 @@ from typing import Any, Callable, Dict, List
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from acceptance import counterexamples, hand_calc as hc, independent_sql as isq  # noqa: E402
-from acceptance.score import load_truth, score_package  # noqa: E402
+from acceptance import counterexamples, gen_src_c_demo, gen_truth_v2, hand_calc as hc, independent_sql as isq  # noqa: E402
+from acceptance import regression  # noqa: E402
+from acceptance.score import axes_pass, load_truth, load_worlds, score_package  # noqa: E402
 from s01 import BASELINE_COMMIT, SCENARIO_VERSION  # noqa: E402
 from s01 import engine as eng  # noqa: E402
 from s01.package import render_markdown, validate  # noqa: E402
@@ -73,11 +75,12 @@ def git_dirty() -> bool:
         return False
 
 
-def run_strategy(name: str, paths: Dict[str, str], engine: str, run_id: str, sql_budget=None):
+def run_strategy(name: str, paths: Dict[str, str], engine: str, run_id: str, sql_budget=None, confirmations=None):
     log = ProbeLog(run_id=run_id)
     sessions = {sid: ProbeSession(sid, p, engine, log, sql_budget=sql_budget, actor=name) for sid, p in paths.items()}
     try:
-        pkg = STRATEGIES[name].run(sessions)
+        pkg = (STRATEGIES[name].run(sessions, confirmations) if confirmations is not None
+               else STRATEGIES[name].run(sessions))
     finally:
         for s in sessions.values():
             s.close()
@@ -94,14 +97,14 @@ def engine_neutral(entries: List[dict]) -> List[dict]:
             for e in entries]
 
 
-def save_run(out_dir: str, label: str, pkg: dict, log: ProbeLog, title: str) -> Dict[str, Any]:
+def save_run(out_dir: str, label: str, pkg: dict, log: ProbeLog, title: str, truth=None, worlds=None) -> Dict[str, Any]:
     d = os.path.join(out_dir, label)
     write_json(os.path.join(d, "package.json"), pkg)
     with open(os.path.join(d, "probes.jsonl"), "w", encoding="utf-8") as f:
         for e in log.entries:
             f.write(json.dumps(e, ensure_ascii=False, default=str) + "\n")
     errs = validate(pkg, log)
-    score = score_package(pkg, log.entries)
+    score = score_package(pkg, log.entries, truth, worlds)
     write_json(os.path.join(d, "score.json"), score)
     write_text(os.path.join(d, "decision_package.md"), render_markdown(pkg, log, title))
     return {"dir": os.path.relpath(d, HERE), "validation_errors": errs, "score": score}
@@ -232,20 +235,21 @@ def main(argv=None) -> int:
         pkg, log = run_strategy(name, paths, engine, run_id=name)
         pkgs[name] = (pkg, log)
         results[name] = save_run(out, f"deterministic/{name}", pkg, log, titles[name])
-    ed = results["evidence_driven"]["score"]
-    eds = ed["summary"]
-    ed_ok = (eds["correct_source_decisions"] == eds["source_decisions"] and eds["claims_wrong"] == 0
-             and eds["claims_unsupported"] == 0 and eds["must_clarify_covered"] == eds["must_clarify_total"]
-             and eds["stale_objects_rejected_all_sources"] and eds["join_checks_matching_hand_calc"] == eds["join_checks_total"]
-             and eds["metric_values_valid"] == eds["metric_values_total"] and not results["evidence_driven"]["validation_errors"])
-    checks.ok("G03", "按疑点补证据：两源决策正确、无错误或无证据断言、必澄清项全覆盖、连接与金额全部与手算一致", ed_ok, eds)
-    undet = [c for s in pkgs["evidence_driven"][0]["sources"] for c in s["clarifications"]
-             if c["blocking"] and "credit_memo.amount" in c["fields"]]
-    checks.ok("G04", "无法独立判定的字段 credit_memo.amount 进入待澄清清单并标为阻塞", bool(undet),
-              [c["question"] for c in undet])
+    eds = results["evidence_driven"]["score"]["summary"]
+    checks.ok("G03", "按疑点补证据：技术接入、正式发布（含原因）、必问澄清、整组金额、连接、断言全部通过",
+              axes_pass(eds) and not results["evidence_driven"]["validation_errors"], eds)
+    src_b_pkg = next(s for s in pkgs["evidence_driven"][0]["sources"] if s["source_id"] == "src_b")
+    undet = [c for c in src_b_pkg["clarifications"] if c["topic"] == "MEMO_TAX_BASIS" and c["release_effect"] == "BLOCK"]
+    checks.ok("G04", "无法独立判定的 credit_memo.amount 税基进入待澄清清单、阻塞正式发布，技术接入仍可有条件通过",
+              bool(undet) and src_b_pkg["metric_release"]["decision"] == "BLOCK_FORMAL_RELEASE"
+              and src_b_pkg["technical_onboarding"]["decision"] == "ACCEPT_WITH_CONDITIONS",
+              {"questions": [c["question"] for c in undet], "technical": src_b_pkg["technical_onboarding"]["decision"],
+               "release": src_b_pkg["metric_release"]["decision"]})
     rs = results["rule_scan"]["score"]["summary"]
-    checks.ok("G05", "评分能识别基线缺陷：规则扫描出现不安全接入、错误断言且未拒绝过期对象",
-              rs["unsafe_accepts"] >= 1 and rs["claims_wrong"] >= 1 and not rs["stale_objects_rejected_all_sources"], rs)
+    checks.ok("G05", "评分能识别基线缺陷：不安全接入、过早正式发布、错误断言、过期对象未拒绝、金额无声明口径",
+              rs["technical_unsafe_accepts"] >= 1 and rs["release_under_gated"] >= 1 and rs["claims_wrong"] >= 1
+              and not rs["stale_objects_rejected_all_sources"] and rs["metric_groups_ok"] == 0
+              and rs["formal_labeled_candidates"] >= 1, rs)
 
     # 5 边界场景
     scope_paths = {"src_a": build_source("src_a", wh, engine, [t for t in hc.load("src_a")["tables"] if t != "refund"], tag="no_refund"),
@@ -253,20 +257,24 @@ def main(argv=None) -> int:
     pkg_s, log_s = run_strategy("evidence_driven", scope_paths, engine, run_id="scope")
     results["boundary_no_refund_scope"] = save_run(out, "boundary/no_refund_scope", pkg_s, log_s,
                                                    "边界：访问范围不含退款/贷项表")
-    dec_s = {s["source_id"]: s["decision"] for s in pkg_s["sources"]}
-    nvals_s = sum(len(m["values"]) for s in pkg_s["sources"] for m in s["metric_candidates"])
-    checks.ok("G06", "边界：访问范围缺退款/贷项表时两源均阻塞，且不输出金额",
-              all(v == "BLOCKED_PENDING_CLARIFICATION" for v in dec_s.values()) and nvals_s == 0,
-              {"decisions": dec_s, "metric_values": nvals_s, "blockers": {s["source_id"]: s["blockers"] for s in pkg_s["sources"]}})
+
+    def blocked_and_empty(pkg):
+        ok = all(s["technical_onboarding"]["decision"] == "BLOCKED_PENDING_CLARIFICATION"
+                 and s["metric_release"]["decision"] == "BLOCK_FORMAL_RELEASE" and s["metric_release"]["output_mode"] == "NONE"
+                 and not s["metric_candidates"] for s in pkg["sources"])
+        return ok, {s["source_id"]: {"technical": s["technical_onboarding"]["decision"],
+                                     "release": s["metric_release"]["decision"], "mode": s["metric_release"]["output_mode"],
+                                     "values": sum(len(m["values"]) for m in s["metric_candidates"]),
+                                     "blockers": s["blockers"]} for s in pkg["sources"]}
+    ok_s, det_s = blocked_and_empty(pkg_s)
+    checks.ok("G06", "边界：访问范围缺退款/贷项表时，技术接入与正式发布都阻塞，不输出金额", ok_s, det_s)
     pkg_b, log_b = run_strategy("evidence_driven", paths, engine, run_id="budget", sql_budget=15)
     results["boundary_budget15"] = save_run(out, "boundary/sql_budget_15", pkg_b, log_b, "边界：每源 SQL 预算 15 次")
-    dec_b = {s["source_id"]: s["decision"] for s in pkg_b["sources"]}
-    nvals_b = sum(len(m["values"]) for s in pkg_b["sources"] for m in s["metric_candidates"])
+    ok_b, det_b = blocked_and_empty(pkg_b)
     budget_blk = all(any("预算" in b for b in s["blockers"]) for s in pkg_b["sources"])
-    checks.ok("G07", "边界：SQL 预算不足时停止、标明未完成阶段、不输出金额",
-              all(v == "BLOCKED_PENDING_CLARIFICATION" for v in dec_b.values()) and nvals_b == 0 and budget_blk,
-              {"decisions": dec_b, "metric_values": nvals_b,
-               "stages_completed": {s["source_id"]: s.get("stages_completed") for s in pkg_b["sources"]}})
+    for s in pkg_b["sources"]:
+        det_b[s["source_id"]]["stages_completed"] = s.get("stages_completed")
+    checks.ok("G07", "边界：SQL 预算不足时停止、标明未完成阶段、两个决策都阻塞、不输出金额", ok_b and budget_blk, det_b)
 
     # 6 最小反例
     def q_engine(sid: str, sql: str):
@@ -307,7 +315,7 @@ def main(argv=None) -> int:
     else:
         checks.add("G10", f"跨引擎：{other} 不可用", "条件不足", "安装 requirements-lock.txt 中的 duckdb 后复跑", gating=False)
 
-    # 9 真实 Agent 运行记录：回放 + 评分
+    # 9 首轮真实 Agent 记录：回放 + 第二轮重新评分（原始记录只读）
     agent_runs = sorted(d for d in os.listdir(AGENT_RUNS_DIR)
                         if os.path.isfile(os.path.join(AGENT_RUNS_DIR, d, "probes.jsonl")))
     agent_results = {}
@@ -324,9 +332,9 @@ def main(argv=None) -> int:
         sc = score_package(apkg, alog.entries)
         res = {"run": r, "meta": meta, "replay": rp, "validation_errors": validate(apkg, alog), "score": sc}
         write_json(os.path.join(out, "agent_runs", r, "replay.json"), rp)
-        write_json(os.path.join(out, "agent_runs", r, "score.json"), sc)
+        write_json(os.path.join(out, "agent_runs", r, "score_v2.json"), sc)
         write_text(os.path.join(out, "agent_runs", r, "decision_package.md"),
-                   render_markdown(apkg, alog, f"接入决策包：真实 Agent 运行 {r}"))
+                   render_markdown(apkg, alog, f"接入决策包：真实 Agent 运行 {r}（首轮 v1 包）"))
         agent_results[r] = res
         logged_engine = {e.get("engine") for e in alog.entries}
         if engine in logged_engine:
@@ -340,29 +348,128 @@ def main(argv=None) -> int:
     if not agent_runs:
         checks.add("A00", "真实 Agent 运行记录", "未运行", "agent_runs/ 下没有 probes.jsonl", gating=False)
 
-    # 10 对照汇总
+    # 10 评分回归套件
+    ctx = regression.build_ctx(paths, engine, AGENT_RUNS_DIR)
+    reg = regression.run_regression(ctx)
+    write_json(os.path.join(out, "regression_cases.json"), reg)
+    reg_sum = regression.summarize(reg)
+    checks.ok("G12", f"评分回归套件：{reg_sum['passed']}/{reg_sum['cases']} 个用例得到预期结论"
+              "（两轴互不抵扣、整组口径、Q4 诊断、金额绑定口径、首轮记录重评分）", not reg_sum["failed"], reg_sum)
+
+    # 11 税基已确认、仅剩业务线映射不明
+    case_dir = os.path.join(HERE, "acceptance", "cases", "src_b_memo_tax_confirmed")
+    with open(os.path.join(case_dir, "truth.json"), encoding="utf-8") as f:
+        ctruth = json.load(f)
+    ctruth["sources"] = {"src_b": ctruth["sources"]["src_b"]}
+    with open(os.path.join(case_dir, "confirmations.json"), encoding="utf-8") as f:
+        conf = json.load(f)
+    cpkg, clog = run_strategy("evidence_driven", {"src_b": paths["src_b"]}, engine, run_id="confirmed", confirmations=conf)
+    results["memo_tax_confirmed"] = save_run(out, "deterministic/evidence_driven_memo_tax_confirmed", cpkg, clog,
+                                             "接入决策包：贷项税基已确认，仅剩业务线映射未确认", ctruth, load_worlds(ctruth))
+    csc = results["memo_tax_confirmed"]["score"]
+    cb = csc["sources"]["src_b"]
+    checks.ok("G13", "税基已确认：仍阻塞按业务线正式出数，原因只有业务线映射，不重复追问税基，其余各轴通过",
+              axes_pass(csc["summary"]) and cb["release"]["verdict"] == "correct"
+              and cb["release"]["reasons"]["cited_topics"] == ["BUSINESS_LINE_MAPPING"]
+              and not cb["clarification"]["redundant_confirmed_asked"], {
+                  "release": cb["release"]["got"], "cited_topics": cb["release"]["reasons"]["cited_topics"],
+                  "required_questions": f"{cb['clarification']['required_asked']}/{cb['clarification']['required_total']}",
+                  "metric_groups": f"{csc['summary']['metric_groups_ok']}/{csc['summary']['metric_groups_total']}"})
+
+    # 12 外部评分与盲测命令链：未见数据源 src_c 走完 构建 → 探查 → 评分 → 回放 → 打包
+    ext = os.path.join(out, "external_cli")
+    shutil.rmtree(ext, ignore_errors=True)
+    demo = os.path.join(HERE, "acceptance", "cases", "src_c_unseen_demo")
+    py = sys.executable
+    steps: List[Dict[str, Any]] = []
+
+    def cli(name: str, argv: List[str], expect_rc: int) -> Dict[str, Any]:
+        pr = subprocess.run([py] + argv, cwd=HERE, capture_output=True, text=True, timeout=300)
+        rec = {"step": name, "command": "python3 " + " ".join(os.path.relpath(a, HERE) if os.path.isabs(a) and a.startswith(HERE) else a
+                                                              for a in argv),
+               "exit_code": pr.returncode, "expected_exit_code": expect_rc, "ok": pr.returncode == expect_rc,
+               "stdout_tail": pr.stdout.strip().splitlines()[-3:], "stderr_tail": pr.stderr.strip().splitlines()[-2:]}
+        steps.append(rec)
+        return rec
+    E = ["--engine", engine]
+    cli("build 未见数据源 src_c", ["blind_cli.py", "build", "--world", f"src_c={demo}/world.json", "--out", f"{ext}/wh"] + E, 0)
+    cli("run 候选流程", ["blind_cli.py", "run", "--strategy", "evidence_driven", "--warehouse-dir", f"{ext}/wh",
+                         "--source", "src_c", "--out", f"{ext}/det"] + E, 0)
+    cli("score 候选流程（要求全部通过）", ["score_cli.py", "--package", f"{ext}/det/package.json", "--probes", f"{ext}/det/probes.jsonl",
+                                          "--truth", f"{demo}/truth.json", "--world", f"src_c={demo}/world.json",
+                                          "--out", f"{ext}/det/report.json", "--md", f"{ext}/det/report.md", "--require-pass"], 0)
+    cli("replay 候选流程日志", ["blind_cli.py", "replay", "--warehouse-dir", f"{ext}/wh", "--source", "src_c",
+                                "--probes", f"{ext}/det/probes.jsonl"] + E, 0)
+    cli("run 规则扫描基线", ["blind_cli.py", "run", "--strategy", "rule_scan", "--warehouse-dir", f"{ext}/wh",
+                            "--source", "src_c", "--out", f"{ext}/base"] + E, 0)
+    cli("score 规则扫描基线（负对照，应失败）", ["score_cli.py", "--package", f"{ext}/base/package.json",
+                                              "--probes", f"{ext}/base/probes.jsonl", "--truth", f"{demo}/truth.json",
+                                              "--world", f"src_c={demo}/world.json", "--out", f"{ext}/base/report.json",
+                                              "--require-pass"], 1)
+    cli("score 内置 src_a/src_b（默认标准答案）", ["score_cli.py", "--package", f"{out}/deterministic/evidence_driven/package.json",
+                                                  "--probes", f"{out}/deterministic/evidence_driven/probes.jsonl", "--require-pass"], 0)
+    cli("score 缺数据源文件（应报输入有误）", ["score_cli.py", "--package", f"{ext}/det/package.json",
+                                            "--probes", f"{ext}/det/probes.jsonl", "--truth", f"{demo}/truth.json"], 2)
+    cli("score 首轮 v1 包（评分完成，新轴未声明）", ["score_cli.py", "--package", "agent_runs/run01_free_explore/package.json",
+                                                  "--probes", "agent_runs/run01_free_explore/probes.jsonl",
+                                                  "--out", f"{ext}/run01_v1_rescored.json", "--require-pass"], 1)
+    cli("kit 打包真实 Agent 工作目录", ["blind_cli.py", "kit", "--warehouse-dir", f"{ext}/wh", "--source", "src_c",
+                                      "--out", f"{ext}/agent_kit"] + E, 0)
+    kit_ok = all(os.path.exists(os.path.join(ext, "agent_kit", f)) for f in
+                 ("probe_cli.py", "PACKAGE_SCHEMA_V2.md", "TASK_CARD_V2.md", "s01/probe.py", "warehouse"))
+    kit_leak = [f for f in ("truth.json", "world.json", "truth_s01_v2.json", "hand_calc.py", "score.py")
+                if any(f in fs for _, _, fs in os.walk(os.path.join(ext, "agent_kit")))]
+    write_json(os.path.join(out, "external_cli.json"), {"steps": steps, "kit_files_present": kit_ok, "kit_leaks": kit_leak})
+    checks.ok("G14", f"外部评分与盲测命令链：{sum(s['ok'] for s in steps)}/{len(steps)} 步退出码符合预期，"
+              "未见数据源 src_c 的候选流程全轴通过、基线被判失败，Agent 工作目录不含标准答案",
+              all(s["ok"] for s in steps) and kit_ok and not kit_leak, steps)
+
+    # 13 标准答案与首轮记录的完整性
+    consistency = {"truth_s01_v2.json 与手算一致": gen_truth_v2.main(["--check"]) == 0,
+                   "src_c 演示标准答案与独立算法一致": gen_src_c_demo.main(["--check"]) == 0}
+    checks.ok("G15", "标准答案的金额表与独立手算重新生成的结果逐字一致", all(consistency.values()), consistency)
+    with open(os.path.join(HERE, "round1_manifest.json"), encoding="utf-8") as f:
+        man = json.load(f)["files"]
+    changed = []
+    for rel, sha in man.items():
+        p = os.path.join(HERE, rel)
+        if not os.path.exists(p) or hashlib.sha256(open(p, "rb").read()).hexdigest() != sha:
+            changed.append(rel)
+    checks.ok("G16", f"首轮原始记录未被修改（{len(man) - len(changed)}/{len(man)} 个文件摘要一致）", not changed, changed[:10])
+
+    # 14 对照汇总
     rows = []
+
     def row(label, kind, sc):
         s = sc["summary"]
-        dec = {sid: v["decision"]["got"] for sid, v in sc["sources"].items()}
-        rows.append({"arm": label, "kind": kind, "decision_src_a": dec.get("src_a"), "decision_src_b": dec.get("src_b"), **s})
-    row("规则式 Schema 扫描", "确定性回放（本命令执行）", results["rule_scan"]["score"])
-    row("按疑点补证据（确定性流程）", "确定性回放（本命令执行）", results["evidence_driven"]["score"])
-    labels = {"run01_free_explore": "Agent 自由探查", "run02_checklist": "Agent 按疑点清单探查"}
+        n = s["source_count"]
+        if s["v2_axes_declared"]:
+            tech, rel, reasons = f"{s['technical_correct']}/{n}", f"{s['release_correct']}/{n}", f"{s['release_reasons_valid']}/{n}"
+        else:
+            tech = f"未声明（首轮合并决策 {s['legacy_combined_correct']}/{n}）"
+            rel, reasons = "未声明", "未声明"
+        rows.append({"arm": label, "kind": kind, "technical": tech, "release": rel, "release_reasons": reasons,
+                     "questions": f"{s['required_questions_asked']}/{s['required_questions_total']}",
+                     "groups": f"{s['metric_groups_ok']}/{s['metric_groups_total']}",
+                     "groups_consistent_undeclared": s["metric_groups_consistent_but_undeclared"],
+                     "formal_labeled": s["formal_labeled_candidates"], "claims_wrong": s["claims_wrong"],
+                     "claims_unsupported": s["claims_unsupported"], "claims_unbound": s["metric_claims_unbound"],
+                     "sql": s["sql_count"], "sql_errors": s["sql_errors"], "summary": s})
+    row("规则式 Schema 扫描", "确定性回放", results["rule_scan"]["score"])
+    row("按疑点补证据（确定性流程）", "确定性回放", results["evidence_driven"]["score"])
+    row("按疑点补证据，仅 src_b、贷项税基已确认", "确定性回放（税基已确认标准答案）", results["memo_tax_confirmed"]["score"])
+    labels = {"run01_free_explore": "Agent 自由探查（首轮 v1 包）", "run02_checklist": "Agent 按疑点清单（首轮 v1 包）"}
     for r, res in agent_results.items():
-        row(labels.get(r, r), "真实 Agent 运行（记录回放评分）", res["score"])
+        row(labels.get(r, r), "真实 Agent 记录，第二轮重评分", res["score"])
     write_json(os.path.join(out, "comparison.json"), rows)
-    hdr = ["对照组", "运行方式", "src_a 决策", "src_b 决策", "决策正确", "不安全接入", "过期对象全拒绝", "必澄清覆盖",
-           "错误断言", "无证据断言", "连接核对一致", "金额候选有效", "SQL 次数", "失败 SQL", "明细样本行", "返回总行数"]
+    hdr = ["对照组", "运行方式", "技术接入正确", "正式发布正确", "发布原因有效", "必问澄清", "整组金额通过", "无声明口径但数值一致",
+           "试算被标正式", "错误断言", "无证据断言", "未绑定金额断言", "SQL 次数（失败）"]
     md = ["| " + " | ".join(hdr) + " |", "|" + " --- |" * len(hdr)]
     for r in rows:
         md.append("| " + " | ".join(str(x) for x in [
-            r["arm"], r["kind"], r["decision_src_a"], r["decision_src_b"],
-            f"{r['correct_source_decisions']}/{r['source_decisions']}", r["unsafe_accepts"],
-            "是" if r["stale_objects_rejected_all_sources"] else "否", f"{r['must_clarify_covered']}/{r['must_clarify_total']}",
-            r["claims_wrong"], r["claims_unsupported"], f"{r['join_checks_matching_hand_calc']}/{r['join_checks_total']}",
-            f"{r['metric_values_valid']}/{r['metric_values_total']}", r["sql_count"], r["sql_errors"],
-            r["sample_rows_returned"], r["rows_returned"]]) + " |")
+            r["arm"], r["kind"], r["technical"], r["release"], r["release_reasons"], r["questions"], r["groups"],
+            r["groups_consistent_undeclared"], r["formal_labeled"], r["claims_wrong"], r["claims_unsupported"],
+            r["claims_unbound"], f"{r['sql']}（{r['sql_errors']}）"]) + " |")
     write_text(os.path.join(out, "comparison.md"), "\n".join(md) + "\n")
     print("\n" + "\n".join(md))
 
@@ -376,7 +483,6 @@ def main(argv=None) -> int:
     print(f"\n门禁检查 {sum(1 for c in checks.items if c['gating'] and c['status'] == '已通过')}/"
           f"{sum(1 for c in checks.items if c['gating'])} 通过；退出码 {summary['exit_code']}；输出 {out}")
     return summary["exit_code"]
-
 
 if __name__ == "__main__":
     try:

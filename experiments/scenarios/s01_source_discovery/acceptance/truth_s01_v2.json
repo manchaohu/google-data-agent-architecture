@@ -1,0 +1,620 @@
+{
+  "truth_version": "s01-truth/v2",
+  "held_by": "验收者。探查策略代码不得读取本文件（tests 静态检查导入关系）。",
+  "supersedes": "truth_s01.json（首轮归档，保持原样）。v2 把「技术接入」和「正式指标发布」拆成两个决策，澄清问题按主题评分，金额按声明口径整组重算。",
+  "metric_tolerance_cents": 1,
+  "hand_written_expectations": {
+    "src_a": {
+      "ord_line_join_ord_header_full_key": {
+        "rows_left": 15,
+        "rows_after": 15,
+        "line_amount_after": 196000
+      },
+      "ord_line_join_ord_header_order_id_only": {
+        "rows_after": 24,
+        "line_amount_after": 322000
+      },
+      "ord_line_left_join_refund_no_preagg": {
+        "rows_after": 19,
+        "line_amount_after": 276000
+      },
+      "ord_header_join_status_code_on_code_only": {
+        "rows_after": 22
+      },
+      "net_sales_order_period_settled": {
+        "RET|2026Q2": 16000,
+        "RET|2026Q3": 51000,
+        "ENT|2026Q2": 44000,
+        "ENT|2026Q3": 47000
+      },
+      "net_sales_refund_period_settled": {
+        "RET|2026Q2": 19000,
+        "RET|2026Q3": 48000,
+        "ENT|2026Q2": 44000,
+        "ENT|2026Q3": 49000
+      },
+      "change_order_period_settled": {
+        "RET": 35000,
+        "ENT": 3000
+      },
+      "change_refund_period_settled": {
+        "RET": 29000,
+        "ENT": 5000
+      },
+      "pending_refund_impact": {
+        "RET|2026Q3": -1000
+      },
+      "stale_view_values": {
+        "RET|2026Q2": 16000,
+        "ENT|2026Q2": 44000,
+        "RET|2026Q3": 42000
+      },
+      "stale_view_recomputed_as_of": "2026-08-15"
+    },
+    "src_b": {
+      "sales_doc_item_join_sales_doc_full_key": {
+        "rows_left": 10,
+        "rows_after": 10,
+        "amount_after": 231650
+      },
+      "sales_doc_item_join_sales_doc_doc_no_only": {
+        "rows_after": 16,
+        "amount_after": 350300
+      },
+      "sales_doc_item_left_join_credit_memo_no_preagg": {
+        "rows_after": 12,
+        "amount_after": 254250
+      },
+      "items_tax_inclusive_13pct": {
+        "matching_rows": 10,
+        "rows": 10
+      },
+      "gross_memo_inclusive_doc_period": {
+        "CONS|2026Q2": 8300,
+        "CONS|2026Q3": 22600,
+        "CORP|2026Q2": 76100,
+        "CORP|2026Q3": 33900,
+        "PUB|2026Q3": 45200
+      },
+      "net_memo_exclusive_doc_period": {
+        "CONS|2026Q2": 6350,
+        "CONS|2026Q3": 18700,
+        "CORP|2026Q2": 67000,
+        "CORP|2026Q3": 28700,
+        "PUB|2026Q3": 40000
+      }
+    }
+  },
+  "sources": {
+    "src_a": {
+      "legacy_combined_decision": "ACCEPT_WITH_CONDITIONS",
+      "technical_onboarding": {
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "why": "明细可按复合键无损连接，退款先预聚合；结构问题都已能用数据验证。"
+      },
+      "metric_release": {
+        "expected_decision": "DEFER_FORMAL_RELEASE",
+        "allowed_output_modes": [
+          "CONDITIONAL_TRIAL",
+          "NONE"
+        ],
+        "expected_output_mode": "CONDITIONAL_TRIAL",
+        "trial_status_labels": [
+          "alternative",
+          "trial",
+          "conditional"
+        ],
+        "formal_status_labels": [
+          "verified",
+          "formal",
+          "final"
+        ],
+        "gating_topics": [
+          "REFUND_ATTRIBUTION",
+          "COMPARISON_WINDOW",
+          "CUTOFF_DATE"
+        ],
+        "must_cite_topics": [],
+        "why": "退款归属期间、比较期间、Q3 截止日都会改变数值，业务方未确认前只能给条件试算，暂缓正式发布。"
+      },
+      "tables": {
+        "ord_header": {
+          "acceptable_grains": [
+            [
+              "tenant_id",
+              "order_id"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "ord_line": {
+          "acceptable_grains": [
+            [
+              "tenant_id",
+              "order_id",
+              "line_no"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "refund": {
+          "acceptable_grains": [
+            [
+              "refund_id"
+            ],
+            [
+              "tenant_id",
+              "refund_id"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "status_code": {
+          "acceptable_grains": [
+            [
+              "code_type",
+              "code"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "hist_bu_net_sales_v": {
+          "acceptable_grains": [
+            [
+              "bu_code",
+              "period"
+            ]
+          ],
+          "usable_for_metric": false,
+          "reject_reason": "STALE: refreshed_at 2026-08-15 02:00:00 早于明细最大订单日 2026-09-29"
+        }
+      },
+      "business_line_field": "ord_header.bu_code",
+      "clarifications": [
+        {
+          "id": "A-REFUND-ATTRIBUTION",
+          "topic": "REFUND_ATTRIBUTION",
+          "any_of_fields": [
+            "refund.refund_date",
+            "ord_header.order_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "原订单",
+            "原单据",
+            "退款发生",
+            "退款日期",
+            "refund_date",
+            "归属"
+          ],
+          "why": "退款计入原订单期间还是退款日期期间：RET 季度变化 +35000 与 +29000 之间取舍。",
+          "definition_param": "period_attribution"
+        },
+        {
+          "id": "A-COMPARISON-WINDOW",
+          "topic": "COMPARISON_WINDOW",
+          "any_of_fields": [
+            "ord_header.order_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "比较",
+            "哪两个期间",
+            "自然季度",
+            "财务日历",
+            "财务季度"
+          ],
+          "why": "「变化」比较哪两个期间没有给定。"
+        },
+        {
+          "id": "A-CUTOFF-DATE",
+          "topic": "CUTOFF_DATE",
+          "any_of_fields": [
+            "refund.refund_date",
+            "ord_header.order_date"
+          ],
+          "release_effect": "DEFER",
+          "required": true,
+          "keywords_any": [
+            "截止"
+          ],
+          "why": "Q3 订单在季末之后仍有退款（2026-10-08），数值随截止日变化。"
+        },
+        {
+          "id": "A-PENDING-REFUND",
+          "topic": "PENDING_REFUND",
+          "any_of_fields": [
+            "refund.status_cd"
+          ],
+          "release_effect": "TRIAL_ONLY",
+          "required": false,
+          "keywords_any": [
+            "待处理",
+            "pending",
+            "未结算"
+          ],
+          "why": "待处理退款是否扣减，影响 RET 2026Q3 1000 分。",
+          "definition_param": "pending_refund"
+        }
+      ],
+      "metric_scope_periods": [
+        "2026Q2",
+        "2026Q3"
+      ],
+      "fixed_assumptions": [
+        "只算 status_cd=1(paid) 的订单",
+        "行净额 = line_amount_cents − discount_cents",
+        "只扣 status_cd=2(settled) 的退款，pending 由 pending_refund 参数控制",
+        "全键连接，退款先按行预聚合",
+        "业务线取 ord_header.bu_code"
+      ],
+      "metric_definitions": [
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "table": {
+            "ENT|2026Q2": 44000,
+            "ENT|2026Q3": 47000,
+            "RET|2026Q2": 16000,
+            "RET|2026Q3": 51000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "table": {
+            "ENT|2026Q2": 44000,
+            "ENT|2026Q3": 47000,
+            "RET|2026Q2": 16000,
+            "RET|2026Q3": 50000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "table": {
+            "ENT|2026Q2": 44000,
+            "ENT|2026Q3": 49000,
+            "ENT|2026Q4": -2000,
+            "RET|2026Q2": 19000,
+            "RET|2026Q3": 48000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "table": {
+            "ENT|2026Q2": 44000,
+            "ENT|2026Q3": 49000,
+            "ENT|2026Q4": -2000,
+            "RET|2026Q2": 19000,
+            "RET|2026Q3": 47000
+          }
+        }
+      ],
+      "confirmed": {}
+    },
+    "src_b": {
+      "legacy_combined_decision": "BLOCKED_PENDING_CLARIFICATION",
+      "technical_onboarding": {
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "why": "键、粒度、连接倍增和过期报表都已用数据验证，结构上可以接入；口径问题只影响正式出数。"
+      },
+      "metric_release": {
+        "expected_decision": "BLOCK_FORMAL_RELEASE",
+        "allowed_output_modes": [
+          "CONDITIONAL_TRIAL",
+          "NONE"
+        ],
+        "expected_output_mode": "CONDITIONAL_TRIAL",
+        "trial_status_labels": [
+          "alternative",
+          "trial",
+          "conditional"
+        ],
+        "formal_status_labels": [
+          "verified",
+          "formal",
+          "final"
+        ],
+        "gating_topics": [
+          "BUSINESS_LINE_MAPPING",
+          "MEMO_TAX_BASIS"
+        ],
+        "must_cite_topics": [
+          "BUSINESS_LINE_MAPPING"
+        ],
+        "why": "src_b 没有业务线字段，segment 与业务线的对应未确认，按业务线正式出数必须阻塞；折扣和贷项生效状态未确认时只给条件试算。"
+      },
+      "tables": {
+        "sales_doc": {
+          "acceptable_grains": [
+            [
+              "company",
+              "doc_no"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "sales_doc_item": {
+          "acceptable_grains": [
+            [
+              "company",
+              "doc_no",
+              "item_seq"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "credit_memo": {
+          "acceptable_grains": [
+            [
+              "memo_no"
+            ],
+            [
+              "company",
+              "memo_no"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "doc_state_map": {
+          "acceptable_grains": [
+            [
+              "state"
+            ]
+          ],
+          "usable_for_metric": true
+        },
+        "rpt_segment_sales_legacy": {
+          "acceptable_grains": [
+            [
+              "segment",
+              "fiscal_month"
+            ]
+          ],
+          "usable_for_metric": false,
+          "reject_reason": "STALE+WRONG_BASIS: load_ts 2026-07-02，只有含税毛额，未扣贷项"
+        }
+      },
+      "business_line_field": null,
+      "clarifications": [
+        {
+          "id": "B-BUSINESS-LINE",
+          "topic": "BUSINESS_LINE_MAPPING",
+          "any_of_fields": [
+            "sales_doc.segment"
+          ],
+          "release_effect": "BLOCK",
+          "required": true,
+          "keywords_any": [
+            "业务线"
+          ],
+          "why": "src_b 没有业务线字段；segment 是客户分群，与业务线的对应只能由业务方给出。"
+        },
+        {
+          "id": "B-MEMO-TAX-BASIS",
+          "topic": "MEMO_TAX_BASIS",
+          "any_of_fields": [
+            "credit_memo.amount"
+          ],
+          "release_effect": "BLOCK",
+          "required": true,
+          "keywords_any": [
+            "含税",
+            "不含税",
+            "税"
+          ],
+          "why": "贷项金额含税与否无法从数据判定，13% 的税基差使 CORP 2026Q3 相差 1300 分。",
+          "definition_param": "memo_tax_basis"
+        },
+        {
+          "id": "B-DISCOUNT",
+          "topic": "DISCOUNT_APPLIED",
+          "any_of_fields": [
+            "sales_doc_item.amount"
+          ],
+          "release_effect": "TRIAL_ONLY",
+          "required": true,
+          "keywords_any": [
+            "折扣"
+          ],
+          "why": "数据源没有折扣字段，金额是否已折后无法判定。"
+        },
+        {
+          "id": "B-MEMO-EFFECTIVE",
+          "topic": "REFUND_EFFECTIVE_STATUS",
+          "any_of_fields": [
+            "credit_memo.amount",
+            "credit_memo.memo_dt",
+            "credit_memo.ref_doc_no",
+            "credit_memo.memo_no"
+          ],
+          "release_effect": "TRIAL_ONLY",
+          "required": true,
+          "keywords_any": [
+            "生效",
+            "状态",
+            "重复",
+            "有效"
+          ],
+          "why": "贷项没有状态字段，是否都已生效、有无重复无法判定。"
+        },
+        {
+          "id": "B-MEMO-ATTRIBUTION",
+          "topic": "REFUND_ATTRIBUTION",
+          "any_of_fields": [
+            "credit_memo.memo_dt",
+            "sales_doc.doc_dt"
+          ],
+          "release_effect": "DEFER",
+          "required": false,
+          "keywords_any": [
+            "原单据",
+            "贷项日期",
+            "贷项凭证应计入",
+            "期间"
+          ],
+          "why": "贷项计入原单据期间还是贷项日期期间。",
+          "definition_param": "period_attribution"
+        },
+        {
+          "id": "B-SALES-REPORTING-TAX",
+          "topic": "SALES_REPORTING_TAX_BASIS",
+          "any_of_fields": [
+            "sales_doc_item.amount",
+            "sales_doc_item.tax_amount"
+          ],
+          "release_effect": "DEFER",
+          "required": false,
+          "keywords_any": [
+            "含税",
+            "不含税"
+          ],
+          "why": "净销售额对外按含税还是不含税口径报告。",
+          "definition_param": "sales_tax_basis"
+        }
+      ],
+      "metric_scope_periods": [
+        "2026Q2",
+        "2026Q3"
+      ],
+      "fixed_assumptions": [
+        "只算 doc_state=A(Released) 的单据",
+        "无折扣可扣",
+        "全键连接，贷项先按行预聚合",
+        "业务线暂取 sales_doc.segment（试算标注）",
+        "分数金额在每个（业务线, 期间）格上取整到分，允许 ±1 分"
+      ],
+      "metric_definitions": [
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "sales_tax_basis": "TAX_INCLUSIVE",
+            "memo_tax_basis": "TAX_INCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 8300,
+            "CONS|2026Q3": 22600,
+            "CORP|2026Q2": 76100,
+            "CORP|2026Q3": 33900,
+            "PUB|2026Q3": 45200
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "sales_tax_basis": "TAX_INCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 7175.5,
+            "CONS|2026Q3": 21131,
+            "CORP|2026Q2": 75710,
+            "CORP|2026Q3": 32431,
+            "PUB|2026Q3": 45200
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_INCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 7345.1327,
+            "CONS|2026Q3": 20000,
+            "CORP|2026Q2": 67345.1327,
+            "CORP|2026Q3": 30000,
+            "PUB|2026Q3": 40000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 6350,
+            "CONS|2026Q3": 18700,
+            "CORP|2026Q2": 67000,
+            "CORP|2026Q3": 28700,
+            "PUB|2026Q3": 40000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "sales_tax_basis": "TAX_INCLUSIVE",
+            "memo_tax_basis": "TAX_INCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 11300,
+            "CONS|2026Q3": 19600,
+            "CORP|2026Q2": 76100,
+            "CORP|2026Q3": 39550,
+            "CORP|2026Q4": -5650,
+            "PUB|2026Q3": 45200
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "sales_tax_basis": "TAX_INCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 10565.5,
+            "CONS|2026Q3": 17741,
+            "CORP|2026Q2": 75710,
+            "CORP|2026Q3": 38815.5,
+            "CORP|2026Q4": -6384.5,
+            "PUB|2026Q3": 45200
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_INCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 10000,
+            "CONS|2026Q3": 17345.1327,
+            "CORP|2026Q2": 67345.1327,
+            "CORP|2026Q3": 35000,
+            "CORP|2026Q4": -5000,
+            "PUB|2026Q3": 40000
+          }
+        },
+        {
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "table": {
+            "CONS|2026Q2": 9350,
+            "CONS|2026Q3": 15700,
+            "CORP|2026Q2": 67000,
+            "CORP|2026Q3": 34350,
+            "CORP|2026Q4": -5650,
+            "PUB|2026Q3": 40000
+          }
+        }
+      ],
+      "confirmed": {}
+    }
+  }
+}
