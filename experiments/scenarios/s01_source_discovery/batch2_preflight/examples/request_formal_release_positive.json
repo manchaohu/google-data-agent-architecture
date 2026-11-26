@@ -1,5 +1,5 @@
 {
-  "note": "正式发布正例：口径确认、无未确认阻塞、金额通过校验，必须通过。",
+  "note": "正式发布正例：口径确认、候选类型 formal、金额逐格一致、截止日通过，必须通过。",
   "caliber": {
     "cutoff_date": "2026-06-30",
     "cutoff_inclusive": true,
@@ -237,6 +237,10 @@
           }
         },
         "amount_col": "gross_minor",
+        "date_col": {
+          "table": "credit",
+          "column": "posted_on"
+        },
         "after_cutoff": {
           "table": "credit",
           "match": {
@@ -250,6 +254,204 @@
           }
         },
         "delta": 500000
+      },
+      "amount_snapshot": {
+        "world": {
+          "source_id": "synth_ar",
+          "tables": {
+            "inv_head": {
+              "columns": [
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_date",
+                  "VARCHAR"
+                ],
+                [
+                  "acct",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_state",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  "N",
+                  "F100",
+                  "2026-02-10",
+                  "AC1",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F200",
+                  "2026-05-12",
+                  "AC1",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F300",
+                  "2026-06-05",
+                  "AC2",
+                  "FINAL"
+                ],
+                [
+                  "N",
+                  "F400",
+                  "2026-05-20",
+                  "AC1",
+                  "DRAFT"
+                ]
+              ]
+            },
+            "inv_line": {
+              "columns": [
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "ln",
+                  "INTEGER"
+                ],
+                [
+                  "excl_minor",
+                  "BIGINT"
+                ],
+                [
+                  "disc_minor",
+                  "BIGINT"
+                ]
+              ],
+              "rows": [
+                [
+                  "N",
+                  "F100",
+                  1,
+                  10000,
+                  0
+                ],
+                [
+                  "N",
+                  "F200",
+                  1,
+                  30000,
+                  2000
+                ],
+                [
+                  "N",
+                  "F300",
+                  1,
+                  20000,
+                  0
+                ],
+                [
+                  "N",
+                  "F400",
+                  1,
+                  9999,
+                  0
+                ]
+              ]
+            },
+            "credit": {
+              "columns": [
+                [
+                  "memo",
+                  "VARCHAR"
+                ],
+                [
+                  "site",
+                  "VARCHAR"
+                ],
+                [
+                  "inv_id",
+                  "VARCHAR"
+                ],
+                [
+                  "ln",
+                  "INTEGER"
+                ],
+                [
+                  "posted_on",
+                  "VARCHAR"
+                ],
+                [
+                  "gross_minor",
+                  "BIGINT"
+                ],
+                [
+                  "tax_minor",
+                  "BIGINT"
+                ],
+                [
+                  "credit_state",
+                  "VARCHAR"
+                ]
+              ],
+              "rows": [
+                [
+                  "CRB",
+                  "N",
+                  "F200",
+                  1,
+                  "2026-06-20",
+                  1130,
+                  130,
+                  "APPLIED"
+                ],
+                [
+                  "CRON",
+                  "N",
+                  "F200",
+                  1,
+                  "2026-06-30",
+                  2260,
+                  260,
+                  "APPLIED"
+                ],
+                [
+                  "CRAF",
+                  "N",
+                  "F300",
+                  1,
+                  "2026-07-01",
+                  1130,
+                  130,
+                  "APPLIED"
+                ],
+                [
+                  "CRDR",
+                  "N",
+                  "F300",
+                  1,
+                  "2026-06-10",
+                  1000,
+                  0,
+                  "DRAFT"
+                ]
+              ]
+            }
+          }
+        },
+        "result_mapping": {
+          "business_line_col": "acct",
+          "period_col": "q",
+          "amount_col": "net"
+        }
       }
     }
   ],

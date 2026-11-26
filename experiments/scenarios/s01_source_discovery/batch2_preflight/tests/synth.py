@@ -88,11 +88,28 @@ def caliber():
 
 
 def cutoff_probe():
-    """受控回放输入：指明哪条是截止日后、哪条是截止日当日口径内，以及变异金额列和增量。"""
+    """受控回放输入：指明哪条是截止日后、哪条是截止日当日口径内，以及变异金额列和增量。
+
+    date_col 声明边界样本所在表的日期列，供核验侧按已确认截止日独立判定样本窗口，
+    不盲信调用方给的 after_cutoff / on_cutoff_in_window 标签。
+    """
     return {
         "world": WORLD,
         "amount_col": "gross_minor",
+        "date_col": {"table": "credit", "column": "posted_on"},
         "after_cutoff": {"table": "credit", "match": {"memo": "CRAF"}},
         "on_cutoff_in_window": {"table": "credit", "match": {"memo": "CRON"}},
         "delta": 500000,
+    }
+
+
+def amount_snapshot():
+    """金额证据回放输入：在该快照上执行候选 SQL，输出列按 dims+measure 映射，逐格对照提交金额。
+
+    与 cutoff 的合成变异回放分开：这里用「真实候选金额对照」的数据快照（此处即 WORLD 本身，
+    但语义上代表候选声称所依据的原始快照 / 可验证探查结果）。
+    """
+    return {
+        "world": WORLD,
+        "result_mapping": {"business_line_col": "acct", "period_col": "q", "amount_col": "net"},
     }

@@ -27,12 +27,14 @@ def run_preflight(request: Dict[str, Any]) -> Dict[str, Any]:
     candidates = request.get("candidates", [])
     results: List[Dict[str, Any]] = []
 
-    # 1) 逐候选截止日检查
+    # 1) 逐候选：金额证据绑定 + 截止日检查
     per_candidate: Dict[str, List[Dict[str, Any]]] = {}
     for c in candidates:
-        r = checks.check_cutoff_for_candidate(c, caliber)
-        per_candidate[c.get("candidate_id")] = r
-        results.extend(r)
+        rs: List[Dict[str, Any]] = []
+        rs.append(checks.check_amount_binding(c, caliber))
+        rs.extend(checks.check_cutoff_for_candidate(c, caliber))
+        per_candidate[c.get("candidate_id")] = rs
+        results.extend(rs)
 
     # 2) 条件试算交付检查
     delivery = checks.check_trial_delivery(request, per_candidate)

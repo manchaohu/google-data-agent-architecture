@@ -28,6 +28,7 @@ def _candidate(cid, sql, values, status="trial", with_probe=True):
          "probe_ids": [f"{cid}:PX"], "values": values}
     if with_probe:
         c["cutoff_probe"] = synth.cutoff_probe()
+        c["amount_snapshot"] = synth.amount_snapshot()
     return c
 
 

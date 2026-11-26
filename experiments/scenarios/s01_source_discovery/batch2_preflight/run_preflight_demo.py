@@ -24,18 +24,30 @@ def run(label, argv, expect):
 
 
 def main() -> int:
-    steps = [
-        ("回归测试", ["-m", "unittest", "discover", "-s", "tests"], 0),
+    # 一键合成回归：仅用自带合成数据，干净环境（无首批数仓）即可运行。
+    synthetic_steps = [
+        ("合成回归测试（含误通过回归）", ["-m", "unittest", "discover", "-s", "tests"], 0),
         ("样例 rejected（旧 SQL 纳入截止日后贷项）",
          ["preflight_cli.py", "--request", "examples/request_rejected_after_cutoff.json", "--require-pass"], 1),
         ("样例 accepted（修正后条件试算交付）",
          ["preflight_cli.py", "--request", "examples/request_fixed_conditional_trial.json", "--require-pass"], 0),
         ("样例 formal（正式发布正例）",
          ["preflight_cli.py", "--request", "examples/request_formal_release_positive.json", "--require-pass"], 0),
-        ("D2-S2 真实复现", ["repro_d2s2.py"], 0),
     ]
-    ok = all(run(*s) for s in steps)
-    print("\n全部符合预期" if ok else "\n有步骤不符合预期")
+    ok = all(run(*s) for s in synthetic_steps)
+    print("\n合成回归：" + ("全部符合预期" if ok else "有步骤不符合预期"))
+
+    # 真实 D2-S2 复现单列：需要首批 src_d2 数仓；缺数仓时报不可用（退出码 3），不影响合成回归结论。
+    print("\n--- 真实 D2-S2 复现（单列，需首批数仓；缺数仓时退出码 3 为预期）---")
+    import subprocess
+    pr = subprocess.run([PY, "repro_d2s2.py"], cwd=HERE)
+    if pr.returncode == 0:
+        print("[OK] D2-S2 真实复现：退出码 0")
+    elif pr.returncode == 3:
+        print("[跳过] D2-S2 真实复现：首批数仓不可用（退出码 3），合成回归不依赖它")
+    else:
+        print(f"[不符] D2-S2 真实复现：退出码 {pr.returncode}")
+        ok = False
     return 0 if ok else 1
 
 

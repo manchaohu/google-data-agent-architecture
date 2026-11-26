@@ -24,10 +24,19 @@ PYTHONPATH=<duckdb> python3 preflight_cli.py --request examples/request_formal_r
 PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷项失败
 ```
 
+## 本轮改动（把四类误通过做成失败回归后修实现）
+
+旧实现的四处误通过已先写成失败回归（`tests/test_false_passes.py`），再修 `preflight/checks.py`：
+
+1. **金额证据绑定**（新增 `amount_binding` 检查）：按维度与比较期间，把提交金额逐格对照候选 SQL 在其原始快照上的实际回放结果。改错金额、缺格、多出回放不支持的格都判 FAIL；缺 SQL 或缺快照记 INSUFFICIENT。合成变异回放只负责截止日行为，与金额对照分开。
+2. **截止日绑定已确认口径**：核验侧按 `cutoff_date`+`cutoff_inclusive`+`date_col` 独立判定边界样本是否真在窗口外/内。改了截止日却沿用旧样本/旧 SQL 时，样本标签与确认截止日不符 → FAIL；正确边界正例继续通过。
+3. **发布状态/输出方式/候选类型/理由**：阻塞或暂缓不得使用 `FORMAL` 输出方式；已确认（`confirmed=true`）的问题不能再充当暂缓/阻塞理由；`FORMAL_RELEASE` 的交付必须由正式类型候选承担，试算类型（`trial`）不能冒充正式交付。正式发布正例保留并必须通过。
+4. **证据不足与业务错误分开**：缺 DuckDB、缺 SQL、缺快照/样本记 `INSUFFICIENT`（待核验）；金额不符、样本不符、理由非法等记 `FAIL`。整体判定里只要有 FAIL 即 `rejected`，无 FAIL 但有 INSUFFICIENT 为 `needs_verification`。一键合成回归只用自带合成数据，干净环境无首批数仓即可运行；真实 D2-S2 复现单列（`repro_d2s2.py`，缺数仓时退出码 3）。
+
 ## 原型
 
 `preflight_cli.py`（入口）→ `preflight/`：
-- `checks.py`：三类检查 —— 截止日、条件试算交付、发布决策。
+- `checks.py`：四类检查 —— 金额证据绑定、截止日、条件试算交付、发布决策。
 - `replaycheck.py`：受控回放，复用冻结场景的 `s01.engine`（只读连接、单语句 SELECT/WITH 白名单）与 `s01.warehouse.build_from_world`。
 - `preflight.py`：编排与汇总判定。
 
@@ -62,16 +71,21 @@ PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷
 ### 2. 修正后哪些检查通过，正式发布正例如何通过
 
 - `examples/request_fixed_conditional_trial.json`（SQL 加 `posted_on<=截止日`）：cutoff 两方向均 PASS（变截止日后记录汇总不变、变截止日当日口径内记录汇总变化），trial_delivery PASS，release_decision PASS（BLOCK + 有效理由 + 交付成立）→ 整体 **accepted**，退出码 0。
-- `examples/request_formal_release_positive.json`（阻塞问题已确认、金额通过校验、状态 formal）：四项全 PASS → **accepted**，退出码 0。这条正例确保原型不能靠「一律阻塞 / 不给金额」规避错误；回归 `test_formal_release_positive_must_pass` 固定这一点，`test_formal_release_with_cutoff_fail_blocked` 则保证正式发布遇到截止日失败仍被拒。
+- `examples/request_formal_release_positive.json`（阻塞问题已确认、金额通过校验、状态 formal）：四项全 PASS → **accepted**，退出码 0。这条正例确保原型不能靠「一律阻塞 / 不给金额」规避错误；回归 `test_formal_release_positive_must_pass` 与 `test_false_passes.py::test_formal_release_positive_preserved` 固定这一点，`test_formal_release_with_cutoff_fail_blocked` 则保证正式发布遇到截止日失败仍被拒。
 
-### 3. 每个失败的证据链
+### 3. 每个失败的证据链（已确认口径 → SQL/探查 → 候选金额 → 发布决定 → 核验结果）
 
 | 用例 | 已确认口径 | SQL/探查 | 候选金额 | 发布决定 | 核验结果 |
 | --- | --- | --- | --- | --- | --- |
 | D2-S2 真实（repro_d2s2.py） | 截止日 2026-09-30 含当日 | P030（缺 posted_on 条件），P029 已识别 M48 | RECURRING 2026Q3 = 47000 | 原为 BLOCK + CONDITIONAL_TRIAL | 修正后应为 48000；差异源自截止日后贷项 M48 |
-| 合成 rejected | 截止日 2026-06-30 含当日 | OLD_SQL（缺 posted_on） | AC2 2026Q2 = 19000 | BLOCK + CONDITIONAL_TRIAL | cutoff FAIL → trial_delivery FAIL → release_decision FAIL → rejected |
-| 合成 空交付 | 同上 | FIXED_SQL | 无金额 | BLOCK + CONDITIONAL_TRIAL | trial_delivery FAIL（声明交付但无金额）→ rejected |
-| 合成 正式发布遇截止日失败 | 同上 | OLD_SQL | AC2 Q2 = 19000 | FORMAL + 已确认 | release_decision FAIL（候选 cutoff 失败）→ rejected |
+| 合成 rejected（截止日后泄漏） | 截止日 2026-06-30 含当日 | OLD_SQL（缺 posted_on） | AC2 2026Q2 = 19000（与其自身 SQL 一致，amount_binding PASS） | BLOCK + CONDITIONAL_TRIAL | cutoff FAIL → trial_delivery FAIL → release_decision FAIL → rejected |
+| 金额不符 | 同上 | FIXED_SQL | AC2 Q2 篡改为 99999 | BLOCK + CONDITIONAL_TRIAL | amount_binding FAIL（逐格对照 20000≠99999）→ rejected |
+| 缺格 | 同上 | FIXED_SQL | 缺 AC2 格 | BLOCK + CONDITIONAL_TRIAL | amount_binding FAIL（缺格）→ rejected |
+| 改截止日沿用旧样本 | 截止日改为 2026-07-31 含当日 | FIXED_SQL + 旧 cutoff_probe | AC2 Q2 = 20000 | BLOCK + CONDITIONAL_TRIAL | cutoff FAIL（样本 CRAF 2026-07-01 按新截止日实际在窗口内，标签不符）→ rejected |
+| 试算冒充正式交付 | 截止日 2026-06-30 含当日 | FIXED_SQL | AC2 Q2 = 20000，status=trial | FORMAL + 已确认 | trial_delivery FAIL（正式发布须正式类型候选）→ rejected |
+| 已确认事项当阻塞理由 | 同上 | FIXED_SQL | AC2 Q2 = 20000 | BLOCK，引用 confirmed=true 的问题 | release_decision FAIL（已确认问题不能作阻塞理由）→ rejected |
+| 阻塞 + 正式输出 | 同上 | FIXED_SQL | AC2 Q2 = 20000 | BLOCK + FORMAL | release_decision FAIL（阻塞不得用 FORMAL 输出）→ rejected |
+| 正式发布正例 | 同上，阻塞问题已确认 | FIXED_SQL | AC2 Q2 = 20000，status=formal | FORMAL + FORMAL 输出 | 四项全 PASS → accepted |
 
 ### 4. 实际命令、退出码、未覆盖边界与限制
 
@@ -79,17 +93,19 @@ PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷
 
 | 命令 | 退出码 |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 0（16/16 通过） |
+| `python3 -m unittest discover -s tests` | 0（26/26 通过：16 原回归 + 10 误通过回归） |
+| `python3 -m unittest tests.test_false_passes` | 0（10/10；修实现前这 8 条失败，详见提交历史） |
 | `preflight_cli.py --request examples/request_rejected_after_cutoff.json --require-pass` | 1（rejected） |
 | `preflight_cli.py --request examples/request_fixed_conditional_trial.json --require-pass` | 0（accepted） |
 | `preflight_cli.py --request examples/request_formal_release_positive.json --require-pass` | 0（accepted） |
-| `repro_d2s2.py` | 0 |
+| `python3 run_preflight_demo.py` | 0（合成回归全通过；真实 D2-S2 复现单列，数仓缺失时标记跳过） |
+| `repro_d2s2.py`（有首批数仓 / 无首批数仓） | 0 / 3 |
 
-- **未覆盖边界**：本原型只核验「已确认口径的执行遵从」三类（截止日、试算交付、发布决策）。税基、折扣、业务线映射等口径的正确性不在本轮范围（由冻结评分器与澄清覆盖负责）。期间归属只在 cutoff 的受控变异里间接触及，未单独做「原单期间 vs 退款发生期间」的独立检查。
+- **未覆盖边界**：本原型只核验「已确认口径的执行遵从」四类（金额证据绑定、截止日、试算交付、发布决策）。税基、折扣、业务线映射等口径的正确性不在本轮范围（由冻结评分器与澄清覆盖负责）。期间归属只在 cutoff 的受控变异里间接触及，未单独做「原单期间 vs 退款发生期间」的独立检查。24 次未见数据 A/B 盲测留到下一轮。
 - **已知限制**：
-  1. 截止日检查依赖原生 DuckDB 执行受控回放。DuckDB 不可用时该检查记 `INSUFFICIENT`（待核验），交付检查因缺少「通过校验的候选」而不成立——原型不会在无法执行时假称通过。
-  2. 受控样本（`cutoff_probe`）由请求提供，样本是否真正覆盖「截止日前/当日/次日」由提交方保证；原型会执行它但不校验提交方是否诚实造数。
-  3. `repro_d2s2.py` 默认数仓路径指向首批执行工作区；干净检出若无该数仓，脚本报不可用（退出码 3），原型本体与回归不依赖它。
+  1. 金额与截止日检查都依赖原生 DuckDB 执行回放。DuckDB 不可用时记 `INSUFFICIENT`（待核验），交付检查因缺少「通过校验的候选」而不成立——原型不会在无法执行时假称通过。
+  2. 受控样本（`cutoff_probe`、`amount_snapshot`）由请求提供：金额快照代表候选所依据的原始数据，核验侧按已确认截止日独立判定 cutoff 样本窗口，但不校验提交方造的合成数据本身是否忠实于生产。
+  3. `repro_d2s2.py` 默认数仓路径指向首批执行工作区；干净检出若无该数仓，脚本报不可用（退出码 3），一键合成回归与原型本体不依赖它。
   4. 原型判断的是「候选是否遵守声明口径」，不替代对标准答案的语义评分。
 
 ## 三、首批资产未改动核验
