@@ -2,18 +2,17 @@
 
 冻结提交 `2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1`。试跑前后 `freeze_manifest.py --check` 均为一致（`freeze_checks.log`）。
 
-## 正式矩阵：未开始，0/8
+## 正式矩阵已完成 8/8，独立评分待锁定
 
-**执行输入已到位。** D1、D2 kit 及 `confirmed_D2.txt` 在 [执行包](inputs/S01_Blind_Batch1_Runner_Kiro.zip.b64) 内。Kiro 从 [KIRO_EXECUTION.md](KIRO_EXECUTION.md) 解包并校验。`PACKAGE_SCHEMA_V2_COMPLETE.md` 已确认适用于两组，由 `prepare_session.py` 统一追加。标准答案由独立验收方保管。
+原执行交付提交为 `55b226b75bc3c029030bd76959f56626105ec9e5`。8 次会话均已完成并交付决策包和探查日志。见 [运行交付](results/RESULTS_STATUS.md) 和 [盲化产物清单](results/handoff/handoff_manifest.json)。
 
-待跑编号（盲化，按执行顺序，组别已随机化并封存，承诺摘要见 `assignment_public.json`）：
-`D2-S4, D2-S1, D1-S2, D1-S1, D1-S3, D2-S3, D2-S2, D1-S4`
-
-| 编号 | 数据 | 状态 |
+| 后续事项 | 当前状态 | 交接入口 |
 | --- | --- | --- |
-| 全部 8 个 | D1 或 D2 | 执行包已就绪，待核对原封存分配后运行 |
+| 复核 16 条澄清问题 | 待独立复核 | [复核说明](review/README.md) |
+| 锁定 8 份独立评分 | 待复核后交付 | [评分移交说明](review/README.md) |
+| 归档过程证据和锁分后的结果 | 待 Kiro 回传 | [Kiro 下一步指令](review/NEXT_STEP_KIRO.md) |
 
-分支上已归档的正式真实会话为 0/8。启动条件为在原 Kiro 工作区找回 `assignment_sealed.json`、通过原承诺及冻结检查。
+本批执行使用同一份格式补充 `PACKAGE_SCHEMA_V2_COMPLETE.md`。执行输入仍见 [执行包](inputs/S01_Blind_Batch1_Runner_Kiro.zip.b64)，标准答案由独立验收方保管。
 
 ## 试跑（src_c，单列，不计入矩阵）
 
