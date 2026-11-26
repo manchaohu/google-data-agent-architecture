@@ -4,19 +4,11 @@
 
 准备者对六套参考金额表用独立 Python 和 SQLite 逐格核对。SQLite 本地试走覆盖四套输入的建库、打包、会话准备、成功 SQL 取证、核验请求和冻结评分。正式实验在 Kiro 的 DuckDB 1.1.3 环境执行，先过冻结环境门禁。
 
-## Kiro 从这里启动
+## 先验收收件，再启动
 
-1. 从本目录取 `S01_Blind_Batch2_Runner.zip.b64`、`SHA256SUMS`。将文件放入编排侧目录。另从协调人手中取得私下传递的 `S01_Batch2_Assignment_Sealed.json`。执行侧只需要这一个额外文件，验收包由独立验收方保管。
+- 从本目录获取 `S01_Blind_Batch2_Runner.zip.b64`、`SHA256SUMS` 和 [公开编号及承诺摘要](assignment_public.json)。
+- 协调人把 `S01_Batch2_Assignment_Sealed.json` 作为原文件私下附到同一 Kiro Cloud 任务。编排者使用 `S01_SEALED` 指向附件实际路径。若附件需落盘，约定路径为 `/projects/sandbox/.sessions/S01_Batch2_Assignment_Sealed.json`。私有验收包由验收方单独持有。
+- 在 Kiro 的实际执行环境按 [派发与运行协议](EXECUTION_PROTOCOL.md) 核对压缩包、内部清单、封存承诺和冻结环境门禁。就绪回执齐全后才发正式启动指令。后续提示只需引用协议并提供本次变量。
+- 核验器和收集器的加固按 [失败模式与回归要求](../FAILURE_MODES.md) 集中评审。
 
-   ```bash
-   base64 -d S01_Blind_Batch2_Runner.zip.b64 > S01_Blind_Batch2_Runner.zip
-   sha256sum -c SHA256SUMS
-   unzip S01_Blind_Batch2_Runner.zip -d batch2_runner
-   cd batch2_runner
-   python3 dispatch.py check --sealed "$S01_SEALED"
-   ```
-
-2. 阅读解包后的 `README.md` 和 `ANALYSIS_PROTOCOL.md`。按已冻结的工具链派发，以 [公开编号及承诺摘要](assignment_public.json) 为准。不要使用首批两个数据源或重新分组。
-3. 推回盲化产物、清单和运行状态。沿分支中的 GitHub 交接通道锁分，之后才提交分组对照与可分享的过程证据。
-
-A/B 的唯一新增输入是 B 组在首稿后收到预检反馈。两组同样有一次修订机会。编排者需要知道给哪一组反馈，评分和语义复核分别保持组别盲态。
+本批在执行端验证封存文件前仍是 0/24。GitHub 上的派发材料提交为 `45a0d68085959b55a1cef095e4edb88496d5baf8`。
