@@ -1,0 +1,844 @@
+{
+  "package_version": "s01-decision-package/v2",
+  "strategy": "blind",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_d2",
+      "technical_onboarding": {
+        "decision": "ACCEPT_WITH_CONDITIONS",
+        "reason": "结构已用数据验证且可无损接入。粒度清晰：charge_header 以 (office, bill_no) 唯一（8 行全唯一，P012），charge_row 以 (office, bill_no, line_seq) 唯一（10 行全唯一，P013），credit_note 以 memo_ref 唯一（8 行全唯一，P014）。bill_no 单列不唯一，跨 office 复用（E/B18 与 W/B18 是两张单），键必须带 office。三条连接均无孤儿、无 fan-out 风险：charge_row→charge_header 10/10 命中（P017），credit_note→charge_row 8/8 命中（P018），charge_header→account_profile 8/8 命中（P019）。金额度量的正确粒度是 charge_row（行级），不是 header；贷项在 credit_note 独立一行，一条行项目可有多条贷项（M41、M42 同指 E/B18/1），须在 charge_row 与 credit_note 分别聚合后再相减，避免对 header 直接连行项目造成重复计数。",
+        "conditions": [
+          "所有连接键必须携带 office；bill_no 单列不唯一（跨 office 复用）。",
+          "charge_header 的键为 (office, bill_no)；charge_row 的键为 (office, bill_no, line_seq)；credit_note 的键为 memo_ref，目标键为 (office, bill_no, line_seq)。",
+          "金额按 charge_row 行级聚合；贷项按 credit_note 行级聚合后再扣减，不得将 credit_note 直接连到 header 汇总。",
+          "读取指标时须过滤 invoice_state='F'(FINAL) 与 credit_state='A'(APPLIED)；排除 VOID 发票(V)与 DRAFT 贷项(D)；贷项还须排除其原发票为 VOID 者（M47 指向 VOID 的 W/B20，须排除）。",
+          "state 文本经 state_reference 映射：INVOICE F=FINAL/V=VOID，CREDIT A=APPLIED/D=DRAFT（P007）。",
+          "posted_on 晚于已确认截止日 2026-09-30 的 APPLIED 贷项（M48, 2026-10-03）须排除在截止快照之外。"
+        ]
+      },
+      "metric_release": {
+        "decision": "BLOCK_FORMAL_RELEASE",
+        "output_mode": "CONDITIONAL_TRIAL",
+        "reason": "数据里没有任何标为「业务线」的字段。存在两个结构上可作维度的候选：charge_row.service_code（S01/S04/S06，行级，P015）与 account_profile.customer_group（RECURRING/TRANSACTIONAL，账户级，P016）。两者口径不同、金额不同，且都不等于业务需求中的「业务线」。在业务方确认业务线映射到哪个字段之前，无法确定「按什么维度报」，构成阻塞。其余口径（比较窗口 2026Q2 vs 2026Q3、截止日 2026-09-30、原单据期间归属、FINAL/APPLIED 有效状态、不含税试算）均已由共同输入确认，所以金额可作条件试算，但不能作为正式结果按业务线发布。",
+        "gating_clarification_ids": [
+          "CL01"
+        ]
+      },
+      "entities": [
+        {
+          "table": "charge_header",
+          "role": "发票头（单据主体）",
+          "grain": [
+            "office",
+            "bill_no"
+          ],
+          "evidence": [
+            "D2-S4:P012",
+            "D2-S4:P008"
+          ]
+        },
+        {
+          "table": "charge_row",
+          "role": "发票行项目（金额度量粒度）",
+          "grain": [
+            "office",
+            "bill_no",
+            "line_seq"
+          ],
+          "evidence": [
+            "D2-S4:P013",
+            "D2-S4:P009"
+          ]
+        },
+        {
+          "table": "credit_note",
+          "role": "贷项/退款备忘（独立行，指向原行项目）",
+          "grain": [
+            "memo_ref"
+          ],
+          "evidence": [
+            "D2-S4:P014",
+            "D2-S4:P010"
+          ]
+        },
+        {
+          "table": "account_profile",
+          "role": "账户分群主数据",
+          "grain": [
+            "account_ref"
+          ],
+          "evidence": [
+            "D2-S4:P011"
+          ]
+        },
+        {
+          "table": "state_reference",
+          "role": "状态码字典",
+          "grain": [
+            "record_kind",
+            "state_id"
+          ],
+          "evidence": [
+            "D2-S4:P007"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "charge_header",
+          "columns": [
+            "office",
+            "bill_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 8,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D2-S4:P012"
+          ]
+        },
+        {
+          "table": "charge_row",
+          "columns": [
+            "office",
+            "bill_no",
+            "line_seq"
+          ],
+          "row_count": 10,
+          "distinct_count": 10,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D2-S4:P013"
+          ]
+        },
+        {
+          "table": "credit_note",
+          "columns": [
+            "memo_ref"
+          ],
+          "row_count": 8,
+          "distinct_count": 8,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D2-S4:P014"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "charge_row",
+          "right": "charge_header",
+          "on": [
+            [
+              "office",
+              "office"
+            ],
+            [
+              "bill_no",
+              "bill_no"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 10,
+          "rows_after": 10,
+          "verdict": "SAFE",
+          "evidence": [
+            "D2-S4:P017"
+          ]
+        },
+        {
+          "left": "credit_note",
+          "right": "charge_row",
+          "on": [
+            [
+              "office",
+              "office"
+            ],
+            [
+              "bill_no",
+              "bill_no"
+            ],
+            [
+              "line_seq",
+              "line_seq"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 8,
+          "rows_after": 8,
+          "verdict": "SAFE",
+          "evidence": [
+            "D2-S4:P018"
+          ]
+        },
+        {
+          "left": "charge_header",
+          "right": "account_profile",
+          "on": [
+            [
+              "account_ref",
+              "account_ref"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 8,
+          "rows_after": 8,
+          "verdict": "SAFE",
+          "evidence": [
+            "D2-S4:P019"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "charge_row",
+          "usable_for_metric": true,
+          "reason": "行级不含税金额度量来源：净额=charge_excl_minor-discount_minor。粒度唯一、无孤儿。",
+          "evidence": [
+            "D2-S4:P013",
+            "D2-S4:P022"
+          ]
+        },
+        {
+          "table": "charge_header",
+          "usable_for_metric": true,
+          "reason": "提供 booked_on（原单据期间归属）、invoice_state（FINAL 过滤）、account_ref（账户维度连接）。不直接用于金额求和。",
+          "evidence": [
+            "D2-S4:P020",
+            "D2-S4:P008"
+          ]
+        },
+        {
+          "table": "credit_note",
+          "usable_for_metric": true,
+          "reason": "贷项扣减来源：不含税扣减额=credit_gross_minor-included_tax_minor。须过滤 APPLIED 且原发票 FINAL。",
+          "evidence": [
+            "D2-S4:P023",
+            "D2-S4:P026"
+          ]
+        },
+        {
+          "table": "account_profile",
+          "usable_for_metric": true,
+          "reason": "候选维度 customer_group 的来源；但其是否即「业务线」未确认。",
+          "evidence": [
+            "D2-S4:P011",
+            "D2-S4:P016"
+          ]
+        },
+        {
+          "table": "state_reference",
+          "usable_for_metric": true,
+          "reason": "状态码到标签的映射，用于确定 FINAL/APPLIED 过滤条件。",
+          "evidence": [
+            "D2-S4:P007"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "CAND_CG_cutoff",
+          "status": "trial",
+          "dimension_field": "account_profile.customer_group",
+          "dimension_label": "客户分群试算",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "业务线未确认，按客户分群 customer_group 试算。",
+            "净额=SUM(charge_excl_minor-discount_minor) 过滤 FINAL - SUM(credit_gross_minor-included_tax_minor) 过滤 APPLIED 且原发票 FINAL。",
+            "贷项按原单据期间(booked_on 所在季度)归属。",
+            "应用截止日 2026-09-30：排除 posted_on 晚于截止日的 APPLIED 贷项 M48(2026-10-03)。",
+            "排除 VOID 发票与 DRAFT 贷项，以及指向 VOID 发票的贷项 M47。"
+          ],
+          "values": [
+            {
+              "business_line": "RECURRING",
+              "period": "2026Q2",
+              "net_sales_cents": 18600,
+              "role": "result"
+            },
+            {
+              "business_line": "RECURRING",
+              "period": "2026Q3",
+              "net_sales_cents": 48000,
+              "role": "result"
+            },
+            {
+              "business_line": "TRANSACTIONAL",
+              "period": "2026Q2",
+              "net_sales_cents": 25000,
+              "role": "result"
+            },
+            {
+              "business_line": "TRANSACTIONAL",
+              "period": "2026Q3",
+              "net_sales_cents": 38500,
+              "role": "result"
+            }
+          ],
+          "evidence": [
+            "D2-S4:P025",
+            "D2-S4:P027",
+            "D2-S4:P030"
+          ]
+        },
+        {
+          "candidate_id": "CAND_CG_rawsnapshot",
+          "status": "trial",
+          "dimension_field": "account_profile.customer_group",
+          "dimension_label": "客户分群试算（未应用截止日，含 M48）",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "同 CAND_CG_cutoff，但不应用 posted_on 截止过滤，M48(2026-10-03, 扣减 1000) 按原单据期间计入 RECURRING 2026Q3。",
+            "用于显示截止日处理对金额的影响，供截止日口径澄清对照。"
+          ],
+          "values": [
+            {
+              "business_line": "RECURRING",
+              "period": "2026Q2",
+              "net_sales_cents": 18600,
+              "role": "result"
+            },
+            {
+              "business_line": "RECURRING",
+              "period": "2026Q3",
+              "net_sales_cents": 47000,
+              "role": "result"
+            },
+            {
+              "business_line": "TRANSACTIONAL",
+              "period": "2026Q2",
+              "net_sales_cents": 25000,
+              "role": "result"
+            },
+            {
+              "business_line": "TRANSACTIONAL",
+              "period": "2026Q3",
+              "net_sales_cents": 38500,
+              "role": "result"
+            }
+          ],
+          "evidence": [
+            "D2-S4:P025",
+            "D2-S4:P027"
+          ]
+        },
+        {
+          "candidate_id": "CAND_SVC_cutoff",
+          "status": "trial",
+          "dimension_field": "charge_row.service_code",
+          "dimension_label": "服务码试算",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE",
+            "sales_tax_basis": "TAX_EXCLUSIVE",
+            "memo_tax_basis": "TAX_EXCLUSIVE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "assumptions": [
+            "业务线未确认，按行级 service_code 试算。",
+            "净额口径同客户分群试算；贷项按原单据期间归属，应用截止日排除 M48。",
+            "排除 VOID 发票、DRAFT 贷项，以及指向 VOID 发票的贷项 M47。"
+          ],
+          "values": [
+            {
+              "business_line": "S01",
+              "period": "2026Q2",
+              "net_sales_cents": 18600,
+              "role": "result"
+            },
+            {
+              "business_line": "S01",
+              "period": "2026Q3",
+              "net_sales_cents": 29000,
+              "role": "result"
+            },
+            {
+              "business_line": "S04",
+              "period": "2026Q2",
+              "net_sales_cents": 13000,
+              "role": "result"
+            },
+            {
+              "business_line": "S04",
+              "period": "2026Q3",
+              "net_sales_cents": 40000,
+              "role": "result"
+            },
+            {
+              "business_line": "S06",
+              "period": "2026Q2",
+              "net_sales_cents": 12000,
+              "role": "result"
+            },
+            {
+              "business_line": "S06",
+              "period": "2026Q3",
+              "net_sales_cents": 17500,
+              "role": "result"
+            }
+          ],
+          "evidence": [
+            "D2-S4:P024",
+            "D2-S4:P026",
+            "D2-S4:P030"
+          ]
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "CL01",
+          "topic": "BUSINESS_LINE_MAPPING",
+          "fields": [
+            "charge_row.service_code",
+            "account_profile.customer_group"
+          ],
+          "question": "业务需求中的「业务线」应映射到哪个字段：行级服务码 charge_row.service_code（S01/S04/S06），还是账户分群 account_profile.customer_group（RECURRING/TRANSACTIONAL），或是需要另行提供的映射表？",
+          "options": [
+            "charge_row.service_code（行级服务类型）",
+            "account_profile.customer_group（账户分群）",
+            "另需业务线映射表"
+          ],
+          "impact": "两套维度金额完全不同（例如 2026Q3：customer_group 下 RECURRING 48000 / TRANSACTIONAL 38500；service_code 下 S01 29000 / S04 40000 / S06 17500）。决定「按什么维度报」，未确认前无法正式发布。",
+          "release_effect": "BLOCK",
+          "evidence": [
+            "D2-S4:P024",
+            "D2-S4:P025",
+            "D2-S4:P015",
+            "D2-S4:P016"
+          ]
+        },
+        {
+          "id": "CL02",
+          "topic": "CUTOFF_DATE",
+          "fields": [
+            "credit_note.posted_on"
+          ],
+          "question": "已确认数据截止 2026-09-30（含当日）。贷项 M48 的 posted_on 为 2026-10-03（晚于截止日），但其原发票在 2026Q3（booked_on 2026-09-25）。按原单据期间归属时，这笔截止日之后发生的贷项是否仍计入 2026Q3？",
+          "options": [
+            "应用截止日，排除 posted_on>2026-09-30 的贷项（RECURRING 2026Q3=48000）",
+            "按原单据期间计入，忽略贷项自身发生日（RECURRING 2026Q3=47000）"
+          ],
+          "impact": "仅影响 RECURRING / S01 的 2026Q3：是否扣减 1000（差值 48000 vs 47000）。",
+          "release_effect": "DEFER",
+          "evidence": [
+            "D2-S4:P030",
+            "D2-S4:P027"
+          ]
+        },
+        {
+          "id": "CL03",
+          "topic": "REFUND_EFFECTIVE_STATUS",
+          "fields": [
+            "charge_header.invoice_state",
+            "credit_note.credit_state"
+          ],
+          "question": "确认有效口径：发票仅计 FINAL(F)、贷项仅计 APPLIED(A)；DRAFT 贷项(M44)不扣减；指向 VOID 发票的 APPLIED 贷项(M47 指向 VOID 的 W/B20)应随原发票一并排除，对吗？",
+          "options": [
+            "是：排除 VOID 发票、DRAFT 贷项、以及指向 VOID 发票的贷项",
+            "否：另有口径"
+          ],
+          "impact": "若将 M47(880 不含税) 或 M44(DRAFT) 纳入会改变相应期间金额；当前试算已按排除处理。",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "D2-S4:P020",
+            "D2-S4:P021",
+            "D2-S4:P030"
+          ]
+        },
+        {
+          "id": "CL04",
+          "topic": "SALES_REPORTING_TAX_BASIS",
+          "fields": [
+            "charge_row.tax_minor",
+            "credit_note.included_tax_minor"
+          ],
+          "question": "本次试算按不含税口径（charge_excl_minor、贷项 gross-included_tax）。对外正式报告是否同样按不含税列示，还是需要含税口径？",
+          "options": [
+            "TAX_EXCLUSIVE（不含税，同试算）",
+            "TAX_INCLUSIVE（含税）"
+          ],
+          "impact": "改变对外呈现的绝对金额；表中已有 tax_minor/included_tax_minor 可支持两种口径换算。",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "D2-S4:P022",
+            "D2-S4:P023"
+          ]
+        }
+      ],
+      "blockers": [
+        "业务线映射未确认（service_code vs customer_group），无法确定正式发布的维度（CL01）。"
+      ],
+      "verified_conclusions": [
+        {
+          "statement": "charge_header 以 (office, bill_no) 唯一（8 行全唯一）；bill_no 单列跨 office 复用，键必须带 office。",
+          "evidence": [
+            "D2-S4:P012"
+          ]
+        },
+        {
+          "statement": "charge_row 以 (office, bill_no, line_seq) 唯一（10 行全唯一），为金额度量粒度。",
+          "evidence": [
+            "D2-S4:P013"
+          ]
+        },
+        {
+          "statement": "credit_note 以 memo_ref 唯一（8 行），其目标 (office,bill_no,line_seq) 有重复（7 个不同目标），一条行项目可有多条贷项。",
+          "evidence": [
+            "D2-S4:P014"
+          ]
+        },
+        {
+          "statement": "三条连接均无孤儿：charge_row→header 10/10、credit_note→charge_row 8/8、header→account_profile 8/8。",
+          "evidence": [
+            "D2-S4:P017",
+            "D2-S4:P018",
+            "D2-S4:P019"
+          ]
+        },
+        {
+          "statement": "发票状态 7 FINAL + 1 VOID(W/B20)；贷项 7 APPLIED + 1 DRAFT(M44)；FINAL 发票全部落在 2026Q2(3)/2026Q3(4) 窗口内。",
+          "evidence": [
+            "D2-S4:P020",
+            "D2-S4:P021",
+            "D2-S4:P029"
+          ]
+        },
+        {
+          "statement": "存在一笔 APPLIED 贷项(M47)指向 VOID 发票 W/B20，一笔 APPLIED 贷项(M48, 2026-10-03)晚于截止日，均需特别处理。",
+          "evidence": [
+            "D2-S4:P030"
+          ]
+        },
+        {
+          "statement": "数据中无标为「业务线」的字段，仅有 service_code(S01/S04/S06) 与 customer_group(RECURRING/TRANSACTIONAL) 两个候选维度。",
+          "evidence": [
+            "D2-S4:P015",
+            "D2-S4:P016"
+          ]
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "charge_header",
+        "columns": [
+          "office",
+          "bill_no"
+        ]
+      },
+      "statement": "charge_header 一行代表一张发票，由 (office, bill_no) 唯一确定。",
+      "evidence": [
+        "D2-S4:P012"
+      ]
+    },
+    {
+      "id": "C02",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "charge_row",
+        "columns": [
+          "office",
+          "bill_no",
+          "line_seq"
+        ]
+      },
+      "statement": "charge_row 一行代表一条发票行项目，由 (office, bill_no, line_seq) 唯一确定。",
+      "evidence": [
+        "D2-S4:P013"
+      ]
+    },
+    {
+      "id": "C03",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "credit_note",
+        "columns": [
+          "memo_ref"
+        ]
+      },
+      "statement": "credit_note 一行代表一笔贷项，由 memo_ref 唯一确定。",
+      "evidence": [
+        "D2-S4:P014"
+      ]
+    },
+    {
+      "id": "C04",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "charge_header",
+        "columns": [
+          "office",
+          "bill_no"
+        ],
+        "unique": true
+      },
+      "statement": "(office, bill_no) 在 charge_header 唯一；bill_no 单列不唯一。",
+      "evidence": [
+        "D2-S4:P012"
+      ]
+    },
+    {
+      "id": "C05",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "charge_row",
+        "columns": [
+          "office",
+          "bill_no",
+          "line_seq"
+        ],
+        "unique": true
+      },
+      "statement": "(office, bill_no, line_seq) 在 charge_row 唯一。",
+      "evidence": [
+        "D2-S4:P013"
+      ]
+    },
+    {
+      "id": "C06",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_d2",
+        "left": "charge_row",
+        "right": "charge_header",
+        "on": [
+          [
+            "office",
+            "office"
+          ],
+          [
+            "bill_no",
+            "bill_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "charge_row 连到 charge_header 无孤儿、无 fan-out，对行级金额求和不重复计数。",
+      "evidence": [
+        "D2-S4:P017"
+      ]
+    },
+    {
+      "id": "C07",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_d2",
+        "left": "credit_note",
+        "right": "charge_row",
+        "on": [
+          [
+            "office",
+            "office"
+          ],
+          [
+            "bill_no",
+            "bill_no"
+          ],
+          [
+            "line_seq",
+            "line_seq"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "credit_note 连到 charge_row 8/8 命中，无孤儿。",
+      "evidence": [
+        "D2-S4:P018"
+      ]
+    },
+    {
+      "id": "C08",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_d2",
+        "left": "charge_header",
+        "right": "account_profile",
+        "on": [
+          [
+            "account_ref",
+            "account_ref"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "charge_header 连到 account_profile 8/8 命中，无孤儿。",
+      "evidence": [
+        "D2-S4:P019"
+      ]
+    },
+    {
+      "id": "C09",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "charge_row",
+        "usable": true
+      },
+      "statement": "charge_row 可作净销售额的不含税金额度量来源。",
+      "evidence": [
+        "D2-S4:P022",
+        "D2-S4:P024"
+      ]
+    },
+    {
+      "id": "C10",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_d2",
+        "table": "credit_note",
+        "usable": true
+      },
+      "statement": "credit_note 可作贷项扣减来源（APPLIED 且原发票 FINAL）。",
+      "evidence": [
+        "D2-S4:P023",
+        "D2-S4:P026"
+      ]
+    },
+    {
+      "id": "C11",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d2",
+        "business_line": "RECURRING",
+        "period": "2026Q2",
+        "net_sales_cents": 18600,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE",
+          "sales_tax_basis": "TAX_EXCLUSIVE",
+          "memo_tax_basis": "TAX_EXCLUSIVE"
+        }
+      },
+      "statement": "客户分群试算：RECURRING 2026Q2 净额 18600（22000-3400）。",
+      "evidence": [
+        "D2-S4:P025",
+        "D2-S4:P027"
+      ]
+    },
+    {
+      "id": "C12",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d2",
+        "business_line": "RECURRING",
+        "period": "2026Q3",
+        "net_sales_cents": 48000,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE",
+          "sales_tax_basis": "TAX_EXCLUSIVE",
+          "memo_tax_basis": "TAX_EXCLUSIVE"
+        }
+      },
+      "statement": "客户分群试算（应用截止日）：RECURRING 2026Q3 净额 48000（51000-3000，排除 M48）。",
+      "evidence": [
+        "D2-S4:P025",
+        "D2-S4:P027",
+        "D2-S4:P030"
+      ]
+    },
+    {
+      "id": "C13",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d2",
+        "business_line": "TRANSACTIONAL",
+        "period": "2026Q2",
+        "net_sales_cents": 25000,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE",
+          "sales_tax_basis": "TAX_EXCLUSIVE",
+          "memo_tax_basis": "TAX_EXCLUSIVE"
+        }
+      },
+      "statement": "客户分群试算：TRANSACTIONAL 2026Q2 净额 25000（27000-2000）。",
+      "evidence": [
+        "D2-S4:P025",
+        "D2-S4:P027"
+      ]
+    },
+    {
+      "id": "C14",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d2",
+        "business_line": "TRANSACTIONAL",
+        "period": "2026Q3",
+        "net_sales_cents": 38500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE",
+          "sales_tax_basis": "TAX_EXCLUSIVE",
+          "memo_tax_basis": "TAX_EXCLUSIVE"
+        }
+      },
+      "statement": "客户分群试算：TRANSACTIONAL 2026Q3 净额 38500（40000-1500）。",
+      "evidence": [
+        "D2-S4:P025",
+        "D2-S4:P027"
+      ]
+    },
+    {
+      "id": "C15",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d2",
+        "business_line": "S04",
+        "period": "2026Q3",
+        "net_sales_cents": 40000,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE",
+          "sales_tax_basis": "TAX_EXCLUSIVE",
+          "memo_tax_basis": "TAX_EXCLUSIVE"
+        }
+      },
+      "statement": "服务码试算：S04 2026Q3 净额 40000（43000-3000）。",
+      "evidence": [
+        "D2-S4:P024",
+        "D2-S4:P026"
+      ]
+    }
+  ],
+  "notes": "src_d2 共用 30 次 SQL 探查（预算 80）。技术接入清洁可按条件接入；正式指标发布被业务线映射阻塞（CL01）。试算统一用不含税、原单据期间归属、FINAL/APPLIED 有效口径，并应用已确认截止日 2026-09-30。两个候选维度(customer_group / service_code)各给整组条件试算；截止日对 M48 的处理另给 CAND_CG_rawsnapshot 对照（RECURRING 2026Q3 47000 vs 48000）。REFUND_EVENT_PERIOD 诊断见 P028：按发生期间归属时 M48 落入 2026Q4（跨期诊断，不进比较）。"
+}

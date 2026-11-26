@@ -1,0 +1,7 @@
+冻结提交: 2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1
+执行工作树提交: afe5d03d4096a33882772720eb0bc3b9b7146cf3
+执行输入 ZIP SHA-256: 222d6cc886e43a0840a398e727b81828a357707cba9b22d03d1a4bcda8f27e97 (已校验)
+原封存分配承诺: 5e6c060f14364666e4bd8fb7d73d27fb29b10266ca8a8405339a07a76946a73f (与 assignment_public.json 一致)
+运行前 freeze_manifest.py --check: 一致 (exit 0)
+运行后 freeze_manifest.py --check: 一致 (exit 0)
+全部 8 次会话 handoff 产物在 duckdb 1.1.3 上回放: 全部 reproduced=true

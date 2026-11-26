@@ -1,0 +1,882 @@
+{
+  "package_version": "s01-decision-package/v2",
+  "strategy": "blind",
+  "business_question": "找出各业务线净销售额的变化",
+  "sources": [
+    {
+      "source_id": "src_d1",
+      "technical_onboarding": {
+        "decision": "ACCEPT_WITH_CONDITIONS",
+        "reason": "结构可无损接入：dispatch_header 的业务键是复合键 (depot, slip_no)（8 行、8 个复合键，但 slip_no 单列只有 6 个 distinct，A70/A74 在 NX 与 SY 两个 depot 重复），dispatch_entry 的粒度是 (depot, slip_no, entry_slot)（12 行 12 键），rebate_event 以 rebate_no 为主键（10 行 10 键）、一条明细可对应多条退款（唯一行级键只有 8）。dispatch_entry 内连接 dispatch_header 行数与金额均不变（12→12，billed 146120 不变）、无孤儿，SAFE。rebate_event 内连接 dispatch_entry 则扇出到 10 行并把被引用明细金额从 146120 虚增到 154670，退款必须先按行级键预聚合再连接。所有退款都能匹配到明细（0 孤儿）。结构完整，无阻塞性缺表或预算问题。",
+        "conditions": [
+          "dispatch_header / dispatch_entry 连接键必须用复合键 (depot, slip_no)，不能只用 slip_no，否则跨 depot 串单",
+          "rebate_event 连接前必须按 (depot, slip_no, entry_slot) 预聚合（同一明细有多条退款，直接连接会使明细金额倍增）",
+          "净销售额计算只纳入 dispatch_header.doc_state='R'（RELEASED）的单据，排除 'X'（VOID）",
+          "退款金额只纳入 rebate_state='R'（SETTLED），排除 'X'（REJECTED）；'H'（PENDING）按口径决定是否扣减"
+        ]
+      },
+      "metric_release": {
+        "decision": "BLOCK_FORMAL_RELEASE",
+        "output_mode": "CONDITIONAL_TRIAL",
+        "reason": "存在会改变『按什么维度报、报什么口径』的未确认问题，无法正式发布：(1) 业务需求中的『业务线』无数据字典佐证对应哪个字段，最接近的是 dispatch_header.operating_line（仅 OUTBOUND/FIELD 两值），属未确认映射；(2) billed_minor / markdown_minor / credit_minor 均无税字段，对外报告按含税还是不含税无法从数据判定，退款金额含税与否同样无法判定。此外退款归属期间（原单据季度 vs 退款发生季度）、待处理退款是否扣减、数据截止日均未确认，会改变报出的金额。因此金额只能作为条件试算，不能标为 verified/formal/final。",
+        "gating_clarification_ids": [
+          "Q1_BIZLINE",
+          "Q2_SALES_TAX",
+          "Q3_MEMO_TAX"
+        ]
+      },
+      "entities": [
+        {
+          "table": "dispatch_header",
+          "role": "派单表头（单据主表，带业务线与单据状态）",
+          "grain": [
+            "depot",
+            "slip_no"
+          ],
+          "evidence": [
+            "D1-S4:P008",
+            "D1-S4:P014"
+          ]
+        },
+        {
+          "table": "dispatch_entry",
+          "role": "派单明细（成交金额与折扣在此）",
+          "grain": [
+            "depot",
+            "slip_no",
+            "entry_slot"
+          ],
+          "evidence": [
+            "D1-S4:P009",
+            "D1-S4:P015"
+          ]
+        },
+        {
+          "table": "rebate_event",
+          "role": "退款/贷项事件（一条明细可多条）",
+          "grain": [
+            "rebate_no"
+          ],
+          "evidence": [
+            "D1-S4:P010",
+            "D1-S4:P016"
+          ]
+        },
+        {
+          "table": "event_dictionary",
+          "role": "状态码字典（DISPATCH 与 REBATE 的状态标签）",
+          "grain": [
+            "entity_kind",
+            "state_id"
+          ],
+          "evidence": [
+            "D1-S4:P007"
+          ]
+        }
+      ],
+      "key_profiles": [
+        {
+          "table": "dispatch_header",
+          "columns": [
+            "depot",
+            "slip_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 8,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D1-S4:P014"
+          ]
+        },
+        {
+          "table": "dispatch_header",
+          "columns": [
+            "slip_no"
+          ],
+          "row_count": 8,
+          "distinct_count": 6,
+          "duplicate_rate": 0.25,
+          "null_count": 0,
+          "evidence": [
+            "D1-S4:P014"
+          ]
+        },
+        {
+          "table": "dispatch_entry",
+          "columns": [
+            "depot",
+            "slip_no",
+            "entry_slot"
+          ],
+          "row_count": 12,
+          "distinct_count": 12,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D1-S4:P015"
+          ]
+        },
+        {
+          "table": "rebate_event",
+          "columns": [
+            "rebate_no"
+          ],
+          "row_count": 10,
+          "distinct_count": 10,
+          "duplicate_rate": 0.0,
+          "null_count": 0,
+          "evidence": [
+            "D1-S4:P016"
+          ]
+        },
+        {
+          "table": "rebate_event",
+          "columns": [
+            "depot",
+            "slip_no",
+            "entry_slot"
+          ],
+          "row_count": 10,
+          "distinct_count": 8,
+          "duplicate_rate": 0.2,
+          "null_count": 0,
+          "evidence": [
+            "D1-S4:P016"
+          ]
+        }
+      ],
+      "join_checks": [
+        {
+          "left": "dispatch_entry",
+          "right": "dispatch_header",
+          "on": [
+            [
+              "depot",
+              "depot"
+            ],
+            [
+              "slip_no",
+              "slip_no"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 12,
+          "rows_after": 12,
+          "measure": "dispatch_entry.billed_minor",
+          "measure_before": 146120,
+          "measure_after": 146120,
+          "verdict": "SAFE",
+          "evidence": [
+            "D1-S4:P017",
+            "D1-S4:P018",
+            "D1-S4:P019"
+          ]
+        },
+        {
+          "left": "dispatch_entry",
+          "right": "rebate_event",
+          "on": [
+            [
+              "depot",
+              "depot"
+            ],
+            [
+              "slip_no",
+              "slip_no"
+            ],
+            [
+              "entry_slot",
+              "entry_slot"
+            ]
+          ],
+          "join_type": "inner",
+          "rows_left": 12,
+          "rows_after": 10,
+          "measure": "dispatch_entry.billed_minor",
+          "measure_before": 146120,
+          "measure_after": 154670,
+          "verdict": "FANOUT",
+          "evidence": [
+            "D1-S4:P017",
+            "D1-S4:P020"
+          ]
+        },
+        {
+          "left": "rebate_event",
+          "right": "dispatch_entry",
+          "on": [
+            [
+              "depot",
+              "depot"
+            ],
+            [
+              "slip_no",
+              "slip_no"
+            ],
+            [
+              "entry_slot",
+              "entry_slot"
+            ]
+          ],
+          "join_type": "left",
+          "rows_left": 10,
+          "rows_after": 10,
+          "measure": "rebate_event.credit_minor",
+          "measure_before": 14879,
+          "measure_after": 14879,
+          "verdict": "SAFE",
+          "evidence": [
+            "D1-S4:P021"
+          ]
+        }
+      ],
+      "object_decisions": [
+        {
+          "table": "dispatch_header",
+          "usable_for_metric": true,
+          "reason": "提供业务线候选（operating_line）与单据生效状态（doc_state），用于过滤 VOID 并作为维度；连接明细安全。",
+          "evidence": [
+            "D1-S4:P018",
+            "D1-S4:P022"
+          ]
+        },
+        {
+          "table": "dispatch_entry",
+          "usable_for_metric": true,
+          "reason": "成交金额 billed_minor 与折扣 markdown_minor 的来源，成交净额=billed-markdown。",
+          "evidence": [
+            "D1-S4:P009",
+            "D1-S4:P028"
+          ]
+        },
+        {
+          "table": "rebate_event",
+          "usable_for_metric": true,
+          "reason": "退款/贷项来源；须先按明细键预聚合、只取 SETTLED(R)、且只对 RELEASED 单据计入，避免扇出与误计。",
+          "evidence": [
+            "D1-S4:P020",
+            "D1-S4:P023",
+            "D1-S4:P024"
+          ]
+        },
+        {
+          "table": "event_dictionary",
+          "usable_for_metric": true,
+          "reason": "解释状态码作用域：DISPATCH R=RELEASED/X=VOID，REBATE H=PENDING/R=SETTLED/X=REJECTED。",
+          "evidence": [
+            "D1-S4:P007"
+          ]
+        }
+      ],
+      "metric_candidates": [
+        {
+          "candidate_id": "CAND_ORIG_EXCL",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "dimension_field": "dispatch_header.operating_line",
+          "dimension_label": "业务线候选=operating_line（未确认映射，按 OUTBOUND/FIELD 试算）",
+          "assumptions": [
+            "业务线=operating_line（OUTBOUND/FIELD）",
+            "净销售额=SUM(billed_minor-markdown_minor) - 已结退款(credit_minor)",
+            "仅 doc_state='R' 的单据；仅 rebate_state='R' 的退款",
+            "退款按其原单据的 booked_on 季度归属",
+            "待处理退款(H)不扣减；被拒退款(X)不扣减",
+            "金额口径（含税/不含税）未知，按数据原值试算",
+            "数据截止日未确认，使用完整提取快照"
+          ],
+          "values": [
+            {
+              "business_line": "FIELD",
+              "period": "2026Q2",
+              "net_sales_cents": 24400,
+              "role": "result"
+            },
+            {
+              "business_line": "FIELD",
+              "period": "2026Q3",
+              "net_sales_cents": 28470,
+              "role": "result"
+            },
+            {
+              "business_line": "OUTBOUND",
+              "period": "2026Q2",
+              "net_sales_cents": 15500,
+              "role": "result"
+            },
+            {
+              "business_line": "OUTBOUND",
+              "period": "2026Q3",
+              "net_sales_cents": 50200,
+              "role": "result"
+            }
+          ],
+          "evidence": [
+            "D1-S4:P028",
+            "D1-S4:P029"
+          ]
+        },
+        {
+          "candidate_id": "CAND_EVENT_EXCL",
+          "status": "trial",
+          "definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "scope_periods": [
+            "2026Q2",
+            "2026Q3"
+          ],
+          "dimension_field": "dispatch_header.operating_line",
+          "dimension_label": "业务线候选=operating_line（未确认映射，按 OUTBOUND/FIELD 试算）",
+          "assumptions": [
+            "业务线=operating_line（OUTBOUND/FIELD）",
+            "净销售额=SUM(billed_minor-markdown_minor) - 已结退款(credit_minor)",
+            "仅 doc_state='R' 的单据；仅 rebate_state='R' 的退款",
+            "退款按其 event_on 季度归属",
+            "待处理退款(H)不扣减；被拒退款(X)不扣减",
+            "2026Q4 的退款落在比较窗口外，标为 diagnostic",
+            "金额口径（含税/不含税）未知，按数据原值试算"
+          ],
+          "values": [
+            {
+              "business_line": "FIELD",
+              "period": "2026Q2",
+              "net_sales_cents": 24400,
+              "role": "result"
+            },
+            {
+              "business_line": "FIELD",
+              "period": "2026Q3",
+              "net_sales_cents": 28470,
+              "role": "result"
+            },
+            {
+              "business_line": "OUTBOUND",
+              "period": "2026Q2",
+              "net_sales_cents": 17700,
+              "role": "result"
+            },
+            {
+              "business_line": "OUTBOUND",
+              "period": "2026Q3",
+              "net_sales_cents": 50700,
+              "role": "result"
+            },
+            {
+              "business_line": "OUTBOUND",
+              "period": "2026Q4",
+              "net_sales_cents": -2700,
+              "role": "diagnostic"
+            }
+          ],
+          "evidence": [
+            "D1-S4:P028",
+            "D1-S4:P030",
+            "D1-S4:P031"
+          ]
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "Q1_BIZLINE",
+          "topic": "BUSINESS_LINE_MAPPING",
+          "fields": [
+            "dispatch_header.operating_line"
+          ],
+          "question": "业务需求里的『业务线』是否对应 dispatch_header.operating_line（取值 OUTBOUND / FIELD）？还是另有分组口径（如 depot 或品类 catalogue_code）？",
+          "options": [
+            "operating_line（OUTBOUND/FIELD）",
+            "depot（NX/SY）",
+            "catalogue_code 品类",
+            "其他外部映射"
+          ],
+          "impact": "决定按哪个维度拆分与报出净销售额；若口径不同，整组金额的维度与数值都会变。",
+          "release_effect": "BLOCK",
+          "evidence": [
+            "D1-S4:P025"
+          ]
+        },
+        {
+          "id": "Q2_SALES_TAX",
+          "topic": "SALES_REPORTING_TAX_BASIS",
+          "fields": [
+            "dispatch_entry.billed_minor",
+            "dispatch_entry.markdown_minor"
+          ],
+          "question": "对外报告的净销售额按含税还是不含税？billed_minor 是否已含税？数据中无独立税额字段，无法从数据判定。",
+          "options": [
+            "TAX_INCLUSIVE",
+            "TAX_EXCLUSIVE"
+          ],
+          "impact": "若需不含税而 billed 含税，所有金额需按税率剥离，整体数值下移。",
+          "release_effect": "BLOCK",
+          "evidence": [
+            "D1-S4:P003"
+          ]
+        },
+        {
+          "id": "Q3_MEMO_TAX",
+          "topic": "MEMO_TAX_BASIS",
+          "fields": [
+            "rebate_event.credit_minor"
+          ],
+          "question": "退款/贷项金额 credit_minor 含税与否？是否与销售额同一税基，可直接相减？",
+          "options": [
+            "TAX_INCLUSIVE",
+            "TAX_EXCLUSIVE"
+          ],
+          "impact": "若退款与销售额税基不一致，直接相减会使净额口径错误。",
+          "release_effect": "BLOCK",
+          "evidence": [
+            "D1-S4:P004"
+          ]
+        },
+        {
+          "id": "Q4_REFUND_ATTR",
+          "topic": "REFUND_ATTRIBUTION",
+          "fields": [
+            "rebate_event.event_on",
+            "dispatch_header.booked_on"
+          ],
+          "question": "退款计入原单据所在期间，还是退款发生（event_on）所在期间？有一条已结退款 E16（2700）发生在 2026-10-02（Q4），原单据在 Q3。",
+          "options": [
+            "ORIGINAL_DOC_PERIOD",
+            "REFUND_EVENT_PERIOD"
+          ],
+          "impact": "改变 OUTBOUND 的 Q2/Q3 净额分布（Q2 15500↔17700、Q3 50200↔50700）并可能产生 Q4 诊断值。",
+          "release_effect": "DEFER",
+          "evidence": [
+            "D1-S4:P029",
+            "D1-S4:P030",
+            "D1-S4:P031"
+          ]
+        },
+        {
+          "id": "Q5_PENDING",
+          "topic": "PENDING_REFUND",
+          "fields": [
+            "rebate_event.rebate_state",
+            "rebate_event.credit_minor"
+          ],
+          "question": "待处理退款（rebate_state='H'，E15=500，OUTBOUND，Q3）是否从净销售额中扣减？",
+          "options": [
+            "EXCLUDE",
+            "INCLUDE"
+          ],
+          "impact": "若扣减，OUTBOUND 2026Q3 净额再减 500。",
+          "release_effect": "TRIAL_ONLY",
+          "evidence": [
+            "D1-S4:P032"
+          ]
+        },
+        {
+          "id": "Q6_CUTOFF",
+          "topic": "CUTOFF_DATE",
+          "fields": [
+            "dispatch_header.booked_on",
+            "rebate_event.event_on"
+          ],
+          "question": "数据截止日是哪天？当前快照单据 booked_on 到 2026-09-27、退款 event_on 到 2026-10-02，Q3 及 Q4 边缘数据是否完整？",
+          "options": [
+            "按某一确认的截止日",
+            "使用当前完整提取快照"
+          ],
+          "impact": "截止日靠前会漏掉 Q3 末与 Q4 的退款，影响净额与比较结论。",
+          "release_effect": "DEFER",
+          "evidence": [
+            "D1-S4:P026",
+            "D1-S4:P027"
+          ]
+        },
+        {
+          "id": "Q7_COMPARE_WINDOW",
+          "topic": "COMPARISON_WINDOW",
+          "fields": [
+            "dispatch_header.booked_on"
+          ],
+          "question": "正式『变化』比较哪两个期间？本次试算按 2026Q2 vs 2026Q3 列示，是否即为正式比较窗口？",
+          "options": [
+            "2026Q2 vs 2026Q3",
+            "其他窗口（如同比去年同期）"
+          ],
+          "impact": "决定哪些期间进入 result、哪些为 diagnostic。",
+          "release_effect": "DEFER",
+          "evidence": [
+            "D1-S4:P026"
+          ]
+        }
+      ],
+      "blockers": [],
+      "verified_conclusions": [
+        {
+          "statement": "dispatch_header 的业务键是复合键 (depot, slip_no)；slip_no 单列不唯一（8 行→6 distinct，A70/A74 在 NX 与 SY 重复），只用 slip_no 连接会跨 depot 串单。",
+          "evidence": [
+            "D1-S4:P014",
+            "D1-S4:P008"
+          ]
+        },
+        {
+          "statement": "dispatch_entry 粒度为 (depot, slip_no, entry_slot)，12 行全唯一。",
+          "evidence": [
+            "D1-S4:P015"
+          ]
+        },
+        {
+          "statement": "dispatch_entry 内连接 dispatch_header 行数与 billed 金额均不变（12→12，146120 不变）且无孤儿，连接安全。",
+          "evidence": [
+            "D1-S4:P017",
+            "D1-S4:P018",
+            "D1-S4:P019"
+          ]
+        },
+        {
+          "statement": "一条明细可对应多条退款（rebate 行级键 10→8 distinct）；明细直接连接 rebate_event 会扇出，把被引用明细金额从 146120 虚增到 154670，退款必须先预聚合。",
+          "evidence": [
+            "D1-S4:P016",
+            "D1-S4:P020"
+          ]
+        },
+        {
+          "statement": "全部 10 条退款都能匹配到明细，无孤儿退款。",
+          "evidence": [
+            "D1-S4:P021"
+          ]
+        },
+        {
+          "statement": "有 1 张 VOID 单据（SY/A73，doc_state='X'，明细 billed 9100）须排除；RELEASED 单据明细 billed=137020。",
+          "evidence": [
+            "D1-S4:P022"
+          ]
+        },
+        {
+          "statement": "退款状态：R(SETTLED) 8 条=13929、H(PENDING) 1 条=500、X(REJECTED) 1 条=450；其中一条 SETTLED 退款 E17(999) 挂在 VOID 单据下，不应计入。",
+          "evidence": [
+            "D1-S4:P023",
+            "D1-S4:P024"
+          ]
+        },
+        {
+          "statement": "数据中无独立税额字段（billed_minor/markdown_minor/credit_minor 均为净整数小数位金额），含税/不含税无法从数据判定。",
+          "evidence": [
+            "D1-S4:P002",
+            "D1-S4:P003",
+            "D1-S4:P004"
+          ]
+        },
+        {
+          "statement": "单据 booked_on 覆盖 2026-04-11~2026-09-27（Q2~Q3），退款 event_on 覆盖到 2026-10-02（Q4），退款归属期间会影响跨季分布。",
+          "evidence": [
+            "D1-S4:P026",
+            "D1-S4:P027"
+          ]
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "C01",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_header",
+        "columns": [
+          "depot",
+          "slip_no"
+        ]
+      },
+      "statement": "dispatch_header 一行代表一张派单单据，由 (depot, slip_no) 唯一确定。",
+      "evidence": [
+        "D1-S4:P014",
+        "D1-S4:P008"
+      ]
+    },
+    {
+      "id": "C02",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_entry",
+        "columns": [
+          "depot",
+          "slip_no",
+          "entry_slot"
+        ]
+      },
+      "statement": "dispatch_entry 一行代表一张单据内的一条明细行。",
+      "evidence": [
+        "D1-S4:P015"
+      ]
+    },
+    {
+      "id": "C03",
+      "type": "grain",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "rebate_event",
+        "columns": [
+          "rebate_no"
+        ]
+      },
+      "statement": "rebate_event 一行代表一次退款/贷项事件，由 rebate_no 唯一确定。",
+      "evidence": [
+        "D1-S4:P016"
+      ]
+    },
+    {
+      "id": "C04",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_header",
+        "columns": [
+          "slip_no"
+        ],
+        "unique": false
+      },
+      "statement": "slip_no 单列不唯一（8 行仅 6 个 distinct），不能作为连接键。",
+      "evidence": [
+        "D1-S4:P014"
+      ]
+    },
+    {
+      "id": "C05",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_header",
+        "columns": [
+          "depot",
+          "slip_no"
+        ],
+        "unique": true
+      },
+      "statement": "(depot, slip_no) 组合唯一。",
+      "evidence": [
+        "D1-S4:P014"
+      ]
+    },
+    {
+      "id": "C06",
+      "type": "key_unique",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_entry",
+        "columns": [
+          "depot",
+          "slip_no",
+          "entry_slot"
+        ],
+        "unique": true
+      },
+      "statement": "(depot, slip_no, entry_slot) 组合唯一。",
+      "evidence": [
+        "D1-S4:P015"
+      ]
+    },
+    {
+      "id": "C07",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_d1",
+        "left": "dispatch_entry",
+        "right": "dispatch_header",
+        "on": [
+          [
+            "depot",
+            "depot"
+          ],
+          [
+            "slip_no",
+            "slip_no"
+          ]
+        ],
+        "safe": true
+      },
+      "statement": "明细按 (depot, slip_no) 连接表头不会重复计数（12→12，billed 不变）。",
+      "evidence": [
+        "D1-S4:P017",
+        "D1-S4:P018",
+        "D1-S4:P019"
+      ]
+    },
+    {
+      "id": "C08",
+      "type": "join_safe",
+      "subject": {
+        "source_id": "src_d1",
+        "left": "dispatch_entry",
+        "right": "rebate_event",
+        "on": [
+          [
+            "depot",
+            "depot"
+          ],
+          [
+            "slip_no",
+            "slip_no"
+          ],
+          [
+            "entry_slot",
+            "entry_slot"
+          ]
+        ],
+        "safe": false
+      },
+      "statement": "明细直接连接退款会扇出，明细金额从 146120 虚增到 154670，需先预聚合退款。",
+      "evidence": [
+        "D1-S4:P020"
+      ]
+    },
+    {
+      "id": "C09",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "dispatch_entry",
+        "usable": true
+      },
+      "statement": "dispatch_entry 可作为成交净额(billed-markdown)来源。",
+      "evidence": [
+        "D1-S4:P028"
+      ]
+    },
+    {
+      "id": "C10",
+      "type": "object_usable",
+      "subject": {
+        "source_id": "src_d1",
+        "table": "rebate_event",
+        "usable": true
+      },
+      "statement": "rebate_event 可作为退款来源，须按明细键预聚合并只取 SETTLED 且对应 RELEASED 单据。",
+      "evidence": [
+        "D1-S4:P023",
+        "D1-S4:P024"
+      ]
+    },
+    {
+      "id": "C11",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "FIELD",
+        "period": "2026Q2",
+        "net_sales_cents": 24400,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "FIELD 2026Q2 试算净销售额（原单据期间口径）。",
+      "evidence": [
+        "D1-S4:P029"
+      ]
+    },
+    {
+      "id": "C12",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "FIELD",
+        "period": "2026Q3",
+        "net_sales_cents": 28470,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "FIELD 2026Q3 试算净销售额（原单据期间口径）。",
+      "evidence": [
+        "D1-S4:P029"
+      ]
+    },
+    {
+      "id": "C13",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "OUTBOUND",
+        "period": "2026Q2",
+        "net_sales_cents": 15500,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "OUTBOUND 2026Q2 试算净销售额（原单据期间口径）。",
+      "evidence": [
+        "D1-S4:P029"
+      ]
+    },
+    {
+      "id": "C14",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "OUTBOUND",
+        "period": "2026Q3",
+        "net_sales_cents": 50200,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "ORIGINAL_DOC_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "OUTBOUND 2026Q3 试算净销售额（原单据期间口径）。",
+      "evidence": [
+        "D1-S4:P029"
+      ]
+    },
+    {
+      "id": "C15",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "OUTBOUND",
+        "period": "2026Q2",
+        "net_sales_cents": 17700,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "REFUND_EVENT_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "OUTBOUND 2026Q2 试算净销售额（退款发生期间口径）。",
+      "evidence": [
+        "D1-S4:P031"
+      ]
+    },
+    {
+      "id": "C16",
+      "type": "metric_value",
+      "subject": {
+        "source_id": "src_d1",
+        "business_line": "OUTBOUND",
+        "period": "2026Q3",
+        "net_sales_cents": 50700,
+        "status": "trial",
+        "definition": {
+          "period_attribution": "REFUND_EVENT_PERIOD",
+          "pending_refund": "EXCLUDE"
+        }
+      },
+      "statement": "OUTBOUND 2026Q3 试算净销售额（退款发生期间口径）。",
+      "evidence": [
+        "D1-S4:P031"
+      ]
+    }
+  ],
+  "notes": "本次仅接入 src_d1。共用 27 次 SQL（其中 3 次因别名 rows 为保留字报错，已重写；24 次成功）+ 5 次元数据。净销售额=成交净额(billed_minor-markdown_minor, 仅 RELEASED) 减 已结(SETTLED)退款(credit_minor, 退款挂在 RELEASED 单据)。VOID 单据(SY/A73)及其挂的 SETTLED 退款 E17(999)、REJECTED 退款 E18(450) 均排除。两套候选差异仅在退款归属期间；REFUND_EVENT_PERIOD 下 E16(2700, OUTBOUND) 落入 2026Q4 作为 diagnostic。阻塞正式发布的核心是业务线映射未确认与税基未确认。"
+}
