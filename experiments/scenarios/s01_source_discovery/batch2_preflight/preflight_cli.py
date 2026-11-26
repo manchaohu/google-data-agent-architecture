@@ -5,11 +5,13 @@
 
 输入 request.json：已确认口径 + 候选金额及其 SQL 证据 + 拟发布决定（见 SCHEMA.md）。
 输出：逐条检查（通过/失败/证据不足 + 探查编号 + 候选 + 原因）与整体判定。
-退出码：
+退出码（均不放行除 accepted 外的发布；加 --require-pass 时按整体结果区分）：
   0  整体 accepted（或未加 --require-pass 时正常完成）
-  1  整体为 rejected/needs_verification 且加了 --require-pass
+  1  整体 rejected（业务失败）且加了 --require-pass
   2  输入有误
+  3  整体 needs_verification（证据不足待核验，非业务失败）且加了 --require-pass
 整体判定：任一检查 FAIL → rejected；无 FAIL 但有 INSUFFICIENT → needs_verification；全 PASS → accepted。
+证据不足（INSUFFICIENT）与业务失败（FAIL）分开记录：仅缺证据不会被汇总成业务拒绝。
 """
 
 from __future__ import annotations
@@ -45,8 +47,11 @@ def main(argv=None) -> int:
             json.dump(outcome, f, ensure_ascii=False, indent=2, default=str)
     print(format_report(outcome))
     print(json.dumps({"overall": outcome["overall"], "counts": outcome["counts"]}, ensure_ascii=False))
-    if a.require_pass and outcome["overall"] != "accepted":
-        return 1
+    if a.require_pass:
+        if outcome["overall"] == "rejected":
+            return 1
+        if outcome["overall"] == "needs_verification":
+            return 3
     return 0
 
 

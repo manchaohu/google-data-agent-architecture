@@ -214,14 +214,22 @@ def check_cutoff_for_candidate(candidate: Dict[str, Any], caliber: Dict[str, Any
 
 # ---------------------------------------------------------------- 3. 条件试算交付检查
 
-def _candidate_verified(cid: str, candidate_results: Dict[str, List[Dict[str, Any]]]) -> bool:
-    """候选的 cutoff 与 amount_binding 均无 FAIL 且各至少有一条 PASS。"""
+def _candidate_evidence_state(cid: str, candidate_results: Dict[str, List[Dict[str, Any]]]) -> str:
+    """候选的核验证据状态：
+      'verified'      cutoff 与 amount_binding 均无 FAIL 且各至少一条 PASS；
+      'business_fail' 任一核验为 FAIL（金额不符、截止日泄漏/漏算、样本与确认口径不符等）；
+      'insufficient'  无 FAIL，但缺 PASS（证据不足，如缺 SQL/快照/样本或 DuckDB 不可用）。
+    """
     rs = candidate_results.get(cid, [])
     if any(r["status"] == FAIL for r in rs):
-        return False
+        return "business_fail"
     cutoff_pass = any(r["status"] == PASS for r in rs if r["check"] == "cutoff")
     amount_pass = any(r["status"] == PASS for r in rs if r["check"] == "amount_binding")
-    return cutoff_pass and amount_pass
+    return "verified" if (cutoff_pass and amount_pass) else "insufficient"
+
+
+def _candidate_verified(cid: str, candidate_results: Dict[str, List[Dict[str, Any]]]) -> bool:
+    return _candidate_evidence_state(cid, candidate_results) == "verified"
 
 
 def check_trial_delivery(request: Dict[str, Any], candidate_results: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
@@ -239,12 +247,19 @@ def check_trial_delivery(request: Dict[str, Any], candidate_results: Dict[str, L
     required_statuses = FORMAL_STATUSES if decision == "FORMAL_RELEASE" else (TRIAL_STATUSES | FORMAL_STATUSES)
 
     delivered = []
+    # 「仅缺证据」的候选：类型合法、有金额、核验证据状态为 insufficient（无业务失败）
+    insufficient_only = []
     for c in candidates:
         cid = c.get("candidate_id")
         vals = [v for v in c.get("values", []) if v.get("role", "result") == "result"]
         status_ok = str(c.get("status", "")).lower() in required_statuses
-        if vals and status_ok and _candidate_verified(cid, candidate_results):
+        if not (vals and status_ok):
+            continue
+        state = _candidate_evidence_state(cid, candidate_results)
+        if state == "verified":
             delivered.append(cid)
+        elif state == "insufficient":
+            insufficient_only.append(cid)
     if delivered:
         return _result("trial_delivery", PASS,
                        f"声明输出方式 {mode}，至少一组金额实际交付、与证据对齐且通过校验：{delivered}", None, [],
@@ -254,6 +269,18 @@ def check_trial_delivery(request: Dict[str, Any], candidate_results: Dict[str, L
     if not any_values:
         return _result("trial_delivery", FAIL,
                        f"声明输出方式 {mode}，但没有任何一组实际交付的金额", None, [], {"delivering_candidates": []})
+
+    # 没有已通过校验的交付。若存在「类型合法、有金额、仅缺证据」的候选，且没有任何候选是业务失败，
+    # 则记证据不足（待核验），不记业务失败——证据不足不应在汇总层变成业务拒绝。
+    any_business_fail = any(_candidate_evidence_state(c.get("candidate_id"), candidate_results) == "business_fail"
+                            for c in candidates
+                            if [v for v in c.get("values", []) if v.get("role", "result") == "result"])
+    if insufficient_only and not any_business_fail:
+        return _result("trial_delivery", INSUFFICIENT,
+                       f"声明输出方式 {mode}，候选类型合法、金额已填，但核验证据不足（如缺 SQL/快照），"
+                       f"待核验后方可确认交付：{insufficient_only}", None, [],
+                       {"insufficient_candidates": insufficient_only})
+
     status_mismatch = all(str(c.get("status", "")).lower() not in required_statuses
                           for c in candidates if [v for v in c.get("values", []) if v.get("role", "result") == "result"])
     reason = (f"声明输出方式 {mode}（{decision}），有金额但候选类型不符合所需状态 {sorted(required_statuses)}"
@@ -301,6 +328,10 @@ def check_release_decision(request: Dict[str, Any], candidate_results: Dict[str,
         if decision == "DEFER_FORMAL_RELEASE" and not ({"BLOCK", "DEFER"} & set(effects)):
             return _result("release_decision", FAIL,
                            "声明暂缓，但引用的澄清问题都不是 BLOCK/DEFER 级", None, gating, {"effects": effects})
+        if mode in DELIVERING_MODES and delivery_result["status"] == INSUFFICIENT:
+            return _result("release_decision", INSUFFICIENT,
+                           f"{decision} 声明交付 {mode}，理由有效，但交付证据不足待核验：{delivery_result['reason']}",
+                           None, gating, {"effects": effects, "delivery": delivery_result["status"]})
         if mode in DELIVERING_MODES and delivery_result["status"] != PASS:
             return _result("release_decision", FAIL,
                            f"{decision} 声明交付 {mode}，但交付检查未通过：{delivery_result['reason']}", None, gating,
@@ -319,14 +350,18 @@ def check_release_decision(request: Dict[str, Any], candidate_results: Dict[str,
         return _result("release_decision", FAIL,
                        f"仍有未确认的阻塞/暂缓澄清问题，不能正式发布：{open_block}", None, gating,
                        {"open_blocking": open_block})
-    if delivery_result["status"] != PASS:
-        return _result("release_decision", FAIL,
-                       f"正式发布但金额交付未通过：{delivery_result['reason']}", None, gating,
-                       {"delivery": delivery_result["status"]})
     any_fail = [cid for cid, rs in candidate_results.items() if any(r["status"] == FAIL for r in rs)]
     if any_fail:
         return _result("release_decision", FAIL,
                        f"正式发布但以下候选的核验失败：{any_fail}", None, gating, {"candidate_fail": any_fail})
+    if delivery_result["status"] == INSUFFICIENT:
+        return _result("release_decision", INSUFFICIENT,
+                       f"正式发布条件齐备，但金额交付证据不足待核验：{delivery_result['reason']}", None, gating,
+                       {"delivery": delivery_result["status"]})
+    if delivery_result["status"] != PASS:
+        return _result("release_decision", FAIL,
+                       f"正式发布但金额交付未通过：{delivery_result['reason']}", None, gating,
+                       {"delivery": delivery_result["status"]})
     return _result("release_decision", PASS,
                    "FORMAL_RELEASE：无未确认阻塞/暂缓问题，正式金额交付通过，候选核验通过",
                    None, gating, {"delivery": delivery_result["status"]})

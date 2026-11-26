@@ -33,6 +33,11 @@ def main() -> int:
          ["preflight_cli.py", "--request", "examples/request_fixed_conditional_trial.json", "--require-pass"], 0),
         ("样例 formal（正式发布正例）",
          ["preflight_cli.py", "--request", "examples/request_formal_release_positive.json", "--require-pass"], 0),
+        # 收口 A/B：证据不足 vs 业务失败，退出码分别为 3（needs_verification）与 1（rejected）
+        ("A 仅缺证据 → needs_verification（退出码 3，发布不放行）",
+         ["preflight_cli.py", "--request", "examples/request_needs_verification_missing_evidence.json", "--require-pass"], 3),
+        ("B 金额错误 → rejected（退出码 1，业务失败）",
+         ["preflight_cli.py", "--request", "examples/request_rejected_wrong_amount.json", "--require-pass"], 1),
     ]
     ok = all(run(*s) for s in synthetic_steps)
     print("\n合成回归：" + ("全部符合预期" if ok else "有步骤不符合预期"))

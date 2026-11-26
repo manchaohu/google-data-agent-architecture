@@ -24,6 +24,20 @@ PYTHONPATH=<duckdb> python3 preflight_cli.py --request examples/request_formal_r
 PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷项失败
 ```
 
+## 收口（证据不足不得在汇总层变成业务拒绝）
+
+独立复核发现：一个状态合法、金额已填、仅缺 SQL 证据的候选，金额与截止日两项正确返回 `INSUFFICIENT`，但交付与发布检查随后各记一次 `FAIL`，整体变成 `rejected`。这会让盲测把「待核验」误归为「业务失败」。
+
+先补两条回归（`tests/test_insufficient_vs_error.py`，修前失败），再修 `preflight/checks.py`：
+
+- 候选核验证据分三态：`verified`（cutoff 与 amount_binding 均有 PASS 且无 FAIL）/ `business_fail`（任一 FAIL）/ `insufficient`（无 FAIL 但缺 PASS）。
+- `trial_delivery`：没有已通过交付时，若存在「类型合法、有金额、仅 `insufficient`」的候选且无任何候选 `business_fail`，记 `INSUFFICIENT`（不再记 FAIL）。
+- `release_decision`：交付为 `INSUFFICIENT` 时记 `INSUFFICIENT`（发布不放行，但不记业务失败）；候选有 `business_fail` 仍记 `FAIL`。
+- 结果：仅缺证据 → 整体 `needs_verification`（发布不放行，0 个 FAIL）；金额错误/截止日错误/非法发布理由 → 整体 `rejected`。
+- CLI 退出码区分二者：`accepted`=0、`rejected`=1、输入有误=2、`needs_verification`=3（加 `--require-pass` 时）。盲测自动化据此区分「待核验」与「业务失败」。
+
+A/B 对照（`run_preflight_demo.py` 内置，样例 `examples/request_needs_verification_missing_evidence.json` 与 `request_rejected_wrong_amount.json`）：A 仅缺证据 → `needs_verification`（4×INSUFFICIENT，0×FAIL，退出码 3）；B 金额篡改 → `rejected`（amount_binding FAIL，退出码 1）。评分报告逐条标注 PASS/FAIL/INSUFFICIENT，可区分两类原因。
+
 ## 本轮改动（把四类误通过做成失败回归后修实现）
 
 旧实现的四处误通过已先写成失败回归（`tests/test_false_passes.py`），再修 `preflight/checks.py`：
@@ -93,12 +107,15 @@ PYTHONPATH=<duckdb> python3 repro_d2s2.py   # 复现首批 D2-S2 截止日后贷
 
 | 命令 | 退出码 |
 | --- | --- |
-| `python3 -m unittest discover -s tests` | 0（26/26 通过：16 原回归 + 10 误通过回归） |
+| `python3 -m unittest discover -s tests` | 0（31/31：16 原回归 + 10 误通过回归 + 5 证据不足/业务错误收口回归） |
 | `python3 -m unittest tests.test_false_passes` | 0（10/10；修实现前这 8 条失败，详见提交历史） |
+| `python3 -m unittest tests.test_insufficient_vs_error` | 0（5/5；收口前 2 条 needs_verification 用例失败） |
 | `preflight_cli.py --request examples/request_rejected_after_cutoff.json --require-pass` | 1（rejected） |
 | `preflight_cli.py --request examples/request_fixed_conditional_trial.json --require-pass` | 0（accepted） |
 | `preflight_cli.py --request examples/request_formal_release_positive.json --require-pass` | 0（accepted） |
-| `python3 run_preflight_demo.py` | 0（合成回归全通过；真实 D2-S2 复现单列，数仓缺失时标记跳过） |
+| `preflight_cli.py --request examples/request_needs_verification_missing_evidence.json --require-pass` | 3（needs_verification，仅缺证据，不放行） |
+| `preflight_cli.py --request examples/request_rejected_wrong_amount.json --require-pass` | 1（rejected，业务失败） |
+| `python3 run_preflight_demo.py` | 0（合成回归全通过，含 A/B 区分；真实 D2-S2 复现单列，数仓缺失时标记跳过） |
 | `repro_d2s2.py`（有首批数仓 / 无首批数仓） | 0 / 3 |
 
 - **未覆盖边界**：本原型只核验「已确认口径的执行遵从」四类（金额证据绑定、截止日、试算交付、发布决策）。税基、折扣、业务线映射等口径的正确性不在本轮范围（由冻结评分器与澄清覆盖负责）。期间归属只在 cutoff 的受控变异里间接触及，未单独做「原单期间 vs 退款发生期间」的独立检查。24 次未见数据 A/B 盲测留到下一轮。
