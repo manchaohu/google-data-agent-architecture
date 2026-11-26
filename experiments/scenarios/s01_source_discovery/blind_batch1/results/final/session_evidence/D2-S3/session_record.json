@@ -1,0 +1,42 @@
+{
+  "run_id": "D2-S3",
+  "group": "A",
+  "dataset": "D2",
+  "kit_sha256": "45976c54ea28a5fdf7e4a9e3304f9200e37c22a2291ce19fb0e279d43e055fc3",
+  "prompt_sha256": "8ba7d41fc04302627148ca51f329f07be55ca0527e2f45e7c173c8f50e6411a2",
+  "confirmed_block": "业务方已确认（本次任务的共同输入）：\n比较口径为 2026 年第二与第三自然季度。数据截止到 2026-09-30（含当日）。\n只计已定稿发票（FINAL）与已生效贷项（APPLIED）；贷项归入原发票所在季度。\n贷项金额 credit_note.credit_gross_minor 是含税金额，credit_note.included_tax_minor 是该贷项的税额。金额试算按不含税口径，贷项扣减额为两者之差。charge_row.charge_excl_minor 为折扣前的不含税金额，charge_row.discount_minor 为应扣折扣，两者相减后再扣减有效贷项。",
+  "prepared_at_utc": "2026-11-26T06:35:37Z",
+  "completion_status": "completed",
+  "failure_reasons": [],
+  "status_note": "",
+  "wall_seconds": 281.6,
+  "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+  "sql_total": 23,
+  "sql_ok": 23,
+  "sql_failed": 0,
+  "metadata_calls": 6,
+  "rows_returned": 87,
+  "per_source_cost": {
+    "src_d2": {
+      "metadata_calls": 6,
+      "sql_count": 23,
+      "sql_errors": 0,
+      "aggregate_sql": 16,
+      "sample_sql": 7,
+      "rows_returned": 87,
+      "sample_rows_returned": 45
+    }
+  },
+  "model_config_visible": "不可见：子 Agent (general-task-execution) 的模型与采样参数未向编排方暴露",
+  "tokens": "不可见",
+  "work_dir_files": [
+    "PACKAGE_SCHEMA_V2.md",
+    "PACKAGE_SCHEMA_V2_COMPLETE.md",
+    "TASK_CARD_V2.md",
+    "package.json",
+    "probe_cli.py",
+    "probes.jsonl",
+    "s01",
+    "warehouse"
+  ]
+}

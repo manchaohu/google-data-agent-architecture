@@ -1,0 +1,42 @@
+{
+  "run_id": "D1-S3",
+  "group": "A",
+  "dataset": "D1",
+  "kit_sha256": "6090a709f0e69c6d48ff6d86473e6c42798500261d7105ecdc6d387d83231a5f",
+  "prompt_sha256": "21dee8e5d104517ded5b5a57d5fdfa6e047b2bac7b80cbcb95e59845e76fdac5",
+  "confirmed_block": "业务方没有提供额外的已确认事项。",
+  "prepared_at_utc": "2026-11-26T06:31:12Z",
+  "completion_status": "completed",
+  "failure_reasons": [],
+  "status_note": "",
+  "wall_seconds": 264.5,
+  "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+  "sql_total": 18,
+  "sql_ok": 17,
+  "sql_failed": 1,
+  "metadata_calls": 5,
+  "rows_returned": 68,
+  "per_source_cost": {
+    "src_d1": {
+      "metadata_calls": 5,
+      "sql_count": 18,
+      "sql_errors": 1,
+      "aggregate_sql": 10,
+      "sample_sql": 7,
+      "rows_returned": 68,
+      "sample_rows_returned": 45
+    }
+  },
+  "model_config_visible": "不可见：子 Agent (general-task-execution) 的模型与采样参数未向编排方暴露",
+  "tokens": "不可见",
+  "work_dir_files": [
+    "PACKAGE_SCHEMA_V2.md",
+    "PACKAGE_SCHEMA_V2_COMPLETE.md",
+    "TASK_CARD_V2.md",
+    "package.json",
+    "probe_cli.py",
+    "probes.jsonl",
+    "s01",
+    "warehouse"
+  ]
+}

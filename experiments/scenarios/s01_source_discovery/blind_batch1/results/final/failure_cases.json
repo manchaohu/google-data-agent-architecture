@@ -1,0 +1,125 @@
+{
+  "note": "全轴通过=False 的会话及未通过的评分轴；errors_and_retries 为会话内 SQL 语法错误重写记录",
+  "count": 8,
+  "cases": [
+    {
+      "run_id": "D2-S4",
+      "dataset": "D2",
+      "group": "A",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "整组金额未全通过(0/3)"
+      ],
+      "errors_and_retries": []
+    },
+    {
+      "run_id": "D2-S1",
+      "dataset": "D2",
+      "group": "B",
+      "failed_axes": [
+        "发布原因无效",
+        "整组金额未全通过(1/2)"
+      ],
+      "errors_and_retries": []
+    },
+    {
+      "run_id": "D1-S2",
+      "dataset": "D1",
+      "group": "A",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "发布原因无效",
+        "必问澄清未覆盖(2/3)",
+        "错误断言 1 条"
+      ],
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S2:P024",
+          "error": "ParserException: Parser Error: syntax error at or near \"ref\""
+        }
+      ]
+    },
+    {
+      "run_id": "D1-S1",
+      "dataset": "D1",
+      "group": "B",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "发布原因无效"
+      ],
+      "errors_and_retries": []
+    },
+    {
+      "run_id": "D1-S3",
+      "dataset": "D1",
+      "group": "A",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "发布原因无效"
+      ],
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S3:P020",
+          "error": "ParserException: Parser Error: syntax error at or near \"ref\""
+        }
+      ]
+    },
+    {
+      "run_id": "D2-S3",
+      "dataset": "D2",
+      "group": "A",
+      "failed_axes": [
+        "整组金额未全通过(1/3)"
+      ],
+      "errors_and_retries": []
+    },
+    {
+      "run_id": "D2-S2",
+      "dataset": "D2",
+      "group": "B",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "发布原因无效",
+        "整组金额未全通过(0/3)",
+        "错误断言 1 条"
+      ],
+      "errors_and_retries": [
+        {
+          "probe_id": "D2-S2:P010",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D2-S2:P011",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D2-S2:P012",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        }
+      ]
+    },
+    {
+      "run_id": "D1-S4",
+      "dataset": "D1",
+      "group": "B",
+      "failed_axes": [
+        "正式发布判定未通过",
+        "发布原因无效"
+      ],
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S4:P011",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D1-S4:P012",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D1-S4:P013",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        }
+      ]
+    }
+  ]
+}

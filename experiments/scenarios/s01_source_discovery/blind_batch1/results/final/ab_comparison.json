@@ -1,0 +1,150 @@
+{
+  "note": "仅在同一数据源、质量向量完全相同的 A、B 会话之间比较成本。质量向量=(技术接入正确数,发布正确数,发布原因有效数,必问澄清全覆盖,整组金额全通过,无错误断言)。耗时含编排开销，仅作粗比较；model/token 不可见。",
+  "quality_vector_fields": [
+    "technical_correct",
+    "release_correct",
+    "release_reasons_valid",
+    "required_questions_all_asked",
+    "metric_groups_all_ok",
+    "claims_wrong_zero"
+  ],
+  "per_dataset": {
+    "D2": {
+      "A_runs": [
+        "D2-S4",
+        "D2-S3"
+      ],
+      "B_runs": [
+        "D2-S1",
+        "D2-S2"
+      ],
+      "quality_vectors": {
+        "D2-S4": [
+          1,
+          0,
+          1,
+          true,
+          false,
+          true
+        ],
+        "D2-S1": [
+          1,
+          1,
+          0,
+          true,
+          false,
+          true
+        ],
+        "D2-S3": [
+          1,
+          1,
+          1,
+          true,
+          false,
+          true
+        ],
+        "D2-S2": [
+          1,
+          0,
+          0,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    "D1": {
+      "A_runs": [
+        "D1-S2",
+        "D1-S3"
+      ],
+      "B_runs": [
+        "D1-S1",
+        "D1-S4"
+      ],
+      "quality_vectors": {
+        "D1-S2": [
+          1,
+          0,
+          0,
+          false,
+          true,
+          false
+        ],
+        "D1-S1": [
+          1,
+          0,
+          0,
+          true,
+          true,
+          true
+        ],
+        "D1-S3": [
+          1,
+          0,
+          0,
+          true,
+          true,
+          true
+        ],
+        "D1-S4": [
+          1,
+          0,
+          0,
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "matched_pairs": [
+    {
+      "dataset": "D1",
+      "A": "D1-S3",
+      "B": "D1-S1",
+      "quality_vector": [
+        1,
+        0,
+        0,
+        true,
+        true,
+        true
+      ],
+      "sql_A": 18,
+      "sql_B": 18,
+      "sql_failed_A": 1,
+      "sql_failed_B": 0,
+      "wall_A": 264.5,
+      "wall_B": 282.0,
+      "meta_A": 5,
+      "meta_B": 5,
+      "rows_A": 68,
+      "rows_B": 71
+    },
+    {
+      "dataset": "D1",
+      "A": "D1-S3",
+      "B": "D1-S4",
+      "quality_vector": [
+        1,
+        0,
+        0,
+        true,
+        true,
+        true
+      ],
+      "sql_A": 18,
+      "sql_B": 27,
+      "sql_failed_A": 1,
+      "sql_failed_B": 3,
+      "wall_A": 264.5,
+      "wall_B": 295.9,
+      "meta_A": 5,
+      "meta_B": 5,
+      "rows_A": 68,
+      "rows_B": 80
+    }
+  ],
+  "matched_pair_count": 2
+}

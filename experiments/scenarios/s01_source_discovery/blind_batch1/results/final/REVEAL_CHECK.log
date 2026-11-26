@@ -1,0 +1,44 @@
+# S01 首批盲测 · 阶段二 揭示与锁分复核日志
+# 本轮复核时间(UTC): 2026-11-26T09:43:56Z
+# 锁分提交: 01254bb2d72bc0c7dc3bceb53937c9058958cef2 | 冻结提交: 2db3060d...
+# Python: Python 3.11.15 | DuckDB: 1.1.3 | 平台: Linux 6.1.190-237.442.amzn2023.x86_64 x86_64
+# 输入(执行侧原件): 封存分配 /projects/sandbox/.sessions/assignment_sealed.json | 会话归档 /projects/sandbox/.s01_run/archive
+# 输入(GitHub 锁分): review/score_lock.json, review/locked_scores/*.json, review/review_completed.csv, results/handoff/handoff_manifest.json
+
+## [校验] 锁分索引一致性（score_lock.json）
+  [OK] frozen_commit == 2db3060
+  [OK] reviewed_question_count == 16
+  [OK] review_completed_sha256 匹配文件
+  [OK] handoff_manifest_sha256 匹配文件
+  [OK] 8 会话编号齐全且精确
+  [OK] 评分哈希 D1-S1
+  [OK] 评分哈希 D1-S2
+  [OK] 评分哈希 D1-S3
+  [OK] 评分哈希 D1-S4
+  [OK] 评分哈希 D2-S1
+  [OK] 评分哈希 D2-S2
+  [OK] 评分哈希 D2-S3
+  [OK] 评分哈希 D2-S4
+  [OK] 8 会话必问总数合计 == 16
+  [OK] 全部 required_questions_unreviewed == 0（复核完成）
+  [OK] 原封存承诺 == 公开承诺
+  computed commitment: 5e6c060f14364666e4bd8fb7d73d27fb29b10266ca8a8405339a07a76946a73f
+
+## [校验] 正式复核表提交与锁分 review_commit 一致
+  review_commit(lock)=6791341908cc33e34f71c220251ec8bda501484f
+  actual last commit =6791341908cc33e34f71c220251ec8bda501484f
+  [OK] 一致
+
+## [复核] 冻结评分器一致性
+  $ python3 freeze_manifest.py --check   # 冻结 worktree 2db3060
+评分冻结检查：一致
+  exit=0
+
+## [复用] 阶段一已验 8 份盲化产物 DuckDB 回放全部 all_reproduced=true（见 results/process/verification.log），本阶段不重跑会话
+
+## [执行] summarize.py 揭示并汇总
+  $ python3 tools/summarize.py --sealed <sealed> --public assignment_public.json --archive /projects/sandbox/.s01_run/archive --scores review/locked_scores --out results/final/RESULTS.md
+  exit=0（承诺摘要校验通过，8/8 逐次揭示）
+
+## 结论
+  锁分索引、哈希、复核数、会话编号、冻结提交、封存承诺全部通过。按原封存分配与原会话归档生成结果，未重跑会话。
