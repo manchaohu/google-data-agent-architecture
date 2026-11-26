@@ -4,16 +4,16 @@
 
 ## 正式矩阵：未开始，0/8
 
-**阻塞原因：没有收到独立验收方提供的两套未见数据 kit、标准答案和 D2 的已确认事项。** 在远端分支、沙箱和仓库里都找不到。用我自己造的数据代替会破坏盲测：设计数据和候选流程的是同一方。
+**执行输入已到位。** D1、D2 kit 及 `confirmed_D2.txt` 在 [执行包](inputs/S01_Blind_Batch1_Runner_Kiro.zip.b64) 内。Kiro 从 [KIRO_EXECUTION.md](KIRO_EXECUTION.md) 解包并校验。`PACKAGE_SCHEMA_V2_COMPLETE.md` 已确认适用于两组，由 `prepare_session.py` 统一追加。标准答案由独立验收方保管。
 
 待跑编号（盲化，按执行顺序，组别已随机化并封存，承诺摘要见 `assignment_public.json`）：
 `D2-S4, D2-S1, D1-S2, D1-S1, D1-S3, D2-S3, D2-S2, D1-S4`
 
 | 编号 | 数据 | 状态 |
 | --- | --- | --- |
-| 全部 8 个 | D1 或 D2 | 待跑，等 kit |
+| 全部 8 个 | D1 或 D2 | 执行包已就绪，待核对原封存分配后运行 |
 
-真实会话已完成 0 次。确定性回放没有作为替代，也没有混入。
+分支上已归档的正式真实会话为 0/8。启动条件为在原 Kiro 工作区找回 `assignment_sealed.json`、通过原承诺及冻结检查。
 
 ## 试跑（src_c，单列，不计入矩阵）
 
