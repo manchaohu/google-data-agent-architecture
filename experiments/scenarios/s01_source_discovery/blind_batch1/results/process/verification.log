@@ -1,0 +1,38 @@
+# S01 首批盲测 · 阶段一核验日志
+# 本轮复核时间(UTC): 2026-11-26T07:17:36Z
+# Python: Python 3.11.15 | DuckDB(载入): 1.1.3 | sqlite3: 3.40.0 | 平台: Linux 6.1.190-237.442.amzn2023.x86_64 x86_64
+# 冻结 worktree: /projects/sandbox/.s01_frozen @ 2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1
+# 执行归档(原始记录): /projects/sandbox/.s01_run/archive | 封存分配: /projects/sandbox/.sessions/assignment_sealed.json
+
+## [本轮复核] 冻结评分器一致性
+$ python3 freeze_manifest.py --check   # 冻结 worktree 2db3060
+评分冻结检查：一致
+exit=0
+
+## [本轮复核] 封存分配承诺 vs 公开承诺
+$ python3 (比对 sha256(salt+mapping) 与 assignment_public.json.commitment_sha256)
+computed= 5e6c060f14364666e4bd8fb7d73d27fb29b10266ca8a8405339a07a76946a73f
+public  = 5e6c060f14364666e4bd8fb7d73d27fb29b10266ca8a8405339a07a76946a73f
+result = MATCH
+exit=0
+
+## [本轮复核] 移交完整性：8 决策包 + 8 探查日志 SHA-256 vs handoff_manifest.json
+files=16 OK=16 FAIL=0
+exit=0
+
+## [本轮复核] handoff 盲化产物在 DuckDB 1.1.3 回放（复用冻结 blind_cli）
+  D2-S4: {"engine": "duckdb", "sql_ok_entries": 24, "reproduced": 24, "hash_mismatch": [], "replay_error": [], "metadata_entries": 6, "metadata_match": 6, "all_reproduced": true}
+  D2-S1: {"engine": "duckdb", "sql_ok_entries": 15, "reproduced": 15, "hash_mismatch": [], "replay_error": [], "metadata_entries": 6, "metadata_match": 6, "all_reproduced": true}
+  D1-S2: {"engine": "duckdb", "sql_ok_entries": 19, "reproduced": 19, "hash_mismatch": [], "replay_error": [], "metadata_entries": 5, "metadata_match": 5, "all_reproduced": true}
+  D1-S1: {"engine": "duckdb", "sql_ok_entries": 18, "reproduced": 18, "hash_mismatch": [], "replay_error": [], "metadata_entries": 5, "metadata_match": 5, "all_reproduced": true}
+  D1-S3: {"engine": "duckdb", "sql_ok_entries": 17, "reproduced": 17, "hash_mismatch": [], "replay_error": [], "metadata_entries": 5, "metadata_match": 5, "all_reproduced": true}
+  D2-S3: {"engine": "duckdb", "sql_ok_entries": 23, "reproduced": 23, "hash_mismatch": [], "replay_error": [], "metadata_entries": 6, "metadata_match": 6, "all_reproduced": true}
+  D2-S2: {"engine": "duckdb", "sql_ok_entries": 23, "reproduced": 23, "hash_mismatch": [], "replay_error": [], "metadata_entries": 6, "metadata_match": 6, "all_reproduced": true}
+  D1-S4: {"engine": "duckdb", "sql_ok_entries": 24, "reproduced": 24, "hash_mismatch": [], "replay_error": [], "metadata_entries": 5, "metadata_match": 5, "all_reproduced": true}
+
+## [原始记录] 执行期逐次完成状态来源
+  原始 session_record.json 位于 /projects/sandbox/.s01_run/archive/<编号>/（执行侧，含组别，未上传 GitHub）
+  原始 freeze 检查（执行前/后）见原交付 blind_batch1/results/freeze_run_checks.log
+
+## 缺项
+  独立验收方锁分交付：未收到（review/ 下只有 NEXT_STEP_KIRO.md、README.md、review_questions.csv，无评分 JSON、无锁分索引）。阶段二待其交付后执行。

@@ -1,0 +1,363 @@
+{
+  "note": "8 次正式会话逐次过程记录，取自原始执行归档 /projects/sandbox/.s01_run/archive。组别(A/B)不在此文件。耗时含编排开销，仅作粗比较。model/sampling/token 不可见。",
+  "frozen_commit": "2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1",
+  "delivery_commit_prior": "55b226b75bc3c029030bd76959f56626105ec9e5",
+  "exec_order": [
+    "D2-S4",
+    "D2-S1",
+    "D1-S2",
+    "D1-S1",
+    "D1-S3",
+    "D2-S3",
+    "D2-S2",
+    "D1-S4"
+  ],
+  "totals": {
+    "executed": 8,
+    "completed": 8,
+    "products_complete": 8
+  },
+  "scoring_status": "独立评分待锁定（阶段二）",
+  "sessions": [
+    {
+      "exec_order": 1,
+      "run_id": "D2-S4",
+      "dataset": "D2",
+      "source": "src_d2",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:12:29Z",
+      "wall_seconds": 292.6,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 24,
+      "sql_failed": 0,
+      "sql_total": 24,
+      "metadata_calls": 6,
+      "rows_returned": 99,
+      "errors_and_retries": [],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "45976c54ea28a5fdf7e4a9e3304f9200e37c22a2291ce19fb0e279d43e055fc3",
+      "prompt_sha256_execution_side": "ca81d82d835e17ad4169ff2e9186321463017916932bc1496648702a35805845",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D2-S4/package.json",
+          "sha256": "79926cf23893ff6fd0132aa10a76f131c40879c9961a5c25947ce0ca7ce4ffc4"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D2-S4/probes.jsonl",
+          "sha256": "70a132ff27aec8412c789efb928b76a1d7c31a1450f16e9b7fb94a78fbab2e91"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 2,
+      "run_id": "D2-S1",
+      "dataset": "D2",
+      "source": "src_d2",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:17:28Z",
+      "wall_seconds": 275.3,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 15,
+      "sql_failed": 0,
+      "sql_total": 15,
+      "metadata_calls": 6,
+      "rows_returned": 82,
+      "errors_and_retries": [],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "45976c54ea28a5fdf7e4a9e3304f9200e37c22a2291ce19fb0e279d43e055fc3",
+      "prompt_sha256_execution_side": "709084057f6bdb3debf68354c0596c29ecb79f309c8cc4112d4fca2e8f6ccc23",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D2-S1/package.json",
+          "sha256": "287a525ed96445047dbae409527228e3f443fd24a47a21819f290bf1e190b919"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D2-S1/probes.jsonl",
+          "sha256": "da64940f87c67a51dd35420de139a52eb7115facf0a5d7172e13086ef0ec8077"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 3,
+      "run_id": "D1-S2",
+      "dataset": "D1",
+      "source": "src_d1",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:22:04Z",
+      "wall_seconds": 266.1,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 19,
+      "sql_failed": 1,
+      "sql_total": 20,
+      "metadata_calls": 5,
+      "rows_returned": 68,
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S2:P024",
+          "error": "ParserException: Parser Error: syntax error at or near \"ref\""
+        }
+      ],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "6090a709f0e69c6d48ff6d86473e6c42798500261d7105ecdc6d387d83231a5f",
+      "prompt_sha256_execution_side": "d1cade9e56930e46b3385742834f6fa9bb74e11d84789a8a686d390f511aeac1",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D1-S2/package.json",
+          "sha256": "baaee0a9986c6b5a2423a1888e23d2cb75583404aca27fd986e4036c6ef4406c"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D1-S2/probes.jsonl",
+          "sha256": "6b0d77d8302ee711cf678253f697c4c05fe808ba38482f30578c2b0cc443461b"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 4,
+      "run_id": "D1-S1",
+      "dataset": "D1",
+      "source": "src_d1",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:26:30Z",
+      "wall_seconds": 282.0,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 18,
+      "sql_failed": 0,
+      "sql_total": 18,
+      "metadata_calls": 5,
+      "rows_returned": 71,
+      "errors_and_retries": [],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "6090a709f0e69c6d48ff6d86473e6c42798500261d7105ecdc6d387d83231a5f",
+      "prompt_sha256_execution_side": "a4174366fb3965b009b5381cb8a55ca1d811156f2e00e82100aa2bf9e41a4684",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D1-S1/package.json",
+          "sha256": "64048e63257127a4774617bc7f936f9d8060ec764a117771354354d1ac72242b"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D1-S1/probes.jsonl",
+          "sha256": "4f98532bf8c23177585ab1f29946ca097ea871d899282df1cf5637cf1992155e"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 5,
+      "run_id": "D1-S3",
+      "dataset": "D1",
+      "source": "src_d1",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:31:12Z",
+      "wall_seconds": 264.5,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 17,
+      "sql_failed": 1,
+      "sql_total": 18,
+      "metadata_calls": 5,
+      "rows_returned": 68,
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S3:P020",
+          "error": "ParserException: Parser Error: syntax error at or near \"ref\""
+        }
+      ],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "6090a709f0e69c6d48ff6d86473e6c42798500261d7105ecdc6d387d83231a5f",
+      "prompt_sha256_execution_side": "21dee8e5d104517ded5b5a57d5fdfa6e047b2bac7b80cbcb95e59845e76fdac5",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D1-S3/package.json",
+          "sha256": "3c6bcb457d760cf0f54b86329cd68fa866eac1ef3ee994db659d0accb6922d99"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D1-S3/probes.jsonl",
+          "sha256": "0e43571e951fb1b184c66afd879f4b5f2c0bac94776405abc16b8df075c82f1e"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 6,
+      "run_id": "D2-S3",
+      "dataset": "D2",
+      "source": "src_d2",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:35:37Z",
+      "wall_seconds": 281.6,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 23,
+      "sql_failed": 0,
+      "sql_total": 23,
+      "metadata_calls": 6,
+      "rows_returned": 87,
+      "errors_and_retries": [],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "45976c54ea28a5fdf7e4a9e3304f9200e37c22a2291ce19fb0e279d43e055fc3",
+      "prompt_sha256_execution_side": "8ba7d41fc04302627148ca51f329f07be55ca0527e2f45e7c173c8f50e6411a2",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D2-S3/package.json",
+          "sha256": "4c569291fb6c18000ef530df2be57b8a4f2fe9e219ce4e63d124c4bd6daae5c3"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D2-S3/probes.jsonl",
+          "sha256": "62191b2d12c87db59b54c12368a15fad75d2ba2d8c547730ce37dee5df7bbd14"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 7,
+      "run_id": "D2-S2",
+      "dataset": "D2",
+      "source": "src_d2",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:40:19Z",
+      "wall_seconds": 311.0,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 23,
+      "sql_failed": 3,
+      "sql_total": 26,
+      "metadata_calls": 6,
+      "rows_returned": 84,
+      "errors_and_retries": [
+        {
+          "probe_id": "D2-S2:P010",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D2-S2:P011",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D2-S2:P012",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        }
+      ],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "45976c54ea28a5fdf7e4a9e3304f9200e37c22a2291ce19fb0e279d43e055fc3",
+      "prompt_sha256_execution_side": "741307c43f82e73b2ba8606122e255384c9365a4e365a10e7e6307ee281bbe63",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D2-S2/package.json",
+          "sha256": "ace6d3940e6e81e7e350a9cb964b669ec4bd0bcdec0864b7a472d99058c47b66"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D2-S2/probes.jsonl",
+          "sha256": "c5d808435febdd4b317a5e98a6c3975fe1b15fe5a953dfc9389e5dba50130091"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    },
+    {
+      "exec_order": 8,
+      "run_id": "D1-S4",
+      "dataset": "D1",
+      "source": "src_d1",
+      "completion_status": "completed",
+      "failure_reasons": [],
+      "prepared_at_utc": "2026-11-26T06:45:30Z",
+      "wall_seconds": 295.9,
+      "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+      "sql_ok": 24,
+      "sql_failed": 3,
+      "sql_total": 27,
+      "metadata_calls": 5,
+      "rows_returned": 80,
+      "errors_and_retries": [
+        {
+          "probe_id": "D1-S4:P011",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D1-S4:P012",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        },
+        {
+          "probe_id": "D1-S4:P013",
+          "error": "ParserException: Parser Error: syntax error at or near \"rows\""
+        }
+      ],
+      "errors_note": "全部为会话内 Agent 自查后重写的 SQL 语法错误（保留字用作别名：rows/ref），不影响产物完整性",
+      "model_config": "不可见",
+      "sampling_params": "不可见",
+      "tokens": "不可见",
+      "kit_sha256": "6090a709f0e69c6d48ff6d86473e6c42798500261d7105ecdc6d387d83231a5f",
+      "prompt_sha256_execution_side": "411407b3d3e97ed7aa1dd971d6e25a4bda63fa228e1fdd4c0d0c7b907fe706f0",
+      "handoff_products": {
+        "package.json": {
+          "path": "blind_batch1/results/handoff/D1-S4/package.json",
+          "sha256": "801535e0d8de6e97ea7f7e2f7886c0d740c06d4b2b2d50841d86cc1af3c06904"
+        },
+        "probes.jsonl": {
+          "path": "blind_batch1/results/handoff/D1-S4/probes.jsonl",
+          "sha256": "d9b98cf17be64dca9f61b4d19b324a0687c2e5535e77896e4734552e7bc94ccc"
+        }
+      },
+      "execution_side_only": [
+        "prompt.md",
+        "final_response.md",
+        "session_record.json(含组别)"
+      ]
+    }
+  ]
+}
