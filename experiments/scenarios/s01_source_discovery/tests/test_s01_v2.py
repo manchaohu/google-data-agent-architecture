@@ -366,7 +366,8 @@ class TestExternalCommands(unittest.TestCase):
                 "--truth", f"{DEMO}/truth.json", "--world", f"src_c={DEMO}/world.json", "--require-pass"]
         tpl = os.path.join(self.tmp, "tpl.json")
         self.assertEqual(cli(*base[:-1], "--review-template", tpl)[0], 0)
-        t = json.load(open(tpl, encoding="utf-8"))
+        with open(tpl, encoding="utf-8") as f:
+            t = json.load(f)
         ids = [k for k in t["src_c"]]
         self.assertTrue(ids and all(t["src_c"][k]["questions"] for k in ids))
         self.assertEqual(cli(*base, "--require-review")[0], 1)              # 没有复核记录
