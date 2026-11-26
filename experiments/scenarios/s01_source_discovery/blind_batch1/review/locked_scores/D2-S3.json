@@ -1,0 +1,17 @@
+{
+  "axes_pass": false,
+  "summary": {
+    "source_count": 1,
+    "technical_correct": 1,
+    "release_correct": 1,
+    "release_reasons_valid": 1,
+    "required_questions_asked": 1,
+    "required_questions_total": 1,
+    "required_questions_unreviewed": 0,
+    "metric_groups_ok": 1,
+    "metric_groups_total": 3,
+    "claims_wrong": 0,
+    "claims_unsupported": 0,
+    "release_delivery_ok": 1
+  }
+}

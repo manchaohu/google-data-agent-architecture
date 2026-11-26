@@ -2,18 +2,20 @@
 
 冻结提交 `2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1`。试跑前后 `freeze_manifest.py --check` 均为一致（`freeze_checks.log`）。
 
-## 正式矩阵已完成 8/8，独立评分待锁定
+## 正式矩阵已完成 8/8，评分已锁定
 
 原执行交付提交为 `55b226b75bc3c029030bd76959f56626105ec9e5`。8 次会话均已完成并交付决策包和探查日志。见 [运行交付](results/RESULTS_STATUS.md) 和 [盲化产物清单](results/handoff/handoff_manifest.json)。
 
 | 后续事项 | 当前状态 | 交接入口 |
 | --- | --- | --- |
-| 复核 16 条澄清问题 | 待独立复核 | [复核说明](review/README.md) |
-| 锁定 8 份独立评分 | 待复核后交付 | [评分移交说明](review/README.md) |
+| 复核 16 条澄清问题 | 16/16，均接受 | [已提交复核表](review/review_completed.csv) |
+| 锁定 8 份评分 | 已锁定 8/8 | [锁分索引](review/score_lock.json) |
 | 归档阶段一过程证据 | 已回传并核验，8/8 | [过程日志](results/process/PROCESS_LOG.md)、[逐次记录](results/process/session_process.json)、[核验日志](results/process/verification.log) |
-| 揭示组别并回传最终结果 | 待锁分 | [Kiro 下一步指令](review/NEXT_STEP_KIRO.md) |
+| 揭示组别并回传最终结果 | 待 Kiro 核验后执行 | [Kiro 下一步指令](review/GITHUB_RELAY_PROMPTS.md#3-发给-kiro-cloud-agent) |
 
 阶段一交付提交为 `b9ea4ce7e4f637cad017e280addb4996c7e0b4a9`。冻结和封存承诺核验均通过，移交哈希 16/16 一致。DuckDB 1.1.3 回放复现 163/163 条成功 SQL 和 44/44 次元数据调用。执行时的 8 条 SQL 错误保留在探查日志中。
+
+语义复核采用 GitHub 上 Kiro 提交的匿名复核表，未核验人工签核。16 条通过语义复核，冻结评分器命中 15 条，其中一条比较期间问题的语义与关键词匹配结果有分歧。锁分保留冻结评分。
 
 本批执行使用同一份格式补充 `PACKAGE_SCHEMA_V2_COMPLETE.md`。执行输入仍见 [执行包](inputs/S01_Blind_Batch1_Runner_Kiro.zip.b64)，标准答案由独立验收方保管。
 
