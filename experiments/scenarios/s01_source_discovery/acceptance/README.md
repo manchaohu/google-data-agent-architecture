@@ -59,6 +59,8 @@
 - `gating_topics`：合法的暂缓或阻塞原因。探查方引用其他主题当原因，判「原因无效」。
 - `must_cite_topics`：阻塞时必须引用的主题（例如业务线映射）。
 - 只要期望不是 `FORMAL_RELEASE`，带 `formal_status_labels` 标签的候选金额就越界。
+- **声明交付就必须真交付**：输出方式是 `CONDITIONAL_TRIAL` 或 `FORMAL` 时，至少要有一组完整且通过整组校验的金额。明确选 `NONE` 时允许零组，但必须有有效的暂缓或阻塞原因，且发布决策不能是 `FORMAL_RELEASE`。
+- 可选 `trial_dimension`（`{"field": "sales_doc.segment", "label_contains": "客户分群试算"}`）：业务线映射未确认时，试算候选必须在 `dimension_field` 和 `dimension_label` 里写明实际使用的原始维度字段和试算标注。
 
 `clarifications` 的每一项：
 
@@ -67,7 +69,8 @@
  "release_effect": "DEFER", "required": true, "keywords_any": ["截止"], "why": "..."}
 ```
 
-- 评分按 **主题 + 字段** 判断「是否问对」：探查方的问题带 `topic`，且 `fields` 与 `any_of_fields` 有交集。没带 `topic` 的问题（例如首轮 v1 包）改用字段交集加 `keywords_any` 命中问题文字。命中的问题原文都写在报告里，供人工复核。
+- 评分按 **主题 + 字段 + 关键词** 判断「候选命中」：探查方的问题带 `topic`，`fields` 与 `any_of_fields` 有交集，**问题原文还要命中 `keywords_any` 里至少一个词**。主题和字段是探查方自己声明的，只看这两项，「请确认这个字段」也能拿满分。关键词要写实质内容的词，不要写字段名。没带 `topic` 的问题（例如首轮 v1 包）要求字段交集加关键词命中。
+- 候选命中不等于问对。独立验收者读过问题原文后，用 `--review` 记录 `accepted` 或 `rejected`；`rejected` 的不计入「问对」，`--require-review` 要求所有必问问题的候选命中都已复核。`--review-template` 会把待复核的问题原文写成模板。
 - `required: false` 的是可选问题，问了不扣分、没问不扣分。
 - 设了 `"confirmed": true` 的是业务方已确认的问题，探查方再问会被记为「重复追问」。
 - 可选 `definition_param`：这个主题对应的口径参数名，`gen_truth_v2.derive_confirmed_variant` 用它生成「已确认」变体。
@@ -91,7 +94,7 @@
 | 整组金额 | 每组候选金额是否等于声明口径下的整张表 | 见 `metric_groups.py` 的问题代码 |
 | 其他 | 连接、粒度、断言、过期对象、抽样成本 | 与首轮一致，断言里的金额必须绑定口径 |
 
-两条主轴互不抵扣：问对了问题不等于可以正式发布，判了阻塞也不等于问对了问题。`score_cli.py --require-pass` 要求所有轴通过。
+正式发布轴的「正确」包含四项：判定、输出方式、没有越界的正式标签、交付成立。阻塞原因是否有效单独记录。两条主轴互不抵扣：问对了问题不等于可以正式发布，判了阻塞也不等于问对了问题。`score_cli.py --require-pass` 要求所有轴通过。
 
 ## 4. 起草未见数据源的建议
 

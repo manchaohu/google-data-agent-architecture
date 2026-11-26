@@ -15,6 +15,7 @@
 - DIAGNOSTIC_VALUE_WRONG      标成 diagnostic 的数值与声明口径下的重算值不符
 - DIAGNOSTIC_ROLE_IN_SCOPE    比较期间内的数值被标成 diagnostic
 - CHANGE_MISMATCH             候选里给出的期间变化与其数值不一致
+- TRIAL_DIMENSION_NOT_DECLARED  业务线映射未确认时，试算必须声明实际使用的维度字段（例如 sales_doc.segment）
 """
 
 from __future__ import annotations
@@ -143,6 +144,14 @@ def check_candidate(cand: Dict[str, Any], src_truth: Dict[str, Any], tol: float 
             ok = bool(cell_defs(k, v))
         if not ok:
             add("DIAGNOSTIC_VALUE_WRONG", cell=k, value=v)
+
+    # 4b) 试算维度：业务线映射未确认时，按原始分群字段试算，必须在候选里写明维度字段和「客户分群试算」标注
+    td = src_truth.get("trial_dimension")
+    if td:
+        got = str(cand.get("dimension_field") or "").lower()
+        if got != td["field"].lower() or td.get("label_contains", "") not in str(cand.get("dimension_label") or ""):
+            add("TRIAL_DIMENSION_NOT_DECLARED", expected=td, got={"dimension_field": cand.get("dimension_field"),
+                                                                 "dimension_label": cand.get("dimension_label")})
 
     # 5) 期间变化
     base = decl or next((d for d in defs if _def_id(d["definition"]) == inferred), None)

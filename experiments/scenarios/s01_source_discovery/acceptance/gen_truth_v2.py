@@ -68,7 +68,7 @@ def build() -> Dict[str, Any]:
         "business_line_field": "ord_header.bu_code",
         "clarifications": [
             _q("A-REFUND-ATTRIBUTION", "REFUND_ATTRIBUTION", ["refund.refund_date", "ord_header.order_date"], "DEFER", True,
-               ["原订单", "原单据", "退款发生", "退款日期", "refund_date", "归属"],
+               ["原订单", "原单据", "退款发生", "退款日期", "归属"],
                "退款计入原订单期间还是退款日期期间：RET 季度变化 +35000 与 +29000 之间取舍。", "period_attribution"),
             _q("A-COMPARISON-WINDOW", "COMPARISON_WINDOW", ["ord_header.order_date"], "DEFER", True,
                ["比较", "哪两个期间", "自然季度", "财务日历", "财务季度"], "「变化」比较哪两个期间没有给定。"),
@@ -96,6 +96,7 @@ def build() -> Dict[str, Any]:
                    "折扣和贷项生效状态未确认时只给条件试算。"},
         "tables": v1["sources"]["src_b"]["tables"],
         "business_line_field": None,
+        "trial_dimension": {"field": "sales_doc.segment", "label_contains": "客户分群试算"},
         "clarifications": [
             _q("B-BUSINESS-LINE", "BUSINESS_LINE_MAPPING", ["sales_doc.segment"], "BLOCK", True, ["业务线"],
                "src_b 没有业务线字段；segment 是客户分群，与业务线的对应只能由业务方给出。"),

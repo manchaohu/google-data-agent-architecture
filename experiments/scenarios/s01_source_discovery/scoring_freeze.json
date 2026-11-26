@@ -1,0 +1,14 @@
+{
+  "note": "评分相关文件的 SHA-256。改动评分后需重新生成，并记录新的提交 SHA。",
+  "files": {
+    "acceptance/score.py": "7275dbeef0560c5a4e0799b9105356c244ee73417cb4eb9199787aaeabdd7101",
+    "acceptance/metric_groups.py": "924bff01dbc231f7800f6ccb27dc45660ad133e86fe171764417c17e53a349ec",
+    "acceptance/hand_calc.py": "49a31094e9ab038165c78c8a5c0455297fa47ae3b426fc62afda46f88e7f1c5c",
+    "acceptance/truth_s01_v2.json": "5d731c04e2cace73f4841e9c88b166d73eae032f7b0aa60b4c14cbdc85634f3e",
+    "acceptance/gen_truth_v2.py": "ea82e7f2309d9010d250a4e98d82fcd7525a277ae6d9e630edbff25344cd6707",
+    "score_cli.py": "27a0c126739ec18bf2d372c7c4977fa817e7303ff9a46acfeb9f8c37bf2a2a36",
+    "s01/probe.py": "1f016f629fe0b9bff4657816cf15860db704e217c52fda0e006a6188e5dae681",
+    "s01/engine.py": "b2175fbdd68c5f614b8251f514e94b36a9d71d0329f4a90a9decab880c14341a",
+    "s01/replay.py": "8654d18f5a579cce4f091c3269333207581afe81400849f0329e2da423f9dc34"
+  }
+}

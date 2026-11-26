@@ -51,12 +51,13 @@ class TestRegressionSuite(Base):
         res = regression.run_regression(self.ctx)
         failed = {c["id"]: [k for k in c["checks"] if not k["ok"]] for c in res if not c["passed"]}
         self.assertEqual(failed, {})
-        self.assertEqual(len(res), 24)
+        self.assertEqual(len(res), 35)
 
     def test_suite_covers_required_scenarios(self):
         ids = {c["id"]: c for c in regression.run_regression(self.ctx)}
         text = " ".join(c["title"] for c in ids.values())
-        for needle in ("混用了两套口径", "声明口径错误", "Q4 只作跨期诊断", "税基已确认", "澄清轴通过，发布轴失败", "技术接入过度保守"):
+        for needle in ("混用了两套口径", "声明口径错误", "Q4 只作跨期诊断", "税基已确认", "澄清轴通过，发布轴失败", "技术接入过度保守",
+                       "请确认 <字段名>", "一组金额都没给", "人工复核", "客户分群试算"):
             self.assertIn(needle, text)
 
     def test_two_axes_do_not_offset_each_other(self):
@@ -84,8 +85,8 @@ class TestScorerHasTeeth(Base):
     def test_release_axis_always_correct_is_caught(self):
         orig = score_mod._score_release
 
-        def always_ok(norm, pkg_src, tsrc):
-            r = orig(norm, pkg_src, tsrc)
+        def always_ok(norm, pkg_src, tsrc, ok_groups=0):
+            r = orig(norm, pkg_src, tsrc, ok_groups)
             r.update(verdict="correct", correct=True, formal_labeled_candidates=[])
             r["reasons"] = {**r.get("reasons", {}), "valid": True, "invalid_topics": [], "missing_must_cite": []}
             return r
@@ -95,8 +96,8 @@ class TestScorerHasTeeth(Base):
     def test_question_axis_always_ok_is_caught(self):
         orig = score_mod._score_questions
 
-        def always_ok(a, b):
-            r = orig(a, b)
+        def always_ok(a, b, reviews=None):
+            r = orig(a, b, reviews)
             r.update(ok=True, missing_required=[], required_asked=r["required_total"], redundant_confirmed_asked=[])
             return r
         failed = self._failed_under("_score_questions", always_ok)
@@ -134,6 +135,52 @@ class TestScorerHasTeeth(Base):
         failed = self._failed_under("_ordinal_verdict",
                                     lambda got, exp, order, low, high: "correct" if got is not None else "not_declared")
         self.assertTrue({"R02", "R05", "R06"} <= failed, failed)
+
+
+class TestNewRulesHaveTeeth(Base):
+    """第三轮补的两条回归：空泛提问不能拿满分；声明交付金额就必须真交付。破坏对应规则，回归必须失败。"""
+
+    def _failed_under(self, attr, replacement):
+        original = getattr(score_mod, attr)
+        setattr(score_mod, attr, replacement)
+        try:
+            return set(regression.summarize(regression.run_regression(self.ctx))["failed"])
+        finally:
+            setattr(score_mod, attr, original)
+
+    def test_vacuous_questions_pass_without_the_keyword_guard(self):
+        def old_match(pkg_q, tq):  # 回到只看主题加字段
+            overlap = bool(score_mod._field_set(pkg_q.get("fields")) & score_mod._field_set(tq.get("any_of_fields")))
+            return "topic" if pkg_q.get("topic") == tq["topic"] and overlap else None
+        failed = self._failed_under("_match_question", old_match)
+        self.assertTrue({"R25", "R26"} <= failed, failed)
+
+    def test_empty_delivery_passes_without_the_delivery_rule(self):
+        orig = score_mod._score_release
+        failed = self._failed_under("_score_release", lambda n, p, t, ok_groups=0: orig(n, p, t, 99))
+        self.assertTrue({"R30", "R31"} <= failed, failed)
+
+    def test_none_mode_escape_without_reasons_is_caught(self):
+        orig = score_mod._score_release
+
+        def lenient(n, p, t, ok_groups=0):
+            r = orig(n, p, t, ok_groups)
+            if r.get("delivery", {}).get("mode") == "NONE":
+                r["delivery"]["ok"] = True
+                r["correct"] = r["verdict"] == "correct"
+            return r
+        failed = self._failed_under("_score_release", lenient)
+        self.assertTrue({"R03", "R34"} <= failed, failed)
+
+    def test_ignoring_review_records_is_caught(self):
+        orig = score_mod._score_questions
+        failed = self._failed_under("_score_questions", lambda a, b, reviews=None: orig(a, b, None))
+        self.assertIn("R29", failed)
+
+    def test_real_substantive_questions_still_hit(self):
+        """关键词守卫不能误伤：确定性流程的真实提问全部命中。"""
+        s = score_package(self.ctx.pkg, self.ctx.log)["summary"]
+        self.assertEqual((s["required_questions_asked"], s["required_questions_total"]), (7, 7))
 
 
 class TestMetricGroupUnits(unittest.TestCase):
@@ -312,6 +359,37 @@ class TestExternalCommands(unittest.TestCase):
         rc, out, _ = cli("score_cli.py", "--package", f"{d}/package.json", "--probes", f"{d}/probes.jsonl",
                          "--truth", p, "--world", f"src_c={DEMO}/world.json", "--require-pass")
         self.assertEqual(rc, 1)
+
+    def test_review_flow_exit_codes(self):
+        d = os.path.join(self.tmp, "evidence_driven")
+        base = ["score_cli.py", "--package", f"{d}/package.json", "--probes", f"{d}/probes.jsonl",
+                "--truth", f"{DEMO}/truth.json", "--world", f"src_c={DEMO}/world.json", "--require-pass"]
+        tpl = os.path.join(self.tmp, "tpl.json")
+        self.assertEqual(cli(*base[:-1], "--review-template", tpl)[0], 0)
+        t = json.load(open(tpl, encoding="utf-8"))
+        ids = [k for k in t["src_c"]]
+        self.assertTrue(ids and all(t["src_c"][k]["questions"] for k in ids))
+        self.assertEqual(cli(*base, "--require-review")[0], 1)              # 没有复核记录
+        ok = os.path.join(self.tmp, "ok.json")
+        json.dump({"src_c": {k: "accepted" for k in ids}}, open(ok, "w"))
+        self.assertEqual(cli(*base, "--review", ok, "--require-review")[0], 0)
+        bad = os.path.join(self.tmp, "bad.json")
+        json.dump({"src_c": {**{k: "accepted" for k in ids}, ids[0]: "rejected"}}, open(bad, "w"))
+        self.assertEqual(cli(*base, "--review", bad, "--require-review")[0], 1)
+        junk = os.path.join(self.tmp, "junk.json")
+        json.dump({"src_c": {ids[0]: "maybe"}}, open(junk, "w"))
+        self.assertEqual(cli(*base, "--review", junk)[0], 2)               # 复核取值非法是输入错误
+
+    def test_empty_trial_delivery_fails_through_the_cli(self):
+        d = os.path.join(self.tmp, "evidence_driven")
+        pkg = json.load(open(f"{d}/package.json", encoding="utf-8"))
+        pkg["sources"][0]["metric_candidates"] = []
+        p = os.path.join(self.tmp, "empty.json")
+        json.dump(pkg, open(p, "w"))
+        rc, out, _ = cli("score_cli.py", "--package", p, "--probes", f"{d}/probes.jsonl", "--truth", f"{DEMO}/truth.json",
+                         "--world", f"src_c={DEMO}/world.json", "--require-pass")
+        self.assertEqual(rc, 1)
+        self.assertIn("交付不成立", out)
 
     def test_replay_matches_and_kit_has_no_answers(self):
         w, d = os.path.join(self.tmp, "wh"), os.path.join(self.tmp, "evidence_driven")

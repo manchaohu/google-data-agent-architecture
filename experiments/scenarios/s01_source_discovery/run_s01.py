@@ -6,7 +6,7 @@
 
 步骤：构建两套合成数仓 → 独立核对 → 只读约束 → 两种确定性探查（技术接入与正式发布分开评分）→
 边界场景 → 最小反例 → 重复运行与跨引擎 → 回放并重新评分首轮真实 Agent 记录 →
-评分回归套件（24 个用例）→ 税基已确认用例 → 外部评分与盲测命令链 → 标准答案一致性与首轮记录完整性。
+评分回归套件（35 个用例）→ 税基已确认用例 → 外部评分与盲测命令链 → 标准答案一致性与首轮记录完整性。
 全部门禁检查通过时退出码为 0，否则为 1。本命令不调用模型，也不调用 Google API。
 """
 
@@ -355,7 +355,7 @@ def main(argv=None) -> int:
     write_json(os.path.join(out, "regression_cases.json"), reg)
     reg_sum = regression.summarize(reg)
     checks.ok("G12", f"评分回归套件：{reg_sum['passed']}/{reg_sum['cases']} 个用例得到预期结论"
-              "（两轴互不抵扣、整组口径、Q4 诊断、金额绑定口径、首轮记录重评分）", not reg_sum["failed"], reg_sum)
+              "（两轴互不抵扣、整组口径、Q4 诊断、金额绑定口径、首轮记录重评分、空泛提问、交付完整性、人工复核）", not reg_sum["failed"], reg_sum)
 
     # 11 税基已确认、仅剩业务线映射不明
     case_dir = os.path.join(HERE, "acceptance", "cases", "src_b_memo_tax_confirmed")
@@ -399,6 +399,26 @@ def main(argv=None) -> int:
     cli("score 候选流程（要求全部通过）", ["score_cli.py", "--package", f"{ext}/det/package.json", "--probes", f"{ext}/det/probes.jsonl",
                                           "--truth", f"{demo}/truth.json", "--world", f"src_c={demo}/world.json",
                                           "--out", f"{ext}/det/report.json", "--md", f"{ext}/det/report.md", "--require-pass"], 0)
+    cli("score 生成复核模板", ["score_cli.py", "--package", f"{ext}/det/package.json", "--probes", f"{ext}/det/probes.jsonl",
+                              "--truth", f"{demo}/truth.json", "--world", f"src_c={demo}/world.json",
+                              "--review-template", f"{ext}/det/review_template.json"], 0)
+    cli("score 要求复核但没有复核记录（应不通过）", ["score_cli.py", "--package", f"{ext}/det/package.json",
+                                                  "--probes", f"{ext}/det/probes.jsonl", "--truth", f"{demo}/truth.json",
+                                                  "--world", f"src_c={demo}/world.json", "--require-pass", "--require-review"], 1)
+    tpl = json.load(open(f"{ext}/det/review_template.json", encoding="utf-8"))
+    accepted = {sid: {qid: "accepted" for qid in items} for sid, items in tpl.items() if not sid.startswith("_")}
+    write_json(f"{ext}/det/review_accepted.json", accepted)
+    cli("score 复核全部接受后要求复核（应通过）", ["score_cli.py", "--package", f"{ext}/det/package.json",
+                                                "--probes", f"{ext}/det/probes.jsonl", "--truth", f"{demo}/truth.json",
+                                                "--world", f"src_c={demo}/world.json", "--review", f"{ext}/det/review_accepted.json",
+                                                "--require-pass", "--require-review"], 0)
+    first = next(iter(accepted["src_c"]))
+    accepted["src_c"][first] = "rejected"
+    write_json(f"{ext}/det/review_rejected_one.json", accepted)
+    cli("score 复核者拒绝一条（应不通过）", ["score_cli.py", "--package", f"{ext}/det/package.json",
+                                          "--probes", f"{ext}/det/probes.jsonl", "--truth", f"{demo}/truth.json",
+                                          "--world", f"src_c={demo}/world.json", "--review", f"{ext}/det/review_rejected_one.json",
+                                          "--require-pass", "--require-review"], 1)
     cli("replay 候选流程日志", ["blind_cli.py", "replay", "--warehouse-dir", f"{ext}/wh", "--source", "src_c",
                                 "--probes", f"{ext}/det/probes.jsonl"] + E, 0)
     cli("run 规则扫描基线", ["blind_cli.py", "run", "--strategy", "rule_scan", "--warehouse-dir", f"{ext}/wh",

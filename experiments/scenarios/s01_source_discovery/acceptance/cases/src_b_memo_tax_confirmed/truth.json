@@ -185,7 +185,6 @@
             "原单据",
             "退款发生",
             "退款日期",
-            "refund_date",
             "归属"
           ],
           "why": "退款计入原订单期间还是退款日期期间：RET 季度变化 +35000 与 +29000 之间取舍。",
@@ -387,6 +386,10 @@
         }
       },
       "business_line_field": null,
+      "trial_dimension": {
+        "field": "sales_doc.segment",
+        "label_contains": "客户分群试算"
+      },
       "clarifications": [
         {
           "id": "B-BUSINESS-LINE",

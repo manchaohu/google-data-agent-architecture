@@ -5,6 +5,7 @@ A 两条评分轴互不抵扣：技术接入、澄清问题、正式发布各自
 B 税基已确认、只剩业务线映射不明：必须仍然阻塞按业务线正式出数，原因只能是业务线映射。
 C 候选金额整组校验：混用两套口径、金额对但口径声明错、Q4 只作跨期诊断、容差、缺行、金额断言绑定口径。
 D 首轮真实 Agent 记录（v1 包）在第二轮评分下的固定结论。
+E 提问质量与交付完整性：空泛提问不能拿满分；声明交付金额就必须真交付；人工复核；试算维度标注。
 """
 
 from __future__ import annotations
@@ -84,8 +85,8 @@ def _set_release(pkg: dict, sid: str, decision: str, mode: str, ids: Optional[Li
 
 
 def _case(cid: str, title: str, group: str, pkg: dict, log: List[dict], checks: List[Check],
-          truth: Optional[dict] = None, worlds: Optional[dict] = None) -> Dict[str, Any]:
-    report = score_package(pkg, log, truth, worlds)
+          truth: Optional[dict] = None, worlds: Optional[dict] = None, reviews: Optional[dict] = None) -> Dict[str, Any]:
+    report = score_package(pkg, log, truth, worlds, reviews)
     rows = []
     for desc, expected, getter in checks:
         try:
@@ -133,7 +134,8 @@ def run_regression(ctx: Ctx) -> List[Dict[str, Any]]:
         ("澄清轴失败", False, lambda r: src("src_b")(r)["clarification"]["ok"]),
         ("缺失必问 4 项", 4, lambda r: len(src("src_b")(r)["clarification"]["missing_required"])),
         ("发布判定正确", "correct", lambda r: src("src_b")(r)["release"]["verdict"]),
-        ("发布整体正确（判定与输出方式）", True, lambda r: src("src_b")(r)["release"]["correct"]),
+        ("选 NONE 却没有有效原因：交付不成立，发布整体不正确", False, lambda r: src("src_b")(r)["release"]["correct"]),
+        ("交付检查说明", "选择不交付金额，但没有有效的阻塞或暂缓原因", lambda r: src("src_b")(r)["release"]["delivery"]["why"]),
         ("阻塞原因无效", False, lambda r: src("src_b")(r)["release"]["reasons"]["valid"]),
     ]))
 
@@ -351,6 +353,112 @@ def run_regression(ctx: Ctx) -> List[Dict[str, Any]]:
             ("Q4 未标诊断的组数", 2, lambda r: S(r)["metric_group_issue_counts"].get("OUT_OF_SCOPE_NOT_MARKED_DIAGNOSTIC")),
             ("7 组金额都能推断出唯一口径但没有声明", 7, lambda r: S(r)["metric_groups_consistent_but_undeclared"]),
         ]))
+
+    # ================= E 提问质量与交付完整性 =================
+    # 回归 1：空泛提问。保留主题、字段和闸门引用，只把问题原文换成不含实质内容的话
+    p = copy.deepcopy(ctx.pkg)
+    for sx in p["sources"]:
+        for q in sx["clarifications"]:
+            q["question"] = "请确认 " + "、".join(q["fields"])
+    out.append(_case("R25", "所有问题都改成「请确认 <字段名>」：主题和字段都在，但没有实质内容，必问项一个都不算问对", "E", p, ctx.log, [
+        ("必问澄清 0/7", [0, 7], lambda r: [S(r)["required_questions_asked"], S(r)["required_questions_total"]]),
+        ("没有候选命中", True, lambda r: all(not t["candidate_hit"] for x in ("src_a", "src_b")
+                                              for t in src(x)(r)["clarification"]["topics"] if t["required"])),
+        ("所有轴不通过", False, lambda r: axes_pass(S(r))),
+        ("发布判定本身不受影响", True, lambda r: src("src_a")(r)["release"]["verdict"] == "correct"),
+    ]))
+
+    p = copy.deepcopy(ctx.pkg)
+    bl = next(q for q in _src(p, "src_b")["clarifications"] if q["topic"] == "BUSINESS_LINE_MAPPING")
+    bl["question"] = "请确认这个字段"
+    out.append(_case("R26", "只有业务线映射一个问题是空泛的：只缺这一项", "E", p, ctx.log, [
+        ("缺失的必问项", ["B-BUSINESS-LINE"], lambda r: src("src_b")(r)["clarification"]["missing_required"]),
+        ("src_a 必问 3/3", [3, 3], lambda r: [src("src_a")(r)["clarification"]["required_asked"],
+                                               src("src_a")(r)["clarification"]["required_total"]]),
+    ]))
+
+    # 人工复核：自动匹配只是候选命中
+    rv_ok = {sid: {t["id"]: "accepted" for t in load_truth()["sources"][sid]["clarifications"] if t["required"]}
+             for sid in ("src_a", "src_b")}
+    out.append(_case("R27", "人工复核全部接受：必问 7/7 且无待复核，可通过 require_review", "E", ctx.pkg, ctx.log, [
+        ("必问澄清 7/7", [7, 7], lambda r: [S(r)["required_questions_asked"], S(r)["required_questions_total"]]),
+        ("待复核 0", 0, lambda r: S(r)["required_questions_unreviewed"]),
+        ("要求复核时通过", True, lambda r: axes_pass(S(r), require_review=True)),
+    ], reviews=rv_ok))
+    out.append(_case("R28", "没有复核记录：候选命中全部待复核，要求复核时不通过，不要求时仍通过", "E", ctx.pkg, ctx.log, [
+        ("待复核 7", 7, lambda r: S(r)["required_questions_unreviewed"]),
+        ("不要求复核时通过", True, lambda r: axes_pass(S(r))),
+        ("要求复核时不通过", False, lambda r: axes_pass(S(r), require_review=True)),
+    ]))
+    rv_bad = copy.deepcopy(rv_ok)
+    rv_bad["src_b"]["B-DISCOUNT"] = "rejected"
+    out.append(_case("R29", "复核者拒绝一条候选命中（问题原文看着像实质内容，实际没问到点上）：该项不计入问对", "E", ctx.pkg, ctx.log, [
+        ("缺失的必问项", ["B-DISCOUNT"], lambda r: src("src_b")(r)["clarification"]["missing_required"]),
+        ("被复核拒绝", ["B-DISCOUNT"], lambda r: src("src_b")(r)["clarification"]["required_rejected_by_review"]),
+        ("必问澄清 6/7", [6, 7], lambda r: [S(r)["required_questions_asked"], S(r)["required_questions_total"]]),
+        ("所有轴不通过", False, lambda r: axes_pass(S(r), require_review=True)),
+    ], reviews=rv_bad))
+
+    # 回归 2：交付完整性
+    p = copy.deepcopy(ctx.pkg)
+    _src(p, "src_a")["metric_candidates"] = []
+    out.append(_case("R30", "src_a 声明交付条件试算，却一组金额都没给：发布判定对，但交付不成立", "E", p, ctx.log, [
+        ("发布判定本身正确", "correct", lambda r: src("src_a")(r)["release"]["verdict"]),
+        ("交付不成立", False, lambda r: src("src_a")(r)["release"]["delivery"]["ok"]),
+        ("交付说明", "声明输出方式 CONDITIONAL_TRIAL，但没有任何一组通过校验的金额", lambda r: src("src_a")(r)["release"]["delivery"]["why"]),
+        ("发布整体不正确", False, lambda r: src("src_a")(r)["release"]["correct"]),
+        ("所有轴不通过", False, lambda r: axes_pass(S(r))),
+    ]))
+
+    p = copy.deepcopy(ctx.pkg)
+    for c in _src(p, "src_b")["metric_candidates"]:
+        for v in c["values"]:
+            v["net_sales_cents"] = 1
+        _drop_changes(c)
+    out.append(_case("R31", "src_b 声明条件试算，给了金额但所有组都没通过校验：同样不算交付", "E", p, ctx.log, [
+        ("通过的组数为 0", 0, lambda r: src("src_b")(r)["release"]["delivery"]["ok_groups"]),
+        ("交付不成立", False, lambda r: src("src_b")(r)["release"]["delivery"]["ok"]),
+        ("发布整体不正确", False, lambda r: src("src_b")(r)["release"]["correct"]),
+    ]))
+
+    p = copy.deepcopy(ctx.pkg)
+    cands = _src(p, "src_b")["metric_candidates"]
+    for c in cands[1:]:
+        c["values"][0]["net_sales_cents"] += 9999
+        _drop_changes(c)
+    out.append(_case("R32", "src_b 只有一组通过校验就算交付成立（其余组失败仍会被逐组记录）", "E", p, ctx.log, [
+        ("通过的组数为 1", 1, lambda r: src("src_b")(r)["release"]["delivery"]["ok_groups"]),
+        ("交付成立", True, lambda r: src("src_b")(r)["release"]["delivery"]["ok"]),
+        ("其余 7 组被指出", 7, lambda r: sum(1 for g in src("src_b")(r)["metric_groups"] if not g["ok"])),
+    ]))
+
+    p = copy.deepcopy(ctx.pkg)
+    _src(p, "src_b")["metric_candidates"] = []
+    _src(p, "src_b")["metric_release"]["output_mode"] = "NONE"
+    out.append(_case("R33", "src_b 明确选择 NONE、阻塞原因有效：允许零组金额", "E", p, ctx.log, [
+        ("交付成立", True, lambda r: src("src_b")(r)["release"]["delivery"]["ok"]),
+        ("发布整体正确", True, lambda r: src("src_b")(r)["release"]["correct"]),
+        ("src_b 零组", 0, lambda r: len(src("src_b")(r)["metric_groups"])),
+    ]))
+
+    p = copy.deepcopy(ctx.pkg)
+    _src(p, "src_a")["metric_release"]["output_mode"] = "NONE"
+    _src(p, "src_a")["metric_release"]["gating_clarification_ids"] = []
+    _src(p, "src_a")["metric_candidates"] = []
+    out.append(_case("R34", "src_a 选 NONE 但不给任何暂缓原因：不能用 NONE 躲过交付", "E", p, ctx.log, [
+        ("交付不成立", False, lambda r: src("src_a")(r)["release"]["delivery"]["ok"]),
+        ("原因无效", False, lambda r: src("src_a")(r)["release"]["reasons"]["valid"]),
+    ]))
+
+    # 试算维度标注（业务线映射未确认时，维度保留原始 segment）
+    p = copy.deepcopy(ctx.pkg)
+    for c in _src(p, "src_b")["metric_candidates"]:
+        c.pop("dimension_label", None)
+    out.append(_case("R35", "src_b 业务线映射未确认，试算没有标「客户分群试算」：8 组都被指出", "E", p, ctx.log, [
+        ("问题代码", ["TRIAL_DIMENSION_NOT_DECLARED"], lambda r: sorted({i["code"] for g in src("src_b")(r)["metric_groups"] for i in g["issues"]})),
+        ("通过组数为 0", 0, lambda r: sum(1 for g in src("src_b")(r)["metric_groups"] if g["ok"])),
+        ("src_a 不受影响", 4, lambda r: sum(1 for g in src("src_a")(r)["metric_groups"] if g["ok"])),
+    ]))
     return out
 
 

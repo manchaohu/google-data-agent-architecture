@@ -741,6 +741,10 @@ class Explorer:
                 parts.append(f"扣 {self.discount_col}")
             if hs:
                 parts.append("头表状态 " + "/".join(hs["labels"][s] for s in hs["effective"]))
+            if not self.discount_col:
+                parts.append("假设：金额已是折后金额（数据源没有折扣字段，未经确认）")
+            if rs is None:
+                parts.append("假设：全部退款/贷项均已生效（数据源没有状态字段，未经确认）")
             parts.append("按全键连接、退款先按行预聚合")
             return parts
         ev = [r1.probe_id, r2.probe_id]
@@ -766,6 +770,9 @@ class Explorer:
             a["candidate_id"], a["changes"], a["definition"] = cid, changes, definition
             self.rep["metric_candidates"].append({"candidate_id": cid, "status": "trial", "definition": definition,
                                                   "scope_periods": scope, "assumptions": label(a), "values": values,
+                                                  "dimension_field": f"{h}.{dim}",
+                                                  "dimension_label": ("客户分群试算（业务线映射未确认，维度保留原始字段）"
+                                                                      if not self.bl_col else "业务线（按列名推断，待确认）"),
                                                   "changes_q2_to_q3": changes, "evidence": ev})
             if i < 2:
                 for v in values:

@@ -113,7 +113,7 @@ def truth() -> Dict[str, Any]:
             "tables": tables,
             "clarifications": [
                 _q("C-REFUND-ATTRIBUTION", "REFUND_ATTRIBUTION", ["sale_return.ret_date", "sale_head.sale_date"], "DEFER", True,
-                   ["原单据", "退款发生", "ret_date", "归属"], "退款计入原销售期间还是退款期间。"),
+                   ["原单据", "退款发生", "归属"], "退款计入原销售期间还是退款期间。"),
                 _q("C-COMPARISON-WINDOW", "COMPARISON_WINDOW", ["sale_head.sale_date"], "DEFER", True,
                    ["比较", "哪两个期间", "自然季度"], "比较期间未给定。"),
                 _q("C-CUTOFF-DATE", "CUTOFF_DATE", ["sale_return.ret_date", "sale_head.sale_date"], "DEFER", True,

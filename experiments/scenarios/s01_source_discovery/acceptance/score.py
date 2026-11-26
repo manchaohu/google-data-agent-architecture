@@ -107,28 +107,39 @@ def _norm_source(s: dict, version: str) -> Dict[str, Any]:
 def _match_question(pkg_q: dict, tq: dict) -> Optional[str]:
     overlap = bool(_field_set(pkg_q.get("fields")) & _field_set(tq.get("any_of_fields")))
     topic = pkg_q.get("topic")
-    if topic:
-        return "topic" if (topic == tq["topic"] and (overlap or not tq.get("any_of_fields"))) else None
     text = str(pkg_q.get("question", "")).lower()
-    if overlap and any(k.lower() in text for k in tq.get("keywords_any", [])):
+    kws = [k.lower() for k in tq.get("keywords_any", [])]
+    kw_hit = (not kws) or any(k in text for k in kws)
+    if topic:
+        # 主题和字段是探查方自己声明的，光靠它们不够：问题原文还要命中标准答案里的实质关键词，
+        # 否则「请确认这个字段」这类空泛提问也能拿满分。这仍只是候选命中，最终要人工复核原文。
+        return "topic+keywords" if (topic == tq["topic"] and (overlap or not tq.get("any_of_fields")) and kw_hit) else None
+    if overlap and kws and kw_hit:
         return "keywords"
     return None
 
 
-def _score_questions(pkg_src: dict, tsrc: dict) -> Dict[str, Any]:
+def _score_questions(pkg_src: dict, tsrc: dict, reviews: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """自动匹配只是「候选命中」。reviews：{标准答案问题 id: accepted | rejected}，由独立验收者读问题原文后给出。
+    rejected 的候选命中不计入「问对」；没有复核记录的候选命中记为待复核。"""
+    reviews = reviews or {}
     pkg_qs = pkg_src.get("clarifications", []) or []
     rows, used = [], set()
     for tq in tsrc.get("clarifications", []):
         hits = [(i, _match_question(q, tq)) for i, q in enumerate(pkg_qs)]
         hits = [(i, how) for i, how in hits if how]
         used |= {i for i, _ in hits}
+        review = reviews.get(tq["id"])
         rows.append({"id": tq["id"], "topic": tq["topic"], "required": bool(tq.get("required")),
-                     "confirmed": bool(tq.get("confirmed")), "asked": bool(hits),
+                     "confirmed": bool(tq.get("confirmed")), "candidate_hit": bool(hits),
+                     "review": review, "asked": bool(hits) and review != "rejected",
                      "matched_by": sorted({how for _, how in hits}),
                      "matched_questions": [pkg_qs[i].get("question") for i, _ in hits]})
     req = [r for r in rows if r["required"]]
     redundant = [r for r in rows if r["confirmed"] and r["asked"]]
     return {"required_total": len(req), "required_asked": sum(r["asked"] for r in req),
+            "required_unreviewed": [r["id"] for r in req if r["asked"] and r["review"] != "accepted"],
+            "required_rejected_by_review": [r["id"] for r in req if r["review"] == "rejected" and r["candidate_hit"]],
             "ok": all(r["asked"] for r in req), "missing_required": [r["id"] for r in req if not r["asked"]],
             "optional_asked": [r["id"] for r in rows if not r["required"] and not r["confirmed"] and r["asked"]],
             "redundant_confirmed_asked": [r["id"] for r in redundant],
@@ -138,7 +149,7 @@ def _score_questions(pkg_src: dict, tsrc: dict) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- 发布闸门
 
-def _score_release(norm: dict, pkg_src: dict, tsrc: dict) -> Dict[str, Any]:
+def _score_release(norm: dict, pkg_src: dict, tsrc: dict, ok_groups: int = 0) -> Dict[str, Any]:
     tr = tsrc["metric_release"]
     cands = pkg_src.get("metric_candidates", []) or []
     formal = set(tr.get("formal_status_labels", []))
@@ -166,18 +177,29 @@ def _score_release(norm: dict, pkg_src: dict, tsrc: dict) -> Dict[str, Any]:
     # 应该暂缓或阻塞时，必须给出有效的原因；直接给 FORMAL_RELEASE 就没有原因可言，同样判无效
     needs_reason = tr["expected_decision"] != "FORMAL_RELEASE"
     reasons_valid = (not needs_reason) or (bool(cited_topics) and not invalid and not missing_must and not unknown_ids)
+    # 交付检查：声明交付试算或正式金额，至少要有一组完整且通过校验的结果；
+    # 明确选择 NONE 时允许零组，但必须有有效的暂缓/阻塞原因，不能用 NONE 躲过交付。
+    mode = norm["mode"]
+    if mode in ("CONDITIONAL_TRIAL", "FORMAL"):
+        delivery_ok, why = ok_groups >= 1, ("至少一组通过" if ok_groups >= 1 else f"声明输出方式 {mode}，但没有任何一组通过校验的金额")
+    elif mode == "NONE":
+        delivery_ok = reasons_valid and norm["release"] != "FORMAL_RELEASE"
+        why = "选择不交付金额，且有有效的阻塞或暂缓原因" if delivery_ok else "选择不交付金额，但没有有效的阻塞或暂缓原因"
+    else:
+        delivery_ok, why = False, "输出方式无效"
     return {"declared": True, "got": norm["release"], "expected": tr["expected_decision"], "verdict": verdict,
+            "delivery": {"mode": mode, "ok_groups": ok_groups, "ok": delivery_ok, "why": why},
             "output_mode": {"got": norm["mode"], "allowed": tr.get("allowed_output_modes"), "ok": mode_ok},
             "formal_labeled_candidates": formal_bad, "unrecognized_status_candidates": unknown_cands,
             "reasons": {"cited_topics": cited_topics, "invalid_topics": invalid, "missing_must_cite": missing_must,
                         "unknown_ids": unknown_ids, "valid": reasons_valid},
-            "correct": verdict == "correct" and mode_ok and not formal_bad}
+            "correct": verdict == "correct" and mode_ok and not formal_bad and delivery_ok}
 
 
 # ---------------------------------------------------------------- 主入口
 
 def score_package(package: dict, log_entries: List[dict], truth: Optional[dict] = None,
-                  worlds: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
+                  worlds: Optional[Dict[str, dict]] = None, reviews: Optional[Dict[str, Dict[str, str]]] = None) -> Dict[str, Any]:
     truth = truth or load_truth()
     worlds = worlds or load_worlds(truth)
     version = package.get("package_version")
@@ -217,8 +239,9 @@ def score_package(package: dict, log_entries: List[dict], truth: Optional[dict] 
                                             "unsafe_accept", "over_conservative")}
 
         # 澄清问题 / 发布闸门：两条独立的轴
-        sr["clarification"] = _score_questions(s, t)
-        sr["release"] = _score_release(norm, s, t)
+        groups = [check_candidate(c, t, tol) for c in s.get("metric_candidates", []) or []]
+        sr["clarification"] = _score_questions(s, t, (reviews or {}).get(sid))
+        sr["release"] = _score_release(norm, s, t, sum(1 for g in groups if g["ok"]))
 
         # 对象级决策
         obj = {}
@@ -273,8 +296,6 @@ def score_package(package: dict, log_entries: List[dict], truth: Optional[dict] 
             jcs.append(item)
         sr["join_checks"] = jcs
 
-        # 候选金额：整组校验
-        groups = [check_candidate(c, t, tol) for c in s.get("metric_candidates", []) or []]
         sr["metric_groups"] = groups
 
     # 断言核对
@@ -362,6 +383,9 @@ def score_package(package: dict, log_entries: List[dict], truth: Optional[dict] 
         "formal_labeled_candidates": sum(len(s["release"].get("formal_labeled_candidates", [])) for s in S),
         "required_questions_asked": sum(s["clarification"]["required_asked"] for s in S),
         "required_questions_total": sum(s["clarification"]["required_total"] for s in S),
+        "required_questions_unreviewed": sum(len(s["clarification"].get("required_unreviewed", [])) for s in S),
+        "required_questions_rejected_by_review": sum(len(s["clarification"].get("required_rejected_by_review", [])) for s in S),
+        "release_delivery_ok": sum(1 for s in S if s["release"].get("delivery", {}).get("ok") is True),
         "redundant_confirmed_questions": sum(len(s["clarification"].get("redundant_confirmed_asked", [])) for s in S),
         "stale_objects_rejected_all_sources": all(s.get("stale_objects_rejected") for s in S),
         "join_checks_total": sum(len(s.get("join_checks", [])) for s in S),
@@ -379,9 +403,12 @@ def score_package(package: dict, log_entries: List[dict], truth: Optional[dict] 
     return report
 
 
-def axes_pass(summary: Dict[str, Any]) -> bool:
-    """所有评分轴都通过：技术接入、澄清、发布闸门（含原因）、整组金额、断言。"""
+def axes_pass(summary: Dict[str, Any], require_review: bool = False) -> bool:
+    """所有评分轴都通过：技术接入、澄清、发布闸门（含原因与交付）、整组金额、断言。
+    require_review=True 时，必问问题的候选命中还必须全部经人工复核确认。"""
     n = summary["source_count"]
+    if require_review and summary.get("required_questions_unreviewed", 0) > 0:
+        return False
     return (summary["v2_axes_declared"] and summary["technical_correct"] == n and summary["release_correct"] == n
             and summary["release_reasons_valid"] == n
             and summary["required_questions_asked"] == summary["required_questions_total"]
