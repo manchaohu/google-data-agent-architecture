@@ -2,6 +2,8 @@
 
 正式会话已完成 8/8。当前等待独立验收方完成 16 条澄清问题复核并锁定八份评分。执行证据见 [运行交付](../results/RESULTS_STATUS.md)，执行方后续任务见 [Kiro 指令](NEXT_STEP_KIRO.md)。
 
+本轮成果在同一 GitHub 分支交接。各角色的可复制提示词、提交位置和锁分格式见 [GitHub 交接指令](GITHUB_RELAY_PROMPTS.md)。
+
 ## 独立复核
 
 1. 下载 [匿名复核表](review_questions.csv)。按每行的主题、判据和问题原文填写 `decision`（`accepted` 或 `rejected`）以及「复核理由」。问题缺失、表述空泛或仅报告数据现象时填 `rejected`。逐条判断问题有没有实质内容。
