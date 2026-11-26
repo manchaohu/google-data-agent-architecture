@@ -70,7 +70,8 @@ def git_dirty() -> bool:
     try:
         out = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=HERE, capture_output=True, text=True,
                              timeout=10).stdout
-        return any(line and "/outputs/" not in line and "/evidence/" not in line for line in out.splitlines())
+        return any(line and "/outputs/" not in line and "/evidence/" not in line and "/evidence_v2/" not in line
+                   for line in out.splitlines())
     except Exception:
         return False
 

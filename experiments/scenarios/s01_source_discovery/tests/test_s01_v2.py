@@ -216,7 +216,10 @@ class TestTruthAndCases(unittest.TestCase):
     def test_round1_records_are_untouched(self):
         with open(os.path.join(ROOT, "round1_manifest.json"), encoding="utf-8") as f:
             man = json.load(f)["files"]
-        self.assertGreater(len(man), 80)
+        for prefix in ("agent_runs/run01_free_explore/probes.jsonl", "agent_runs/run02_checklist/package.json",
+                       "evidence/duckdb/acceptance_summary.json", "acceptance/truth_s01.json"):
+            self.assertIn(prefix, man)
+        self.assertFalse([k for k in man if k.endswith((".duckdb", ".sqlite", ".wal"))])  # 只含 git 跟踪的文件
         changed = [r for r, sha in man.items()
                    if hashlib.sha256(open(os.path.join(ROOT, r), "rb").read()).hexdigest() != sha]
         self.assertEqual(changed, [])

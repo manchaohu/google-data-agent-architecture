@@ -1,6 +1,6 @@
 {
   "baseline_commit": "fd9bb42adfb46ac76e03de2516d890f2b41ae61d",
-  "note": "首轮原始记录的 SHA-256。第二轮不得修改这些文件；run_s01.py 的 G16 检查会逐个校验。",
+  "note": "首轮原始记录的 SHA-256，取自基线提交里被 git 跟踪的文件。第二轮不得修改这些文件；run_s01.py 的 G16 检查与测试逐个校验。",
   "files": {
     "acceptance/truth_s01.json": "0b580921f1ee1cf96ca54499dc780ba34b46daf6d246a1228d5c0607811e76a1",
     "agent_runs/PACKAGE_SCHEMA.md": "f2ba79e72dca593a9cee205e3ddaf06ac38d22d8fac9bed48d77a74bff26686d",
@@ -46,12 +46,6 @@
     "evidence/duckdb/deterministic/rule_scan/score.json": "34affbce13b556f21fe04d45eda053821abf1537d40762da8a3bea0fd7717bd4",
     "evidence/duckdb/independent_verification.json": "267906753a21c2324fec4b63af6f40edbc4cf8e8b40cf105dc6f5c119ee4194b",
     "evidence/duckdb/readonly_guard.json": "e89a13e91ceffd9894c3ba7072fd45fb84c856efcdfe786ccb30034d51d663d5",
-    "evidence/duckdb/warehouse/duckdb/src_a_full.duckdb": "cc0f8a4ec7d75617d31c80075858f9fe9bbf2860755717d313cdf4baa2cda123",
-    "evidence/duckdb/warehouse/duckdb/src_a_no_refund.duckdb": "a39c12262c3eb8cbfe39d05b7a1ae5c30d8665ca40c1df51e349ffcb3796ea95",
-    "evidence/duckdb/warehouse/duckdb/src_b_full.duckdb": "89f044f0dc6b13af7379095c28a784a845aade729238a2d337ed71c4ea0bfcec",
-    "evidence/duckdb/warehouse/duckdb/src_b_no_refund.duckdb": "439244399cbf659733ff0d99321c5db427040aedb23e03d33f68ffefde3c6c79",
-    "evidence/duckdb/warehouse/sqlite/src_a_full.sqlite": "9b1e1784406e1b7eda7aae277dc509faa1371f824cc60627613395b05c59dcb8",
-    "evidence/duckdb/warehouse/sqlite/src_b_full.sqlite": "b85c4f05696aba481f7d1fb97511cf9926b681d652e5654395750453d63f4091",
     "evidence/duckdb_run.console.log": "f22fd60ca4638db08ce5e7143daf3c0553e9aadad7f54ae1f2eeaf05882599a0",
     "evidence/duckdb_unittest.console.log": "5712cb33e61d855d2f4dc552c1f162eb4a4d925f95e58ba456520f5c75fcd5ec",
     "evidence/sqlite_only/acceptance_summary.json": "5c44f8e2e1346a0788ab427dcb402b984f23e8765c5971f21adc31d683279179",
@@ -83,10 +77,6 @@
     "evidence/sqlite_only/deterministic/rule_scan/score.json": "34affbce13b556f21fe04d45eda053821abf1537d40762da8a3bea0fd7717bd4",
     "evidence/sqlite_only/independent_verification.json": "267906753a21c2324fec4b63af6f40edbc4cf8e8b40cf105dc6f5c119ee4194b",
     "evidence/sqlite_only/readonly_guard.json": "1d8a032d906ae15f04187596de2c03e91b9a6ce9bd0be2fd81bc2acd6bb18346",
-    "evidence/sqlite_only/warehouse/sqlite/src_a_full.sqlite": "9b1e1784406e1b7eda7aae277dc509faa1371f824cc60627613395b05c59dcb8",
-    "evidence/sqlite_only/warehouse/sqlite/src_a_no_refund.sqlite": "c57616e3fe118e25f0439352160220b1a183bad2e3a6f45c65651b6a5ebbab8c",
-    "evidence/sqlite_only/warehouse/sqlite/src_b_full.sqlite": "b85c4f05696aba481f7d1fb97511cf9926b681d652e5654395750453d63f4091",
-    "evidence/sqlite_only/warehouse/sqlite/src_b_no_refund.sqlite": "9003d09ba0210e15a532e809b40cdb0693a584bd95333d29866f3e010f62fb21",
     "evidence/sqlite_only_run.console.log": "cff2b0a5caf00f5f4adac081319631b4da8262bcf2f71087818260031156918d",
     "evidence/sqlite_only_unittest.console.log": "d83f4e1c326e4d68e821b641b961c40b3cc06a34ec3d1801c69f3cf9e7dcb8ed"
   }
