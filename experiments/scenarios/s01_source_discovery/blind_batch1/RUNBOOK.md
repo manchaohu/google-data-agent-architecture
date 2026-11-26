@@ -1,6 +1,6 @@
 # 正式矩阵执行手册（8 次会话）
 
-前提：独立验收方提供两套未见数据的 kit（`blind_cli.py kit` 的输出）、两套标准答案和 D2 的已确认事项文本。本仓库没有这些材料，正式矩阵尚未开始。
+**Kiro 从 [KIRO_EXECUTION.md](KIRO_EXECUTION.md) 开始。** 按该文件从本分支解包并校验 D1、D2 和 `confirmed_D2.txt`。原工作区封存的分配文件通过承诺校验后，按既定顺序执行 8 次正式会话。标准答案由独立验收方保管，在盲化移交后用于评分。
 
 ## 固定条件
 - 代码：冻结提交 `2db3060d34bd88dd3183a4f6ba2c94cf0b84aaa1`，用 `git worktree add --detach <目录> 2db3060` 取一份干净工作树；开始前和结束后各运行 `python3 freeze_manifest.py --check`。
