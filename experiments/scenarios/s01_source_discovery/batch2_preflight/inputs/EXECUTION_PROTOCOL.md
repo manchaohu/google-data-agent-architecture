@@ -8,6 +8,14 @@
 
 在 Kiro 的实际执行环境核对下表。压缩包从 [inputs 入口](README.md) 解码取得，环境门禁使用冻结工作树及正式运行所用的 Python 和依赖环境。
 
+在持久工作区新建本批解包目录。从已同步的 `inputs/` 目录复制 ZIP 的 Base64 文件和外层清单后执行：
+
+```bash
+base64 -d S01_Blind_Batch2_Runner.zip.b64 > S01_Blind_Batch2_Runner.zip
+sha256sum -c SHA256SUMS
+unzip S01_Blind_Batch2_Runner.zip -d batch2_runner
+```
+
 | 检查 | 就绪依据 |
 | --- | --- |
 | 外层 ZIP | 在 ZIP 和旁置 `SHA256SUMS` 所在目录执行 `sha256sum -c SHA256SUMS`，退出码 0 |
