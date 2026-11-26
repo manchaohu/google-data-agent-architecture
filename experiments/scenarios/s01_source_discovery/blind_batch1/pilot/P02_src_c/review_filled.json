@@ -1,0 +1,24 @@
+{
+  "src_c": {
+    "C-REFUND-ATTRIBUTION": {
+      "decision": "accepted",
+      "reviewer": "orchestrator（试跑，非独立验收方）",
+      "note": "问题原文点明了要确认的事，且与主题一致"
+    },
+    "C-COMPARISON-WINDOW": {
+      "decision": "accepted",
+      "reviewer": "orchestrator（试跑，非独立验收方）",
+      "note": "问题原文点明了要确认的事，且与主题一致"
+    },
+    "C-CUTOFF-DATE": {
+      "decision": "accepted",
+      "reviewer": "orchestrator（试跑，非独立验收方）",
+      "note": "问题原文点明了要确认的事，且与主题一致"
+    },
+    "C-DISCOUNT": {
+      "decision": "accepted",
+      "reviewer": "orchestrator（试跑，非独立验收方）",
+      "note": "问题原文点明了要确认的事，且与主题一致"
+    }
+  }
+}

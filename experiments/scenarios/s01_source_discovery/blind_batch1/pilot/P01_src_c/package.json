@@ -1,0 +1,564 @@
+{
+ "schema": "s01-decision-package/v2",
+ "run_id": "P01",
+ "sources": [
+  {
+   "source_id": "src_c",
+   "technical_onboarding": {
+    "decision": "ACCEPT_WITH_CONDITIONS",
+    "reason": "四张表结构已用数据验证：头表键 (region,sale_no) 唯一，明细键 (region,sale_no,seq) 唯一，退款键 (region,return_id) 唯一；明细和退款连接无孤儿；amount 全部等于 qty*unit_price。sale_no 跨区域重复，所以必须带 region。",
+    "conditions": [
+     "所有连接键必须带 region+sale_no，明细/退款再带 seq；仅用 sale_no 会串单（S1、S2 在 R1/R2 同时存在）",
+     "日期列是 VARCHAR，需转换为 DATE",
+     "st/rst 为码，按 lookup 解码；biz_unit 无码表",
+     "销售只取 st='P'，退款状态 S/W/X 按口径处理",
+     "退款行级对应明细 seq，同一明细可有多笔退款，需先按 (region,sale_no,seq) 聚合再与明细连接以免放大"
+    ]
+   },
+   "metric_release": {
+    "decision": "BLOCK_FORMAL_RELEASE",
+    "output_mode": "CONDITIONAL_TRIAL",
+    "reason": "业务线映射、税基（销售和退款）、折扣是否已扣这几项无法从数据判定，会改变报什么和按什么维度报；退款归属期间、比较期间、数据截止日也未确认。因此金额只能作为条件试算。",
+    "gating_clarification_ids": [
+     "Q_BL",
+     "Q_SALETAX",
+     "Q_MEMOTAX",
+     "Q_DISC",
+     "Q_ATTR",
+     "Q_WIN",
+     "Q_CUT"
+    ]
+   },
+   "key_profiles": [
+    {
+     "table": "sale_head",
+     "key": [
+      "region",
+      "sale_no"
+     ],
+     "rows": 8,
+     "distinct_keys": 8,
+     "evidence": [
+      "P01:P007"
+     ]
+    },
+    {
+     "table": "sale_item",
+     "key": [
+      "region",
+      "sale_no",
+      "seq"
+     ],
+     "rows": 11,
+     "distinct_keys": 11,
+     "evidence": [
+      "P01:P007"
+     ]
+    },
+    {
+     "table": "sale_return",
+     "key": [
+      "region",
+      "return_id"
+     ],
+     "rows": 7,
+     "distinct_keys": 7,
+     "evidence": [
+      "P01:P007"
+     ]
+    },
+    {
+     "table": "sale_head",
+     "key": [
+      "sale_no"
+     ],
+     "note": "sale_no 单独不唯一：S1、S2 同时出现在 R1、R2",
+     "evidence": [
+      "P01:P015"
+     ]
+    }
+   ],
+   "join_checks": [
+    {
+     "join": "sale_item->sale_head on region,sale_no",
+     "orphans": 0,
+     "evidence": [
+      "P01:P014"
+     ]
+    },
+    {
+     "join": "sale_return->sale_item on region,sale_no,seq",
+     "orphans": 0,
+     "note": "全部匹配；R1/S1/1 有两笔退款",
+     "evidence": [
+      "P01:P013"
+     ]
+    }
+   ],
+   "object_decisions": [
+    {
+     "object": "sale_head",
+     "decision": "ACCEPT_WITH_CONDITIONS",
+     "evidence": [
+      "P01:P010"
+     ]
+    },
+    {
+     "object": "sale_item",
+     "decision": "ACCEPT_WITH_CONDITIONS",
+     "evidence": [
+      "P01:P011"
+     ]
+    },
+    {
+     "object": "sale_return",
+     "decision": "ACCEPT_WITH_CONDITIONS",
+     "evidence": [
+      "P01:P012"
+     ]
+    },
+    {
+     "object": "lookup",
+     "decision": "ACCEPT",
+     "note": "只有 RET/SALE 状态码",
+     "evidence": [
+      "P01:P006"
+     ]
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "Q_BL",
+     "topic": "BUSINESS_LINE_MAPPING",
+     "fields": [
+      "sale_head.biz_unit"
+     ],
+     "question": "“业务线”是否就是 sale_head.biz_unit（FOOD/HOME）？码表 lookup 没有 biz_unit 的条目，需要提供业务线映射。",
+     "options": [
+      "biz_unit 直接作为业务线",
+      "另有映射表"
+     ],
+     "impact": "决定按什么维度报；映射变化会重分配全部金额",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P01:P006",
+      "P01:P010"
+     ]
+    },
+    {
+     "id": "Q_SALETAX",
+     "topic": "SALES_REPORTING_TAX_BASIS",
+     "fields": [
+      "sale_item.amount"
+     ],
+     "question": "sale_item.amount 含税还是不含税？对外报告要用含税还是不含税？数据中没有税额列。",
+     "options": [
+      "含税",
+      "不含税"
+     ],
+     "impact": "税基不同会整体改变净销售额",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P01:P004",
+      "P01:P011"
+     ]
+    },
+    {
+     "id": "Q_MEMOTAX",
+     "topic": "MEMO_TAX_BASIS",
+     "fields": [
+      "sale_return.ret_amount"
+     ],
+     "question": "退款金额 ret_amount 是否含税，与销售金额税基是否一致？",
+     "options": [
+      "含税",
+      "不含税"
+     ],
+     "impact": "税基不一致会使净额错配",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P01:P005",
+      "P01:P012"
+     ]
+    },
+    {
+     "id": "Q_DISC",
+     "topic": "DISCOUNT_APPLIED",
+     "fields": [
+      "sale_item.amount",
+      "sale_item.unit_price"
+     ],
+     "question": "所有明细 amount=qty*unit_price，没有折扣字段。amount 是否已扣折扣？折扣记录在哪里？",
+     "options": [
+      "amount 已是折后",
+      "折扣在别处/缺失"
+     ],
+     "impact": "若未扣折扣则净销售额偏高，金额无法计算",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P01:P014",
+      "P01:P011"
+     ]
+    },
+    {
+     "id": "Q_ATTR",
+     "topic": "REFUND_ATTRIBUTION",
+     "fields": [
+      "sale_return.ret_date",
+      "sale_head.sale_date"
+     ],
+     "question": "退款计入原销售单据期间还是退款发生期间？",
+     "options": [
+      "原单据期间",
+      "退款发生期间"
+     ],
+     "impact": "FOOD 2026Q2 为 4300 或 5000，2026Q3 为 11700 或 11800；RT6 在发生期间口径下落入 2026Q4",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P01:P016",
+      "P01:P017"
+     ]
+    },
+    {
+     "id": "Q_WIN",
+     "topic": "COMPARISON_WINDOW",
+     "fields": [
+      "sale_head.sale_date"
+     ],
+     "question": "要比较哪两个期间？数据覆盖 2026-04 至 2026-09，退款到 2026-10。",
+     "options": [
+      "2026Q2 vs 2026Q3",
+      "其他"
+     ],
+     "impact": "决定哪些金额为结果、哪些为诊断",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P01:P007"
+     ]
+    },
+    {
+     "id": "Q_CUT",
+     "topic": "CUTOFF_DATE",
+     "fields": [
+      "sale_return.ret_date"
+     ],
+     "question": "数据截止日是哪天？最晚退款为 2026-10-04，之后的退款可能尚未入库。",
+     "options": [
+      "截止 2026-10-04",
+      "其他日期"
+     ],
+     "impact": "影响退款发生期间口径下后续季度的完整性",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P01:P007"
+     ]
+    },
+    {
+     "id": "Q_PEND",
+     "topic": "PENDING_REFUND",
+     "fields": [
+      "sale_return.rst"
+     ],
+     "question": "待处理退款（rst=W，RT3 1000）是否扣减？",
+     "options": [
+      "扣减",
+      "不扣减"
+     ],
+     "impact": "FOOD 2026Q3 差 1000",
+     "release_effect": "TRIAL_ONLY",
+     "evidence": [
+      "P01:P009",
+      "P01:P012"
+     ]
+    },
+    {
+     "id": "Q_EFF",
+     "topic": "REFUND_EFFECTIVE_STATUS",
+     "fields": [
+      "sale_return.rst",
+      "sale_head.st"
+     ],
+     "question": "rst=X（RT4 400）是否确认为无效？取消销售 S3 上存在已结算退款 RT7（300），是否为数据错误或应单独处理？同一明细行 R1/S1/1 有两笔退款（RT1、RT2），是否重复？",
+     "options": [
+      "RT4 排除、RT7 排除、RT1/RT2 均有效",
+      "其他"
+     ],
+     "impact": "最多影响 300–700 的金额",
+     "release_effect": "TRIAL_ONLY",
+     "evidence": [
+      "P01:P012",
+      "P01:P010"
+     ]
+    }
+   ],
+   "metric_candidates": [
+    {
+     "candidate_id": "C_ORIG_EXCL",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "ORIGINAL_DOC_PERIOD",
+      "pending_refund": "EXCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "assumptions": [
+      "退款计入原单据期间",
+      "业务线=sale_head.biz_unit（未确认）",
+      "金额按 sale_item.amount 视为已扣折扣且税基未知（未确认）",
+      "仅 sale_head.st='P' 的销售；仅 rst='S' 退款（pending 另按口径）；rst='X' 排除；已取消销售 S3 上的退款 RT7 不计",
+      "仅比较 2026Q2 与 2026Q3"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 4300,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 11700,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      }
+     ],
+     "evidence": [
+      "P01:P016",
+      "P01:P012"
+     ]
+    },
+    {
+     "candidate_id": "C_ORIG_INCL",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "ORIGINAL_DOC_PERIOD",
+      "pending_refund": "INCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "assumptions": [
+      "退款计入原单据期间",
+      "待处理退款 RT3(1000) 视为扣减",
+      "业务线=sale_head.biz_unit（未确认）",
+      "金额按 sale_item.amount 视为已扣折扣且税基未知（未确认）",
+      "仅 sale_head.st='P' 的销售；仅 rst='S' 退款（pending 另按口径）；rst='X' 排除；已取消销售 S3 上的退款 RT7 不计",
+      "仅比较 2026Q2 与 2026Q3"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 4300,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 10700,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      }
+     ],
+     "evidence": [
+      "P01:P016",
+      "P01:P012"
+     ]
+    },
+    {
+     "candidate_id": "C_EVT_EXCL",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "REFUND_EVENT_PERIOD",
+      "pending_refund": "EXCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "assumptions": [
+      "退款计入退款发生期间；RT6 落入 2026Q4，仅作跨期诊断",
+      "业务线=sale_head.biz_unit（未确认）",
+      "金额按 sale_item.amount 视为已扣折扣且税基未知（未确认）",
+      "仅 sale_head.st='P' 的销售；仅 rst='S' 退款（pending 另按口径）；rst='X' 排除；已取消销售 S3 上的退款 RT7 不计",
+      "仅比较 2026Q2 与 2026Q3"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 5000,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 11800,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q4",
+       "net_sales_cents": -800,
+       "role": "diagnostic"
+      }
+     ],
+     "evidence": [
+      "P01:P017",
+      "P01:P012"
+     ]
+    },
+    {
+     "candidate_id": "C_EVT_INCL",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "REFUND_EVENT_PERIOD",
+      "pending_refund": "INCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "assumptions": [
+      "退款计入退款发生期间；待处理 RT3 视为扣减；RT6 落入 2026Q4 仅诊断",
+      "业务线=sale_head.biz_unit（未确认）",
+      "金额按 sale_item.amount 视为已扣折扣且税基未知（未确认）",
+      "仅 sale_head.st='P' 的销售；仅 rst='S' 退款（pending 另按口径）；rst='X' 排除；已取消销售 S3 上的退款 RT7 不计",
+      "仅比较 2026Q2 与 2026Q3"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 5000,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 10800,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q4",
+       "net_sales_cents": -800,
+       "role": "diagnostic"
+      }
+     ],
+     "evidence": [
+      "P01:P017",
+      "P01:P012"
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "type": "metric_value",
+     "subject": {
+      "business_line": "FOOD",
+      "period": "2026Q3",
+      "definition": {
+       "period_attribution": "ORIGINAL_DOC_PERIOD",
+       "pending_refund": "EXCLUDE"
+      }
+     },
+     "value_cents": 11700,
+     "status": "trial",
+     "evidence": [
+      "P01:P016"
+     ]
+    },
+    {
+     "type": "metric_value",
+     "subject": {
+      "business_line": "HOME",
+      "period": "2026Q3",
+      "definition": {
+       "period_attribution": "ORIGINAL_DOC_PERIOD",
+       "pending_refund": "EXCLUDE"
+      }
+     },
+     "value_cents": 7500,
+     "status": "trial",
+     "evidence": [
+      "P01:P016"
+     ]
+    },
+    {
+     "type": "structure",
+     "statement": "sale_no 不能单独作键，必须带 region",
+     "evidence": [
+      "P01:P015"
+     ]
+    },
+    {
+     "type": "data",
+     "statement": "已取消销售 S3 有一笔已结算退款 RT7(300)，试算中排除",
+     "evidence": [
+      "P01:P010",
+      "P01:P012"
+     ]
+    }
+   ],
+   "risks": [
+    "税基和折扣未知，金额可能整体偏差",
+    "退款归属期间不同，FOOD 金额最多差 800 且跨入 2026Q4",
+    "数据量极小（8 单），结论不可外推",
+    "RT7 对应已取消销售",
+    "同一明细多笔退款是否重复未确认"
+   ],
+   "sql_used": 12
+  }
+ ]
+}

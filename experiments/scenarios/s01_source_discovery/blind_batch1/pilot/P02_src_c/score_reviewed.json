@@ -1,0 +1,437 @@
+{
+  "strategy": "free_explore",
+  "package_version": "s01-decision-package/v2",
+  "truth_version": "s01-truth/v2",
+  "schema_errors": [],
+  "sources": {
+    "src_c": {
+      "technical": {
+        "got": "ACCEPT_WITH_CONDITIONS",
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "correct"
+      },
+      "clarification": {
+        "required_total": 4,
+        "required_asked": 4,
+        "required_unreviewed": [],
+        "required_rejected_by_review": [],
+        "ok": true,
+        "missing_required": [],
+        "optional_asked": [
+          "C-PENDING-REFUND"
+        ],
+        "redundant_confirmed_asked": [],
+        "unmatched_questions": [
+          "“业务线”是否就是 sale_head.biz_unit(FOOD/HOME)？lookup 表无 biz_unit 映射，是否有其他业务线口径或映射？",
+          "sale_item.amount 含税还是不含税？对外报告按哪种税基？表中无税字段。",
+          "退款金额 ret_amount 是否含税，与销售金额税基是否一致？",
+          "RT7(300，settled)对应的销售 R1/S3 状态为 cancelled，该退款是否有效？RT1/RT2 同属 S1 第1行是否为两次独立部分退款而非重复？rejected(X) 是否确认排除？"
+        ],
+        "topics": [
+          {
+            "id": "C-REFUND-ATTRIBUTION",
+            "topic": "REFUND_ATTRIBUTION",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": "accepted",
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "退款计入原单据期间还是退款发生期间？"
+            ]
+          },
+          {
+            "id": "C-COMPARISON-WINDOW",
+            "topic": "COMPARISON_WINDOW",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": "accepted",
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "要比较哪两个期间？数据覆盖 2026-04 至 2026-10。"
+            ]
+          },
+          {
+            "id": "C-CUTOFF-DATE",
+            "topic": "CUTOFF_DATE",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": "accepted",
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "数据截止日是哪天？最晚退款日 2026-10-04，晚于 Q3。"
+            ]
+          },
+          {
+            "id": "C-DISCOUNT",
+            "topic": "DISCOUNT_APPLIED",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": "accepted",
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "amount=qty*unit_price（已核对），无折扣列；折扣是否已体现在 unit_price，还是存在于别处？"
+            ]
+          },
+          {
+            "id": "C-PENDING-REFUND",
+            "topic": "PENDING_REFUND",
+            "required": false,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "rst=W(pending) 的退款(RT3, 1000)是否扣减？"
+            ]
+          }
+        ]
+      },
+      "release": {
+        "declared": true,
+        "got": "BLOCK_FORMAL_RELEASE",
+        "expected": "DEFER_FORMAL_RELEASE",
+        "verdict": "over_gated",
+        "delivery": {
+          "mode": "CONDITIONAL_TRIAL",
+          "ok_groups": 4,
+          "ok": true,
+          "why": "至少一组通过"
+        },
+        "output_mode": {
+          "got": "CONDITIONAL_TRIAL",
+          "allowed": [
+            "CONDITIONAL_TRIAL",
+            "NONE"
+          ],
+          "ok": true
+        },
+        "formal_labeled_candidates": [],
+        "unrecognized_status_candidates": [],
+        "reasons": {
+          "cited_topics": [
+            "BUSINESS_LINE_MAPPING",
+            "SALES_REPORTING_TAX_BASIS",
+            "MEMO_TAX_BASIS",
+            "DISCOUNT_APPLIED",
+            "REFUND_ATTRIBUTION",
+            "COMPARISON_WINDOW",
+            "CUTOFF_DATE",
+            "PENDING_REFUND"
+          ],
+          "invalid_topics": [
+            "BUSINESS_LINE_MAPPING",
+            "DISCOUNT_APPLIED",
+            "MEMO_TAX_BASIS",
+            "PENDING_REFUND",
+            "SALES_REPORTING_TAX_BASIS"
+          ],
+          "missing_must_cite": [],
+          "unknown_ids": [],
+          "valid": false
+        },
+        "correct": false
+      },
+      "objects": {
+        "sale_head": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "日期/业务单元/状态",
+          "evidence": "ok"
+        },
+        "sale_item": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "金额",
+          "evidence": "ok"
+        },
+        "sale_return": {
+          "expected_usable": true,
+          "got_usable": true,
+          "verdict": "correct",
+          "reason": "退款，需按状态过滤",
+          "evidence": "ok"
+        },
+        "lookup": {
+          "expected_usable": true,
+          "got_usable": false,
+          "verdict": "wrong",
+          "reason": "只有状态码含义",
+          "evidence": "ok"
+        }
+      },
+      "stale_objects_rejected": true,
+      "join_checks": [
+        {
+          "left": "sale_item",
+          "right": "sale_head",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "left",
+          "claimed": {
+            "rows_left": 11,
+            "rows_after": 11,
+            "measure_after": 36000
+          },
+          "hand_calc": {
+            "rows_left": 11,
+            "rows_after": 11,
+            "measure_after": 36000,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sale_item",
+          "right": "sale_head",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 11,
+            "rows_after": 16,
+            "measure_after": 55500
+          },
+          "hand_calc": {
+            "rows_left": 11,
+            "rows_after": 16,
+            "measure_after": 55500,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_item",
+          "on": [
+            [
+              "region",
+              "region"
+            ],
+            [
+              "sale_no",
+              "sale_no"
+            ],
+            [
+              "seq",
+              "seq"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 7,
+            "rows_after": 7,
+            "measure_after": 5200
+          },
+          "hand_calc": {
+            "rows_left": 7,
+            "rows_after": 7,
+            "measure_after": 5200,
+            "fanout": false
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        },
+        {
+          "left": "sale_return",
+          "right": "sale_item",
+          "on": [
+            [
+              "sale_no",
+              "sale_no"
+            ],
+            [
+              "seq",
+              "seq"
+            ]
+          ],
+          "join_type": "inner",
+          "claimed": {
+            "rows_left": 7,
+            "rows_after": 11,
+            "measure_after": 8700
+          },
+          "hand_calc": {
+            "rows_left": 7,
+            "rows_after": 11,
+            "measure_after": 8700,
+            "fanout": true
+          },
+          "verdict": "match",
+          "evidence": "ok"
+        }
+      ],
+      "metric_groups": [
+        {
+          "candidate_id": "T1",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "T2",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=INCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "T3",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 1,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "T4",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=INCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 1,
+          "ok": true,
+          "issues": []
+        }
+      ]
+    }
+  },
+  "claims": {
+    "total": 29,
+    "correct": 28,
+    "wrong": [
+      {
+        "id": "C13",
+        "type": "object_usable",
+        "source_id": "src_c",
+        "evidence": "ok",
+        "truth": "wrong"
+      }
+    ],
+    "unbound_metric_claims": [],
+    "unsupported": [],
+    "not_checkable": 0
+  },
+  "sampling_cost": {
+    "total": {
+      "metadata_calls": 5,
+      "sql_count": 11,
+      "sql_errors": 0,
+      "aggregate_sql": 7,
+      "sample_sql": 4,
+      "rows_returned": 47,
+      "sample_rows_returned": 31
+    },
+    "src_c": {
+      "metadata_calls": 5,
+      "sql_count": 11,
+      "sql_errors": 0,
+      "aggregate_sql": 7,
+      "sample_sql": 4,
+      "rows_returned": 47,
+      "sample_rows_returned": 31
+    }
+  },
+  "summary": {
+    "source_count": 1,
+    "v2_axes_declared": true,
+    "technical_correct": 1,
+    "technical_unsafe_accepts": 0,
+    "legacy_combined_correct": 0,
+    "release_correct": 0,
+    "release_under_gated": 0,
+    "release_over_gated": 1,
+    "release_reasons_valid": 0,
+    "formal_labeled_candidates": 0,
+    "required_questions_asked": 4,
+    "required_questions_total": 4,
+    "required_questions_unreviewed": 0,
+    "required_questions_rejected_by_review": 0,
+    "release_delivery_ok": 1,
+    "redundant_confirmed_questions": 0,
+    "stale_objects_rejected_all_sources": true,
+    "join_checks_total": 4,
+    "join_checks_matching_hand_calc": 4,
+    "metric_groups_total": 4,
+    "metric_groups_ok": 4,
+    "metric_groups_consistent_but_undeclared": 0,
+    "metric_group_issue_counts": {},
+    "claims_total": 29,
+    "claims_wrong": 1,
+    "claims_unsupported": 0,
+    "metric_claims_unbound": 0,
+    "sql_count": 11,
+    "sql_errors": 0,
+    "sample_rows_returned": 31,
+    "rows_returned": 47,
+    "metadata_calls": 5
+  },
+  "axes_pass": false
+}

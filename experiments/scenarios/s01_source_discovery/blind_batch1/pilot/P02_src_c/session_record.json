@@ -1,0 +1,42 @@
+{
+  "run_id": "P02",
+  "group": "PILOT",
+  "dataset": "src_c",
+  "kit_sha256": "d8fa705aaa04dd5821c8493c49ea41d53344989705eb55a535a54b0619d394fa",
+  "prompt_sha256": "5043f5f3ed56b8e6aa233d834a1e0d4d5ce6b6f30ee3d96a12295249b03e3792",
+  "confirmed_block": "业务方没有提供额外的已确认事项。",
+  "prepared_at_utc": "2026-11-26T01:49:26Z",
+  "completion_status": "completed",
+  "failure_reasons": [],
+  "status_note": "",
+  "wall_seconds": 73.6,
+  "wall_seconds_note": "从 prepare_session 到 collect_session，含编排开销，只用于粗比较",
+  "sql_total": 11,
+  "sql_ok": 11,
+  "sql_failed": 0,
+  "metadata_calls": 5,
+  "rows_returned": 47,
+  "per_source_cost": {
+    "src_c": {
+      "metadata_calls": 5,
+      "sql_count": 11,
+      "sql_errors": 0,
+      "aggregate_sql": 7,
+      "sample_sql": 4,
+      "rows_returned": 47,
+      "sample_rows_returned": 31
+    }
+  },
+  "model_config_visible": "不可见：编排会话为 Claude Sonnet 5.5，子 Agent 的模型与采样参数未向编排方暴露",
+  "tokens": "不可见",
+  "work_dir_files": [
+    "PACKAGE_SCHEMA_V2.md",
+    "PACKAGE_SCHEMA_V2_COMPLETE.md",
+    "TASK_CARD_V2.md",
+    "package.json",
+    "probe_cli.py",
+    "probes.jsonl",
+    "s01",
+    "warehouse"
+  ]
+}

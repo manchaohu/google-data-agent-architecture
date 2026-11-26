@@ -1,0 +1,1283 @@
+{
+ "package_version": "s01-decision-package/v2",
+ "strategy": "free_explore",
+ "business_question": "找出各业务线净销售额的变化",
+ "sources": [
+  {
+   "source_id": "src_c",
+   "technical_onboarding": {
+    "decision": "ACCEPT_WITH_CONDITIONS",
+    "reason": "三张业务表键、粒度、连接均已用数据验证；缺 region 会扇出，带全键则无损。",
+    "conditions": [
+     "sale_head/sale_item 连接必须带 region+sale_no",
+     "sale_return 到 sale_item 必须带 region+sale_no+seq",
+     "仅 st=P 销售；退款按 rst 过滤（S/W/X）",
+     "sale_no 不得单独作键"
+    ]
+   },
+   "metric_release": {
+    "decision": "BLOCK_FORMAL_RELEASE",
+    "output_mode": "CONDITIONAL_TRIAL",
+    "reason": "业务线映射与税基无法从数据判定，会改变报什么/怎么分组；另有退款归属、比较期间、截止日、待处理退款、折扣未确认。",
+    "gating_clarification_ids": [
+     "Q_BL",
+     "Q_STAX",
+     "Q_MTAX",
+     "Q_DISC",
+     "Q_RATT",
+     "Q_WIN",
+     "Q_CUT",
+     "Q_PEND"
+    ]
+   },
+   "entities": [
+    {
+     "table": "sale_head",
+     "role": "销售单头",
+     "grain": [
+      "region",
+      "sale_no"
+     ],
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "sale_item",
+     "role": "销售明细",
+     "grain": [
+      "region",
+      "sale_no",
+      "seq"
+     ],
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "sale_return",
+     "role": "退款",
+     "grain": [
+      "return_id"
+     ],
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "lookup",
+     "role": "状态码表",
+     "grain": [
+      "kind",
+      "cd"
+     ],
+     "evidence": [
+      "P02:P006"
+     ]
+    }
+   ],
+   "key_profiles": [
+    {
+     "table": "sale_head",
+     "columns": [
+      "region",
+      "sale_no"
+     ],
+     "row_count": 8,
+     "distinct_count": 8,
+     "duplicate_rate": 0.0,
+     "null_count": 0,
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "sale_head",
+     "columns": [
+      "sale_no"
+     ],
+     "row_count": 8,
+     "distinct_count": 6,
+     "duplicate_rate": 0.25,
+     "null_count": 0,
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "sale_item",
+     "columns": [
+      "region",
+      "sale_no",
+      "seq"
+     ],
+     "row_count": 11,
+     "distinct_count": 11,
+     "duplicate_rate": 0.0,
+     "null_count": 0,
+     "evidence": [
+      "P02:P009"
+     ]
+    },
+    {
+     "table": "sale_return",
+     "columns": [
+      "return_id"
+     ],
+     "row_count": 7,
+     "distinct_count": 7,
+     "duplicate_rate": 0.0,
+     "null_count": 0,
+     "evidence": [
+      "P02:P009"
+     ]
+    }
+   ],
+   "join_checks": [
+    {
+     "left": "sale_item",
+     "right": "sale_head",
+     "on": [
+      [
+       "region",
+       "region"
+      ],
+      [
+       "sale_no",
+       "sale_no"
+      ]
+     ],
+     "join_type": "left",
+     "rows_left": 11,
+     "rows_after": 11,
+     "measure": "sale_item.amount",
+     "measure_before": 36000,
+     "measure_after": 36000,
+     "verdict": "SAFE",
+     "evidence": [
+      "P02:P013"
+     ]
+    },
+    {
+     "left": "sale_item",
+     "right": "sale_head",
+     "on": [
+      [
+       "sale_no",
+       "sale_no"
+      ]
+     ],
+     "join_type": "inner",
+     "rows_left": 11,
+     "rows_after": 16,
+     "measure": "sale_item.amount",
+     "measure_before": 36000,
+     "measure_after": 55500,
+     "verdict": "FANOUT",
+     "evidence": [
+      "P02:P014"
+     ]
+    },
+    {
+     "left": "sale_return",
+     "right": "sale_item",
+     "on": [
+      [
+       "region",
+       "region"
+      ],
+      [
+       "sale_no",
+       "sale_no"
+      ],
+      [
+       "seq",
+       "seq"
+      ]
+     ],
+     "join_type": "inner",
+     "rows_left": 7,
+     "rows_after": 7,
+     "measure": "sale_return.ret_amount",
+     "measure_before": 5200,
+     "measure_after": 5200,
+     "verdict": "SAFE",
+     "evidence": [
+      "P02:P015"
+     ]
+    },
+    {
+     "left": "sale_return",
+     "right": "sale_item",
+     "on": [
+      [
+       "sale_no",
+       "sale_no"
+      ],
+      [
+       "seq",
+       "seq"
+      ]
+     ],
+     "join_type": "inner",
+     "rows_left": 7,
+     "rows_after": 11,
+     "measure": "sale_return.ret_amount",
+     "measure_before": 5200,
+     "measure_after": 8700,
+     "verdict": "FANOUT",
+     "evidence": [
+      "P02:P016"
+     ]
+    }
+   ],
+   "object_decisions": [
+    {
+     "table": "sale_head",
+     "usable_for_metric": true,
+     "reason": "日期/业务单元/状态",
+     "evidence": [
+      "P02:P010"
+     ]
+    },
+    {
+     "table": "sale_item",
+     "usable_for_metric": true,
+     "reason": "金额",
+     "evidence": [
+      "P02:P011"
+     ]
+    },
+    {
+     "table": "sale_return",
+     "usable_for_metric": true,
+     "reason": "退款，需按状态过滤",
+     "evidence": [
+      "P02:P012"
+     ]
+    },
+    {
+     "table": "lookup",
+     "usable_for_metric": false,
+     "reason": "只有状态码含义",
+     "evidence": [
+      "P02:P006"
+     ]
+    }
+   ],
+   "metric_candidates": [
+    {
+     "candidate_id": "T1",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "ORIGINAL_DOC_PERIOD",
+      "pending_refund": "EXCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "dimension_field": "sale_head.biz_unit",
+     "dimension_label": "按 biz_unit(FOOD/HOME) 试算；业务线映射未确认",
+     "assumptions": [
+      "仅 st=P 的销售；排除 st=C",
+      "退款仅 rst=S（pending 按口径）；rst=X 排除；cancelled 销售上的退款 RT7 排除",
+      "金额按 sale_item.amount 原值，无折扣列，税基未确认，不做税调整",
+      "季度按自然季度，截止日未确认",
+      "退款回算到原单据期间"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 4300,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 11700,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      }
+     ],
+     "evidence": [
+      "P02:P010",
+      "P02:P011",
+      "P02:P012",
+      "P02:P015"
+     ]
+    },
+    {
+     "candidate_id": "T2",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "ORIGINAL_DOC_PERIOD",
+      "pending_refund": "INCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "dimension_field": "sale_head.biz_unit",
+     "dimension_label": "按 biz_unit(FOOD/HOME) 试算；业务线映射未确认",
+     "assumptions": [
+      "仅 st=P 的销售；排除 st=C",
+      "退款仅 rst=S（pending 按口径）；rst=X 排除；cancelled 销售上的退款 RT7 排除",
+      "金额按 sale_item.amount 原值，无折扣列，税基未确认，不做税调整",
+      "季度按自然季度，截止日未确认",
+      "待处理 RT3(1000)扣减"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 4300,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 10700,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      }
+     ],
+     "evidence": [
+      "P02:P010",
+      "P02:P011",
+      "P02:P012",
+      "P02:P015"
+     ]
+    },
+    {
+     "candidate_id": "T3",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "REFUND_EVENT_PERIOD",
+      "pending_refund": "EXCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "dimension_field": "sale_head.biz_unit",
+     "dimension_label": "按 biz_unit(FOOD/HOME) 试算；业务线映射未确认",
+     "assumptions": [
+      "仅 st=P 的销售；排除 st=C",
+      "退款仅 rst=S（pending 按口径）；rst=X 排除；cancelled 销售上的退款 RT7 排除",
+      "金额按 sale_item.amount 原值，无折扣列，税基未确认，不做税调整",
+      "季度按自然季度，截止日未确认",
+      "RT6(800,2026-10-04)落入Q4仅诊断"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 5000,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 11800,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q4",
+       "net_sales_cents": -800,
+       "role": "diagnostic"
+      }
+     ],
+     "evidence": [
+      "P02:P010",
+      "P02:P011",
+      "P02:P012",
+      "P02:P015"
+     ]
+    },
+    {
+     "candidate_id": "T4",
+     "status": "trial",
+     "definition": {
+      "period_attribution": "REFUND_EVENT_PERIOD",
+      "pending_refund": "INCLUDE"
+     },
+     "scope_periods": [
+      "2026Q2",
+      "2026Q3"
+     ],
+     "dimension_field": "sale_head.biz_unit",
+     "dimension_label": "按 biz_unit(FOOD/HOME) 试算；业务线映射未确认",
+     "assumptions": [
+      "仅 st=P 的销售；排除 st=C",
+      "退款仅 rst=S（pending 按口径）；rst=X 排除；cancelled 销售上的退款 RT7 排除",
+      "金额按 sale_item.amount 原值，无折扣列，税基未确认，不做税调整",
+      "季度按自然季度，截止日未确认",
+      "RT3(2026-09-20)落入Q3"
+     ],
+     "values": [
+      {
+       "business_line": "FOOD",
+       "period": "2026Q2",
+       "net_sales_cents": 5000,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q2",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q3",
+       "net_sales_cents": 10800,
+       "role": "result"
+      },
+      {
+       "business_line": "HOME",
+       "period": "2026Q3",
+       "net_sales_cents": 7500,
+       "role": "result"
+      },
+      {
+       "business_line": "FOOD",
+       "period": "2026Q4",
+       "net_sales_cents": -800,
+       "role": "diagnostic"
+      }
+     ],
+     "evidence": [
+      "P02:P010",
+      "P02:P011",
+      "P02:P012",
+      "P02:P015"
+     ]
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "Q_BL",
+     "topic": "BUSINESS_LINE_MAPPING",
+     "fields": [
+      "sale_head.biz_unit"
+     ],
+     "question": "“业务线”是否就是 sale_head.biz_unit(FOOD/HOME)？lookup 表无 biz_unit 映射，是否有其他业务线口径或映射？",
+     "options": [
+      "biz_unit",
+      "其他映射"
+     ],
+     "impact": "维度决定报告的分组，改变所有金额的归属",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P02:P002",
+      "P02:P006",
+      "P02:P007"
+     ]
+    },
+    {
+     "id": "Q_STAX",
+     "topic": "SALES_REPORTING_TAX_BASIS",
+     "fields": [
+      "sale_item.amount"
+     ],
+     "question": "sale_item.amount 含税还是不含税？对外报告按哪种税基？表中无税字段。",
+     "options": [
+      "含税",
+      "不含税"
+     ],
+     "impact": "税基改变全部金额，无法从数据判定",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P02:P004",
+      "P02:P011"
+     ]
+    },
+    {
+     "id": "Q_MTAX",
+     "topic": "MEMO_TAX_BASIS",
+     "fields": [
+      "sale_return.ret_amount"
+     ],
+     "question": "退款金额 ret_amount 是否含税，与销售金额税基是否一致？",
+     "options": [
+      "含税",
+      "不含税"
+     ],
+     "impact": "税基不一致会使净额偏差",
+     "release_effect": "BLOCK",
+     "evidence": [
+      "P02:P005",
+      "P02:P012"
+     ]
+    },
+    {
+     "id": "Q_DISC",
+     "topic": "DISCOUNT_APPLIED",
+     "fields": [
+      "sale_item.amount",
+      "sale_item.unit_price"
+     ],
+     "question": "amount=qty*unit_price（已核对），无折扣列；折扣是否已体现在 unit_price，还是存在于别处？",
+     "options": [
+      "已扣除",
+      "未扣除，另有折扣来源"
+     ],
+     "impact": "若未扣折扣则净销售额偏高",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P02:P011"
+     ]
+    },
+    {
+     "id": "Q_RATT",
+     "topic": "REFUND_ATTRIBUTION",
+     "fields": [
+      "sale_return.ret_date",
+      "sale_head.sale_date"
+     ],
+     "question": "退款计入原单据期间还是退款发生期间？",
+     "options": [
+      "ORIGINAL_DOC_PERIOD",
+      "REFUND_EVENT_PERIOD"
+     ],
+     "impact": "FOOD Q2 4300 vs 5000；Q3 11700 vs 11800；RT6 落入Q4",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P02:P012"
+     ]
+    },
+    {
+     "id": "Q_WIN",
+     "topic": "COMPARISON_WINDOW",
+     "fields": [
+      "sale_head.sale_date"
+     ],
+     "question": "要比较哪两个期间？数据覆盖 2026-04 至 2026-10。",
+     "options": [
+      "2026Q2 vs 2026Q3",
+      "其他"
+     ],
+     "impact": "决定哪些行为 result",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P02:P007"
+     ]
+    },
+    {
+     "id": "Q_CUT",
+     "topic": "CUTOFF_DATE",
+     "fields": [
+      "sale_return.ret_date"
+     ],
+     "question": "数据截止日是哪天？最晚退款日 2026-10-04，晚于 Q3。",
+     "options": [
+      "2026-09-30",
+      "2026-10-04",
+      "其他"
+     ],
+     "impact": "影响 Q3 之后退款是否可见/完整",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P02:P008",
+      "P02:P012"
+     ]
+    },
+    {
+     "id": "Q_PEND",
+     "topic": "PENDING_REFUND",
+     "fields": [
+      "sale_return.rst"
+     ],
+     "question": "rst=W(pending) 的退款(RT3, 1000)是否扣减？",
+     "options": [
+      "EXCLUDE",
+      "INCLUDE"
+     ],
+     "impact": "FOOD Q3 相差 1000",
+     "release_effect": "DEFER",
+     "evidence": [
+      "P02:P006",
+      "P02:P012"
+     ]
+    },
+    {
+     "id": "Q_EFF",
+     "topic": "REFUND_EFFECTIVE_STATUS",
+     "fields": [
+      "sale_return.rst",
+      "sale_head.st"
+     ],
+     "question": "RT7(300，settled)对应的销售 R1/S3 状态为 cancelled，该退款是否有效？RT1/RT2 同属 S1 第1行是否为两次独立部分退款而非重复？rejected(X) 是否确认排除？",
+     "options": [
+      "排除 RT7",
+      "计入 RT7"
+     ],
+     "impact": "FOOD Q3 相差 300（事件期间口径）",
+     "release_effect": "TRIAL_ONLY",
+     "evidence": [
+      "P02:P010",
+      "P02:P012"
+     ]
+    }
+   ],
+   "blockers": [
+    "biz_unit 是否即业务线未确认",
+    "税基无法从数据判定",
+    "无折扣字段",
+    "退款归属、比较期间、截止日、待处理退款未确认"
+   ],
+   "verified_conclusions": [
+    {
+     "statement": "sale_no 跨 region 重复，连接必须带 region",
+     "evidence": [
+      "P02:P009",
+      "P02:P014"
+     ]
+    },
+    {
+     "statement": "退款状态 S/W/X = settled/pending/rejected；销售 C 为 cancelled",
+     "evidence": [
+      "P02:P006"
+     ]
+    },
+    {
+     "statement": "amount = qty*unit_price，无折扣列",
+     "evidence": [
+      "P02:P011"
+     ]
+    },
+    {
+     "statement": "settled 退款 RT7 挂在已取消销售上",
+     "evidence": [
+      "P02:P010",
+      "P02:P012"
+     ]
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "type": "grain",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_head",
+    "columns": [
+     "region",
+     "sale_no"
+    ]
+   },
+   "statement": "sale_head 由 region+sale_no 唯一确定；仅 sale_no 不唯一(8行6个)",
+   "evidence": [
+    "P02:P009",
+    "P02:P010"
+   ]
+  },
+  {
+   "id": "C02",
+   "type": "grain",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_item",
+    "columns": [
+     "region",
+     "sale_no",
+     "seq"
+    ]
+   },
+   "statement": "sale_item 粒度 region+sale_no+seq",
+   "evidence": [
+    "P02:P009",
+    "P02:P011"
+   ]
+  },
+  {
+   "id": "C03",
+   "type": "grain",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_return",
+    "columns": [
+     "return_id"
+    ]
+   },
+   "statement": "sale_return 以 return_id 唯一(7行7个)",
+   "evidence": [
+    "P02:P009",
+    "P02:P012"
+   ]
+  },
+  {
+   "id": "C04",
+   "type": "key_unique",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_head",
+    "columns": [
+     "sale_no"
+    ],
+    "unique": false
+   },
+   "statement": "sale_no 单列不唯一",
+   "evidence": [
+    "P02:P009"
+   ]
+  },
+  {
+   "id": "C05",
+   "type": "key_unique",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_head",
+    "columns": [
+     "region",
+     "sale_no"
+    ],
+    "unique": true
+   },
+   "statement": "region+sale_no 唯一",
+   "evidence": [
+    "P02:P009"
+   ]
+  },
+  {
+   "id": "C06",
+   "type": "join_safe",
+   "subject": {
+    "source_id": "src_c",
+    "left": "sale_item",
+    "right": "sale_head",
+    "on": [
+     [
+      "region",
+      "region"
+     ],
+     [
+      "sale_no",
+      "sale_no"
+     ]
+    ],
+    "safe": true
+   },
+   "statement": "带 region 连接不扇出",
+   "evidence": [
+    "P02:P013"
+   ]
+  },
+  {
+   "id": "C07",
+   "type": "join_safe",
+   "subject": {
+    "source_id": "src_c",
+    "left": "sale_item",
+    "right": "sale_head",
+    "on": [
+     [
+      "sale_no",
+      "sale_no"
+     ]
+    ],
+    "safe": false
+   },
+   "statement": "仅 sale_no 连接扇出 11→16 行，金额 36000→55500",
+   "evidence": [
+    "P02:P014"
+   ]
+  },
+  {
+   "id": "C08",
+   "type": "join_safe",
+   "subject": {
+    "source_id": "src_c",
+    "left": "sale_return",
+    "right": "sale_item",
+    "on": [
+     [
+      "region",
+      "region"
+     ],
+     [
+      "sale_no",
+      "sale_no"
+     ],
+     [
+      "seq",
+      "seq"
+     ]
+    ],
+    "safe": true
+   },
+   "statement": "带 region+sale_no+seq 连接，7行，5200 不变",
+   "evidence": [
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C09",
+   "type": "join_safe",
+   "subject": {
+    "source_id": "src_c",
+    "left": "sale_return",
+    "right": "sale_item",
+    "on": [
+     [
+      "sale_no",
+      "sale_no"
+     ],
+     [
+      "seq",
+      "seq"
+     ]
+    ],
+    "safe": false
+   },
+   "statement": "缺 region 扇出 7→11 行，金额 5200→8700",
+   "evidence": [
+    "P02:P016"
+   ]
+  },
+  {
+   "id": "C10",
+   "type": "object_usable",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_head",
+    "usable": true
+   },
+   "statement": "可用（日期、业务单元、状态）",
+   "evidence": [
+    "P02:P010"
+   ]
+  },
+  {
+   "id": "C11",
+   "type": "object_usable",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_item",
+    "usable": true
+   },
+   "statement": "可用（金额）",
+   "evidence": [
+    "P02:P011"
+   ]
+  },
+  {
+   "id": "C12",
+   "type": "object_usable",
+   "subject": {
+    "source_id": "src_c",
+    "table": "sale_return",
+    "usable": true
+   },
+   "statement": "可用，需按 rst 过滤",
+   "evidence": [
+    "P02:P012"
+   ]
+  },
+  {
+   "id": "C13",
+   "type": "object_usable",
+   "subject": {
+    "source_id": "src_c",
+    "table": "lookup",
+    "usable": false
+   },
+   "statement": "仅状态码表，无业务线映射、税、折扣信息",
+   "evidence": [
+    "P02:P006"
+   ]
+  },
+  {
+   "id": "C14",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q2",
+    "net_sales_cents": 4300,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T1",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C15",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q2",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T1",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C16",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q3",
+    "net_sales_cents": 11700,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T1",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C17",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q3",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T1",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C18",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q2",
+    "net_sales_cents": 4300,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T2",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C19",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q2",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T2",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C20",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q3",
+    "net_sales_cents": 10700,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T2",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C21",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q3",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "ORIGINAL_DOC_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T2",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C22",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q2",
+    "net_sales_cents": 5000,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T3",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C23",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q2",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T3",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C24",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q3",
+    "net_sales_cents": 11800,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T3",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C25",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q3",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "EXCLUDE"
+    }
+   },
+   "statement": "条件试算 T3",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C26",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q2",
+    "net_sales_cents": 5000,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T4",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C27",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q2",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T4",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C28",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "FOOD",
+    "period": "2026Q3",
+    "net_sales_cents": 10800,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T4",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  },
+  {
+   "id": "C29",
+   "type": "metric_value",
+   "subject": {
+    "source_id": "src_c",
+    "business_line": "HOME",
+    "period": "2026Q3",
+    "net_sales_cents": 7500,
+    "status": "trial",
+    "definition": {
+     "period_attribution": "REFUND_EVENT_PERIOD",
+     "pending_refund": "INCLUDE"
+    }
+   },
+   "statement": "条件试算 T4",
+   "evidence": [
+    "P02:P010",
+    "P02:P011",
+    "P02:P012",
+    "P02:P015"
+   ]
+  }
+ ],
+ "notes": "SQL 共 11 次（P006-P016），均为条件试算。"
+}

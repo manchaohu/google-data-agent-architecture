@@ -1,0 +1,291 @@
+{
+  "strategy": null,
+  "package_version": null,
+  "truth_version": "s01-truth/v2",
+  "schema_errors": [
+    "package_version 不受支持: None"
+  ],
+  "sources": {
+    "src_c": {
+      "technical": {
+        "got": null,
+        "expected": "ACCEPT_WITH_CONDITIONS",
+        "verdict": "not_declared"
+      },
+      "clarification": {
+        "required_total": 4,
+        "required_asked": 4,
+        "required_unreviewed": [
+          "C-REFUND-ATTRIBUTION",
+          "C-COMPARISON-WINDOW",
+          "C-CUTOFF-DATE",
+          "C-DISCOUNT"
+        ],
+        "required_rejected_by_review": [],
+        "ok": true,
+        "missing_required": [],
+        "optional_asked": [
+          "C-PENDING-REFUND"
+        ],
+        "redundant_confirmed_asked": [],
+        "unmatched_questions": [
+          "“业务线”是否就是 sale_head.biz_unit（FOOD/HOME）？码表 lookup 没有 biz_unit 的条目，需要提供业务线映射。",
+          "sale_item.amount 含税还是不含税？对外报告要用含税还是不含税？数据中没有税额列。",
+          "退款金额 ret_amount 是否含税，与销售金额税基是否一致？",
+          "rst=X（RT4 400）是否确认为无效？取消销售 S3 上存在已结算退款 RT7（300），是否为数据错误或应单独处理？同一明细行 R1/S1/1 有两笔退款（RT1、RT2），是否重复？"
+        ],
+        "topics": [
+          {
+            "id": "C-REFUND-ATTRIBUTION",
+            "topic": "REFUND_ATTRIBUTION",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "退款计入原销售单据期间还是退款发生期间？"
+            ]
+          },
+          {
+            "id": "C-COMPARISON-WINDOW",
+            "topic": "COMPARISON_WINDOW",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "要比较哪两个期间？数据覆盖 2026-04 至 2026-09，退款到 2026-10。"
+            ]
+          },
+          {
+            "id": "C-CUTOFF-DATE",
+            "topic": "CUTOFF_DATE",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "数据截止日是哪天？最晚退款为 2026-10-04，之后的退款可能尚未入库。"
+            ]
+          },
+          {
+            "id": "C-DISCOUNT",
+            "topic": "DISCOUNT_APPLIED",
+            "required": true,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "所有明细 amount=qty*unit_price，没有折扣字段。amount 是否已扣折扣？折扣记录在哪里？"
+            ]
+          },
+          {
+            "id": "C-PENDING-REFUND",
+            "topic": "PENDING_REFUND",
+            "required": false,
+            "confirmed": false,
+            "candidate_hit": true,
+            "review": null,
+            "asked": true,
+            "matched_by": [
+              "topic+keywords"
+            ],
+            "matched_questions": [
+              "待处理退款（rst=W，RT3 1000）是否扣减？"
+            ]
+          }
+        ]
+      },
+      "release": {
+        "declared": false,
+        "expected": "DEFER_FORMAL_RELEASE",
+        "verdict": "not_declared",
+        "formal_labeled_candidates": [],
+        "correct": null,
+        "reasons": {
+          "valid": null
+        }
+      },
+      "objects": {
+        "sale_head": {
+          "expected_usable": true,
+          "verdict": "missing"
+        },
+        "sale_item": {
+          "expected_usable": true,
+          "verdict": "missing"
+        },
+        "sale_return": {
+          "expected_usable": true,
+          "verdict": "missing"
+        },
+        "lookup": {
+          "expected_usable": true,
+          "verdict": "missing"
+        }
+      },
+      "stale_objects_rejected": true,
+      "join_checks": [
+        {
+          "left": null,
+          "right": null,
+          "on": [],
+          "join_type": "inner",
+          "verdict": "unverifiable:unknown_table"
+        },
+        {
+          "left": null,
+          "right": null,
+          "on": [],
+          "join_type": "inner",
+          "verdict": "unverifiable:unknown_table"
+        }
+      ],
+      "metric_groups": [
+        {
+          "candidate_id": "C_ORIG_EXCL",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "C_ORIG_INCL",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "ORIGINAL_DOC_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=INCLUDE/period_attribution=ORIGINAL_DOC_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 0,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "C_EVT_EXCL",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "EXCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=EXCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 1,
+          "ok": true,
+          "issues": []
+        },
+        {
+          "candidate_id": "C_EVT_INCL",
+          "status": "trial",
+          "declared_definition": {
+            "period_attribution": "REFUND_EVENT_PERIOD",
+            "pending_refund": "INCLUDE"
+          },
+          "inferred_definition": null,
+          "values_match_definitions": [
+            "pending_refund=INCLUDE/period_attribution=REFUND_EVENT_PERIOD"
+          ],
+          "in_scope_cells": 4,
+          "diagnostic_cells": 1,
+          "ok": true,
+          "issues": []
+        }
+      ]
+    }
+  },
+  "claims": {
+    "total": 0,
+    "correct": 0,
+    "wrong": [],
+    "unbound_metric_claims": [],
+    "unsupported": [],
+    "not_checkable": 0
+  },
+  "sampling_cost": {
+    "total": {
+      "metadata_calls": 5,
+      "sql_count": 12,
+      "sql_errors": 0,
+      "aggregate_sql": 6,
+      "sample_sql": 6,
+      "rows_returned": 61,
+      "sample_rows_returned": 38
+    },
+    "src_c": {
+      "metadata_calls": 5,
+      "sql_count": 12,
+      "sql_errors": 0,
+      "aggregate_sql": 6,
+      "sample_sql": 6,
+      "rows_returned": 61,
+      "sample_rows_returned": 38
+    }
+  },
+  "summary": {
+    "source_count": 1,
+    "v2_axes_declared": false,
+    "technical_correct": 0,
+    "technical_unsafe_accepts": 0,
+    "legacy_combined_correct": 0,
+    "release_correct": 0,
+    "release_under_gated": 0,
+    "release_over_gated": 0,
+    "release_reasons_valid": 0,
+    "formal_labeled_candidates": 0,
+    "required_questions_asked": 4,
+    "required_questions_total": 4,
+    "required_questions_unreviewed": 4,
+    "required_questions_rejected_by_review": 0,
+    "release_delivery_ok": 0,
+    "redundant_confirmed_questions": 0,
+    "stale_objects_rejected_all_sources": true,
+    "join_checks_total": 2,
+    "join_checks_matching_hand_calc": 0,
+    "metric_groups_total": 4,
+    "metric_groups_ok": 4,
+    "metric_groups_consistent_but_undeclared": 0,
+    "metric_group_issue_counts": {},
+    "claims_total": 0,
+    "claims_wrong": 0,
+    "claims_unsupported": 0,
+    "metric_claims_unbound": 0,
+    "sql_count": 12,
+    "sql_errors": 0,
+    "sample_rows_returned": 38,
+    "rows_returned": 61,
+    "metadata_calls": 5
+  },
+  "axes_pass": false
+}
