@@ -58,6 +58,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-03",
+        title="指标口径、Verified Queries 与缓存隔离 (Metric Semantics, Verified Queries & Cache Isolation)",
+        folder_name="lab03_metrics_verified_queries",
+        module_path="labs.lab03_metrics_verified_queries.run_lab03",
+        class_name="Lab03MetricsVerifiedQueries",
+        book_chapters=("Ch03 (3.4.2)", "Ch05 (5.1-5.6, 表 5-4/5-5, 图 5-1)"),
+        required_capabilities=(),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-04",
         title="执行权限的三层边界 (Three-Layer Execution Authorization Boundary)",
         folder_name="lab04_authz_boundary",

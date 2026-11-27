@@ -159,3 +159,31 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.2s`）。
 - **与规划的偏差**：无。
+
+---
+
+## WI-13：LAB-03 指标口径、Verified Queries 与缓存隔离（R1 修订）
+- **完成日期**：2026-11-27
+- **产物**：[metric_router.py](src/data_agent_labs/stubs/metric_router.py)、[verified_queries.py](src/data_agent_labs/verified_queries.py)、[registry.py](src/data_agent_labs/registry.py)、[run_lab03.py](labs/lab03_metrics_verified_queries/run_lab03.py)、[README.md](labs/lab03_metrics_verified_queries/README.md)、[test_lab03_metrics_verified_queries.py](tests/test_lab03_metrics_verified_queries.py)
+- **规格卡修订要点落实情况（第 7.1 节）**：
+  1. 独立 manifest SHA-256 校验：`VerifiedQueryGateway` 仅从 `fixtures/release_manifest.json` 读取 `verified_query_sha256` 作为期望哈希（绝不从模板现算），修改模板 SQL 任意 1 字符（内存或 `--catalog-file` 磁盘文件）均立即捕获 `STOP_HASH_MISMATCH_HALF_UPDATED`。
+  2. 去掉 `2026-04-01` / `2026-07-01` 硬编码：`VerifiedQueryGateway` 严格从 `TaskContract` 与显式 `contract_params` 获取 `start_date`/`end_date`/`base_start`/`split_date`/`curr_end`；缺参直接阻断并返回 `STOP_MISSING_CONTRACT_PARAM`。
+  3. 参数绑定与非字符串拼接改写：`_compile_parameterized_sql()` 将 `{param}` 编译为 `?` 占位符 + 类型化参数元组，并在白名单校验 `ALLOWED_FILTER_COLUMNS` 后追加 `AND s.<col> = ?` 参数绑定，零 SQL 值字符串拼接。
+  4. 按表 5-4 补全拒用场景：T04（仅看产品 B，`10000`）拒绝直接复用并安全适配；T05（毛额，`26000`）与 T08（折后未扣退，`25000`）返回 `REJECT_TEMPLATE_METRIC_MISMATCH` 后路由至各自模板；T06（行数，`3`）返回 `REJECT_TEMPLATE_UNIT_MISMATCH` 且说明底表粒度为 `line_id`；T07（因果归因）返回 `REJECT_UNSUPPORTED_CAUSAL_ATTRIBUTION`。
+  5. 参数契约陷阱与空集保护：传入 `2026-09-30` 作为排他上界检出 `exclusive_end_boundary_warning` 并漏算 `L4` 得 `13000`；空窗口返回 `matched_row_count = 0` 且金额严格保持 `None`（`NULL`）；已签名的漏扣退款公式反例证明哈希门禁无法代替黄金基准回归；2 元组 `Hash(sql, params)` 命中 `25000` 旧缓存而 5 元组缓存隔离出 `v2=23000` / `EAST=18000` / `S0=25000`。
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_lab03.py` `[PASS]`（`42/42` 断言）；`run_all.py --clean` 4/4 `[PASS]`（`LAB-03` `358.31 ms`，总计 `1983.33 ms`）；全套 `unittest` **35/35 通过**（`14.820s`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：`run_lab03.py` `[PASS]`；`run_all.py --clean` 4/4 `[PASS]`（`LAB-03` `174.4 ms`，总计 `1109.91 ms`）；全套 `unittest` **35/35 通过**（`16.443s`）。
+  - Windows + 无依赖宿主 Python（`Python 3.12.10`）：`run_all.py --clean` `LAB-01/02/03 [PASS]`（`LAB-03` `224.57 ms`）、`LAB-04 [SKIP]`（总计 `865.97 ms`）；全套 `unittest` **30 通过 + 5 跳过**（`5.692s`）。
+  - Linux + 降级兼容层（WSL Ubuntu，`sqlite3-3.46.1`，无 `duckdb`/`sqlglot`）：`run_lab03.py` `[PASS]`；`run_all.py --clean` `LAB-01/02/03 [PASS]`（`LAB-03` `30.88 ms`）、`LAB-04 [SKIP]`（总计 `688.49 ms`）；全套 `unittest` **30 通过 + 5 跳过**（`3.255s`）。
+  - Linux + 原生 DuckDB：**Linux 原生模式未验证**（WSL 环境未安装原生 `duckdb`/`sqlglot`）。
+- **第 10 节完成标准逐条自查**：
+  1. 基线/机制/边界三段齐全且基线产生错误结果：**通过**（Ch03 `20000` vs `10000`；Q3 `35000` vs `23000`；2 元组缓存 `v2` 命中 `v1` `25000`）。
+  2. 结论全部由运行结果计算：**通过**（`BaseLab.check()` 计算 `42` 项断言，无写死结论）。
+  3. ≥2 个 CLI 参数与带预期结果的练习：**通过**（`--start-date`、`--end-date`、`--principal`、`--tamper-char`、`--catalog-file`，README 3 项练习由 `test_03` 验证）。
+  4. 机制/反事实/边界三类测试：**通过**（含 2 元组 vs 5 元组反事实、磁盘 1 字符篡改反事实、缺失参数反事实、参数绑定防注入与边界盲区）。
+  5. README 含“能证明/不能证明”及证据等级：**通过**。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`NaiveFanoutQueryStub`、`NaiveTemplateRouterStub` 带 `[STUB]`，回执载荷形状带 `[SIMULATED]`）。
+  7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.4s`）。
+- **与规划的偏差**：无。
