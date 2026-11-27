@@ -1,5 +1,7 @@
 # 《Google Data Agent 架构解析》配套代码实验计划
 
+> **已被 [`demos/LAB_PLAN.md`](../demos/LAB_PLAN.md) 取代（2026-11-27）。** 本文件仅作历史记录保留，实验编号、范围、目录约定和执行方式均以 `demos/LAB_PLAN.md` 为准。
+
 | 项目 | 基线 |
 | --- | --- |
 | 计划版本 | Labs R2 v0.1 |

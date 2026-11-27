@@ -13,6 +13,7 @@
 
 ```text
 0+P0 → 0+P1-A → 0+P1-B(WI-10) → 0+P1-C(WI-11…16，逐个) → R
+     → 0+P1-D(WI-17 复核修复) → 规划方复核签收 P1
      → 0+P2-A(WI-20) → 0+P2-B(WI-21…25，逐个) → R
      → 0+P3(WI-30…33，逐个，先提数值) → R
      → 0+P4 → R
@@ -31,14 +32,20 @@
 开始前必须完整阅读：
 1. demos/LAB_PLAN.md（实验规划，第 10 节完成标准、第 12 节执行交接是硬性要求）
 2. demos/labs/STATUS.md 和 demos/labs/PLAN_FEEDBACK.md（如果存在，了解已完成的工作和未决问题）
+2a. demos/reviews/ 下的全部复核报告（规划方对已交付工作的复核结论，其中的问题必须先处理）
 3. 本轮工作项在 LAB_PLAN.md 第 7 节对应的规格卡
 4. 规格卡引用的书稿章节（book/chapters/chNN.md），只读不改
 5. 需要参考旧实现时，读 demos/labs-r1/ 下对应文件，只读不改
 
 硬性约束：
-- 不修改 demos/labs-r1/、book/、demos/LAB_PLAN.md 下的任何文件。
-- 新代码只放在 demos/labs/。
-- Python 依赖只允许锁定版本的 duckdb 和 sqlglot。虚拟环境建在 demos/labs/.venv，并加入 .gitignore。需要别的依赖时，先写进 PLAN_FEEDBACK.md 并停下。
+- 不修改 demos/labs-r1/、book/、experiments/、demos/LAB_PLAN.md、demos/reviews/ 下的任何文件。experiments/ 是已被取代的旧规划，不要参考其中的实验编号。
+- 新代码只放在 demos/labs/。唯一例外：CI 工作流文件放在仓库根目录 .github/workflows/。
+- Python 依赖只允许锁定版本的 duckdb 和 sqlglot。Windows 虚拟环境建在 demos/labs/.venv（加入 .gitignore）；WSL / Linux 用仓库外的虚拟环境（如 ~/.venvs/data-agent-labs），版本与 pyproject.toml 锁定一致。STATUS 中写明每个环境的解释器路径和版本。需要别的依赖时，先写进 PLAN_FEEDBACK.md 并停下。
+- 修改其他工作项已交付的共享模块（如 recovery.py、lab_base.py、fixtures）时，在 STATUS 中写明改了什么、为什么改，并确认原有实验测试全部通过；改动影响原有实验行为时，先写 PLAN_FEEDBACK.md。
+- STATUS 中"与规划的偏差"必须如实填写。凡是规划里没写、由你自行决定的做法（新概念、新口径、新目录、文件位置、环境差异），都算偏差，同时登记到 PLAN_FEEDBACK.md。没有偏差才写"无"。
+- 不要自行宣布阶段完成，也不要自行开始下一阶段。阶段退出由规划方复核后确认。
+- 期望值不得由被测代码的同一公式、同一常量或规则桩返回值产生；summary / difference 等说明文字中的数字必须来自运行结果。
+- 每个实验都要有子进程命令行测试，按 README 中的命令实际运行，验证参数生效。
 - 不访问外部网络服务，不调用 Google Cloud，不调用任何大模型 API。安装依赖时联网下载 pip 包除外。
 - 不使用裸 assert 判定实验结论；结论必须由运行结果计算。
 - 测试必须断言 LAB_PLAN.md 第 12.4 节的关键值。你算出的值与该表不符时，不要改表也不要改断言凑数，写进 PLAN_FEEDBACK.md 并停下该工作项。
@@ -160,10 +167,16 @@ README 按 templates/LAB_README.md 编写，"不能证明"部分必须写明：�
 
 ---
 
+## 提示词 P1-D：P1 复核问题修复（WI-17）
+
+使用 `demos/reviews/P1_REVIEW.md` 第 4.2 节的提示词，配合提示词 0。WI-17 完成后不要进入 P2，等规划方复核签收。
+
+---
+
 ## 提示词 P2-A：迷你 Dataform 模拟器（WI-20）
 
 ```text
-本轮执行 WI-20：迷你 Dataform 模拟器，供 LAB-11、LAB-12、DEMO-02 共用。前置条件：WI-04 已完成。
+本轮执行 WI-20：迷你 Dataform 模拟器，供 LAB-11、LAB-12、DEMO-02 共用。前置条件：WI-17 已完成，且 demos/reviews/ 中有规划方对 P1 的签收记录。
 
 先读 LAB_PLAN.md 第 7.2 节 LAB-11 和 LAB-12 的规格卡，以及 book/chapters/ch10.md。模拟器需要支持：
 - 动作定义：受限的 JSON config 块 + SQL 正文，支持 ${ref("...")} 和 ${self()} 宏；动作类型 table、incremental、view、assertion、operations。

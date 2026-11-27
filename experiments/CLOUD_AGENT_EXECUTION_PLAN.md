@@ -1,5 +1,7 @@
 # 用 Cloud Agent 推进 Data Agent 代码实验
 
+> **已被 [`demos/LAB_PLAN.md`](../demos/LAB_PLAN.md) 和 [`demos/EXECUTION_PROMPTS.md`](../demos/EXECUTION_PROMPTS.md) 取代（2026-11-27）。** 本文件仅作历史记录保留，其中的工作包、分支约定、`experiments/` 与 `incoming/` 路径不再使用。
+
 配套 [20 个实验主题计划](EXPERIMENT_PLAN.md)。本文件将实验拆成可单独派发的工作包。先用四路并行拿到可复跑基线、独立验收数据、真实编译产物和流式运行时反例，再根据证据决定后续算力投向。
 
 ## 当前起点
