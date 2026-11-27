@@ -13,7 +13,8 @@
 
 ```text
 0+P0 → 0+P1-A → 0+P1-B(WI-10) → 0+P1-C(WI-11…16，逐个) → R
-     → 0+P1-D(WI-17 复核修复) → 0+P1-E(WI-18 第二轮修复) → 规划方复核签收 P1
+     → 0+P1-D(WI-17 复核修复) → 0+P1-E(WI-18 第二轮修复) → 规划方复核签收 P1（已签收）
+     → WI-19（P1 遗留收尾，依据 demos/reviews/P1_SIGNOFF.md 第 3、4 节）
      → 0+P2-A(WI-20) → 0+P2-B(WI-21…25，逐个) → R
      → 0+P3(WI-30…33，逐个，先提数值) → R
      → 0+P4 → R
@@ -180,7 +181,7 @@ README 按 templates/LAB_README.md 编写，"不能证明"部分必须写明：�
 ## 提示词 P2-A：迷你 Dataform 模拟器（WI-20）
 
 ```text
-本轮执行 WI-20：迷你 Dataform 模拟器，供 LAB-11、LAB-12、DEMO-02 共用。前置条件：WI-17、WI-18 已完成，且 demos/reviews/ 中有规划方对 P1 的签收记录。
+本轮执行 WI-20：迷你 Dataform 模拟器，供 LAB-11、LAB-12、DEMO-02 共用。前置条件：WI-19 已完成，且 demos/reviews/P1_SIGNOFF.md 存在（P1 签收记录）。
 
 先读 LAB_PLAN.md 第 7.2 节 LAB-11 和 LAB-12 的规格卡，以及 book/chapters/ch10.md。模拟器需要支持：
 - 动作定义：受限的 JSON config 块 + SQL 正文，支持 ${ref("...")} 和 ${self()} 宏；动作类型 table、incremental、view、assertion、operations。
