@@ -97,6 +97,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=(),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="DEMO-01",
+        title="从业务问题到可追溯交付 (End-to-End Business Question to Verifiable Delivery)",
+        folder_name="demo01_end_to_end",
+        module_path="labs.demo01_end_to_end.run_demo01",
+        class_name="Demo01EndToEnd",
+        book_chapters=("Ch01", "Ch02", "Ch06-Ch09", "Ch12", "Ch13", "Ch15 (15.5)"),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
 )
 
 

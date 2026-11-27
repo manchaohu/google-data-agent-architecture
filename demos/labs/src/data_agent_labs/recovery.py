@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .benchmarks import canonical_sha256
 from .contracts import TaskContract, TaskLifecycleStage, mark_simulated
@@ -58,6 +58,7 @@ class LocalBackendJobControlPlane:
         task_id: str,
         attempt_id: str,
         sql_text: str,
+        sql_params: Optional[Sequence[Any]] = None,
         sim_bytes_billed: int = 1_200_000,
         sim_slot_ms: int = 450,
         allow_duplicate_without_idempotency: bool = False,
@@ -91,7 +92,7 @@ class LocalBackendJobControlPlane:
                 with open_db(
                     self.warehouse_db_path, read_only=True, engine=self.engine
                 ) as wconn:
-                    rows_dicts = wconn.execute_dicts(sql_text)
+                    rows_dicts = wconn.execute_dicts(sql_text, sql_params)
                 state = "DONE"
                 err_detail = None
 

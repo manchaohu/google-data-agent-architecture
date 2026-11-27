@@ -256,3 +256,25 @@
   7. 双平台与双引擎：**Windows 与 WSL Linux 的原生 DuckDB 及降级兼容层全部 4 象限验证通过**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 1.1s`）。
 - **与规划的偏差**：无。
+
+### WI-16：`DEMO-01`（从业务问题到可追溯交付 — R1 修订）
+- **状态**：已完成（本地验证通过，已消除 `labs-r1` v0.1 全部 5 项设计缺陷并通过数据集替换验收）
+- **交付产物**：
+  - 核心服务与桩模块：[recovery.py](src/data_agent_labs/recovery.py)（向后兼容补充参数化 `sql_params`）、[demo_stub.py](src/data_agent_labs/stubs/demo_stub.py)（`NarrativeDraftStub` `[STUB]` 基于计算结果动态生成中/英数字描述并可注入未验证外部归因）、[demo_service.py](src/data_agent_labs/demo_service.py)（`DataAgentThinService`、`AstPolicyGate`、`verify_l1_contract_alignment`、`verify_l2_pre_agg_and_precision`、`verify_l3_job_and_completeness`、`post_process_qoq_l5`、`verify_l6_narrative`）
+  - 注册与实验：[registry.py](src/data_agent_labs/registry.py)（注册官方实验 `DEMO-01`，声明 `required_capabilities=("sqlglot",)`）、[run_demo01.py](labs/demo01_end_to_end/run_demo01.py)、[README.md](labs/demo01_end_to_end/README.md)（含“能证明/不能证明”、R1 修订对照与参数化练习）
+  - 单元测试：[test_demo01_end_to_end.py](tests/test_demo01_end_to_end.py)（覆盖端到端机制与双引擎、L4=3000 退款替换数据集测试、L1-L3/L6 反事实与无硬编码校验、`os._exit(42)` 跨进程断线恢复、CLI 参数演练）
+- **5 项 R1 修订与验证对照**：
+  1. `L1–L3` 真实核验：`verify_l1_contract_alignment`、`verify_l2_pre_agg_and_precision`（AST 检出 CTE 预聚合 + 输出投影 `_minor` 与禁止浮点除法）与 `verify_l3_job_and_completeness`（回执完整性与未截断检查）全部做真实 AST/回执校验（无常量 `True`）；全部负向案例（越权表、缺 `paid`、缺半开时间窗、1:N 未预聚合、非 `_minor` 精度列、行数截断、数字幻觉）真实拦截。
+  2. 动态结论生成与 `L6` 真实剥离：`NarrativeDraftStub` 从衍生指标动态格式化 `230.00 元（23000 分）` 等文本；`verify_l6_narrative` 对生成文字执行真实正则因果句剥离与分/百分比数值保真检查。
+  3. 静态授权零重复执行：`AstPolicyGate.check_sql` 仅对 AST 做静态校验，端到端 `submit_task` 全流程 `physical_tool_calls == 1`、`publication_count == 1`。
+  4. 跨进程断线恢复：`--worker-mode crash_worker` 子进程完成后台执行（`DONE`）后调用 `os._exit(42)` 硬崩溃，父进程通过 WAL 与 `jobs_get` / `jobs_get_query_results` 零重跑恢复为 `FORMAL_RELEASED`（`physical_tool_calls == 1`、`publication_count == 1`）。
+  5. 字符预算与模拟 Token 预算分离：`evidence_pack["budget_separation"]` 明确分离 `context_budget_chars` 与 `[SIMULATED] sim_budget_tokens`，收缩 `context_budget_chars=50` 时触发 `STOPPED_BUDGET_TRUNCATED`（`WAITING_CLARIFICATION`）而 `sim_budget_tokens` 仍为 `4000`。
+  6. 数据集替换验证（`test_02_dataset_replacement_recomputes_everything_dynamically` / `--seed-file`）：将 `L4` 退款调整为 `800 + 2200 = 3000` 分后，全链路无崩溃通过并输出 `q3_total_net_minor == 22000`、`total_delta_minor == -5000`、`total_qoq_pct == "-18.52%"`、产品 B `q3_net_minor == 9000`，动态叙述同步更新为 `220.00 元（22000 分）` 与 `-18.52%`。
+- **第 10 节 P1（v0.2）完成清单检查**：
+  1. 7 项 R1 修订实验全部实现并纳入官方注册表：**通过**（`LAB-01`..`LAB-06` + `DEMO-01`，`run_all.py` 在 Windows 与 WSL Linux 下均为 `7/7 PASS, FAIL=0, SKIP=0`）。
+  2. v0.1（`labs-r1`）3 项已知问题全部关闭：**通过**（LAB-04 引号绕过与旁路参数移除；DuckDB 原生 + SQLite 降级兼容双引擎矩阵运行；全量资源 `with`/关闭与 README“能证明/不能证明”约束对齐）。
+  3. 全量回归测试（6 环境矩阵）：Windows `.venv`（Native & Compat）`45/45 OK`、Windows 宿主机 `python`（Compat 无第三方包）`45 tests OK (skipped=9)`、WSL `~/.venvs/data-agent-labs`（Native & Compat）`45/45 OK`、WSL 系统 `python3` `45 tests OK (skipped=9)`。
+  4. 单实验耗时 ≤ 5 秒：**通过**（`DEMO-01` ≈ `1.24s–1.67s`，全套 7 实验合计 `~4.0s–5.8s`）。
+- **与规划的偏差**：无。
+
+> **里程碑结论**：**P1（v0.2）全部工作项（`WI-10`..`WI-16`）已完成并验证通过**；下一阶段可进入 **P2**（`WI-20` 迷你 Dataform 模拟器 / `LAB-07`）。
