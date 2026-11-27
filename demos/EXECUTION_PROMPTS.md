@@ -190,9 +190,15 @@ README 按 templates/LAB_README.md 编写，"不能证明"部分必须写明：�
 - 执行：按 DAG 拓扑顺序在 DuckDB 上执行；支持 InvocationConfig（includedTargets、transitiveDependenciesIncluded、transitiveDependentsIncluded、fullyRefreshIncrementalTablesEnabled）；支持 dependOnDependencyAssertions 两种调度；动作状态 PENDING/RUNNING/SUCCEEDED/FAILED/CANCELLED/SKIPPED；支持在第 k 个动作注入失败；支持取消。
 - 增量表按 uniqueKey 执行 MERGE；同时提供 INSERT INTO 追加模式，用于反例。
 - 动作前快照表，用于模拟 Time Travel 恢复。
+- 宏还需支持 ${var("name")}，从编译配置 vars 读取（LAB-12 用 lookback_days 比较 3 天与 30 天回刷窗口）。
+- 编译提供一个"非 Hermetic"反例开关：开启后编译过程读取时钟，相同输入两次编译得到不同哈希（LAB-11 基线用）。默认关闭。
+- dependOnDependencyAssertions 同时支持动作级 config 与 InvocationConfig 级设置，规则写进 README。
+- 输入使用 fixtures/mini_dataform_project.json。需要修改这个共享 fixture 时，按第 12.2 节第 7 条登记，并确认已有实验测试全部通过。
+- 模拟器依赖原生 DuckDB 的 schema 能力。降级兼容层下，模拟器测试 SKIP 并输出原因，不要在 SQLite 上模拟 schema。
+- 模拟器是共享模块，不注册为实验，不加入 run_all。
 
 README 首行声明：这是教学用模拟器，不兼容真实 Dataform，语法和行为只覆盖实验需要的子集。
-为模拟器写单元测试（编译可复现、宏展开、拓扑顺序、断言调度、失败注入、MERGE 幂等）。
+为模拟器写单元测试（编译可复现、非 Hermetic 反例、宏展开含 var、拓扑顺序、两种断言调度、失败注入与下游 SKIPPED、取消后已完成动作的写入保留、MERGE 幂等与 INSERT 追加重复、快照恢复）。
 本工作项不实现 LAB-11 / LAB-12 本身。
 ```
 
