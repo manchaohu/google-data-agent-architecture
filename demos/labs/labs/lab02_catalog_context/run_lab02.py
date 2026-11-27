@@ -83,11 +83,16 @@ class Lab02CatalogContext(BaseLab):
 
         self.check("baseline_bare_schema_40000", bare_val, bm["q3_bare_schema_naive_minor"])
         self.check("baseline_bare_has_no_metric", bare_ctx["has_metric_definition"], False)
+        gov_ref = bm["q3_v2_net_s1_minor"]
+        bare_diff = bare_val - gov_ref
         return {
             "context_version": bare_ctx["context_version"],
             "planner_stub": stub_plan,
             "delivered_value_minor": bare_val,
-            "summary": f"裸 Schema 下 ContextDrivenPlannerStub 生成无过滤直接 JOIN SQL，算出 {bare_val} 分（虚增）",
+            "summary": (
+                f"裸 Schema 下 ContextDrivenPlannerStub 生成无过滤直接 JOIN SQL，"
+                f"算出 {bare_val} 分（较基准 {gov_ref} 偏差 {bare_diff:+d} 分）"
+            ),
         }
 
     def mechanism(self, ctx: LabContext) -> Dict[str, Any]:

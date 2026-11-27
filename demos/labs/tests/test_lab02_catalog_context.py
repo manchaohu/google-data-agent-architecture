@@ -216,6 +216,53 @@ class TestLab02CatalogContext(unittest.TestCase):
             self.assertNotEqual(res_equal["status"], "STOPPED_CROSS_DOMAIN_CONFLICT")
             self.assertEqual(res_equal.get("distinct_formula_count"), 1)
 
+    def test_07_c4_c8_diff_formula_same_result_converges_nonready_clarifies(self) -> None:
+        """Pre-fix failing test for C-4 & C-8: diff formulas/same value converge; non-ready candidate clarifies."""
+        import copy
+        from data_agent_labs.benchmarks import load_catalog_json
+        from data_agent_labs.catalog_context import LocalCatalogContextGateway
+        from data_agent_labs.contracts import TaskLifecycleStage
+        from data_agent_labs.engine import build_warehouse_db
+        from labs.lab02_catalog_context.run_lab02 import FULL_PERMS
+
+        run_src = (_LABS_ROOT / "labs" / "lab02_catalog_context" / "run_lab02.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("（虚增）", run_src)
+
+        cat = copy.deepcopy(load_catalog_json())
+        # Two domains with DIFFERENT formula strings that evaluate to the exact SAME value (25000) on S1
+        cat["context_sets"]["finance-cs"]["metric_version"] = "v1"
+        cat["context_sets"]["finance-cs"]["metric_id"] = "discounted_sales_v1_a"
+        cat["context_sets"]["finance-cs"]["metric_formula"] = "SUM(s.discounted_minor) WHERE s.status = 'paid'"
+        cat["context_sets"]["finance-cs"]["required_tables"] = ["sales_orders"]
+        cat["context_sets"]["ops-cs-v1"]["metric_formula"] = (
+            "SUM(s.gross_minor - s.discount_minor) WHERE s.status = 'paid'"
+        )
+        gw = LocalCatalogContextGateway(cat)
+        with build_warehouse_db(":memory:", snapshot_id="S1", engine="compat") as conn:
+            res_same_val = gw.lookup_governed_context(
+                None, FULL_PERMS, domain_scope=None, warehouse_conn=conn
+            )
+            self.assertEqual(res_same_val["status"], "READY_GOVERNED_CONTEXT")
+            self.assertTrue(res_same_val.get("c3_converged"))
+            self.assertEqual(res_same_val.get("distinct_formula_count"), 2)
+            self.assertEqual(res_same_val.get("distinct_value_count"), 1)
+
+            # When one candidate domain is NOT ready (missing sales.refunds permission), must NOT converge!
+            gw_orig = LocalCatalogContextGateway(load_catalog_json())
+            res_partial_unready = gw_orig.lookup_governed_context(
+                None,
+                ["bigquery.tables.getData:sales.orders"],
+                domain_scope=None,
+                warehouse_conn=conn,
+            )
+            self.assertEqual(res_partial_unready["status"], "STOPPED_CROSS_DOMAIN_CONFLICT")
+            self.assertEqual(
+                res_partial_unready["stage"], TaskLifecycleStage.WAITING_CLARIFICATION.value
+            )
+            self.assertFalse(res_partial_unready.get("c3_converged", False))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

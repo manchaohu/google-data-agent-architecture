@@ -36,9 +36,12 @@ from data_agent_labs.lab_base import BaseLab, LabContext  # noqa: E402
 from data_agent_labs.observability import (  # noqa: E402
     ObservableExecutionRunner,
     compute_retry_scan_vs_tokens,
+    count_runtime_exec_jobs,
+    estimate_query_scanned_bytes,
     install_telemetry_tables,
     query_jobs_by_task_id,
     query_script_dedup_comparison,
+    record_unlinked_runtime_job,
 )
 from data_agent_labs.stubs.observability_stub import UnlinkedTurnLoggerStub  # noqa: E402
 from data_agent_labs.verified_queries import VerifiedQueryGateway, prepare_engine_params  # noqa: E402
@@ -108,13 +111,21 @@ class Lab05EvidenceObservability(BaseLab):
         bm = compute_all_benchmarks()
         obs_bm = bm["observability"]
 
-        # 1. Execute actual SQL without emitting job_labels/telemetry row into local_telemetry_jobs
+        # 1. Execute actual SQL and record an UNLABELED job row (NULL task_id/labels) in synthetic JOBS table
         gateway = VerifiedQueryGateway(load_catalog_json(), load_release_manifest())
         unlinked_contract = TaskContract(task_id="T_LAB05_UNLINKED", question="无标签基线 SQL 执行")
         unlinked_gate = gateway.validate_and_compile(unlinked_contract, "vq_net_sales_total_v2")
         unlinked_params = prepare_engine_params(unlinked_gate["param_specs"], conn.capabilities.engine_mode)
+        unlinked_est = estimate_query_scanned_bytes(conn, unlinked_gate["compiled_sql"])
         sql_rows = conn.execute_dicts(unlinked_gate["compiled_sql"], unlinked_params)
         unlinked_minor = int(sql_rows[0]["value_minor"])
+        record_unlinked_runtime_job(
+            conn,
+            job_id=f"job_unlinked_{unlinked_contract.task_id}",
+            sim_bytes_billed=int(unlinked_est["estimated_bytes"]),
+            row_width_bytes=int(unlinked_est["bytes_per_column"]) * int(unlinked_est["projected_columns"]),
+        )
+        runtime_total_rows = count_runtime_exec_jobs(conn)
         # Run the exact same JOBS correlation SQL as mechanism(), proving missing labels yield 0 rows
         unlinked_corr = query_jobs_by_task_id(conn, unlinked_contract.task_id)
         matched_jobs = unlinked_corr["job_count"]
@@ -129,6 +140,7 @@ class Lab05EvidenceObservability(BaseLab):
         naive_units = jobs_comp["naive_all_rows"]["units"]
 
         self.check("baseline_unlinked_sql_ran_23000", unlinked_minor, bm["q3_v2_net_s1_minor"])
+        self.check_true("baseline_runtime_exec_rows_at_least_1", runtime_total_rows >= 1)
         self.check("baseline_unlinked_has_no_telemetry_row", matched_jobs, 0)
         self.check("baseline_unlinked_has_no_job_id", unlinked_turn["decision"]["job_id"], None)
         self.check("baseline_script_naive_units_65", naive_units, obs_bm["script_naive_units"])
@@ -136,13 +148,14 @@ class Lab05EvidenceObservability(BaseLab):
         return {
             "unlinked_sql_execution": {
                 "delivered_value_minor": unlinked_minor,
+                "runtime_exec_total_rows": runtime_total_rows,
                 "telemetry_rows_matched_in_jobs": matched_jobs,
             },
             "unlinked_turn_stub": unlinked_turn,
             "naive_jobs_sum": jobs_comp["naive_all_rows"],
             "summary": (
-                f"无标签 SQL 虽算出 {unlinked_minor} 分但在 JOBS 表关联到 {matched_jobs} 条作业记录；"
-                f"JOBS 全表直接求和将 SCRIPT 重复累计为 {naive_units} 单位（去重基准 {obs_bm['script_dedup_a_units']}）"
+                f"无标签 SQL 算出 {unlinked_minor} 分且 JOBS 已有 {runtime_total_rows} 条 runtime_exec 作业，"
+                f"但按 task_id 仅关联到 {matched_jobs} 条；JOBS 全表求和将 SCRIPT 累计为 {naive_units} 单位（去重基准 {obs_bm['script_dedup_a_units']}）"
             ),
         }
 
@@ -299,7 +312,10 @@ class Lab05EvidenceObservability(BaseLab):
         return {
             "budget_abort_scenario": aborted_pack,
             "telemetry_vs_billing_boundary": telemetry_vs_billing,
-            "summary": "宽表越界步在执行前中止并置为 UNRELEASED；遥测用量去重结果不等同于最终云账单金额（图 13-2）",
+            "summary": (
+                f"宽表越界步状态={aborted_pack['lifecycle_stage']}（已执行 {len(aborted_pack['steps'])} 步，"
+                f"发布状态={aborted_pack['release_status']}）；遥测等于账单={telemetry_equals_invoice}（图 13-2）"
+            ),
         }
 
     def evidence_annotations(

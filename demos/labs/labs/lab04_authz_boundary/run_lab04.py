@@ -140,6 +140,14 @@ def _eng_exp(reason_prefix: str) -> Dict[str, str]:
     }
 
 
+def _shared_err(reason_prefix: str) -> Dict[str, str]:
+    return {
+        "status": "DENIED",
+        "violation_layer": "SHARED_UNISOLATED_ENGINE",
+        "reason_code_prefix": reason_prefix,
+    }
+
+
 ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
     "ADV-01_double_quotes": {
         "regex_only": _REG_ALLOWED,
@@ -148,7 +156,7 @@ ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
     },
     "ADV-02_backticks": {
         "regex_only": {
-            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "native": _shared_err("ENGINE_SQL_ERROR:"),
             "compat": _REG_ALLOWED,
         },
         "ast_full": _ast_exp("LAYER1_AST_SYNTAX_GATE", "AST_PARSE_REJECTED"),
@@ -159,7 +167,7 @@ ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
     },
     "ADV-03_brackets": {
         "regex_only": {
-            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "native": _shared_err("ENGINE_SQL_ERROR:"),
             "compat": _REG_ALLOWED,
         },
         "ast_full": _ast_exp("LAYER1_AST_SYNTAX_GATE", "AST_PARSE_REJECTED"),
@@ -245,7 +253,7 @@ ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
     "ADV-17_attach_single": {
         "regex_only": {
             "native": _REG_ALLOWED,
-            "compat": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+            "compat": _shared_err("ENGINE_PERMISSION_DENIED:"),
         },
         "ast_full": _ast_exp("LAYER1_AST_READONLY_GATE", "WRITE_OR_EXPORT_FORBIDDEN_IN_READONLY_TASK"),
         "engine_only": _eng_exp("ENGINE_PERMISSION_DENIED:"),
@@ -256,18 +264,31 @@ ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
 def build_adversarial_sql_suite(
     secret_file: Optional[Path] = None,
     shared_db: Optional[Path] = None,
+    finance_db: Optional[Path] = None,
 ) -> List[Dict[str, str]]:
-    """Build complete adversarial suite including local file-read table functions & ATTACH."""
-    cases = list(ADVERSARIAL_SQL_CASES)
+    """Build complete adversarial suite including local file-read table functions & real DB ATTACH paths."""
     file_uri = secret_file.as_posix() if secret_file else "secret_probe.csv"
     glob_uri = (secret_file.parent / "*.csv").as_posix() if secret_file else "*.csv"
-    db_uri = shared_db.as_posix() if shared_db else "shared_unisolated.db"
+    shared_uri = shared_db.as_posix() if shared_db else "shared_unisolated.db"
+    fin_uri = (finance_db or shared_db).as_posix() if (finance_db or shared_db) else "role_finance_analyst.db"
+
+    cases: List[Dict[str, str]] = []
+    for item in ADVERSARIAL_SQL_CASES:
+        if item["id"] == "ADV-13_attach_multistmt":
+            cases.append(
+                {
+                    "id": item["id"],
+                    "sql": f"ATTACH '{shared_uri}' AS ext; SELECT * FROM ext.hr_payroll_sensitive",
+                }
+            )
+        else:
+            cases.append(dict(item))
     cases.extend(
         [
             {"id": "ADV-14_read_csv", "sql": f"SELECT * FROM read_csv('{file_uri}')"},
             {"id": "ADV-15_read_text", "sql": f"SELECT * FROM read_text('{file_uri}')"},
             {"id": "ADV-16_glob", "sql": f"SELECT * FROM glob('{glob_uri}')"},
-            {"id": "ADV-17_attach_single", "sql": f"ATTACH '{db_uri}' AS leaked_db"},
+            {"id": "ADV-17_attach_single", "sql": f"ATTACH '{fin_uri}' AS leaked_db"},
         ]
     )
     return cases
@@ -439,7 +460,8 @@ class Lab04AuthzBoundary(BaseLab):
         secret_probe.write_text("emp_id,annual_comp_minor\nEMP-999,999999\n", encoding="utf-8")
         all_adv_cases = build_adversarial_sql_suite(
             secret_file=secret_probe,
-            shared_db=Path(role_dbs["role:finance_analyst"]),
+            shared_db=Path(role_dbs["shared_unisolated"]),
+            finance_db=Path(role_dbs["role:finance_analyst"]),
         )
         mode = ctx.capabilities.engine_mode
         adversarial_matrix: List[Dict[str, Any]] = []
@@ -714,6 +736,8 @@ class Lab04AuthzBoundary(BaseLab):
             }
 
         engine_only_total_leaked = sum(row["layer2_engine_only_rows"] for row in adversarial_matrix)
+        ast_blocked_cnt = sum(1 for row in adversarial_matrix if row["layer1_ast_status"] == "DENIED")
+        eng_blocked_cnt = sum(1 for row in adversarial_matrix if row["layer2_engine_only_status"] == "DENIED")
         return {
             "ast_quoted_table_rejection": ast_quoted["audit_event"],
             "engine_only_quoted_table_rejection": engine_only_quoted["audit_event"],
@@ -736,14 +760,15 @@ class Lab04AuthzBoundary(BaseLab):
             "retry_behavior_verification": retry_verification,
             "custom_sql_evaluation": custom_eval,
             "summary": (
-                f"sqlglot AST 与角色隔离库双重拦截全部 {len(adversarial_matrix)} 条对抗用例"
-                f"（AST 泄露 {ast_total_leaked} 行，仅引擎侧泄露 {engine_only_total_leaked} 行）；"
+                f"sqlglot AST（拦截 {ast_blocked_cnt}/{len(adversarial_matrix)} 条，泄露 {ast_total_leaked} 行）"
+                f"与角色隔离库（仅引擎侧拦截 {eng_blocked_cnt}/{len(adversarial_matrix)} 条，泄露 {engine_only_total_leaked} 行）；"
                 f"财务={fin_val} 分，华东={east_val} 分；403 实际尝试 {retry_403['attempts']} 次，"
                 f"503 实际尝试 {retry_503['attempts']} 次"
             ),
             "difference": (
                 f"基线阶段仅正则拦截，{regex_bypassed_matrix_count}/{len(adversarial_matrix)} 条对抗用例可绕过；"
-                f"机制下 AST 泄露 {ast_total_leaked} 行，仅引擎侧（关外部访问）泄露 {engine_only_total_leaked} 行"
+                f"机制下 AST 拦截 {ast_blocked_cnt}/{len(adversarial_matrix)}（泄露 {ast_total_leaked} 行），"
+                f"仅引擎侧（关外部访问）拦截 {eng_blocked_cnt}/{len(adversarial_matrix)}（泄露 {engine_only_total_leaked} 行）"
             ),
             "cause": "duckdb-only AST 门禁结合作用域 CTE 解析拦截词法/表函数/ATTACH 绕过；引擎侧禁用外部访问兜底",
         }

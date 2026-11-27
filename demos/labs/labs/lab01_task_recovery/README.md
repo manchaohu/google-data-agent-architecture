@@ -44,7 +44,7 @@ python labs/lab01_task_recovery/run_lab01.py
 
 - **做了什么**：
   1. **真实进程崩溃（`os._exit(42)`）**：子进程在 `--crash-point`（默认 `after_job`，即后端作业已 `DONE` 但本地尚未提交完成状态）调用 `os._exit(42)` 强制退出，**不写任何“中断状态”**（状态仍停留 `RUNNING`），由恢复进程自行依据 WAL 与控制面判断。
-  2. **`jobs.get` 先对账后决策**：新进程读取 `task_attempts` 中的 `planned_job_id`，先调用 `jobs_get` 查询后端作业终态；若为 `DONE` 则直接拉取结果而不重跑 SQL；若为 `FAILED` 则启动受限重试新建 Attempt。
+  2. **`jobs.get` 先对账后决策**：新进程读取 `task_attempts` 中的 `planned_job_id`，先调用 `jobs_get` 查询后端作业终态；若为 `DONE` 则直接拉取结果而不重跑 SQL；若为 `FAILED` 则在 `max_attempts`（总尝试次数上限，含首次；例如 `max_attempts=3` 为首次 + 最多 2 次恢复重试）预算内按 CAS 切换继续尝试，耗尽后进入专属终态 **`RETRY_EXHAUSTED`**。
   3. **发布幂等与 `state_version` CAS**：以 `(task_id, revision_no, contract_hash)` 为发布唯一键；当过期尝试 `att_01` 的迟到回执在 `att_02` 提交后到达时，`WHERE state_version = ? AND active_attempt_id = ?` 更新影响 `0` 行并被拒绝。
   4. **修订隔离**：`revision 2` 切换至 `v1` 口径得出 `25000` 分，而 `revision 1` 仍保持 `23000` 分不被污染。
 - **验证结果**：

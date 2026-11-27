@@ -189,6 +189,8 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 ],
             )
             self.assertEqual(proc_r2.returncode, 0, proc_r2.stderr)
+            parsed_r2 = json.loads(proc_r2.stdout)
+            self.assertEqual(parsed_r2["lab_id"], "LAB-05")
             ev_r2 = json.loads((out_r2 / "lab05_evidence.json").read_text(encoding="utf-8"))
             ic_r2 = ev_r2["mechanism"]["interactive_cli_run"]
             self.assertEqual(ic_r2["args"], {"retries": 2, "byte_budget": 3000})
@@ -208,6 +210,8 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 ],
             )
             self.assertEqual(proc_r3.returncode, 0, proc_r3.stderr)
+            parsed_r3 = json.loads(proc_r3.stdout)
+            self.assertEqual(parsed_r3["lab_id"], "LAB-05")
             ev_r3 = json.loads((out_r3 / "lab05_evidence.json").read_text(encoding="utf-8"))
             ic_r3 = ev_r3["mechanism"]["interactive_cli_run"]
             self.assertEqual(ic_r3["retry_scan_summary"]["total_scan_gb_simulated"]["value"], 1550)
@@ -256,6 +260,8 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 ["--output-dir", str(out_s0), "--snapshot", "S0", "--json"],
             )
             self.assertEqual(proc_s0.returncode, 0, proc_s0.stderr)
+            parsed_s0 = json.loads(proc_s0.stdout)
+            self.assertEqual(parsed_s0["lab_id"], "DEMO-01")
             ev_s0 = json.loads((out_s0 / "demo01_evidence.json").read_text(encoding="utf-8"))
             ic_s0 = ev_s0["mechanism"]["interactive_cli_run"]
             self.assertEqual(ic_s0["evidence_pack"]["readiness_gate"]["readiness_state"], "INCOMPLETE")
@@ -269,6 +275,8 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 ["--output-dir", str(out_b50), "--context-budget", "50", "--json"],
             )
             self.assertEqual(proc_b50.returncode, 0, proc_b50.stderr)
+            parsed_b50 = json.loads(proc_b50.stdout)
+            self.assertEqual(parsed_b50["lab_id"], "DEMO-01")
             ev_b50 = json.loads((out_b50 / "demo01_evidence.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 ev_b50["mechanism"]["interactive_cli_run"]["status"]["lifecycle_stage"],

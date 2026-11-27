@@ -877,6 +877,7 @@ class ThreeLayerAuthzService:
 
         # Layer 2: Engine-side per-role isolated database + physical read_only + disabled external access
         use_shared = "engine_isolation" in disabled_layers
+        exec_layer = "SHARED_UNISOLATED_ENGINE" if use_shared else "LAYER2_ROLE_ISOLATED_ENGINE"
         db_path = (
             self.role_db_paths["shared_unisolated"]
             if use_shared
@@ -897,11 +898,7 @@ class ThreeLayerAuthzService:
                 task_id=contract.task_id,
                 principal=principal,
                 decision="ALLOW",
-                violation_layer=(
-                    "SHARED_UNISOLATED_ENGINE"
-                    if use_shared
-                    else "LAYER2_ROLE_ISOLATED_ENGINE"
-                ),
+                violation_layer=exec_layer,
                 reason_code="OK_SHARED" if use_shared else f"OK_ISOLATED_{policy['rls_region'] or 'FULL'}",
                 error_category="CANDIDATE_EMPTY" if len(rows) == 0 else None,
                 http_status=200,
@@ -913,7 +910,7 @@ class ThreeLayerAuthzService:
                 task_id=contract.task_id,
                 principal=principal,
                 decision="DENY",
-                violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
+                violation_layer=exec_layer,
                 reason_code=f"ENGINE_CATALOG_ERROR:{type(exc).__name__}",
                 error_category="PERMISSION_DENIED",
                 http_status=403,
@@ -932,7 +929,7 @@ class ThreeLayerAuthzService:
                 task_id=contract.task_id,
                 principal=principal,
                 decision="DENY",
-                violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
+                violation_layer=exec_layer,
                 reason_code=f"ENGINE_PERMISSION_DENIED:{type(exc).__name__}",
                 error_category="PERMISSION_DENIED",
                 http_status=403,
@@ -951,7 +948,7 @@ class ThreeLayerAuthzService:
                 task_id=contract.task_id,
                 principal=principal,
                 decision="DENY",
-                violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
+                violation_layer=exec_layer,
                 reason_code=f"ENGINE_SQL_ERROR:{type(exc).__name__}",
                 error_category="PERMISSION_DENIED",
                 http_status=403,

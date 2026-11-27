@@ -203,7 +203,7 @@ class TestLab01TaskRecovery(unittest.TestCase):
                 task_id=c.task_id,
                 revision_no=1,
                 engine="compat",
-                max_retries=2,
+                max_attempts=2,
                 inject_retry_failed=True,
             )
             self.assertEqual(rec["status"], "RETRY_EXHAUSTED_TERMINAL")
@@ -238,7 +238,7 @@ class TestLab01TaskRecovery(unittest.TestCase):
                 task_id=c.task_id,
                 revision_no=1,
                 engine="compat",
-                max_retries=3,
+                max_attempts=3,
                 inject_retry_failed=True,
             )
             self.assertEqual(rec["status"], "RETRY_EXHAUSTED_TERMINAL")
@@ -248,6 +248,25 @@ class TestLab01TaskRecovery(unittest.TestCase):
             self.assertEqual(rec["publication_count"], 0)
             summary = store.get_task_summary(c.task_id, revision_no=1)
             self.assertEqual(len(summary["attempts"]), 3)
+
+    def test_08_c4_c9_max_attempts_param_readme_and_dynamic_summary(self) -> None:
+        """Pre-fix failing test for C-4 & C-9: rename max_retries->max_attempts & dynamic boundary summary."""
+        import inspect
+
+        sig = inspect.signature(recover_task_revision)
+        self.assertIn("max_attempts", sig.parameters)
+        self.assertNotIn("max_retries", sig.parameters)
+
+        run_src = (_LABS_ROOT / "labs" / "lab01_task_recovery" / "run_lab01.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("只能标记 TRANSPORT_UNKNOWN_ABANDONED", run_src)
+
+        readme_text = (_LABS_ROOT / "labs" / "lab01_task_recovery" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("max_attempts", readme_text)
+        self.assertIn("RETRY_EXHAUSTED", readme_text)
 
 
 if __name__ == "__main__":

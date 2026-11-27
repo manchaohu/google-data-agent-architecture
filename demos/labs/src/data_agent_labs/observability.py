@@ -206,6 +206,42 @@ def query_script_dedup_comparison(conn: EngineConnection) -> Dict[str, Any]:
     }
 
 
+def record_unlinked_runtime_job(
+    conn: EngineConnection,
+    *,
+    job_id: str,
+    sim_bytes_billed: int,
+    row_width_bytes: int,
+) -> None:
+    """Insert an unlinked runtime_exec row (NULL task_id/attempt_id/labels) into synthetic JOBS table."""
+    _ensure_telemetry_table(conn)
+    conn.execute("DELETE FROM information_schema_jobs_sim WHERE job_id = ?", (job_id,))
+    conn.execute(
+        "INSERT INTO information_schema_jobs_sim VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            job_id,
+            None,
+            "SELECT",
+            None,
+            None,
+            0,
+            int(sim_bytes_billed),
+            int(row_width_bytes),
+            None,
+            "runtime_exec",
+        ),
+    )
+
+
+def count_runtime_exec_jobs(conn: EngineConnection) -> int:
+    """Count total runtime_exec rows recorded in synthetic INFORMATION_SCHEMA.JOBS."""
+    _ensure_telemetry_table(conn)
+    row = conn.execute_dicts(
+        "SELECT COUNT(*) AS cnt FROM information_schema_jobs_sim WHERE record_kind = 'runtime_exec'"
+    )[0]
+    return int(row["cnt"])
+
+
 def query_jobs_by_task_id(conn: EngineConnection, task_id: str) -> Dict[str, Any]:
     """Correlate runtime warehouse jobs in synthetic JOBS table by task_id and labels."""
     _ensure_telemetry_table(conn)

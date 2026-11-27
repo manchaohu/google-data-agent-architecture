@@ -352,6 +352,14 @@ class TestDemo01EndToEnd(unittest.TestCase):
             self.assertEqual(attempts[0]["error_detail"], "backend_state=MISSING")
             self.assertFalse(attempts[0]["reconciled_from_job"])
 
+    def test_07_c4_dynamic_summaries_no_hardcoded_conclusions(self) -> None:
+        """Pre-fix failing test for C-4: DEMO-01 summaries must interpolate runtime metrics/statuses."""
+        run_src = (_LABS_ROOT / "labs" / "demo01_end_to_end" / "run_demo01.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("以 1 次 SQL 物理执行", run_src)
+        self.assertNotIn("零重跑恢复为 FORMAL_RELEASED", run_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

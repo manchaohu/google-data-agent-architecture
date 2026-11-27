@@ -461,6 +461,11 @@ class Lab06LateDataRevision(BaseLab):
         # Interactive CLI checks
         self.check("cli_interactive_readiness_state", cli_gate["readiness_state"], expected_cli_state)
 
+        states_seen = [
+            s["readiness_state"]
+            for s in (gate_s0_formal, gate_s1_formal, gate_s2_review, gate_unknown, gate_mismatch)
+        ]
+        distinct_state_cnt = len(set(states_seen))
         return {
             "semantic_view_simulation": mark_simulated(
                 "duckdb_semantic_views",
@@ -508,9 +513,11 @@ class Lab06LateDataRevision(BaseLab):
                 "da009_total_versions_after_replay_n": len(da009_versions),
             },
             "summary": (
-                f"五态门禁覆盖全 5 态；只追加账本拦截 UPDATE/DELETE；"
-                f"DA-009 与 DA-008 同为 {r2_rec['delta_from_parent_minor']} 分但原因码严格分离，"
-                f"重放 r1 还原 {r1_replayed['replayed_value_minor']} 分且与 SHA-256 一致"
+                f"五态门禁实测检出 {distinct_state_cnt} 态（{'/'.join(states_seen)}）；"
+                f"只追加账本 UPDATE_BLOCKED={upd_block['blocked']}/DELETE_BLOCKED={del_block['blocked']}；"
+                f"DA-009 与 DA-008 同为 {r2_rec['delta_from_parent_minor']} 分但原因码分离"
+                f"（{r2_rec['revision_reason_code']} vs {m2_rec['revision_reason_code']}），"
+                f"重放 r1 还原 {r1_replayed['replayed_value_minor']} 分（sha256_match={r1_replayed['record_sha256_matches_ledger']}）"
             ),
         }
 

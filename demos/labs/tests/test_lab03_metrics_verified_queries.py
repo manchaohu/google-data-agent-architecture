@@ -296,6 +296,15 @@ class TestLab03MetricsVerifiedQueries(unittest.TestCase):
         )
         self.assertNotIn("排他上界 2026-09-30 漏算 L4 得 13000；空窗口严格返回 NULL 而非 0", src)
 
+    def test_06_c4_fb07_no_bypass_call_in_run_lab03_and_dynamic_summary(self) -> None:
+        """Pre-fix failing test for FB-07 (no bypass in run_lab03) and C-4 dynamic summary."""
+        src = (_LABS_ROOT / "labs" / "lab03_metrics_verified_queries" / "run_lab03.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("_test_only_validate_and_compile_without_hash_gate", src)
+        self.assertNotIn("漏算 L4", src)
+        self.assertNotIn("（NULL）", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

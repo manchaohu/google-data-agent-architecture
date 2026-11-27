@@ -262,6 +262,13 @@ class TestLab06LateDataRevision(unittest.TestCase):
         )
         self.assertNotIn("账本归档值 25000 分", run_src)
 
+    def test_06_c4_dynamic_summary_no_hardcoded_all_5_states(self) -> None:
+        """Pre-fix failing test for C-4: LAB-06 mechanism summary derives state count dynamically."""
+        run_src = (_LABS_ROOT / "labs" / "lab06_late_data_revision" / "run_lab06.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("覆盖全 5 态", run_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

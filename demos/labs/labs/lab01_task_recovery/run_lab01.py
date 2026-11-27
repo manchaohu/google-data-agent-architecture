@@ -202,7 +202,7 @@ def recover_task_revision(
     revision_no: int,
     engine: str = "auto",
     metric_version: str = "v2",
-    max_retries: int = 2,
+    max_attempts: int = 2,
     inject_retry_failed: bool = False,
 ) -> Dict[str, Any]:
     """Recovery coordinator: inspects WAL + jobs.get(planned_job_id) without blindly re-running SQL."""
@@ -252,13 +252,13 @@ def recover_task_revision(
             attempt_id=rec_attempt_id,
         )
     elif job_meta is not None and job_meta["state"] == "FAILED":
-        # Backend job FAILED -> loop retries within max_retries budget with CAS switch & dedicated terminal stage
+        # Backend job FAILED -> loop retries within max_attempts total budget (including initial attempt)
         bounded_retry_triggered = True
         current_attempts = len(summary_before["attempts"])
         current_state_ver = summary_before["plan"]["state_version"]
         rows = None
         used_job_id = planned_job_id
-        while current_attempts < max_retries:
+        while current_attempts < max_attempts:
             attempt_no = current_attempts + 1
             retry_att_id = f"{task_id}_r{revision_no}_att_{attempt_no:02d}_retry"
             retry_job_id = f"{planned_job_id}_retry{attempt_no}"
@@ -310,7 +310,7 @@ def recover_task_revision(
             store.record_event(
                 task_id,
                 "BOUNDED_RETRY_EXHAUSTED",
-                {"failed_job_id": used_job_id, "attempts": current_attempts, "max_retries": max_retries},
+                {"failed_job_id": used_job_id, "attempts": current_attempts, "max_attempts": max_attempts},
                 revision_no=revision_no,
                 attempt_id=last_att,
             )
@@ -709,7 +709,10 @@ class Lab01TaskRecovery(BaseLab):
         self.check("boundary_blind_window_no_publication", blind_rec["publication_count"], 0)
         return {
             "blind_window_outcome": blind_rec,
-            "summary": "未捕获作业句柄的盲区窗口只能标记 TRANSPORT_UNKNOWN_ABANDONED，无法零重发恢复",
+            "summary": (
+                f"未捕获作业句柄的盲区窗口终态={blind_rec['status']}"
+                f"（publication_count={blind_rec['publication_count']}），无法零重发恢复"
+            ),
         }
 
     def evidence_annotations(self, ctx, baseline_res, mechanism_res, boundaries_res):

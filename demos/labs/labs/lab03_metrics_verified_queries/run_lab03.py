@@ -648,6 +648,10 @@ class Lab03MetricsVerifiedQueries(BaseLab):
         self.check("boundary_oracle_catches_signed_bug", oracle_catch_mismatch, True)
         self.check("boundary_t07_causal_rejected", t07_reject["decision"], "REJECT_UNSUPPORTED_CAUSAL_ATTRIBUTION")
 
+        full_ref = bm["q3_v2_net_s1_minor"]
+        trap_val = end_0930_exec.get("value_minor")
+        trap_diff = (int(trap_val) - full_ref) if trap_val is not None else None
+        buggy_val = buggy_exec.get("value_minor")
         return {
             "version_mismatch_v1_on_v2": ver_mismatch,
             "half_updated_da008": half_updated,
@@ -657,8 +661,8 @@ class Lab03MetricsVerifiedQueries(BaseLab):
             "empty_window_null_guard": empty_exec,
             "hash_gate_blind_spot_signed_wrong_formula": {
                 "gate_decision": buggy_exec["decision"],
-                "delivered_wrong_minor": buggy_exec["value_minor"],
-                "oracle_expected_minor": bm["q3_v2_net_s1_minor"],
+                "delivered_wrong_minor": buggy_val,
+                "oracle_expected_minor": full_ref,
                 "caught_by_independent_oracle": oracle_catch_mismatch,
             },
             "t07_causal_attribution": t07_reject,
@@ -668,9 +672,9 @@ class Lab03MetricsVerifiedQueries(BaseLab):
                 note="Explicit template_id replaces hidden Cloud semantic threshold [U]",
             ),
             "summary": (
-                f"哈希门禁可拦截版本错配与 1 字符篡改，但无法判断新公式是否漏扣退款（{buggy_exec['delivered_value_minor'] if 'delivered_value_minor' in buggy_exec else buggy_exec['value_minor']} vs 基准 {bm['q3_v2_net_s1_minor']}）；"
-                f"排他上界 {contract_0930.end_date} 漏算 L4 得 {end_0930_exec.get('value_minor')} 分；"
-                f"空窗口（matched={empty_exec.get('matched_row_count')}）严格返回 {empty_exec.get('value_minor')}（NULL）"
+                f"哈希门禁可拦截版本错配与 1 字符篡改，但无法判断新公式是否漏扣退款（{buggy_val} vs 基准 {full_ref}）；"
+                f"排他上界 {contract_0930.end_date}（warning={end_0930_exec.get('exclusive_end_boundary_warning')}）实得 {trap_val} 分（与完整区间差 {trap_diff} 分）；"
+                f"空窗口（matched={empty_exec.get('matched_row_count')}）返回 value_minor={empty_exec.get('value_minor')}"
             ),
         }
 

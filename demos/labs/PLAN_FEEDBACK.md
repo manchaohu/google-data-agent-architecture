@@ -44,4 +44,4 @@
 - 现象：在落实 `P1_REVIEW_R2.md` 的 `R-1`、`R-3`、`R-4`、`R-5`、`R-11` 时，执行方作出了 4 项规划未逐字指定的实现决定：(1) `contracts.py` 新增 `TaskLifecycleStage.RETRY_EXHAUSTED` 终态；(2) `verified_queries.py` 新增测试专用方法 `_test_only_validate_and_compile_without_hash_gate` 保持公开 `validate_and_compile()` 零旁路参数；(3) `observability.py` 为合成表 `information_schema_jobs_sim` 补充 `job_labels_json` 与 `record_kind` 字段区分 `script_dedup_sample`（65/35/35）与 `runtime_exec`（`query_jobs_by_task_id`）；(4) `LAB-04` 对抗用例 `ADV-17_attach_single` 在 Linux 原生 DuckDB 上若挂载当前已只读打开的 `shared_unisolated.db` 会触发 `Binder Error: Unique file handle conflict`，因此改为挂载跨角色隔离库 `role_finance_analyst.db` 以实现 Windows 与 WSL 一致的 `ATTACH` 绕过对照。
 - 规划原文位置：`demos/LAB_PLAN.md` 第 5.2 节、第 12.2 节第 7–8 条；`demos/reviews/P1_REVIEW_R2.md` 第 3 节。
 - 你的建议：上述 4 项均已在 `STATUS.md` `WI-18` 的“共享模块修改说明”与“与规划的偏差”中如实记录，全量单测与 4 组合矩阵均已验证通过，建议规划方在签收 P1 时一并确认。
-- 当前状态：已绕开不影响的部分继续
+- 当前状态：规划方已确认（P1_SIGNOFF 第 4 节）

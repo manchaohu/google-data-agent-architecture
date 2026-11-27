@@ -199,6 +199,19 @@ class TestLab05EvidenceObservability(unittest.TestCase):
             )
             self.assertNotIn("%UNLINKED%", src)
 
+    def test_06_c2_c4_baseline_unlinked_runtime_exec_row_and_dynamic_summary(self) -> None:
+        """Pre-fix failing test for C-2 & C-4: baseline writes unlinked runtime_exec row (>=1) & dynamic boundary summary."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab05EvidenceObservability().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            unlinked = rep["baseline"]["unlinked_sql_execution"]
+            self.assertGreaterEqual(unlinked["runtime_exec_total_rows"], 1)
+            self.assertEqual(unlinked["telemetry_rows_matched_in_jobs"], 0)
+        src = (_LABS_ROOT / "labs" / "lab05_evidence_observability" / "run_lab05.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("宽表越界步在执行前中止并置为 UNRELEASED", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

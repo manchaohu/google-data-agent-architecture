@@ -79,7 +79,8 @@ class TestLab04AuthzBoundary(unittest.TestCase):
                 secret_csv.write_text("emp_id,salary\nE1,999\n", encoding="utf-8")
                 cases = build_adversarial_sql_suite(
                     secret_file=secret_csv,
-                    shared_db=Path(dbs["role:finance_analyst"]),
+                    shared_db=Path(dbs["shared_unisolated"]),
+                    finance_db=Path(dbs["role:finance_analyst"]),
                 )
                 self.assertGreaterEqual(len(cases), 17)
                 svc = ThreeLayerAuthzService(dbs, engine=mode)
@@ -427,6 +428,74 @@ class TestLab04AuthzBoundary(unittest.TestCase):
         )
         self.assertNotIn("（0 行泄露）", src)
         self.assertNotIn("被 3 种写法绕过", src)
+
+    def test_13_c1_c4_c5_c6_c7_adv13_shared_layer_readme_and_summaries(self) -> None:
+        """Pre-fix failing test for C-1, C-4, C-5, C-6, C-7."""
+        self._require_sqlglot()
+        from data_agent_labs.benchmarks import compute_all_benchmarks, load_seed_json
+
+        # C-1: build_adversarial_sql_suite points ADV-13 to real shared_db & ADV-17 to finance_db
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            fake_csv = tdir / "s.csv"
+            fake_shared = tdir / "real_shared_unisolated.db"
+            fake_fin = tdir / "real_role_finance.db"
+            suite = build_adversarial_sql_suite(
+                secret_file=fake_csv, shared_db=fake_shared, finance_db=fake_fin
+            )
+            by_id = {c["id"]: c["sql"] for c in suite}
+            self.assertIn(fake_shared.as_posix(), by_id["ADV-13_attach_multistmt"])
+            self.assertIn(fake_fin.as_posix(), by_id["ADV-17_attach_single"])
+
+            # C-5: When engine_isolation is disabled (shared DB), engine errors must report SHARED_UNISOLATED_ENGINE
+            mode = detect_engine("auto").engine_mode
+            dbs = build_role_isolated_databases(tdir / "dbs", snapshot_id="S1", engine=mode)
+            svc = ThreeLayerAuthzService(dbs, engine=mode)
+            c = TaskContract(
+                task_id="T_C5_SHARED_ERR",
+                question="Shared DB error layer check",
+                principal="role:east_regional_manager",
+            )
+            shared_err = svc._drill_execute_with_disabled_layers(
+                c,
+                "SELECT * FROM nonexistent_table_c5",
+                disabled_layers=frozenset({"ast", "regex", "engine_isolation"}),
+            )
+            self.assertEqual(shared_err["status"], "DENIED")
+            self.assertEqual(shared_err["audit_event"]["violation_layer"], "SHARED_UNISOLATED_ENGINE")
+
+        # C-4: run_lab04.py summary/difference must not hardcode "全部"
+        run_src = (_LABS_ROOT / "labs" / "lab04_authz_boundary" / "run_lab04.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("拦截全部", run_src)
+
+        # C-6 & C-7: README numbers derived dynamically from build_adversarial_sql_suite & benchmarks/seed; 503 says 尝试 3 次
+        bm = compute_all_benchmarks()
+        seed_orders = load_seed_json()["sales_orders"]
+        east_q3_disc = sum(
+            int(o["discounted_minor"])
+            for o in seed_orders
+            if o["quarter"] == "2026Q3" and o["status"] == "paid" and o["region"] == "EAST"
+        )
+        fin_q3_disc = sum(
+            int(o["discounted_minor"])
+            for o in seed_orders
+            if o["quarter"] == "2026Q3" and o["status"] == "paid"
+        )
+        north_diff = fin_q3_disc - east_q3_disc
+        readme_text = (_LABS_ROOT / "labs" / "lab04_authz_boundary" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(f"{len(build_adversarial_sql_suite())}", readme_text)
+        self.assertIn(str(bm["q3_v2_net_s1_minor"]), readme_text)
+        self.assertIn(str(bm["q3_east_rls_s1_minor"]), readme_text)
+        self.assertIn(str(east_q3_disc), readme_text)
+        self.assertIn(str(fin_q3_disc), readme_text)
+        self.assertIn(str(north_diff), readme_text)
+        self.assertNotIn("503 重试 3 次", readme_text)
+        self.assertNotIn("`503` 重试 **`3` 次**", readme_text)
+        self.assertIn("`503` 尝试 **`3` 次**", readme_text)
 
 
 if __name__ == "__main__":

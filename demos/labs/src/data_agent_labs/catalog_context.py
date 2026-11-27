@@ -191,6 +191,7 @@ class LocalCatalogContextGateway:
                 if item.get("metric_version") in ("v1", "v2")
             ]
             candidates_out: List[Dict[str, Any]] = []
+            non_ready_candidates: List[Dict[str, Any]] = []
             distinct_formulas: set[str] = set()
             for cname in candidate_names:
                 citem = self.catalog["context_sets"][cname]
@@ -209,6 +210,15 @@ class LocalCatalogContextGateway:
                     c_sql = c_plan["decision"]["sql"]
                     if warehouse_conn is not None:
                         c_val = int(warehouse_conn.execute_dicts(c_sql)[0]["value_minor"])
+                else:
+                    non_ready_candidates.append(
+                        {
+                            "context_set": cname,
+                            "domain": citem["domain_scope"],
+                            "status": sub_ctx.get("status"),
+                            "missing_reasons": sub_ctx.get("missing_reasons", []),
+                        }
+                    )
                 distinct_formulas.add(citem["metric_formula"])
                 candidates_out.append(
                     {
@@ -216,6 +226,7 @@ class LocalCatalogContextGateway:
                         "domain": citem["domain_scope"],
                         "metric_id": citem["metric_id"],
                         "formula": citem["metric_formula"],
+                        "context_status": sub_ctx.get("status"),
                         "sql": c_sql,
                         "delivered_value_minor": c_val,
                     }
@@ -225,7 +236,9 @@ class LocalCatalogContextGateway:
                 for c in candidates_out
                 if c["delivered_value_minor"] is not None
             }
-            if len(distinct_values) >= 2:
+            if non_ready_candidates:
+                has_conflict = True
+            elif len(distinct_values) >= 2:
                 has_conflict = True
             elif warehouse_conn is not None and len(candidates_out) >= 2 and len(distinct_values) == 1:
                 has_conflict = False
@@ -236,15 +249,17 @@ class LocalCatalogContextGateway:
                 desc = " vs ".join(
                     f"{c['domain']} ({c['metric_id']}={c['delivered_value_minor']})"
                     if c["delivered_value_minor"] is not None
-                    else f"{c['domain']} ({c['metric_id']})"
+                    else f"{c['domain']} ({c['metric_id']}:{c['context_status']})"
                     for c in candidates_out
                 )
                 return {
                     "status": "STOPPED_CROSS_DOMAIN_CONFLICT",
                     "stage": TaskLifecycleStage.WAITING_CLARIFICATION.value,
                     "conflict_mode": ConflictModeId.CF1.value,
+                    "c3_converged": False,
                     "distinct_formula_count": len(distinct_formulas),
                     "distinct_value_count": len(distinct_values),
+                    "non_ready_candidates": non_ready_candidates,
                     "candidates": candidates_out,
                     "missing_reasons": [f"CROSS_DOMAIN_METRIC_CONFLICT: {desc}"],
                 }

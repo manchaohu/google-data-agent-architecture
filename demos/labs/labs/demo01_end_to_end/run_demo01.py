@@ -389,6 +389,9 @@ class Demo01EndToEnd(BaseLab):
         )
         cli_bundle = svc_cli.get_run_result_and_evidence("run_cli_01")
 
+        rec_reruns = rec_ev["physical_tool_calls"] - pre_recovery_phys
+        stripped_cnt = len(normal_res["l6_stripped_unverified_causal_claims"])
+        l6_ok = l1_l6["l6_narrative_verification"]["l6_passed"]
         return {
             "normal_run": {
                 "status": normal_status,
@@ -422,9 +425,9 @@ class Demo01EndToEnd(BaseLab):
                 "evidence_pack": cli_bundle["evidence_pack"],
             },
             "summary": (
-                f"Thin Service 全链路以 1 次 SQL 物理执行完成 Q3={normal_res['q3_total_net_minor']} 分"
-                f"（环比 {normal_res['total_qoq_pct']}），L1-L6 真实核验通过且剥离未验证归因；"
-                f"子进程 os._exit(42) 断线后凭 WAL + jobs.get 零重跑恢复为 FORMAL_RELEASED"
+                f"Thin Service 全链路物理执行 {normal_ev['physical_tool_calls']} 次完成 Q3={normal_res['q3_total_net_minor']} 分"
+                f"（环比 {normal_res['total_qoq_pct']}），L6 核验={l6_ok} 并剥离 {stripped_cnt} 条未验证归因；"
+                f"子进程退出码={child_proc.returncode} 后凭 WAL + jobs.get 以 {rec_reruns} 次重跑恢复为 {rec_status['release_status']}"
             ),
         }
 
@@ -528,6 +531,21 @@ class Demo01EndToEnd(BaseLab):
 
         l2_exec_count = svc_neg.job_cp.count_physical_executions("task_demo01_l2_reject")
         authz_exec_count = svc_neg.job_cp.count_physical_executions("task_demo01_authz_reject")
+        neg_passed_count = sum(
+            1
+            for ok in (
+                not l1_bad_table["l1_passed"],
+                not l1_no_paid["l1_passed"],
+                not l1_no_window["l1_passed"],
+                not l2_naive_fanout["l2_passed"],
+                not l2_no_minor["l2_passed"],
+                l2_e2e_status["lifecycle_stage"] == "FAILED_SEMANTICS",
+                authz_e2e_status["lifecycle_stage"] == "REJECTED_POLICY",
+                not l3_truncated["l3_passed"],
+                not l6_hallucinated["l6_passed"],
+            )
+            if ok
+        )
         return {
             "l1_negative_checks": {
                 "bad_table": l1_bad_table,
@@ -543,7 +561,7 @@ class Demo01EndToEnd(BaseLab):
             "l3_negative_check": l3_truncated,
             "l6_negative_check": l6_hallucinated,
             "summary": (
-                f"L1/L2/L3/L6 均使用真实 AST、作业回执行数与数值保真度检查，全部负向样例均在 SQL 执行前或发布前被真实拦截"
+                f"L1/L2/L3/L6 均使用真实 AST、作业回执行数与数值保真度检查，{neg_passed_count}/9 项负向样例在 SQL 执行前或发布前被真实拦截"
                 f"（拦截后物理 SQL 执行 L2={l2_exec_count} 次、AuthZ={authz_exec_count} 次）"
             ),
         }
