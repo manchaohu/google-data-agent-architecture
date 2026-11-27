@@ -45,3 +45,9 @@
 - 规划原文位置：`demos/LAB_PLAN.md` 第 5.2 节、第 12.2 节第 7–8 条；`demos/reviews/P1_REVIEW_R2.md` 第 3 节。
 - 你的建议：上述 4 项均已在 `STATUS.md` `WI-18` 的“共享模块修改说明”与“与规划的偏差”中如实记录，全量单测与 4 组合矩阵均已验证通过，建议规划方在签收 P1 时一并确认。
 - 当前状态：规划方已确认（P1_SIGNOFF 第 4 节）
+
+## FB-08 WI-20 迷你 Dataform 模拟器自行决定的实现细节（DuckDB 1.1.3 MERGE 替代、断言门禁优先级与快照 Schema）
+- 现象：在落实 `P2-A`（`WI-20`）时，执行方遇到并自行决定了 3 项规划未逐字指定的实现细节：(1) 锁定的 `duckdb==1.1.3` 原生解析器不支持 `MERGE INTO` 语法（实测报 `Parser Error: syntax error at or near "MERGE"`），因此在 `mini_dataform/executor.py` 中对增量表 `uniqueKey` MERGE 采用事务内 `DELETE FROM <target> USING __mdf_stage WHERE ...` + `INSERT INTO <target> SELECT * FROM __mdf_stage` 实现等价原子合并；(2) `InvocationConfig.depend_on_dependency_assertions` 定义为 `Optional[bool] = None`，规则为 `None` 时遵循动作级 `config.dependOnDependencyAssertions`（默认 `False`），显式设为 `True`/`False` 时覆盖动作级配置，以便在不改写共享 fixture JSON 的前提下复现 `LAB-12` 并行脏读基线；(3) 动作前表快照存放在原生 DuckDB `_mini_dataform_snapshots` schema，未曾存在的目标表记录 `existed_before=False`（还原时 `DROP TABLE`）。
+- 规划原文位置：`demos/EXECUTION_PROMPTS.md` 提示词 `P2-A`、`demos/LAB_PLAN.md` 第 7.2 节 `LAB-11`/`LAB-12` 及第 12.2 节第 8 条。
+- 你的建议：上述 3 项均不违背 `P2-A` 契约，且已在 `mini_dataform/README.md` 与 `STATUS.md` `WI-20` 条目如实写明，全量单测（含 `LAB-12` 第 12.4 节三行关键值独立计算验证）与四组合矩阵均已通过，请规划方在 P2 复核时确认。
+- 当前状态：已绕开不影响的部分继续（已在本地按规范实现并通过四组合验证，待规划方复核确认）

@@ -471,4 +471,49 @@
 
 ---
 
-> **当前状态**：**`WI-19`（P1 遗留收尾 `C-1` 至 `C-9` 与 `FB-07` 核验）已完成并通过四组合全量验证（`CI` 已配置，未运行）；按协作约定在此停下，暂不进入 `WI-20`。**
+## WI-20：迷你 Dataform 模拟器（依据 `demos/EXECUTION_PROMPTS.md` `P2-A`）
+- **完成日期**：2026-11-27
+- **起点基线**：`HEAD e1ff854`（`docs: close WI-19 review and refine WI-20 prompt`）
+- **产物**：[__init__.py](src/data_agent_labs/mini_dataform/__init__.py)、[clock.py](src/data_agent_labs/mini_dataform/clock.py)、[models.py](src/data_agent_labs/mini_dataform/models.py)、[compiler.py](src/data_agent_labs/mini_dataform/compiler.py)、[executor.py](src/data_agent_labs/mini_dataform/executor.py)、[README.md](src/data_agent_labs/mini_dataform/README.md)、[test_mini_dataform.py](tests/test_mini_dataform.py)、[PLAN_FEEDBACK.md](PLAN_FEEDBACK.md)、[STATUS.md](STATUS.md)（共享模块，未注册至 `registry.py`，未加入 `run_all.py`，未修改 `fixtures/mini_dataform_project.json`）
+- **实现内容（对照 `P2-A` 逐条）**：
+  1. **动作定义与宏**：支持受限 JSON `config` + SQL 正文，动作类型完整覆盖 `table`、`incremental`、`view`、`assertion`、`operations`；支持 `${ref("name")}`、`${ref("schema", "name")}`、`${self()}`、`${var("name")}` 宏展开。
+  2. **纯函数隔离编译与双层目标**：`compile_project()` 默认为 Hermetic 纯函数，支持 `defaultSchema`、`schemaSuffix`、`tablePrefix`、`vars`，返回冻结不可变的 `CompilationResult`（含 `content_hash`、`compilation_id`、`canonicalTarget`、`target`、`dependencyTargets`、`execution_order`、展开 SQL）；相同输入必产相同哈希，且显式检测循环依赖（`MiniDataformCyclicDependencyError`）与未解析引用（`MiniDataformUnresolvedRefError`）。
+  3. **非 Hermetic 反例开关与假时钟 24h 过期**：`compile_project(..., non_hermetic=True)` 在编译期读取时钟导致同输入两次编译哈希不同（默认关闭）；注入 `FakeClock` 验证 `expires_at = compiled_at + 24h`，过期后执行抛出 `MiniDataformExpiredError`（`COMPILATION_EXPIRED`）。
+  4. **DAG 执行、子图裁剪与故障/取消**：`MiniDataformSimulator.execute()` 按拓扑顺序在原生 DuckDB 上运行，支持 `InvocationConfig`（`included_targets`、`transitive_dependencies_included`、`transitive_dependents_included`、`fully_refresh_incremental_tables_enabled`、`depend_on_dependency_assertions`、`incremental_write_mode`）；状态机覆盖 `PENDING`/`RUNNING`/`SUCCEEDED`/`FAILED`/`CANCELLED`/`SKIPPED`；支持 `fail_at_step` 注入失败（下游 `SKIPPED`）与 `cancel_at_step`/`should_cancel` 中止（已完成节点写入保留）。
+  5. **断言门禁规则与增量双模式**：支持动作级 `config.dependOnDependencyAssertions` 与运行级 `InvocationConfig.depend_on_dependency_assertions`（`None` 遵循动作级，非 `None` 覆盖动作级，已写入 `mini_dataform/README.md`）；增量表支持按 `uniqueKey` 原子合并（`merge`）及 `INSERT INTO` 追加反例（`insert`）。
+  6. **动作前快照恢复**：每次表写入前捕获表快照至 `_mini_dataform_snapshots`（含 `existed_before=False` 记录），提供 `restore_snapshot()` 与 `restore_before_invocation()` 模拟 Time Travel 还原。
+  7. **README 首行声明与原生引擎约束**：`mini_dataform/README.md` 第 1 行声明不兼容真实 Dataform 且仅覆盖实验子集；在兼容层（无 DuckDB schema 能力）下 `MiniDataformSimulator` 直接抛出 `MiniDataformUnsupportedEngineError`，不伪造 SQLite schema。
+- **单元测试（[test_mini_dataform.py](tests/test_mini_dataform.py)，10 项测试）**：
+  - `test_01_hermetic_compile_reproducible_immutable_targets_and_macros`：不可变性、时钟前进前后相同哈希、`canonicalTarget` vs `target`、`${ref}`/`${self}`、循环依赖/未知引用报错。
+  - `test_02_non_hermetic_compile_switch_diverges_on_identical_inputs`：`non_hermetic=True` 下两次编译哈希不一致。
+  - `test_03_var_macro_lookback_days_3_vs_30_affects_late_refund_capture`：`${var("lookback_days")}` 与 `${var("as_of_date")}` 切换 `3` 天 vs `30` 天窗口，对比独立 Python 期望值验证 15 天迟到退款捕获差异。
+  - `test_04_compilation_24h_expiration_with_fake_clock`：24h 内正常执行，超过 24h 触发 `COMPILATION_EXPIRED`。
+  - `test_05_topological_order_all_5_action_types_and_invocation_subgraph`：拓扑顺序、5 类动作含 `operations`、`InvocationConfig` 裁剪与全量重刷。
+  - `test_06_lab12_rows_1_and_2_parallel_vs_depend_on_dependency_assertions`：用 `mini_dataform_project.json` + `seed_orders_refunds.json` 独立算出预期（净额 `23000` + `2` 条 `order_id` 为空脏记录 `8000` = `31000`），验证：① 并行时 `assert_settlement_quality` 为 `FAILED(2)` 但 `dws_warehouse_daily_net_sales` 为 `SUCCEEDED` 且下游吸收 2 条空 `order_id` 脏记录（`31000`）；② `dependOnDependencyAssertions=True` 时下游为 `SKIPPED` 且吸收 0 条。
+  - `test_07_lab12_row_3_insert_duplicates_vs_merge_idempotent_and_cancel_retains_writes`：第 3 步失败后重跑，`INSERT INTO` 使 `fct_refunds_incremental` 重复翻倍（`4` 行、`21000`），按 `uniqueKey=["refund_id"]` MERGE 保持 `2` 行幂等（`23000`）；第 3 步取消后第 2 步写入保留。
+  - `test_08_pre_action_snapshots_and_time_travel_restore`：脏写后通过 `restore_before_invocation()` 还原表数据回 `23000`。
+  - `test_09_readme_disclaimer_and_simulator_excluded_from_lab_registry`：README 首行声明及 `dependOnDependencyAssertions` 文档校验、`list_labs()` 确认未注册为实验。
+  - `test_10_compat_connection_rejected_without_faking_schemas`：校验 `compat` 连接直接被 `MiniDataformUnsupportedEngineError` 拒绝。
+- **四组合验证结果**（全部在最终代码修改后实测）：
+  - Windows 原生（`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`，`Python 3.12.10`，`duckdb==1.1.3`，`sqlglot==30.35.0`，`sqlite3==3.49.1`）：
+    - `python run_all.py --clean --engine native`：`total=7, PASS=7, FAIL=0, SKIP=0`（总耗时 `4401.33 ms`，原有 7 个实验全绿）。
+    - `python -m unittest discover -s tests -v`：**`Ran 91 tests in 62.186s`（`OK`）**（`test_mini_dataform.py` 10/10 全过）。
+  - Windows 降级（同上 `.venv` 解释器）：
+    - `python run_all.py --clean --engine compat`：`total=7, PASS=7, FAIL=0, SKIP=0`（总耗时 `2356.27 ms`）。
+    - `DATA_AGENT_ENGINE=compat python -m unittest discover -s tests -v`：**`Ran 91 tests in 56.712s`（`OK (skipped=6)`）**（`test_03`–`test_08` 依赖 DuckDB schema，已明确 `SKIP` 并输出原因；`test_01`/`02`/`09`/`10` 及原有 81 项全通过）。
+  - WSL 原生（`/home/manchaohu/.venvs/data-agent-labs/bin/python`，`Python 3.12.16`，`duckdb==1.1.3`，`sqlglot==30.35.0`，`sqlite3==3.54.1`）：
+    - `python run_all.py --clean --engine native`：`total=7, PASS=7, FAIL=0, SKIP=0`（总耗时 `7999.03 ms`）。
+    - `python -m unittest discover -s tests -v`：**`Ran 91 tests in 74.842s`（`OK`）**（`test_mini_dataform.py` 10/10 全过）。
+  - WSL 降级（同上 WSL 解释器）：
+    - `python run_all.py --clean --engine compat`：`total=7, PASS=7, FAIL=0, SKIP=0`（总耗时 `1472.21 ms`）。
+    - `DATA_AGENT_ENGINE=compat python -m unittest discover -s tests -v`：**`Ran 91 tests in 48.185s`（`OK (skipped=6)`）**（`test_03`–`test_08` 依赖 DuckDB schema，已明确 `SKIP` 并输出原因）。
+- **第 10 节适用条目自查**（`WI-20` 为共享基础设施模块，不适用三段式 CLI 实验与子进程实验条目）：
+  - 结论由运行结果与独立 Python 基准计算（无写死 PASS / 同义反复）：**通过**。
+  - 原生 DuckDB 下全量通过；降级模式下依赖 schema 的模拟器测试明确 SKIP 并说明原因，不在 SQLite 上伪造 schema：**通过**。
+  - 未修改 `book/`、`demos/labs-r1/`、`demos/LAB_PLAN.md`、`demos/reviews/` 及 `fixtures/`：**通过**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：3 项实现细节已登记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-08`：① 锁定 `duckdb==1.1.3` 不支持原生 `MERGE INTO`，采用事务内 `DELETE ... USING + INSERT` 实现等价 `uniqueKey` 合并；② `InvocationConfig.depend_on_dependency_assertions` 默认 `None`（遵循动作级配置）且支持显式 `True`/`False` 覆盖；③ 动作前快照持久化至原生 DuckDB `_mini_dataform_snapshots` schema 并记录 `existed_before` 以支持还原删除新建表。
+
+---
+
+> **当前状态**：**`WI-20`（迷你 Dataform 模拟器共享模块与单元测试）已完成并通过四组合全量验证（原有 7 实验 `PASS`、`unittest` `91 tests` 原生全过 / 降级 `skipped=6`；`CI` 已配置，未运行）；按协作约定在此停下，暂不开始 `WI-21`。**
