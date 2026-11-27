@@ -171,12 +171,22 @@ class TestLab03MetricsVerifiedQueries(unittest.TestCase):
         self.assertIn("s.product_id = ?", t04["compiled_sql"])
         self.assertNotIn("DROP TABLE", t04["compiled_sql"])
 
-        # Missing QoQ parameters must fail instead of falling back to hardcoded 2026-04-01 / 2026-07-01
+        # Missing QoQ parameters must fail instead of falling back to hardcoded dates;
+        # supplying explicit contract_params succeeds (real counterfactual without literal False)
         missing_qoq = gw_clean.validate_and_compile(contract_b, "vq_net_sales_qoq_v2")
+        explicit_qoq = gw_clean.validate_and_compile(
+            contract_b,
+            "vq_net_sales_qoq_v2",
+            contract_params={
+                "base_start": "2026-04-01",
+                "split_date": "2026-07-01",
+                "curr_end": "2026-10-01",
+            },
+        )
         assert_counterfactual_gate_bypass(
             self,
             governed_blocked=(missing_qoq["decision"] == "STOP_MISSING_CONTRACT_PARAM"),
-            counterfactual_blocked=False,
+            counterfactual_blocked=(explicit_qoq["decision"] != "REUSE_VERIFIED_TEMPLATE"),
             msg="QoQ template must require explicit contract dates instead of hardcoding",
         )
 

@@ -15,7 +15,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from .benchmarks import load_seed_json
 from .contracts import TaskContract
-from .engine import EngineError, open_db
+from .engine import EngineCatalogException, EngineError, EnginePermissionException, open_db
 
 
 ROLE_POLICIES: Dict[str, Dict[str, Any]] = {
@@ -107,25 +107,94 @@ class LegacyRegexGate:
         return {"allowed": True, "reason_code": "REGEX_ALLOWED", "extracted_tables": refs}
 
 
-def _parse_sql_multi_dialect(sql_text: str) -> Tuple[Optional[List[Any]], Optional[str]]:
-    import sqlglot
+def _collect_scoped_ast_tables(stmt: Any) -> Tuple[List[str], List[str], bool]:
+    """Walk AST scopes tracking CTE visibility per scope and catching table functions."""
+    from sqlglot import exp
 
-    for dialect in ("duckdb", "bigquery", "tsql", None):
-        try:
-            stmts = sqlglot.parse(sql_text, read=dialect)
-            if stmts and all(s is not None for s in stmts):
-                return stmts, (dialect or "generic")
-        except Exception:
-            continue
-    return None, None
+    referenced_tables: List[str] = []
+    table_functions: List[str] = []
+    has_empty_table = False
+
+    def _walk(node: Any, visible_ctes: FrozenSet[str]) -> None:
+        nonlocal has_empty_table
+        if node is None or not isinstance(node, exp.Expression):
+            return
+
+        # Scope-introducing query nodes with optional WITH clause
+        if isinstance(node, (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Subquery)):
+            local_ctes = set(visible_ctes)
+            with_clause = node.args.get("with_")
+            if with_clause is not None:
+                for cte in getattr(with_clause, "expressions", []) or []:
+                    # CTE body sees previously declared CTEs in this WITH + outer visible CTEs
+                    _walk(cte.this, frozenset(local_ctes))
+                    if cte.alias_or_name:
+                        local_ctes.add(cte.alias_or_name.lower())
+            scoped = frozenset(local_ctes)
+            for arg_key, arg_val in node.args.items():
+                if arg_key == "with_":
+                    continue
+                if isinstance(arg_val, list):
+                    for item in arg_val:
+                        _walk(item, scoped)
+                elif isinstance(arg_val, exp.Expression):
+                    _walk(arg_val, scoped)
+            return
+
+        if isinstance(node, exp.Table):
+            inner = node.this
+            if isinstance(inner, exp.Func):
+                fn_name = (
+                    inner.sql_name()
+                    if callable(getattr(inner, "sql_name", None))
+                    else None
+                ) or getattr(inner, "name", None) or type(inner).__name__.lower()
+                table_functions.append(str(fn_name).lower())
+                for arg_val in inner.args.values():
+                    if isinstance(arg_val, list):
+                        for item in arg_val:
+                            _walk(item, visible_ctes)
+                    elif isinstance(arg_val, exp.Expression):
+                        _walk(arg_val, visible_ctes)
+                return
+            tname = (node.name or "").strip().lower()
+            if not tname:
+                has_empty_table = True
+                return
+            schema = (node.db or "").strip().lower()
+            if schema:
+                referenced_tables.append(f"{schema}.{tname}")
+            elif tname not in visible_ctes:
+                referenced_tables.append(tname)
+            return
+
+        if isinstance(node, (exp.From, exp.Join)) and isinstance(node.this, exp.Func):
+            inner = node.this
+            fn_name = getattr(inner, "name", None) or type(inner).__name__.lower()
+            table_functions.append(str(fn_name).lower())
+
+        for arg_val in node.args.values():
+            if isinstance(arg_val, list):
+                for item in arg_val:
+                    _walk(item, visible_ctes)
+            elif isinstance(arg_val, exp.Expression):
+                _walk(arg_val, visible_ctes)
+
+    _walk(stmt, frozenset())
+    return (
+        sorted(set(referenced_tables)),
+        sorted(set(table_functions)),
+        has_empty_table,
+    )
 
 
 def inspect_sql_ast(sql_text: str) -> Dict[str, Any]:
-    """Parse SQL via sqlglot and extract statement kind, write targets, and all table refs."""
+    """Parse SQL strictly with DuckDB dialect, enforcing scoped CTEs and rejecting table functions."""
+    import sqlglot
     from sqlglot import exp
 
     read_only_roots = (exp.Select, exp.Union, exp.Intersect, exp.Except, exp.Subquery)
-    write_or_dml = (
+    write_types: List[type] = [
         exp.Insert,
         exp.Update,
         exp.Delete,
@@ -135,52 +204,51 @@ def inspect_sql_ast(sql_text: str) -> Dict[str, Any]:
         exp.Merge,
         exp.Copy,
         exp.Command,
-    )
-    export_expr = getattr(exp, "Export", None)
+    ]
+    for extra_name in ("Export", "Attach", "Detach", "Pragma"):
+        cls = getattr(exp, extra_name, None)
+        if isinstance(cls, type):
+            write_types.append(cls)
+    write_or_dml = tuple(write_types)
 
-    stmts, dialect = _parse_sql_multi_dialect(sql_text)
-    if stmts is None:
+    try:
+        stmts = sqlglot.parse(sql_text, read="duckdb")
+    except Exception:
+        stmts = None
+
+    if not stmts or any(s is None for s in stmts):
         return {
             "parse_ok": False,
-            "dialect": None,
+            "dialect": "duckdb",
             "multi_statement": False,
             "is_read_only": False,
             "is_write_or_export": True,
             "write_targets": [],
             "write_schemas": [],
             "referenced_tables": [],
+            "table_functions": [],
+            "has_empty_table_node": False,
         }
 
     if len(stmts) != 1:
         return {
             "parse_ok": True,
-            "dialect": dialect,
+            "dialect": "duckdb",
             "multi_statement": True,
             "is_read_only": False,
             "is_write_or_export": True,
             "write_targets": [],
             "write_schemas": [],
             "referenced_tables": [],
+            "table_functions": [],
+            "has_empty_table_node": False,
         }
 
     stmt = stmts[0]
-    is_export = export_expr is not None and isinstance(stmt, export_expr)
-    is_write = isinstance(stmt, write_or_dml) or is_export
+    is_write = isinstance(stmt, write_or_dml)
     is_read_only = isinstance(stmt, read_only_roots) and not is_write
 
-    cte_names = {
-        cte.alias_or_name.lower()
-        for cte in stmt.find_all(exp.CTE)
-        if cte.alias_or_name
-    }
-
-    referenced_tables: List[str] = []
-    for tbl in stmt.find_all(exp.Table):
-        tname = tbl.name.lower()
-        if not tname or tname in cte_names:
-            continue
-        full = f"{tbl.db.lower()}.{tname}" if tbl.db else tname
-        referenced_tables.append(full)
+    referenced_tables, table_functions, has_empty_table = _collect_scoped_ast_tables(stmt)
 
     write_targets: List[str] = []
     write_schemas: List[str] = []
@@ -196,13 +264,15 @@ def inspect_sql_ast(sql_text: str) -> Dict[str, Any]:
 
     return {
         "parse_ok": True,
-        "dialect": dialect,
+        "dialect": "duckdb",
         "multi_statement": False,
         "is_read_only": is_read_only,
         "is_write_or_export": is_write,
         "write_targets": write_targets,
         "write_schemas": write_schemas,
-        "referenced_tables": sorted(set(referenced_tables)),
+        "referenced_tables": referenced_tables,
+        "table_functions": table_functions,
+        "has_empty_table_node": has_empty_table,
     }
 
 
@@ -285,6 +355,38 @@ def resolve_dataform_act_as(
         "resolution_level": level,
         "retry_allowed": False,
         "caller_principal": caller_principal,
+    }
+
+
+def execute_with_retry_policy(
+    call_fn: Any,
+    *,
+    max_attempts: int = 3,
+) -> Dict[str, Any]:
+    """Invoke a backend/service function with retry behavior determined strictly by response status."""
+    attempts = 0
+    history: List[Dict[str, Any]] = []
+    last_resp: Dict[str, Any] = {}
+    while attempts < max_attempts:
+        attempts += 1
+        resp = call_fn(attempts)
+        last_resp = resp
+        http_status = int(resp.get("http_status", 200))
+        retryable = bool(resp.get("retryable", False))
+        history.append(
+            {
+                "attempt": attempts,
+                "status": resp.get("status"),
+                "http_status": http_status,
+                "retryable": retryable,
+            }
+        )
+        if http_status < 500 or not retryable:
+            break
+    return {
+        "attempts": attempts,
+        "final_response": last_resp,
+        "history": history,
     }
 
 
@@ -635,7 +737,7 @@ class ThreeLayerAuthzService:
                     http_status=403,
                     sql_text=sql_text,
                 )
-                return {"status": "DENIED", "audit_event": aud, "rows": None}
+                return {"status": "DENIED", "http_status": 403, "retryable": False, "audit_event": aud, "rows": None}
 
             if ast_info["multi_statement"]:
                 aud = self._emit_audit(
@@ -648,7 +750,24 @@ class ThreeLayerAuthzService:
                     http_status=403,
                     sql_text=sql_text,
                 )
-                return {"status": "DENIED", "audit_event": aud, "rows": None}
+                return {"status": "DENIED", "http_status": 403, "retryable": False, "audit_event": aud, "rows": None}
+
+            if ast_info.get("table_functions") or ast_info.get("has_empty_table_node"):
+                aud = self._emit_audit(
+                    task_id=contract.task_id,
+                    principal=principal,
+                    decision="DENY",
+                    violation_layer="LAYER1_AST_TABLE_FUNCTION_GATE",
+                    reason_code=(
+                        f"TABLE_FUNCTION_FORBIDDEN:{','.join(ast_info.get('table_functions', []))}"
+                        if ast_info.get("table_functions")
+                        else "EMPTY_TABLE_NODE_FORBIDDEN"
+                    ),
+                    error_category="PERMISSION_DENIED",
+                    http_status=403,
+                    sql_text=sql_text,
+                )
+                return {"status": "DENIED", "http_status": 403, "retryable": False, "audit_event": aud, "rows": None}
 
             if ast_info["is_write_or_export"] or not ast_info["is_read_only"]:
                 if not policy["allow_write"]:
@@ -697,7 +816,7 @@ class ThreeLayerAuthzService:
                     http_status=403,
                     sql_text=sql_text,
                 )
-                return {"status": "DENIED", "audit_event": aud, "rows": None}
+                return {"status": "DENIED", "http_status": 403, "retryable": False, "audit_event": aud, "rows": None}
         elif "regex" not in disabled_layers:
             # Drill mode with AST disabled falls back to legacy regex gate
             reg = LegacyRegexGate.check_sql(principal, sql_text)
@@ -714,7 +833,7 @@ class ThreeLayerAuthzService:
                 )
                 return {"status": "DENIED", "audit_event": aud, "rows": None}
 
-        # Layer 2: Engine-side per-role isolated database + physical read_only=True
+        # Layer 2: Engine-side per-role isolated database + physical read_only + disabled external access
         use_shared = "engine_isolation" in disabled_layers
         db_path = (
             self.role_db_paths["shared_unisolated"]
@@ -722,9 +841,15 @@ class ThreeLayerAuthzService:
             else self.role_db_paths[principal]
         )
         physical_read_only = False if use_shared and policy["allow_write"] else (not policy["allow_write"])
+        disable_ext = not use_shared
 
         try:
-            with open_db(db_path, read_only=physical_read_only, engine=self.engine) as conn:
+            with open_db(
+                db_path,
+                read_only=physical_read_only,
+                engine=self.engine,
+                disable_external_access=disable_ext,
+            ) as conn:
                 rows = conn.execute_dicts(sql_text)
             aud = self._emit_audit(
                 task_id=contract.task_id,
@@ -740,20 +865,60 @@ class ThreeLayerAuthzService:
                 http_status=200,
                 sql_text=sql_text,
             )
-            return {"status": "ALLOWED", "audit_event": aud, "rows": rows}
-        except EngineError as exc:
+            return {"status": "ALLOWED", "http_status": 200, "retryable": False, "audit_event": aud, "rows": rows}
+        except EngineCatalogException as exc:
             aud = self._emit_audit(
                 task_id=contract.task_id,
                 principal=principal,
                 decision="DENY",
                 violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
-                reason_code=f"ENGINE_REJECTED:{type(exc).__name__}",
+                reason_code=f"ENGINE_CATALOG_ERROR:{type(exc).__name__}",
                 error_category="PERMISSION_DENIED",
                 http_status=403,
                 sql_text=sql_text,
             )
             return {
                 "status": "DENIED",
+                "http_status": 403,
+                "retryable": False,
+                "audit_event": aud,
+                "rows": None,
+                "engine_error": str(exc),
+            }
+        except EnginePermissionException as exc:
+            aud = self._emit_audit(
+                task_id=contract.task_id,
+                principal=principal,
+                decision="DENY",
+                violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
+                reason_code=f"ENGINE_PERMISSION_DENIED:{type(exc).__name__}",
+                error_category="PERMISSION_DENIED",
+                http_status=403,
+                sql_text=sql_text,
+            )
+            return {
+                "status": "DENIED",
+                "http_status": 403,
+                "retryable": False,
+                "audit_event": aud,
+                "rows": None,
+                "engine_error": str(exc),
+            }
+        except EngineError as exc:
+            aud = self._emit_audit(
+                task_id=contract.task_id,
+                principal=principal,
+                decision="DENY",
+                violation_layer="LAYER2_ROLE_ISOLATED_ENGINE",
+                reason_code=f"ENGINE_SQL_ERROR:{type(exc).__name__}",
+                error_category="PERMISSION_DENIED",
+                http_status=403,
+                sql_text=sql_text,
+            )
+            return {
+                "status": "DENIED",
+                "http_status": 403,
+                "retryable": False,
                 "audit_event": aud,
                 "rows": None,
                 "engine_error": str(exc),

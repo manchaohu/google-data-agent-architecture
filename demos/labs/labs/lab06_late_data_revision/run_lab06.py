@@ -359,25 +359,27 @@ class Lab06LateDataRevision(BaseLab):
         m1_replayed = replay_release_from_ledger(ledger, "rev_2026q3_da008_m1", snapshot_conn=conn_s1)
 
         # ------------------------------------------------------------------
-        # 3. MIXED_CAUSE: (v0 gross, S0) -> (v2 net, S1) step-by-step control
+        # 3. MIXED_CAUSE (D-6): (v1 discounted, S0) -> (v2 net, S1) with BOTH orders
         # ------------------------------------------------------------------
-        res_s0_v0 = _query_semantic_view(conn_s0, "v_sem_gross_sales_v0")
+        res_s0_v1 = _query_semantic_view(conn_s0, "v_sem_discounted_sales_v1")
+        contract_s0_v1 = TaskContract(
+            task_id="T_MIX_V1_S0",
+            question="v1 S0 baseline",
+            metric_id="discounted_sales_v1",
+            definition_version="v1",
+            semantic_release_id="ops-ctx-20260901-r1",
+        )
         mixed_stub = RestatementCoordinatorStub.classify_evolution(
-            contract_before=TaskContract(
-                task_id="T_MIX",
-                question="gross S0",
-                metric_id="gross_sales_v0",
-                definition_version="v0",
-                semantic_release_id="gross-ctx-20260801-v0",
-            ),
+            contract_before=contract_s0_v1,
             contract_after=contract_s0_formal,
             snapshot_before="S0",
             snapshot_after="S1",
         )
         mixed_decomp = decompose_mixed_cause(
-            old_snapshot_old_def_minor=res_s0_v0["value_minor"],
-            old_snapshot_new_def_minor=res_s0_v2["value_minor"],
-            new_snapshot_new_def_minor=res_s1_v2["value_minor"],
+            v1_s0_minor=res_s0_v1["value_minor"],
+            v2_s0_minor=res_s0_v2["value_minor"],
+            v1_s1_minor=res_s1_v1["value_minor"],
+            v2_s1_minor=res_s1_v2["value_minor"],
         )
 
         # ------------------------------------------------------------------
@@ -440,11 +442,23 @@ class Lab06LateDataRevision(BaseLab):
         self.check("mechanism_gate_unknown", gate_unknown["readiness_state"], ReadinessState.UNKNOWN.value)
         self.check("mechanism_gate_evidence_mismatch", gate_mismatch["readiness_state"], ReadinessState.EVIDENCE_MISMATCH.value)
 
-        # MIXED_CAUSE checks
+        # MIXED_CAUSE (D-6) dual-order & 4-grid-point checks driven by benchmarks
+        mix_bm = bm["mixed_cause_revision"]
+        grid = mixed_decomp["grid_points"]
+        o1 = mixed_decomp["order_1_definition_first"]
+        o2 = mixed_decomp["order_2_snapshot_first"]
         self.check("mechanism_mixed_cause_code", mixed_stub["decision"]["revision_reason_code"], "MIXED_CAUSE")
-        self.check("mechanism_mixed_def_delta_neg_1000", mixed_decomp["definition_delta_minor"], -1000)
-        self.check("mechanism_mixed_snap_delta_neg_2000", mixed_decomp["snapshot_delta_minor"], -2000)
-        self.check("mechanism_mixed_identity_conserved", mixed_decomp["identity_conserved"], True)
+        self.check("mechanism_mixed_grid_v1_s0", grid["v1_s0_minor"], mix_bm["v1_s0_minor"])
+        self.check("mechanism_mixed_grid_v2_s0", grid["v2_s0_minor"], mix_bm["v2_s0_minor"])
+        self.check("mechanism_mixed_grid_v1_s1", grid["v1_s1_minor"], mix_bm["v1_s1_minor"])
+        self.check("mechanism_mixed_grid_v2_s1", grid["v2_s1_minor"], mix_bm["v2_s1_minor"])
+        self.check("mechanism_mixed_o1_def_delta", o1["definition_delta_minor"], mix_bm["order_1_definition_first"]["definition_delta_minor"])
+        self.check("mechanism_mixed_o1_snap_delta", o1["snapshot_delta_minor"], mix_bm["order_1_definition_first"]["snapshot_delta_minor"])
+        self.check("mechanism_mixed_o2_snap_delta", o2["snapshot_delta_minor"], mix_bm["order_2_snapshot_first"]["snapshot_delta_minor"])
+        self.check("mechanism_mixed_o2_def_delta", o2["definition_delta_minor"], mix_bm["order_2_snapshot_first"]["definition_delta_minor"])
+        self.check("mechanism_mixed_o1_residual_zero", o1["conservation_residual_minor"], 0)
+        self.check("mechanism_mixed_o2_residual_zero", o2["conservation_residual_minor"], 0)
+        self.check("mechanism_mixed_order_dependent", mixed_decomp["order_dependent_attribution"], True)
 
         # Interactive CLI checks
         self.check("cli_interactive_readiness_state", cli_gate["readiness_state"], expected_cli_state)
@@ -452,7 +466,7 @@ class Lab06LateDataRevision(BaseLab):
         return {
             "semantic_view_simulation": mark_simulated(
                 "duckdb_semantic_views",
-                ["v_sem_gross_sales_v0", "v_sem_discounted_sales_v1", "v_sem_net_sales_v2"],
+                ["v_sem_discounted_sales_v1", "v_sem_net_sales_v2"],
                 note="Local SQL views replace Wren MDL engine [D1]",
             ),
             "track_a_da009_late_data": {
@@ -543,7 +557,7 @@ class Lab06LateDataRevision(BaseLab):
         return [
             ClaimAnnotation(
                 claim_id="LAB06-C1",
-                statement="DA-009（S0->S1 迟到退款补数）与 DA-008（v1->v2 口径升级）均从 25000 降至 23000，触发原因码分别为 LATE_REFUND_INGESTION 与 METRIC_DEFINITION_UPGRADE；定义与快照同变时通过 MIXED_CAUSE 分步拆解（-1000 + -2000 = -3000）",
+                statement="DA-009（S0->S1 迟到退款补数）与 DA-008（v1->v2 口径升级）均从 25000 降至 23000，触发原因码分别为 LATE_REFUND_INGESTION 与 METRIC_DEFINITION_UPGRADE；(v1,S0)->(v2,S1) 同时变化时按 D-6 报告两种计算顺序并标记 MIXED_CAUSE",
                 support_type=EvidenceSupportType.X1,
                 book_section="Ch14 14.1.2 / 14.2.3 / 14.5 (表 14-6)",
                 local_verification_anchor="r2 vs m2 vs mixed_cause_decomposition",
@@ -566,5 +580,4 @@ class Lab06LateDataRevision(BaseLab):
 
 
 if __name__ == "__main__":
-    report = Lab06LateDataRevision().run(argv=sys.argv[1:])
-    raise SystemExit(0 if report["all_assertions_passed"] else 1)
+    raise SystemExit(Lab06LateDataRevision.cli_main())

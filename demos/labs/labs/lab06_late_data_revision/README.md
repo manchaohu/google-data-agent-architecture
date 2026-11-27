@@ -42,7 +42,7 @@ python labs/lab06_late_data_revision/run_lab06.py
   1. `FiveStateDataReadinessGate` 根据指标血缘（从 [catalog_context_releases.json](../../fixtures/catalog_context_releases.json) `context_sets` 动态解析 `required_tables`，不再硬编码 `metric_id`）判定五态数据就绪度：**`S0 -> INCOMPLETE`**、**`S1 -> READY`**、**`S2 -> REVIEW_REQUIRED`**（对账失败）、剥离证据 **`UNKNOWN`**、错配证据 **`EVIDENCE_MISMATCH`**。
   2. `AppendOnlyRevisionLedger`（带 SQLite `BEFORE UPDATE / BEFORE DELETE` 数据库触发器硬防改写）分别记录**轨道 A（DA-009 快照补数 `S0 -> S1`：`r1=25000 PRELIMINARY_RELEASED -> r2=23000, delta=-2000, LATE_REFUND_INGESTION`）**与**轨道 B（DA-008 口径升级 `v1 -> v2`：`m1=25000 -> m2=23000, delta=-2000, METRIC_DEFINITION_UPGRADE`）**。
   3. 重复投递 `S1` 到达事件 `N` 次，被五元组幂等约束折叠，版本数严格保持 **`2`**。
-  4. 当定义（`v0 -> v2`）与快照（`S0 -> S1`）同时变化时，`MIXED_CAUSE` 先固定旧快照 `S0` 算定义差额（`26000 -> 25000 = -1000`），再固定新定义 `v2` 算快照差额（`25000 -> 23000 = -2000`），合计 `-3000`。
+  4. 当定义（`v1 -> v2`）与快照（`S0 -> S1`）同时变化时，因“扣退款”口径只有在退款事件入库后才显现，四个格点为 `(v1,S0)=25000`、`(v2,S0)=25000`、`(v1,S1)=25000`、`(v2,S1)=23000`。**归因结果取决于计算顺序**，无法唯一拆分：顺序一（先在 `S0` 上换定义 `v1->v2` 得定义差额 `0`，再在 `v2` 下换快照 `S0->S1` 得快照差额 `-2000`）；顺序二（先在 `v1` 下换快照 `S0->S1` 得快照差额 `0`，再在 `S1` 上换定义 `v1->v2` 得定义差额 `-2000`）。因此系统标记 `MIXED_CAUSE` 并同时输出两种拆解。
   5. 重放 `r1` 对照冻结快照 `S0` 还原 **`25000`** 分，并核对结果摘要与账本 `record_content_sha256` 100% 一致。
 - **验证结果**：与 [benchmarks.py](../../src/data_agent_labs/benchmarks.py) 完全一致，SQLite 触发器确定性拦截 `UPDATE`/`DELETE`。
 

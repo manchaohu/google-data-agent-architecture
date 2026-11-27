@@ -157,23 +157,50 @@ class FiveStateDataReadinessGate:
 
 def decompose_mixed_cause(
     *,
-    old_snapshot_old_def_minor: int,
-    old_snapshot_new_def_minor: int,
-    new_snapshot_new_def_minor: int,
+    v1_s0_minor: int,
+    v2_s0_minor: int,
+    v1_s1_minor: int,
+    v2_s1_minor: int,
 ) -> Dict[str, Any]:
-    """Decompose MIXED_CAUSE by fixing old snapshot first, then fixing new definition (Ch14 14.2.3)."""
-    definition_delta = int(old_snapshot_new_def_minor) - int(old_snapshot_old_def_minor)
-    snapshot_delta = int(new_snapshot_new_def_minor) - int(old_snapshot_new_def_minor)
-    total_delta = int(new_snapshot_new_def_minor) - int(old_snapshot_old_def_minor)
+    """Decompose MIXED_CAUSE for (v1, S0) -> (v2, S1) under BOTH evaluation orders (D-6)."""
+    total_delta = int(v2_s1_minor) - int(v1_s0_minor)
+
+    o1_def_delta = int(v2_s0_minor) - int(v1_s0_minor)
+    o1_snap_delta = int(v2_s1_minor) - int(v2_s0_minor)
+
+    o2_snap_delta = int(v1_s1_minor) - int(v1_s0_minor)
+    o2_def_delta = int(v2_s1_minor) - int(v1_s1_minor)
+
     return {
         "reason_code": "MIXED_CAUSE",
-        "old_snapshot_old_def_minor": int(old_snapshot_old_def_minor),
-        "old_snapshot_new_def_minor": int(old_snapshot_new_def_minor),
-        "new_snapshot_new_def_minor": int(new_snapshot_new_def_minor),
-        "definition_delta_minor": definition_delta,
-        "snapshot_delta_minor": snapshot_delta,
+        "grid_points": {
+            "v1_s0_minor": int(v1_s0_minor),
+            "v2_s0_minor": int(v2_s0_minor),
+            "v1_s1_minor": int(v1_s1_minor),
+            "v2_s1_minor": int(v2_s1_minor),
+        },
         "total_delta_minor": total_delta,
-        "identity_conserved": (definition_delta + snapshot_delta) == total_delta,
+        "order_1_definition_first": {
+            "sequence": "(v1,S0) -> (v2,S0) -> (v2,S1)",
+            "definition_delta_minor": o1_def_delta,
+            "snapshot_delta_minor": o1_snap_delta,
+            "total_delta_minor": total_delta,
+            "conservation_residual_minor": (o1_def_delta + o1_snap_delta) - total_delta,
+        },
+        "order_2_snapshot_first": {
+            "sequence": "(v1,S0) -> (v1,S1) -> (v2,S1)",
+            "snapshot_delta_minor": o2_snap_delta,
+            "definition_delta_minor": o2_def_delta,
+            "total_delta_minor": total_delta,
+            "conservation_residual_minor": (o2_snap_delta + o2_def_delta) - total_delta,
+        },
+        "order_dependent_attribution": (
+            o1_def_delta != o2_def_delta or o1_snap_delta != o2_snap_delta
+        ),
+        "teaching_note": (
+            "定义与数据同时变化时无法唯一拆分：顺序一先换定义得 0 再换快照得 −2000，"
+            "顺序二先换快照得 0 再换定义得 −2000，因为‘扣退款’规则只有在退款入库后才显现。"
+        ),
     }
 
 

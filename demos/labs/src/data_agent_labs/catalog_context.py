@@ -178,33 +178,61 @@ class LocalCatalogContextGateway:
         domain_scope: Optional[str] = "finance_reporting",
         physical_table_columns: Optional[Dict[str, Sequence[str]]] = None,
         override_formula: Optional[str] = None,
+        warehouse_conn: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """Assemble governed context and run Completeness Gate (C1-C5)."""
-        # C3: Cross-domain conflict when domain_scope is unset and context_set_name is ambiguous
+        # C3: Cross-domain conflict when domain_scope or context_set_name is ambiguous
         if domain_scope is None or context_set_name is None:
-            fin_cs = self.catalog["context_sets"]["finance-cs"]
-            ops_cs = self.catalog["context_sets"]["ops-cs-v1"]
+            from .stubs.context_planner import ContextDrivenPlannerStub
+
+            candidate_names = [
+                name
+                for name, item in self.catalog["context_sets"].items()
+                if item.get("metric_version") in ("v1", "v2")
+            ]
+            candidates_out: List[Dict[str, Any]] = []
+            distinct_formulas: set[str] = set()
+            for cname in candidate_names:
+                citem = self.catalog["context_sets"][cname]
+                sub_ctx = self.lookup_governed_context(
+                    cname,
+                    caller_permissions,
+                    context_budget_chars=context_budget_chars,
+                    all_schema_fields=False,
+                    include_join_links=True,
+                    domain_scope=citem["domain_scope"],
+                )
+                c_val: Optional[int] = None
+                c_sql: Optional[str] = None
+                if sub_ctx.get("status") == "READY_GOVERNED_CONTEXT":
+                    c_plan = ContextDrivenPlannerStub.generate_sql(sub_ctx["serialized_text"])
+                    c_sql = c_plan["decision"]["sql"]
+                    if warehouse_conn is not None:
+                        c_val = int(warehouse_conn.execute_dicts(c_sql)[0]["value_minor"])
+                distinct_formulas.add(citem["metric_formula"])
+                candidates_out.append(
+                    {
+                        "context_set": cname,
+                        "domain": citem["domain_scope"],
+                        "metric_id": citem["metric_id"],
+                        "formula": citem["metric_formula"],
+                        "sql": c_sql,
+                        "delivered_value_minor": c_val,
+                    }
+                )
+            desc = " vs ".join(
+                f"{c['domain']} ({c['metric_id']}={c['delivered_value_minor']})"
+                if c["delivered_value_minor"] is not None
+                else f"{c['domain']} ({c['metric_id']})"
+                for c in candidates_out
+            )
             return {
                 "status": "STOPPED_CROSS_DOMAIN_CONFLICT",
                 "stage": TaskLifecycleStage.WAITING_CLARIFICATION.value,
                 "conflict_mode": ConflictModeId.CF1.value,
-                "candidates": [
-                    {
-                        "context_set": "finance-cs",
-                        "domain": fin_cs["domain_scope"],
-                        "metric_id": fin_cs["metric_id"],
-                        "formula": fin_cs["metric_formula"],
-                    },
-                    {
-                        "context_set": "ops-cs-v1",
-                        "domain": ops_cs["domain_scope"],
-                        "metric_id": ops_cs["metric_id"],
-                        "formula": ops_cs["metric_formula"],
-                    },
-                ],
-                "missing_reasons": [
-                    "CROSS_DOMAIN_METRIC_CONFLICT: finance_reporting (net_sales_v2) vs ops_flash_reporting (discounted_sales_v1)"
-                ],
+                "distinct_formula_count": len(distinct_formulas),
+                "candidates": candidates_out,
+                "missing_reasons": [f"CROSS_DOMAIN_METRIC_CONFLICT: {desc}"],
             }
 
         if context_set_name not in self.catalog["context_sets"]:

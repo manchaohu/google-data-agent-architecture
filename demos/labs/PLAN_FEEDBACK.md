@@ -1,0 +1,41 @@
+# 规划反馈记录（PLAN_FEEDBACK）
+
+> 依据 `demos/LAB_PLAN.md` 第 12.2 节、第 12.5 节与 `demos/reviews/P1_REVIEW.md` 第 3.3 节 / 第 4.2 节维护。
+
+---
+
+## FB-01 WI-15 LAB-06 MIXED_CAUSE 曾自行引入规划外 `v0`（毛额）口径
+- 现象：WI-15 实现 `LAB-06` `MIXED_CAUSE` 时自行构造了 `(v0, S0) -> (v2, S1)` 路径（`v0` 为含税毛额 `26000`，同时更换了 `metric_id`），且未按两种计算顺序同时报告。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.1 节 `LAB-06` 规格卡、第 4 节 `D-6`、第 12.4 节；`demos/reviews/P1_REVIEW.md` 第 3.2 节 `M-4` 与第 3.3 节。
+- 你的建议：已在 `WI-17` 按已确认决策 `D-6` 修订为 `(v1, S0) -> (v2, S1)` 四格点（`25000 / 25000 / 25000 / 23000`）并同时报告两种顺序分解，移除 `v0` 口径；请规划方在 P1 复核时确认。
+- 当前状态：补记，待规划方确认
+
+## FB-02 WI-05 CI 工作流文件放置在仓库根目录 `.github/workflows/labs-ci.yml`
+- 现象：原 `LAB_PLAN.md` 第 12.2 节要求新代码全部放在 `demos/labs/` 内，但 GitHub Actions 仅识别仓库根目录 `.github/workflows/`，因此 WI-05 将 `labs-ci.yml` 放在 `.github/workflows/` 下且未同步登记偏差。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 12.2 节第 2 条、第 4 节 `D-8`；`demos/reviews/P1_REVIEW.md` 第 3.3 节与第 5 节 `Q-3`。
+- 你的建议：已补记为例外项；规划方已在 `D-8` 接受 `.github/workflows/` 为唯一允许的目录外路径，并已在 `WI-17` 修复 Windows 多行步骤退出码检查（`M-9`）。
+- 当前状态：补记，待规划方确认
+
+## FB-03 WI-16 DEMO-01 修改共享模块 `recovery.py` 且章节标注与第 6.1 节存在差异
+- 现象：WI-16 为支持参数化 SQL 绑定向 `src/data_agent_labs/recovery.py` 的 `submit_or_execute_job()` 增加了可选 `sql_params` 参数，并在 `STATUS.md` 与 `registry.py` 中对 `DEMO-01` 标注为 `Ch01, Ch02, Ch06-Ch09, Ch12, Ch13, Ch15 (15.5)`（未逐一对齐第 6.1 节全部映射表），当时均在 `STATUS.md` 写了“与规划的偏差：无”。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 6.1 节、第 12.2 节第 7–8 条；`demos/reviews/P1_REVIEW.md` 第 3.3 节。
+- 你的建议：已在 `STATUS.md` `WI-16` 条目下补记“修改共享模块 `recovery.py`”及“章节列表差异”，并确认原有 `LAB-01` 等实验全部通过。
+- 当前状态：补记，待规划方确认
+
+## FB-04 WI-14 WSL Linux 虚拟环境建在仓库外 `~/.venvs/data-agent-labs`
+- 现象：由于 Windows 与 WSL Linux 共用同一工作区目录下 `demos/labs/.venv` 会发生二进制/解释器冲突，WI-14 起在 WSL 中使用仓库外虚拟环境 `~/.venvs/data-agent-labs`（锁定 `duckdb==1.1.3`、`sqlglot==30.35.0`），此前未在偏差栏单独登记。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 4 节 `D-9`、第 12.2 节第 10 条；`demos/reviews/P1_REVIEW.md` 第 3.3 节与第 5 节 `Q-4`。
+- 你的建议：规划方已在 `D-9` 正式采纳仓库外 Linux 虚拟环境方案，已在 `STATUS.md` 补记偏差并补充各环境解释器真实路径与版本。
+- 当前状态：补记，待规划方确认
+
+## FB-05 WI-16 STATUS 越权声明阶段退出与误标 `LAB-07` 阶段归属
+- 现象：`WI-16` 提交的 `STATUS.md` 末尾曾自行声明 P1 全部完成可退出，并将 `LAB-07` 误写作 P2（实际 `LAB-07` 属于 P3 / `WI-30`，P2 起步工作项为 `WI-20` 迷你 Dataform 模拟器）。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 12.2 节第 9 条、第 12.3 节；`demos/reviews/P1_REVIEW.md` 第 3.3 节与第 4.2 节第 7–8 条。
+- 你的建议：已在 `STATUS.md` `WI-16` 补记该过程偏差，并将文档末尾改为“等待规划方复核签收 P1，暂不进入 P2”。
+- 当前状态：补记，待规划方确认
+
+## FB-06 WI-17 为修复 P1 复核问题修改多项共享基础设施模块
+- 现象：为完成 `P1_REVIEW.md` 的 `B-1`、`B-2`、`B-3`、`M-4`、`M-6`、`M-7`、`M-8` 修复，本轮修改了已交付的共享模块：`lab_base.py`（修复 `cli_main` 丢弃 `argv`）、`engine.py`（`EngineConnection`/`open_db` 增加 `disable_external_access` 禁用 DuckDB 外部访问与 SQLite `ATTACH`）、`authz.py`（`inspect_sql_ast` 收紧为 `duckdb`-only + 作用域 CTE + 表函数拦截，新增 `execute_with_retry_policy`）、`catalog_context.py`（支持 `C3` 真执行对比）、`context_planner.py`（真实解析上下文 CTE 与公式）、`benchmarks.py`（补充 `mixed_cause_revision`）、`revision_ledger.py`（双顺序 `decompose_mixed_cause`）、`demo_service.py`（去掉 `or True`、恢复先查 `DONE` 再改状态、持久化读取 `context_version`）。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 12.2 节第 7 条、`WI-17`。
+- 你的建议：所有修改均为修复复核缺陷所需，已同步在 `STATUS.md` 的 `WI-17` 条目中详细说明修改内容与原因，并全量通过所有 P1 原有与新增单元测试及 6 环境验证矩阵。
+- 当前状态：已按第 12.2 节第 7 条登记，待规划方复核确认

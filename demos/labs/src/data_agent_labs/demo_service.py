@@ -75,6 +75,12 @@ class AstPolicyGate:
                 "reason_code": "MULTI_STATEMENT_FORBIDDEN",
                 "violation_layer": "LAYER1_AST_READONLY_GATE",
             }
+        if ast_info.get("table_functions") or ast_info.get("has_empty_table_node"):
+            return {
+                "allowed": False,
+                "reason_code": "TABLE_FUNCTION_OR_EMPTY_TABLE_FORBIDDEN",
+                "violation_layer": "LAYER1_AST_TABLE_FUNCTION_GATE",
+            }
         if ast_info["is_write_or_export"] or not ast_info["is_read_only"]:
             if not policy["allow_write"]:
                 return {
@@ -158,6 +164,7 @@ def verify_l2_pre_agg_and_precision(sql_text: str) -> Dict[str, Any]:
     tree = sqlglot.parse_one(sql_text, read=ast_info["dialect"] if ast_info["dialect"] != "generic" else None)
     refs = set(ast_info["referenced_tables"])
 
+    preagg_checked: Optional[bool] = None
     if "sales_refunds" in refs and "sales_orders" in refs:
         # Check that sales_refunds is aggregated inside a CTE or subquery with GROUP BY line_id
         preagg_ok = False
@@ -168,6 +175,7 @@ def verify_l2_pre_agg_and_precision(sql_text: str) -> Dict[str, Any]:
                 if grp is not None and "line_id" in grp.sql().lower():
                     preagg_ok = True
                     break
+        preagg_checked = preagg_ok
         if not preagg_ok:
             return {
                 "l2_passed": False,
@@ -195,7 +203,7 @@ def verify_l2_pre_agg_and_precision(sql_text: str) -> Dict[str, Any]:
     return {
         "l2_passed": True,
         "reason": "L2_PRE_AGG_AND_MINOR_PRECISION_VERIFIED",
-        "refund_preaggregated": ("sales_refunds" not in refs) or True,
+        "refund_preaggregated": preagg_checked,
         "uses_minor_unit": uses_minor_unit,
     }
 
@@ -560,6 +568,16 @@ class DataAgentThinService:
             planned_job_id=planned_job_id,
             status="WAL_REGISTERED",
         )
+        self._save_run_record(
+            run_id,
+            contract.task_id,
+            TaskLifecycleStage.RUNNING,
+            ReleaseLineageStatus.UNRELEASED,
+            plan["context_version"],
+            planned_job_id,
+            None,
+            {"run_id": run_id, "planned_job_id": planned_job_id},
+        )
         self.job_cp.submit_or_execute_job(
             job_id=planned_job_id,
             task_id=contract.task_id,
@@ -589,18 +607,57 @@ class DataAgentThinService:
         contract: TaskContract,
         *,
         expected_sql: str,
-        context_version: str = "finance-ctx-20261108-r2",
+        context_version: Optional[str] = None,
         context_budget_chars: int = 4000,
         snapshot_id: str = "S1",
         include_unverified_causal_draft: bool = True,
     ) -> Dict[str, Any]:
-        """Reconcile an abruptly crashed cross-process worker via WAL + jobs.get (0 re-runs)."""
+        """Reconcile an abruptly crashed cross-process worker via jobs.get BEFORE marking reconciled."""
         summary = self.task_store.get_task_summary(contract.task_id, revision_no=contract.revision_no)
         attempt_rec = next((a for a in summary["attempts"] if a["attempt_id"] == run_id), None)
         if attempt_rec is None or not attempt_rec["planned_job_id"]:
             raise RuntimeError(f"Missing WAL attempt or planned_job_id for {run_id}")
 
+        resolved_context_version = context_version
+        if resolved_context_version is None:
+            with self._connect() as conn:
+                existing_row = conn.execute(
+                    "SELECT context_version FROM service_runs WHERE run_id = ?",
+                    (run_id,),
+                ).fetchone()
+            if existing_row and existing_row["context_version"]:
+                resolved_context_version = str(existing_row["context_version"])
+        if not resolved_context_version:
+            raise ValueError(f"Missing persisted context_version for interrupted run {run_id}")
+
         planned_job_id = attempt_rec["planned_job_id"]
+        # M-7: Inspect backend job state FIRST before marking attempt reconciled
+        job_meta = self.job_cp.jobs_get(planned_job_id)
+        q_res = self.job_cp.jobs_get_query_results(planned_job_id)
+        if job_meta is None or job_meta.get("state") != "DONE" or not (q_res and q_res.get("jobComplete")):
+            self.task_store.update_attempt(
+                run_id,
+                status="RECOVERY_JOB_NOT_DONE",
+                reconciled=False,
+                error_detail=f"backend_state={job_meta.get('state') if job_meta else 'MISSING'}",
+            )
+            self.task_store.update_task_stage(
+                contract.task_id,
+                TaskLifecycleStage.FAILED_SEMANTICS,
+                revision_no=contract.revision_no,
+            )
+            self._save_run_record(
+                run_id,
+                contract.task_id,
+                TaskLifecycleStage.FAILED_SEMANTICS,
+                ReleaseLineageStatus.UNRELEASED,
+                resolved_context_version,
+                planned_job_id,
+                None,
+                {"run_id": run_id, "planned_job_id": planned_job_id, "job_meta": job_meta},
+            )
+            return self.get_run_status(run_id)
+
         l1 = verify_l1_contract_alignment(
             expected_sql,
             set(ROLE_POLICIES[contract.principal]["allowed_tables"]),
@@ -611,7 +668,7 @@ class DataAgentThinService:
         return self._complete_verification_and_publish(
             run_id=run_id,
             contract=contract,
-            context_version=context_version,
+            context_version=resolved_context_version,
             context_budget_chars=context_budget_chars,
             planned_job_id=planned_job_id,
             expected_sql=expected_sql,

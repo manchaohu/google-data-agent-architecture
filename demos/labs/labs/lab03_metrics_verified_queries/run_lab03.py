@@ -706,5 +706,4 @@ class Lab03MetricsVerifiedQueries(BaseLab):
 
 
 if __name__ == "__main__":
-    report = Lab03MetricsVerifiedQueries().run(argv=sys.argv[1:])
-    raise SystemExit(0 if report["all_assertions_passed"] else 1)
+    raise SystemExit(Lab03MetricsVerifiedQueries.cli_main())

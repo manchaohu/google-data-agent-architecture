@@ -67,6 +67,12 @@ class TestCIMatrixAndCounterfactualHelpers(unittest.TestCase):
         self.assertIn("compat", content)
         self.assertIn("run_all.py --clean", content)
         self.assertIn("unittest discover -s tests -v", content)
+        # M-9: CI must not bundle multiple commands in unguarded multi-line `run: |` blocks
+        self.assertNotIn(
+            "run: |",
+            content,
+            "CI must use single-command steps instead of multi-line `run: |` so Windows checks every exit code (M-9)",
+        )
 
 
 if __name__ == "__main__":

@@ -32,19 +32,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install locked dependencies (native DuckDB + sqlglot)
+      - name: Upgrade pip (${{ matrix.engine }})
         if: matrix.engine == 'native'
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install .
+        run: python -m pip install --upgrade pip
 
-      - name: Run companion labs suite (${{ matrix.engine }})
+      - name: Install locked dependencies (${{ matrix.engine }})
+        if: matrix.engine == 'native'
+        run: python -m pip install .
+
+      - name: Run all companion labs (${{ matrix.engine }})
         env:
           DATA_AGENT_ENGINE: ${{ matrix.engine }}
           PYTHONUTF8: "1"
-        run: |
-          python run_all.py --clean
-          python -m unittest discover -s tests -v
+        run: python run_all.py --clean
+
+      - name: Run companion unit tests (${{ matrix.engine }})
+        env:
+          DATA_AGENT_ENGINE: ${{ matrix.engine }}
+          PYTHONUTF8: "1"
+        run: python -m unittest discover -s tests -v
 
       - name: Upload summary evidence
         if: always()

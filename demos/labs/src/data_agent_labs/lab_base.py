@@ -376,8 +376,9 @@ class BaseLab(ABC):
         ensure_utf8_stdio()
         lab = cls()
         parser = lab.build_parser()
-        args = parser.parse_args(list(argv) if argv is not None else None)
-        report = lab.run(argv=argv)
+        effective_argv = list(sys.argv[1:]) if argv is None else list(argv)
+        args = parser.parse_args(effective_argv)
+        report = lab.run(argv=effective_argv)
         if getattr(args, "json_output", False):
             print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
         else:

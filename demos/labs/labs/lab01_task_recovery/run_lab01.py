@@ -40,19 +40,46 @@ CRASH_EXIT_CODE = 42
 
 
 class NestedRetrySimulatorStub:
-    """Deterministic [STUB] modeling client outer retries × server inner SQL retries (Ch08 8.3.1)."""
+    """Deterministic [STUB] executing client outer retries × server inner SQL retries (Ch08 8.3.1)."""
 
     @staticmethod
-    def simulate(client_retries: int, server_retries: int) -> Dict[str, Any]:
-        executions = int(client_retries) * int(server_retries)
+    def simulate(
+        client_retries: int,
+        server_retries: int,
+        *,
+        cp: Optional[LocalBackendJobControlPlane] = None,
+        store: Optional[SQLiteTaskStateStore] = None,
+        sql_text: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        c_n = int(client_retries)
+        s_n = int(server_retries)
+        executed = 0
+        if cp is not None and store is not None and sql_text is not None:
+            nested_task_id = "T_LAB01_NESTED_RETRY"
+            store.save_task_plan(
+                TaskContract(task_id=nested_task_id, question="Nested retry amplification"),
+                [{"step": 1, "action": "NESTED_RETRY_EXEC"}],
+                TaskLifecycleStage.RUNNING,
+            )
+            for c_idx in range(1, c_n + 1):
+                for s_idx in range(1, s_n + 1):
+                    cp.submit_or_execute_job(
+                        job_id=f"job_{nested_task_id}_c{c_idx}_s{s_idx}",
+                        task_id=nested_task_id,
+                        attempt_id=f"att_c{c_idx}_s{s_idx}",
+                        sql_text=sql_text,
+                        allow_duplicate_without_idempotency=True,
+                    )
+            executed = cp.count_physical_executions(nested_task_id)
         return mark_stub(
             "NestedRetrySimulatorStub",
             {
-                "client_retries": int(client_retries),
-                "server_retries": int(server_retries),
-                "worst_case_physical_executions": executions,
+                "client_retries": c_n,
+                "server_retries": s_n,
+                "backend_recorded_executions": executed,
+                "worst_case_physical_executions": executed if cp is not None else c_n * s_n,
             },
-            rule_basis="client_outer_retries_x_server_inner_retries",
+            rule_basis="client_outer_retries_x_server_inner_retries_real_backend_calls",
         )
 
 
@@ -175,6 +202,8 @@ def recover_task_revision(
     revision_no: int,
     engine: str = "auto",
     metric_version: str = "v2",
+    max_retries: int = 2,
+    inject_retry_failed: bool = False,
 ) -> Dict[str, Any]:
     """Recovery coordinator: inspects WAL + jobs.get(planned_job_id) without blindly re-running SQL."""
     store = SQLiteTaskStateStore(state_db_path)
@@ -223,24 +252,81 @@ def recover_task_revision(
             attempt_id=rec_attempt_id,
         )
     elif job_meta is not None and job_meta["state"] == "FAILED":
-        # Backend job FAILED -> bounded retry with new attempt & deterministic job_id
+        # Backend job FAILED -> bounded retry with CAS switch of active_attempt_id & exhausted terminal guard (M-8)
         bounded_retry_triggered = True
-        retry_att_id = f"{task_id}_r{revision_no}_att_02_retry"
-        retry_job_id = f"{planned_job_id}_retry2"
-        store.register_attempt_wal(
-            attempt_id=retry_att_id,
-            task_id=task_id,
-            revision_no=revision_no,
-            planned_job_id=retry_job_id,
-            status="BOUNDED_RETRY_AFTER_BACKEND_FAILED",
+        attempt_no = len(summary_before["attempts"]) + 1
+        if len(summary_before["attempts"]) >= max_retries:
+            store.update_task_stage(task_id, TaskLifecycleStage.ABORTED_BUDGET, revision_no=revision_no)
+            store.record_event(
+                task_id,
+                "BOUNDED_RETRY_EXHAUSTED",
+                {"attempts": len(summary_before["attempts"]), "max_retries": max_retries},
+                revision_no=revision_no,
+                attempt_id=last_attempt["attempt_id"],
+            )
+            return {
+                "task_id": task_id,
+                "revision_no": revision_no,
+                "status": "RETRY_EXHAUSTED_TERMINAL",
+                "used_job_id": planned_job_id,
+                "reconciled_existing_job": False,
+                "bounded_retry_triggered": True,
+                "physical_tool_calls": cp.count_physical_executions(task_id),
+                "publication_count": summary_before["publication_count"],
+                "created_new_publication": False,
+                "lifecycle_stage": TaskLifecycleStage.ABORTED_BUDGET.value,
+            }
+
+        retry_att_id = f"{task_id}_r{revision_no}_att_{attempt_no:02d}_retry"
+        retry_job_id = f"{planned_job_id}_retry{attempt_no}"
+        cas_ok, _next_ver = store.start_new_attempt_with_cas(
+            task_id,
+            revision_no,
+            retry_att_id,
+            retry_job_id,
+            expected_state_version=summary_before["plan"]["state_version"],
         )
+        if not cas_ok:
+            raise RuntimeError(f"CAS switch failed when scheduling retry attempt for {task_id}")
+        store.update_attempt(retry_att_id, "BOUNDED_RETRY_AFTER_BACKEND_FAILED", reconciled=False)
+
         job_rec = cp.submit_or_execute_job(
             job_id=retry_job_id,
             task_id=task_id,
             attempt_id=retry_att_id,
             sql_text=_metric_sql(metric_version),
             allow_duplicate_without_idempotency=False,
+            inject_job_failed=inject_retry_failed,
         )
+        if job_rec["state"] != "DONE" or not job_rec.get("result_json"):
+            store.update_attempt(
+                retry_att_id,
+                "RETRY_FAILED_ON_BACKEND",
+                reconciled=False,
+                error_detail=job_rec.get("error_detail"),
+            )
+            store.update_task_stage(task_id, TaskLifecycleStage.ABORTED_BUDGET, revision_no=revision_no)
+            store.record_event(
+                task_id,
+                "BOUNDED_RETRY_EXHAUSTED",
+                {"failed_job_id": retry_job_id, "attempts": attempt_no, "max_retries": max_retries},
+                revision_no=revision_no,
+                attempt_id=retry_att_id,
+            )
+            summary_exhausted = store.get_task_summary(task_id, revision_no=revision_no)
+            return {
+                "task_id": task_id,
+                "revision_no": revision_no,
+                "status": "RETRY_EXHAUSTED_TERMINAL",
+                "used_job_id": retry_job_id,
+                "reconciled_existing_job": False,
+                "bounded_retry_triggered": True,
+                "physical_tool_calls": cp.count_physical_executions(task_id),
+                "publication_count": summary_exhausted["publication_count"],
+                "created_new_publication": False,
+                "lifecycle_stage": summary_exhausted["plan"]["lifecycle_stage"],
+            }
+
         rows = json.loads(job_rec["result_json"])
         used_job_id = retry_job_id
         store.update_attempt(retry_att_id, "COMPLETED_AFTER_BOUNDED_RETRY", reconciled=False)
@@ -374,15 +460,19 @@ class Lab01TaskRecovery(BaseLab):
         self.check("baseline_naive_physical_calls_2", phys_calls, 2)
         self.check("baseline_naive_publication_count_2", pub_count, 2)
 
-        # 2. Nested retry amplification: client_retries × server_retries (default 3 × 3 = 9)
+        # 2. Nested retry amplification: actually execute client_retries × server_retries attempts
         nested = NestedRetrySimulatorStub.simulate(
-            ctx.args.client_retries, ctx.args.server_retries
+            ctx.args.client_retries,
+            ctx.args.server_retries,
+            cp=cp,
+            store=store,
+            sql_text=sql_text,
         )
-        worst_execs = nested["decision"]["worst_case_physical_executions"]
+        worst_execs = nested["decision"]["backend_recorded_executions"]
         self.check(
             "baseline_nested_retry_amplification",
             worst_execs,
-            ctx.args.client_retries * ctx.args.server_retries,
+            int(ctx.args.client_retries) * int(ctx.args.server_retries),
         )
 
         return {
@@ -582,8 +672,27 @@ class Lab01TaskRecovery(BaseLab):
                 f"发布={rec_first['publication_count']} 次、净额={rec_first['delivered_value_minor']} 分；"
                 f"rev2={rec_rev2['delivered_value_minor']} 分未污染 rev1={rev1_pub_val} 分"
             ),
-            "difference": "基线重复执行 2~9 次且重复发布；机制在崩溃点下仍仅 1 次物理执行与 1 次发布",
             "cause": "预写 planned_job_id + jobs.get 先对账 + (task_id, revision_no, contract_hash) 发布幂等键 + state_version CAS",
+        }
+
+    def explain_comparison(
+        self,
+        baseline_res: Dict[str, Any],
+        mechanism_res: Dict[str, Any],
+        boundaries_res: Dict[str, Any],
+    ) -> Dict[str, str]:
+        base_calls = baseline_res["naive_resend"]["physical_tool_calls"]
+        nested_calls = baseline_res["nested_retry_stub"]["decision"]["backend_recorded_executions"]
+        gov_calls = mechanism_res["recovery_first"]["physical_tool_calls"]
+        gov_pubs = mechanism_res["recovery_first"]["publication_count"]
+        return {
+            "baseline_summary": str(baseline_res.get("summary", "")),
+            "mechanism_summary": str(mechanism_res.get("summary", "")),
+            "difference": (
+                f"基线重发执行 {base_calls} 次（嵌套实测 {nested_calls} 次）且重复发布；"
+                f"机制在崩溃点下仍仅 {gov_calls} 次物理执行与 {gov_pubs} 次发布"
+            ),
+            "cause": str(mechanism_res.get("cause", "")),
         }
 
     def boundaries(self, ctx: LabContext) -> Dict[str, Any]:

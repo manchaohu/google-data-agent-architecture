@@ -165,6 +165,19 @@ class TestLab05EvidenceObservability(unittest.TestCase):
             self.assertEqual(cli_b10k["release_status"], ReleaseLineageStatus.FORMAL_RELEASED.value)
             self.assertEqual(len(cli_b10k["steps"]), 2)
 
+    def test_04_baseline_runs_real_sql_and_invoice_derived_not_hardcoded_b4(self) -> None:
+        """Pre-fix failing test for B-4: LAB-05 baseline executes real SQL & derives billing mismatch."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab05EvidenceObservability().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            unlinked = rep["baseline"]["unlinked_sql_execution"]
+            self.assertEqual(unlinked["delivered_value_minor"], 23000)
+            self.assertEqual(unlinked["telemetry_rows_matched_in_jobs"], 0)
+            tvb = rep["boundaries"]["telemetry_vs_billing_boundary"]
+            self.assertIn("simulated_invoice_billable_bytes", tvb)
+            self.assertGreaterEqual(tvb["simulated_invoice_billable_bytes"]["value"], 10 * 1024 * 1024)
+            self.assertFalse(tvb["telemetry_equals_invoice"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

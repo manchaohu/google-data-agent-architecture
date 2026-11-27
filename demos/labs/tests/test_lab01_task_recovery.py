@@ -166,6 +166,51 @@ class TestLab01TaskRecovery(unittest.TestCase):
             self.assertEqual(summary["plan"]["lifecycle_stage"], "COMPLETED")
             self.assertTrue(any(e["event_type"] == "STALE_RECEIPT_REJECTED" for e in summary["events"]))
 
+    def test_05_nested_retry_executes_actual_backend_runs_b4(self) -> None:
+        """Pre-fix failing test for B-4: nested retries must execute real backend calls, not a*b."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab01TaskRecovery().run(
+                output_dir=tmp, engine="compat", argv=["--client-retries", "3", "--server-retries", "3"]
+            )
+            assert_report_passed(self, rep)
+            dec = rep["baseline"]["nested_retry_stub"]["decision"]
+            self.assertEqual(dec["backend_recorded_executions"], 9)
+            self.assertNotIn("2~9", rep["comparison"]["difference"])
+
+    def test_06_m8_retry_exhausted_terminal_and_cas_switch(self) -> None:
+        """Pre-fix failing test for M-8: repeated backend failure hits terminal state (no IndexError) & CAS switches active_attempt_id."""
+        with tempfile.TemporaryDirectory() as tmp:
+            wh = str(Path(tmp) / "wh.db")
+            st = str(Path(tmp) / "st.sqlite")
+            with build_warehouse_db(wh, snapshot_id="S1", engine="compat"):
+                pass
+            store = SQLiteTaskStateStore(st)
+            cp = LocalBackendJobControlPlane(st, wh, engine="compat")
+
+            c = TaskContract(task_id="T_M8_EXHAUST", question="Bounded retry exhaustion")
+            store.save_task_plan(c, [{"step": 1}], TaskLifecycleStage.RUNNING, active_attempt_id="att_1")
+            store.register_attempt_wal("att_1", c.task_id, 1, "job_fail_1")
+            cp.submit_or_execute_job(
+                job_id="job_fail_1",
+                task_id=c.task_id,
+                attempt_id="att_1",
+                sql_text="SELECT 23000 AS value_minor",
+                inject_job_failed=True,
+            )
+            rec = recover_task_revision(
+                state_db_path=st,
+                warehouse_db_path=wh,
+                task_id=c.task_id,
+                revision_no=1,
+                engine="compat",
+                max_retries=2,
+                inject_retry_failed=True,
+            )
+            self.assertEqual(rec["status"], "RETRY_EXHAUSTED_TERMINAL")
+            self.assertEqual(rec["publication_count"], 0)
+            summary = store.get_task_summary(c.task_id, revision_no=1)
+            self.assertNotEqual(summary["plan"]["active_attempt_id"], "att_1")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

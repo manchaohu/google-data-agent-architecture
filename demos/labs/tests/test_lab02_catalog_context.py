@@ -122,6 +122,53 @@ class TestLab02CatalogContext(unittest.TestCase):
             self.assertIn("join_pre_aggregation", inter["gate_result"]["truncated_sections"])
             self.assertEqual(inter["counterfactual_bypass_sql_value_minor"], 35000)
 
+    def test_04_planner_uses_context_cte_no_bare_refund_status_m1(self) -> None:
+        """Pre-fix failing test for M-1: planner must derive CTE & formula from context, not hardcode."""
+        from data_agent_labs.catalog_context import LocalCatalogContextGateway
+        from data_agent_labs.stubs.context_planner import ContextDrivenPlannerStub
+
+        gw = LocalCatalogContextGateway()
+        bare = gw.build_bare_schema_context(["sales_orders", "sales_refunds"])
+        bare_sql = ContextDrivenPlannerStub.generate_sql(bare["serialized_text"])["decision"]["sql"]
+        self.assertNotIn("refund_status", bare_sql)
+
+        gov = gw.lookup_governed_context("finance-cs", [
+            "bigquery.tables.getData:sales.orders",
+            "bigquery.tables.getData:sales.refunds",
+        ])
+        modified_ctx = gov["serialized_text"].replace(
+            "WITH refund_by_line AS", "WITH custom_ctx_refund_cte AS"
+        )
+        mod_sql = ContextDrivenPlannerStub.generate_sql(modified_ctx)["decision"]["sql"]
+        self.assertIn("custom_ctx_refund_cte", mod_sql)
+
+        # Any single-table SUM formula in context must work without hardcoding gross_minor
+        v1_ctx = gw.lookup_governed_context(
+            "finance-cs",
+            [
+                "bigquery.tables.getData:sales.orders",
+                "bigquery.tables.getData:sales.refunds",
+            ],
+            override_formula="SUM(s.discounted_minor) WHERE s.status = 'paid'",
+        )
+        v1_sql = ContextDrivenPlannerStub.generate_sql(v1_ctx["serialized_text"])["decision"]["sql"]
+        self.assertNotIn("sales_refunds", v1_sql)
+        self.assertIn("s.discounted_minor", v1_sql)
+
+    def test_05_c3_executes_both_domains_and_c5_reports_single_missing_col_m2_m3(self) -> None:
+        """Pre-fix failing test for M-2 (C3 computes 23000 vs 25000) and M-3 (C5 real physical drift)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab02CatalogContext().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            cands = rep["mechanism"]["c3_cross_domain_conflict"]["candidates"]
+            vals = {c["context_set"]: c.get("delivered_value_minor") for c in cands}
+            self.assertEqual(vals.get("finance-cs"), 23000)
+            self.assertEqual(vals.get("ops-cs-v1"), 25000)
+            self.assertEqual(
+                rep["mechanism"]["c5_structural_drift"]["invalidated_overlays"],
+                ["sales_orders:missing_columns=['discounted_minor']"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

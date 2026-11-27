@@ -77,6 +77,7 @@
   - Linux + 原生 DuckDB：未验证（WSL 环境未安装原生 `duckdb`，已纳入 GitHub Actions `ubuntu-latest × native` 矩阵）。
 - **第 10 节逐条结论**：不适用（测试基础设施与 CI 工作项，已按第 5.4 节提供反事实断言辅助、双引擎运行辅助与不支持能力的 `SKIP` 机制）。
 - **与规划的偏差**：CI 工作流文件按 GitHub Actions 规范置于仓库根目录 `.github/workflows/labs-ci.yml`，其余全部测试与辅助代码均位于 `demos/labs/` 内。
+- **偏差补记**：该目录例外此前未登记于 `PLAN_FEEDBACK.md`，已在 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-02` 补记（规划方已在第 4 节 `D-8` 正式确认为唯一目录例外）。
 
 ---
 
@@ -226,6 +227,7 @@
   - `run_all.py --clean`：**5/5 `[PASS]`**（`LAB-01` `556.08 ms`、`LAB-02` `25.2 ms`、`LAB-03` `42.93 ms`、`LAB-04` `64.16 ms`、`LAB-05` `46.98 ms`，总计 `990.32 ms`）。
   - 全套 `unittest`：**38/38 通过**（`17.613s`，0 跳过）。
 - **结论**：至此 `WI-04` ~ `WI-14`（`LAB-01` ~ `LAB-05`）已在 **Windows × Linux × 原生 DuckDB × 降级兼容层** 全部 4 象限验证通过，且后续工作项（`WI-15` 起）将直接把 WSL 原生 DuckDB 纳入默认验收矩阵。
+- **偏差补记（WI-14）**：WSL Linux 虚拟环境建于仓库外 `~/.venvs/data-agent-labs`（未放进 `demos/labs/.venv`），当时未作偏差登记；已在 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-04` 补记（规划方已在第 4 节 `D-9` 正式采纳）。
 
 ---
 
@@ -256,6 +258,7 @@
   7. 双平台与双引擎：**Windows 与 WSL Linux 的原生 DuckDB 及降级兼容层全部 4 象限验证通过**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 1.1s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-15）**：`LAB-06` `MIXED_CAUSE` 曾自行引入规划外 `v0`（毛额 `26000`）口径且只报告单一顺序；已在 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-01` 补记，并在 `WI-17` 按 `D-6` 修订为仅使用 `v1/v2` 与双顺序拆解。
 
 ### WI-16：`DEMO-01`（从业务问题到可追溯交付 — R1 修订）
 - **状态**：已完成（本地验证通过，已消除 `labs-r1` v0.1 全部 5 项设计缺陷并通过数据集替换验收）
@@ -276,5 +279,55 @@
   3. 全量回归测试（6 环境矩阵）：Windows `.venv`（Native & Compat）`45/45 OK`、Windows 宿主机 `python`（Compat 无第三方包）`45 tests OK (skipped=9)`、WSL `~/.venvs/data-agent-labs`（Native & Compat）`45/45 OK`、WSL 系统 `python3` `45 tests OK (skipped=9)`。
   4. 单实验耗时 ≤ 5 秒：**通过**（`DEMO-01` ≈ `1.24s–1.67s`，全套 7 实验合计 `~4.0s–5.8s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-16）**：
+  1. 为传递 `sql_params` 修改了 `WI-11` 共享模块 [recovery.py](src/data_agent_labs/recovery.py)，当时未登记偏差（已补记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-03`）。
+  2. `DEMO-01` 章节标注与 `LAB_PLAN.md` 第 6.1 节存在差异（已补记至 `FB-03`）。
+  3. 此前末尾曾越权自行宣布 P1 完成并将 `LAB-07` 误标为 P2（已补记至 `FB-05` 并已在下方 `WI-17` 修正）。
 
-> **里程碑结论**：**P1（v0.2）全部工作项（`WI-10`..`WI-16`）已完成并验证通过**；下一阶段可进入 **P2**（`WI-20` 迷你 Dataform 模拟器 / `LAB-07`）。
+---
+
+## WI-17：P1 复核问题修复（依据 `demos/reviews/P1_REVIEW.md`）
+- **完成日期**：2026-11-27
+- **解释器与锁定依赖清单（D-9）**：
+  - Windows 虚拟环境：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.49.1`）
+  - Windows 宿主机 Python：`C:\Users\manchaohu\AppData\Local\Programs\Python\Python312\python.exe`（`Python 3.12.10`，无第三方依赖）
+  - WSL Linux 仓库外虚拟环境：`/home/manchaohu/.venvs/data-agent-labs/bin/python`（`Python 3.12.16`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.54.1`）
+  - WSL Linux 系统 Python：`/usr/bin/python3`（`Python 3.14.4`、`sqlite3-3.46.1`，无第三方依赖）
+- **共享模块修改说明（第 12.2 节第 7 条）**：
+  - 修改 [lab_base.py](src/data_agent_labs/lab_base.py)（修复 `cli_main` 丢弃 `argv`）、[engine.py](src/data_agent_labs/engine.py)（增加 `disable_external_access` 禁用外部文件与 `ATTACH`）、[authz.py](src/data_agent_labs/authz.py)（收紧 AST 仅 `duckdb` 方言/作用域 CTE/表函数拦截并新增 `execute_with_retry_policy`）、[context_planner.py](src/data_agent_labs/stubs/context_planner.py) & [catalog_context.py](src/data_agent_labs/catalog_context.py)（真解析 CTE/公式并执行 C3 对比）、[benchmarks.py](src/data_agent_labs/benchmarks.py) & [revision_ledger.py](src/data_agent_labs/revision_ledger.py)（`D-6` 四格点与双顺序 `MIXED_CAUSE`）、[demo_service.py](src/data_agent_labs/demo_service.py)（移除 `or True`、恢复先查 `DONE` 与持久化 `context_version`）。所有既往实验全部测试回归通过。
+- **复核问题逐条修复记录（先写必挂测试 → 确认失败 → 修复 → 验证通过）**：
+  - **B-1（CLI 参数透传与 7 实验子进程测试）**：修复 `BaseLab.cli_main()` 在 `argv=None` 时读取 `sys.argv[1:]` 并透传给 `lab.run(argv=effective_argv)`，同时将 `run_lab03.py` / `run_lab05.py` / `run_lab06.py` / `run_demo01.py` 入口统一为 `cli_main()`；新增 [test_cli_subprocess_e2e.py](tests/test_cli_subprocess_e2e.py)（`test_01`–`test_08`）；修复前 **8/8 失败**（4 FAIL, 4 ERROR），修复后 **8/8 PASS**。
+  - **B-2 / B-3 / M-5 / M-6（LAB-04 安全与行为边界）**：
+    - `B-2` / `B-3`：`engine.py` 角色连接设置 `disable_external_access=True`（DuckDB `enable_external_access=false` + `SET lock_configuration = true`；SQLite `set_authorizer` 拒绝 `SQLITE_ATTACH`）；`inspect_sql_ast()` 仅用 `duckdb` 方言解析、拒绝表函数（`read_csv`/`read_text`/`glob`）与空表节点；`--disable-layer ast` 仅引擎侧同时禁用正则层（`frozenset({"ast", "regex"})`）。
+    - `M-5`：实现作用域感知 CTE 收集器修复内层 CTE 遮蔽，对抗套件扩展至 17 条（含 `read_csv`/`read_text`/`glob`/`ATTACH` 单多语句/CTE 遮蔽/`#` 注释），三层配置均断言 `violation_layer` 与 `reason_code`。
+    - `M-6`：将两次 `SUM` 差分迁至 `boundaries()` 通过 `svc.authorize_and_execute` 在 `role:finance_analyst` 有权表 `sales_orders` 上运行并由数据集独立推导 `5000`；新增 `execute_with_retry_policy()` 实测 403 仅 `1` 次尝试、瞬时 `503` 重试 `3` 次。
+    - 新增/扩充测试 [test_lab04_authz_boundary.py](tests/test_lab04_authz_boundary.py)（`test_02`/`03`/`06`/`07`/`08`）：修复前 `test_06`–`08` **3/3 失败**，修复后 **8/8 PASS**。
+  - **B-4（同义反复与写死结论清理）**：
+    - `LAB-01`：`NestedRetrySimulatorStub` 真实在循环中调用 `cp.submit_or_execute_job` 并从后台读取 `backend_recorded_executions`；`explain_comparison()` 动态生成 `difference`；新增 `test_05_nested_retry_executes_actual_backend_runs_b4`，修复前 ERROR → 修复后 PASS。
+    - `LAB-03`：`test_02` 移除字面量 `counterfactual_blocked=False`，改用实际传递完整 `contract_params` 对比；全量通过。
+    - `LAB-05`：`baseline()` 实际执行 SQL 算出 `23000` 并反查 `information_schema_jobs_sim` 确认 `0` 条关联作业；`boundaries()` 由 `telemetry_bytes == max(10 MiB, telemetry_bytes)` 计算得出 `telemetry_equals_invoice=False`；新增 `test_04_baseline_runs_real_sql_and_invoice_derived_not_hardcoded_b4`，修复前 ERROR → 修复后 PASS。
+    - `DEMO-01`：移除 `verify_l2_pre_agg_and_precision()` 中的 `or True`，并在 `test_demo01_end_to_end.py` `test_03` 实跑无护栏直连 SQL 替代字面量 `False`；修复前 FAIL → 修复后 PASS。
+  - **M-1 / M-2 / M-3（LAB-02 上下文驱动与冲突/漂移实测）**：
+    - `M-1`：`ContextDrivenPlannerStub` 动态解析 `ANCHOR_METRIC_FORMULA:`、`ANCHOR_STATUS_FILTER:` 与 `ANCHOR_JOIN_PRE_AGG: ... cte=...`，移除特判与裸 Schema 虚假 `refund_status`。
+    - `M-2`：`C3` 冲突对候选域各自生成 SQL 并实执行得出 `23000` vs `25000`。
+    - `M-3`：`C5` 创建真实物理表 `ALTER TABLE sales_orders RENAME COLUMN discounted_minor TO net_payable_minor`，实查物理列清单报告精确缺失 `['discounted_minor']`；`explain_comparison()` 动态生成 `difference`（无写死 `40000`）。
+    - 新增测试 [test_lab02_catalog_context.py](tests/test_lab02_catalog_context.py)（`test_04`、`test_05`）：修复前 **2 FAIL** → 修复后 **5/5 PASS**。
+  - **M-4（LAB-06 `MIXED_CAUSE` 按 D-6 修订）**：移除 `v0`，按 `(v1, S0) -> (v2, S1)` 查询真实语义视图计算四格点（`25000/25000/25000/23000`）与两种计算顺序（`0/-2000` 与 `0/-2000`），与 `benchmarks.py["mixed_cause_revision"]` 校验；新增 `test_04_mixed_cause_v1_v2_dual_orders_m4_d6`，修复前 ERROR → 修复后 PASS。
+  - **M-7（DEMO-01 L3 与恢复流程）**：`l3_truncated` 传入匹配 SQL AST SHA-256，真实走入 `L3_RESULT_TRUNCATED:returned=2!=total=10`；`recover_interrupted_run()` 移除硬编码默认 `context_version`、持久化读取 `service_runs` 且先查后台作业 `DONE` 再更新 `RECONCILED_FROM_BACKEND_DONE`；新增 `test_05_m7_l3_truncation_reason_and_recovery_order`，修复前 FAIL → 修复后 PASS。
+  - **M-8（LAB-01 FAILED 重试上限与 CAS）**：`recover_task_revision()` 使用 `start_new_attempt_with_cas` 切换 `active_attempt_id`，检查 `job_rec["state"]` 与 `max_retries`，耗尽返回 `RETRY_EXHAUSTED_TERMINAL`（`ABORTED_BUDGET`、无 `IndexError`）；新增 `test_06_m8_retry_exhausted_terminal_and_cas_switch`，修复前 ERROR → 修复后 PASS。
+  - **M-9（CI Windows 多行脚本退出码修复）**：将 [.github/workflows/labs-ci.yml](../../.github/workflows/labs-ci.yml) 的 `run_all.py --clean` 与 `unittest discover -s tests -v` 等拆分为独立单步 `run:`，更新 `test_ci_matrix_helpers.py` `test_04`，修复前 FAIL → 修复后 PASS。
+  - **过程记录补齐**：已在所有偏差 WI 条目下补记偏差并新建 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md)（`FB-01`–`FB-06`）。
+- **全量回归测试结果（6 环境 × 双模式矩阵）**：
+  - **Windows `.venv` 原生 DuckDB（`1.1.3`, `sqlglot 30.35.0`）**：`run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`5014.34 ms`，单实验最长 `DEMO-01 = 1421.87 ms` ≤ 5s）；`unittest discover -s tests -v` **63 tests OK**（`52.438s`）。
+  - **Windows `.venv` 降级兼容层（`--engine compat`, `sqlite3-3.49.1`）**：`run_all.py --clean --engine compat` **7/7 PASS, FAIL=0, SKIP=0**（`2582.46 ms`）；`unittest` **63 tests OK**（`46.528s`）。
+  - **Windows 宿主机 Python（无第三方包）**：`run_all.py --clean` **5 PASS, 0 FAIL, 2 SKIP**（`LAB-04`/`DEMO-01` 缺 `sqlglot` 按设计跳过）；`unittest` **63 tests OK (skipped=15)**（`15.672s`）。
+  - **WSL Linux `~/.venvs/data-agent-labs` 原生 DuckDB（`1.1.3`, `sqlglot 30.35.0`）**：`run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`8912.7 ms`，单实验最长 `DEMO-01 = 2078.4 ms` ≤ 5s）；`unittest` **63 tests OK**（`50.743s`）。
+  - **WSL Linux `~/.venvs/data-agent-labs` 降级兼容层（`--engine compat`, `sqlite3-3.54.1`）**：`run_all.py --clean --engine compat` **7/7 PASS, FAIL=0, SKIP=0**（`1522.3 ms`）；`unittest` **63 tests OK**（`37.601s`）。
+  - **WSL Linux 系统 `python3`（无第三方包）**：`run_all.py --clean` **5 PASS, 0 FAIL, 2 SKIP**（`1071.22 ms`）；`unittest` **63 tests OK (skipped=15)**（`6.693s`）。
+- **第 10 节完成标准（含新增 5 条）逐条结论**：
+  - 全 7 实验均具备基线/机制/边界三段、`base.check()` 真实断言、README 双平台命令行与“能证明/不能证明”、`[SIMULATED]`/`[STUB]` 标记、双平台双引擎验证通过、单实验 ≤ 5s、子进程命令行测试全部通过、无同义反复与写死数字、反事实均实跑关机制、边界测试均断言具体 `reason_code`。
+- **与规划的偏差**：涉及共享模块修复已在 `PLAN_FEEDBACK.md` `FB-06` 登记，其余均严格对齐 `LAB_PLAN.md`（含 `D-6`–`D-9`）与 `P1_REVIEW.md` 验收标准。
+
+---
+
+> **当前状态**：**`WI-17` 修复与全矩阵自测已完成**；按第 12.2 节第 9 条与 `P1_REVIEW.md` 要求，**等待规划方复核签收 P1 后再进入 P2（从 `WI-20` 迷你 Dataform 模拟器开始）**。

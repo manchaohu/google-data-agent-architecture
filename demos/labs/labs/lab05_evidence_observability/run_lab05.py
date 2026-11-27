@@ -107,25 +107,43 @@ class Lab05EvidenceObservability(BaseLab):
         bm = compute_all_benchmarks()
         obs_bm = bm["observability"]
 
-        # 1. Unlinked single-turn logger (only text; no task_id / attempt_id / job_id / labels)
+        # 1. Execute actual SQL without emitting job_labels/telemetry row into local_telemetry_jobs
+        gateway = VerifiedQueryGateway(load_catalog_json(), load_release_manifest())
+        unlinked_contract = TaskContract(task_id="T_LAB05_UNLINKED", question="无标签基线 SQL 执行")
+        unlinked_gate = gateway.validate_and_compile(unlinked_contract, "vq_net_sales_total_v2")
+        unlinked_params = prepare_engine_params(unlinked_gate["param_specs"], conn.capabilities.engine_mode)
+        sql_rows = conn.execute_dicts(unlinked_gate["compiled_sql"], unlinked_params)
+        unlinked_minor = int(sql_rows[0]["value_minor"])
+        matched_jobs = int(
+            conn.execute_dicts(
+                "SELECT COUNT(*) AS cnt FROM information_schema_jobs_sim WHERE job_id LIKE '%UNLINKED%'"
+            )[0]["cnt"]
+        )
+        unlinked_yuan = f"{(Decimal(unlinked_minor) / Decimal(100)):.2f}"
         unlinked_turn = UnlinkedTurnLoggerStub.log_turn(
-            "计算 2026 年 Q3 净销售额",
-            "2026 年 Q3 净销售额为 230.00 元。",
+            unlinked_contract.question,
+            f"2026 年 Q3 净销售额为 {unlinked_yuan} 元。",
         )
 
         # 2. Naive full-table sum over INFORMATION_SCHEMA.JOBS double-counts SCRIPT parent (30) + children (10+20) + standalone (5) = 65
         jobs_comp = query_script_dedup_comparison(conn)
         naive_units = jobs_comp["naive_all_rows"]["units"]
 
+        self.check("baseline_unlinked_sql_ran_23000", unlinked_minor, bm["q3_v2_net_s1_minor"])
+        self.check("baseline_unlinked_has_no_telemetry_row", matched_jobs, 0)
         self.check("baseline_unlinked_has_no_job_id", unlinked_turn["decision"]["job_id"], None)
-        self.check("baseline_unlinked_not_traceable", unlinked_turn["decision"]["traceable_to_warehouse_job"], False)
         self.check("baseline_script_naive_units_65", naive_units, obs_bm["script_naive_units"])
 
         return {
+            "unlinked_sql_execution": {
+                "delivered_value_minor": unlinked_minor,
+                "telemetry_rows_matched_in_jobs": matched_jobs,
+            },
             "unlinked_turn_stub": unlinked_turn,
             "naive_jobs_sum": jobs_comp["naive_all_rows"],
             "summary": (
-                f"无标签单轮日志无法回溯 job_id；JOBS 全表直接求和将 SCRIPT 父子作业重复累计为 {naive_units} 单位（真值 35）"
+                f"无标签 SQL 虽算出 {unlinked_minor} 分但在 JOBS 表关联到 {matched_jobs} 条作业记录；"
+                f"JOBS 全表直接求和将 SCRIPT 重复累计为 {naive_units} 单位（去重基准 {obs_bm['script_dedup_a_units']}）"
             ),
         }
 
@@ -248,12 +266,14 @@ class Lab05EvidenceObservability(BaseLab):
             else 0
         )
         bq_min_billing_floor_bytes = 10 * 1024 * 1024  # 10 MiB minimum per-query billing floor [G1]
+        simulated_invoice_billable_bytes = max(bq_min_billing_floor_bytes, telemetry_bytes)
+        telemetry_equals_invoice = (telemetry_bytes == simulated_invoice_billable_bytes)
         telemetry_vs_billing = {
-            "telemetry_equals_invoice": False,
+            "telemetry_equals_invoice": telemetry_equals_invoice,
             "local_telemetry_scanned_bytes": mark_simulated("local_telemetry_scanned_bytes", telemetry_bytes, unit="bytes"),
-            "min_billing_floor_note": mark_simulated(
-                "bq_minimum_billing_floor",
-                bq_min_billing_floor_bytes,
+            "simulated_invoice_billable_bytes": mark_simulated(
+                "simulated_invoice_billable_bytes",
+                simulated_invoice_billable_bytes,
                 unit="bytes",
                 note="BigQuery enforces 10 MiB minimum per query + shared Reservation Slots + cache hits = $0; telemetry usage != Cloud invoice (Fig 13-2)",
             ),
@@ -264,7 +284,8 @@ class Lab05EvidenceObservability(BaseLab):
         self.check("boundary_abort_unreleased", aborted_pack["release_status"], ReleaseLineageStatus.UNRELEASED.value)
         self.check("boundary_abort_blocks_step_2", len(aborted_pack["steps"]), 1)
         self.check("boundary_abort_reason_present", "SIM_BYTES_BUDGET_EXCEEDED" in (aborted_pack["aborted_reason"] or ""), True)
-        self.check("boundary_telemetry_not_invoice", telemetry_vs_billing["telemetry_equals_invoice"], False)
+        self.check("boundary_telemetry_less_than_min_floor", telemetry_bytes < simulated_invoice_billable_bytes, True)
+        self.check("boundary_telemetry_not_invoice", telemetry_equals_invoice, False)
 
         return {
             "budget_abort_scenario": aborted_pack,
@@ -305,5 +326,4 @@ class Lab05EvidenceObservability(BaseLab):
 
 
 if __name__ == "__main__":
-    report = Lab05EvidenceObservability().run(argv=sys.argv[1:])
-    raise SystemExit(0 if report["all_assertions_passed"] else 1)
+    raise SystemExit(Lab05EvidenceObservability.cli_main())

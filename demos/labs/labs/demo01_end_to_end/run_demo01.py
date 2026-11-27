@@ -29,6 +29,7 @@ for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src")):
 
 from data_agent_labs.authz import ROLE_POLICIES  # noqa: E402
 from data_agent_labs.benchmarks import (  # noqa: E402
+    canonical_sha256,
     compute_qoq_breakdown,
     load_seed_json,
 )
@@ -332,7 +333,6 @@ class Demo01EndToEnd(BaseLab):
             "run_crash_01",
             crash_contract,
             expected_sql=plan_only["sql"],
-            context_version=plan_only["context_version"],
             context_budget_chars=4000,
             snapshot_id="S1",
         )
@@ -486,9 +486,14 @@ class Demo01EndToEnd(BaseLab):
             override_sql="SELECT * FROM hr_payroll_sensitive",
         )
 
-        # L3 Negative Case (truncated result receipt)
+        # L3 Negative Case (matching AST digest so gate reaches real truncation check!)
         l3_truncated = verify_l3_job_and_completeness(
-            {"job_id": "job_t", "state": "DONE", "error_detail": None, "sql_ast_sha256": "bad"},
+            {
+                "job_id": "job_t",
+                "state": "DONE",
+                "error_detail": None,
+                "sql_ast_sha256": canonical_sha256({"sql": "SELECT 1"}),
+            },
             {"jobComplete": True, "rows": [{"a": 1}, {"a": 2}], "totalRows": 10},
             "SELECT 1",
         )
@@ -504,15 +509,21 @@ class Demo01EndToEnd(BaseLab):
         )
 
         self.check("boundary_l1_rejects_bad_table", l1_bad_table["l1_passed"], False)
+        self.check("boundary_l1_bad_table_reason", l1_bad_table["reason"], "L1_TABLE_OUT_OF_CONTRACT:hr_payroll_sensitive")
         self.check("boundary_l1_rejects_missing_paid", l1_no_paid["l1_passed"], False)
+        self.check("boundary_l1_missing_paid_reason", l1_no_paid["reason"], "L1_MISSING_PAID_STATUS_FILTER")
         self.check("boundary_l1_rejects_missing_window", l1_no_window["l1_passed"], False)
+        self.check("boundary_l1_missing_window_reason", l1_no_window["reason"], "L1_MISSING_HALF_OPEN_DATE_WINDOW")
         self.check("boundary_l2_rejects_fanout", l2_naive_fanout["l2_passed"], False)
+        self.check("boundary_l2_fanout_reason", l2_naive_fanout["reason"], "L2_UNPREAGGREGATED_FANOUT_JOIN")
         self.check("boundary_l2_rejects_non_minor", l2_no_minor["l2_passed"], False)
+        self.check("boundary_l2_non_minor_reason", l2_no_minor["reason"], "L2_MISSING_MINOR_UNIT_COLUMN")
         self.check("boundary_e2e_l2_reject_stage", l2_e2e_status["lifecycle_stage"], "FAILED_SEMANTICS")
         self.check("boundary_e2e_authz_reject_stage", authz_e2e_status["lifecycle_stage"], "REJECTED_POLICY")
         self.check("boundary_l2_zero_physical_exec", svc_neg.job_cp.count_physical_executions("task_demo01_l2_reject"), 0)
         self.check("boundary_authz_zero_physical_exec", svc_neg.job_cp.count_physical_executions("task_demo01_authz_reject"), 0)
         self.check("boundary_l3_rejects_truncation", l3_truncated["l3_passed"], False)
+        self.check("boundary_l3_truncation_reason", l3_truncated["reason"], "L3_RESULT_TRUNCATED:returned=2!=total=10")
         self.check("boundary_l6_rejects_numeric_drift", l6_hallucinated["l6_passed"], False)
 
         return {
@@ -616,6 +627,16 @@ def _worker_cli(argv: List[str]) -> int:
         planned_job_id=planned_job_id,
         status="WAL_REGISTERED",
     )
+    svc._save_run_record(
+        args.run_id,
+        contract.task_id,
+        TaskLifecycleStage.RUNNING,
+        ReleaseLineageStatus.UNRELEASED,
+        plan["context_version"],
+        planned_job_id,
+        None,
+        {"run_id": args.run_id, "planned_job_id": planned_job_id},
+    )
     svc.job_cp.submit_or_execute_job(
         job_id=planned_job_id,
         task_id=contract.task_id,
@@ -633,5 +654,4 @@ def _worker_cli(argv: List[str]) -> int:
 if __name__ == "__main__":
     if "--worker-mode" in sys.argv:
         raise SystemExit(_worker_cli(sys.argv[1:]))
-    report = Demo01EndToEnd().run(argv=sys.argv[1:])
-    raise SystemExit(0 if report["all_assertions_passed"] else 1)
+    raise SystemExit(Demo01EndToEnd.cli_main())

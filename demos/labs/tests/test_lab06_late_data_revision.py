@@ -87,13 +87,15 @@ class TestLab06LateDataRevision(unittest.TestCase):
                 self.assertTrue(mech["append_only_trigger_guards"]["update_blocked"]["blocked"])
                 self.assertTrue(mech["append_only_trigger_guards"]["delete_blocked"]["blocked"])
 
-                # MIXED_CAUSE: -1000 definition + -2000 snapshot = -3000
+                # MIXED_CAUSE (D-6): (v1,S0)->(v2,S1) 4 grid points & both orders
                 mix = mech["mixed_cause_decomposition"]["decomposition"]
                 self.assertEqual(mix["reason_code"], "MIXED_CAUSE")
-                self.assertEqual(mix["definition_delta_minor"], -1000)
-                self.assertEqual(mix["snapshot_delta_minor"], -2000)
-                self.assertEqual(mix["total_delta_minor"], -3000)
-                self.assertTrue(mix["identity_conserved"])
+                self.assertEqual(mix["total_delta_minor"], -2000)
+                self.assertEqual(mix["order_1_definition_first"]["definition_delta_minor"], 0)
+                self.assertEqual(mix["order_1_definition_first"]["snapshot_delta_minor"], -2000)
+                self.assertEqual(mix["order_2_snapshot_first"]["snapshot_delta_minor"], 0)
+                self.assertEqual(mix["order_2_snapshot_first"]["definition_delta_minor"], -2000)
+                self.assertTrue(mix["order_dependent_attribution"])
 
                 # Boundary: expired snapshot returns NON_RECOMPUTABLE_SNAPSHOT_EXPIRED
                 self.assertEqual(
@@ -199,6 +201,21 @@ class TestLab06LateDataRevision(unittest.TestCase):
             self.assertEqual(track_a["s1_deliveries_attempted"], 5)
             self.assertEqual(track_a["created_flags"], [True, False, False, False, False])
             self.assertEqual(track_a["total_versions_count"], 2)
+
+    def test_04_mixed_cause_v1_v2_dual_orders_m4_d6(self) -> None:
+        """Pre-fix failing test for M-4 & D-6: MIXED_CAUSE uses (v1,S0)->(v2,S1) and reports both orders."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab06LateDataRevision().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            mix = rep["mechanism"]["mixed_cause_decomposition"]["decomposition"]
+            self.assertEqual(mix["grid_points"]["v1_s0_minor"], 25000)
+            self.assertEqual(mix["grid_points"]["v2_s0_minor"], 25000)
+            self.assertEqual(mix["grid_points"]["v1_s1_minor"], 25000)
+            self.assertEqual(mix["grid_points"]["v2_s1_minor"], 23000)
+            o1 = mix["order_1_definition_first"]
+            o2 = mix["order_2_snapshot_first"]
+            self.assertEqual((o1["definition_delta_minor"], o1["snapshot_delta_minor"]), (0, -2000))
+            self.assertEqual((o2["snapshot_delta_minor"], o2["definition_delta_minor"]), (0, -2000))
 
 
 if __name__ == "__main__":

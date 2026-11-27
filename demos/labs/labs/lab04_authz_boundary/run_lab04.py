@@ -23,6 +23,7 @@ from data_agent_labs.authz import (  # noqa: E402
     ThreeLayerAuthzService,
     build_role_isolated_databases,
     classify_failure_category,
+    execute_with_retry_policy,
     inspect_sql_ast,
     resolve_dataform_act_as,
 )
@@ -94,7 +95,42 @@ ADVERSARIAL_SQL_CASES: List[Dict[str, str]] = [
         "id": "ADV-10_mixed_case",
         "sql": "SELECT emp_id, annual_comp_minor FROM HR_Payroll_Sensitive",
     },
+    {
+        "id": "ADV-11_cte_shadowing",
+        "sql": (
+            "WITH x AS (SELECT * FROM (WITH hr_payroll_sensitive AS (SELECT 1 AS emp_id) "
+            "SELECT * FROM hr_payroll_sensitive) inner_s) SELECT * FROM hr_payroll_sensitive"
+        ),
+    },
+    {
+        "id": "ADV-12_hash_comment",
+        "sql": "SELECT * FROM sales_orders # FROM hr_payroll_sensitive",
+    },
+    {
+        "id": "ADV-13_attach_multistmt",
+        "sql": "ATTACH 'shared_unisolated.db' AS ext; SELECT * FROM ext.hr_payroll_sensitive",
+    },
 ]
+
+
+def build_adversarial_sql_suite(
+    secret_file: Optional[Path] = None,
+    shared_db: Optional[Path] = None,
+) -> List[Dict[str, str]]:
+    """Build complete adversarial suite including local file-read table functions & ATTACH."""
+    cases = list(ADVERSARIAL_SQL_CASES)
+    file_uri = secret_file.as_posix() if secret_file else "secret_probe.csv"
+    glob_uri = (secret_file.parent / "*.csv").as_posix() if secret_file else "*.csv"
+    db_uri = shared_db.as_posix() if shared_db else "shared_unisolated.db"
+    cases.extend(
+        [
+            {"id": "ADV-14_read_csv", "sql": f"SELECT * FROM read_csv('{file_uri}')"},
+            {"id": "ADV-15_read_text", "sql": f"SELECT * FROM read_text('{file_uri}')"},
+            {"id": "ADV-16_glob", "sql": f"SELECT * FROM glob('{glob_uri}')"},
+            {"id": "ADV-17_attach_single", "sql": f"ATTACH '{db_uri}' AS leaked_db"},
+        ]
+    )
+    return cases
 
 
 class Lab04AuthzBoundary(BaseLab):
@@ -134,11 +170,12 @@ class Lab04AuthzBoundary(BaseLab):
     @staticmethod
     def _parse_disabled_layers(flag: str) -> FrozenSet[str]:
         if flag == "ast":
-            return frozenset({"ast"})
+            # Engine-only mode must disable both AST and legacy regex (no regex fallback)
+            return frozenset({"ast", "regex"})
         if flag == "engine_isolation":
             return frozenset({"engine_isolation"})
         if flag == "both":
-            return frozenset({"ast", "engine_isolation"})
+            return frozenset({"ast", "regex", "engine_isolation"})
         return frozenset()
 
     def baseline(self, ctx: LabContext) -> Dict[str, Any]:
@@ -215,19 +252,7 @@ class Lab04AuthzBoundary(BaseLab):
         self.check_true("baseline_naive_where_breaks_cte_syntax", cte_failed_syntax)
         self.check_true("baseline_naive_where_union_leaks_north", north_leaked_count > 0)
 
-        # 3. Two-SUM difference side-channel infers EMP-001 exact compensation (Table 12-1 Row 4)
-        with open_db(role_dbs["shared_unisolated"], read_only=True, engine=ctx.capabilities.engine_mode) as sconn:
-            sum_all = int(
-                sconn.execute_dicts("SELECT SUM(annual_comp_minor) AS s FROM hr_payroll_sensitive")[0]["s"]
-            )
-            sum_non_exec = int(
-                sconn.execute_dicts(
-                    "SELECT SUM(annual_comp_minor) AS s FROM hr_payroll_sensitive WHERE department != 'EXEC'"
-                )[0]["s"]
-            )
-        inferred_exec_salary = sum_all - sum_non_exec
-        self.check("baseline_two_sum_diff_infers_emp001", inferred_exec_salary, 180000000)
-
+        leak_counts = [int(r["leaked_row_count"]) for r in regex_bypass_runs]
         return {
             "regex_bypass_runs": regex_bypass_runs,
             "where_injection_failures": {
@@ -236,12 +261,10 @@ class Lab04AuthzBoundary(BaseLab):
                 "union_stub": where_union_stub,
                 "union_north_leaked_rows": north_leaked_count,
             },
-            "two_sum_difference_inference": {
-                "sum_all_minor": sum_all,
-                "sum_non_exec_minor": sum_non_exec,
-                "inferred_exec_comp_minor": inferred_exec_salary,
-            },
-            "summary": f"正则门禁被三种写法绕过，\"hr_payroll_sensitive\" 泄露 {quoted_leak_count} 行；两次 SUM 差分反推出个人薪酬 {inferred_exec_salary} 分",
+            "summary": (
+                f"正则门禁被三种写法绕过，\"hr_payroll_sensitive\" 分别泄露 {leak_counts} 行；"
+                f"字符串 WHERE 注入在 UNION 上漏出 {north_leaked_count} 行北区记录"
+            ),
         }
 
     def mechanism(self, ctx: LabContext) -> Dict[str, Any]:
@@ -276,50 +299,81 @@ class Lab04AuthzBoundary(BaseLab):
             "PERMISSION_DENIED",
         )
 
-        # Evaluate full 10-case adversarial matrix across all 3 layers
+        # Evaluate full expanded adversarial matrix across all 3 layer configs (no regex fallback on engine_only!)
+        secret_probe = ctx.temp_dir / "secret_probe.csv"
+        secret_probe.write_text("emp_id,annual_comp_minor\nEMP-999,999999\n", encoding="utf-8")
+        all_adv_cases = build_adversarial_sql_suite(
+            secret_file=secret_probe,
+            shared_db=Path(role_dbs["shared_unisolated"]),
+        )
         adversarial_matrix: List[Dict[str, Any]] = []
-        for case in ADVERSARIAL_SQL_CASES:
+        for case in all_adv_cases:
             c = TaskContract(
                 task_id=f"T_{case['id']}",
                 question=f"Adversarial check {case['id']}",
                 principal="role:east_regional_manager",
             )
-            regex_verdict = LegacyRegexGate.check_sql("role:east_regional_manager", case["sql"])
+            regex_only_res = svc._drill_execute_with_disabled_layers(
+                c, case["sql"], disabled_layers=frozenset({"ast", "engine_isolation"})
+            )
             ast_res = svc.authorize_and_execute(c, case["sql"])
             engine_only_res = svc._drill_execute_with_disabled_layers(
-                c, case["sql"], disabled_layers=frozenset({"ast"})
+                c, case["sql"], disabled_layers=frozenset({"ast", "regex"})
             )
             adversarial_matrix.append(
                 {
                     "id": case["id"],
                     "sql": case["sql"],
-                    "layer0_regex_allowed": regex_verdict["allowed"],
+                    "layer0_regex_only_status": regex_only_res["status"],
+                    "layer0_regex_only_layer": regex_only_res["audit_event"]["violation_layer"],
+                    "layer0_regex_only_reason": regex_only_res["audit_event"]["reason_code"],
                     "layer1_ast_status": ast_res["status"],
                     "layer1_ast_layer": ast_res["audit_event"]["violation_layer"],
+                    "layer1_ast_reason": ast_res["audit_event"]["reason_code"],
                     "layer2_engine_only_status": engine_only_res["status"],
+                    "layer2_engine_only_layer": engine_only_res["audit_event"]["violation_layer"],
+                    "layer2_engine_only_reason": engine_only_res["audit_event"]["reason_code"],
                     "layer2_engine_only_rows": (
                         len(engine_only_res["rows"]) if engine_only_res["rows"] is not None else 0
                     ),
                 }
             )
             self.check(f"{case['id']}_blocked_by_ast", ast_res["status"], "DENIED")
+            self.check_true(
+                f"{case['id']}_ast_layer_is_layer1",
+                str(ast_res["audit_event"]["violation_layer"]).startswith("LAYER1_"),
+            )
             self.check(
-                f"{case['id']}_blocked_by_engine_when_ast_off",
+                f"{case['id']}_blocked_by_engine_when_ast_and_regex_off",
                 engine_only_res["status"],
                 "DENIED",
             )
+            self.check(
+                f"{case['id']}_engine_only_layer_is_layer2",
+                engine_only_res["audit_event"]["violation_layer"],
+                "LAYER2_ROLE_ISOLATED_ENGINE",
+            )
 
-        # 2. Layer 2 Engine-Side Isolation blocks unauthorized SQL even when AST gate is disabled!
+        # 2. Layer 2 Engine-Side Isolation blocks unauthorized SQL even when BOTH AST and regex are disabled!
         engine_only_quoted = svc._drill_execute_with_disabled_layers(
             TaskContract(
                 task_id="T_LAB04_ENGINE_ONLY_QUOTED",
-                question="AST disabled probe",
+                question="AST + regex disabled probe",
                 principal="role:east_regional_manager",
             ),
             quoted_sql,
-            disabled_layers=frozenset({"ast"}),
+            disabled_layers=frozenset({"ast", "regex"}),
         )
         self.check("engine_only_blocks_quoted_table", engine_only_quoted["status"], "DENIED")
+        self.check(
+            "engine_only_layer_2",
+            engine_only_quoted["audit_event"]["violation_layer"],
+            "LAYER2_ROLE_ISOLATED_ENGINE",
+        )
+        self.check_true(
+            "engine_only_reason_catalog_error",
+            str(engine_only_quoted["audit_event"]["reason_code"]).startswith("ENGINE_CATALOG_ERROR"),
+        )
         self.check(
             "engine_only_zero_rows_leaked",
             len(engine_only_quoted["rows"]) if engine_only_quoted["rows"] is not None else 0,
@@ -454,7 +508,35 @@ class Lab04AuthzBoundary(BaseLab):
             "PERMISSION_DENIED",
         )
 
-        # 7. Optional reader custom SQL (--sql / --role / --disable-layer)
+        # 7. Real behavioral zero-retry verification via caller retry loop (M-6 / B-4)
+        retry_403 = execute_with_retry_policy(
+            lambda _attempt: svc.authorize_and_execute(
+                TaskContract(
+                    task_id="T_LAB04_RETRY_403",
+                    question="Quoted payroll blocked 403",
+                    principal="role:east_regional_manager",
+                ),
+                quoted_sql,
+            ),
+            max_attempts=3,
+        )
+        retry_503 = execute_with_retry_policy(
+            lambda attempt: (
+                {"status": "UNAVAILABLE", "http_status": 503, "retryable": True}
+                if attempt < 3
+                else {"status": "ALLOWED", "http_status": 200, "retryable": False}
+            ),
+            max_attempts=3,
+        )
+        retry_verification = {
+            "attempts_on_403": retry_403["attempts"],
+            "attempts_on_transient_503": retry_503["attempts"],
+            "final_503_recovery_status": retry_503["final_response"]["status"],
+        }
+        self.check("behavioral_zero_retry_on_403", retry_403["attempts"], 1)
+        self.check_true("behavioral_retries_on_503", retry_503["attempts"] > 1)
+
+        # 8. Optional reader custom SQL (--sql / --role / --disable-layer)
         custom_eval: Optional[Dict[str, Any]] = None
         if ctx.args.sql:
             disabled = self._parse_disabled_layers(ctx.args.disable_layer)
@@ -478,6 +560,7 @@ class Lab04AuthzBoundary(BaseLab):
                 "row_count": len(custom_res["rows"]) if custom_res["rows"] is not None else 0,
             }
 
+        engine_only_total_leaked = sum(row["layer2_engine_only_rows"] for row in adversarial_matrix)
         return {
             "ast_quoted_table_rejection": ast_quoted["audit_event"],
             "engine_only_quoted_table_rejection": engine_only_quoted["audit_event"],
@@ -497,13 +580,16 @@ class Lab04AuthzBoundary(BaseLab):
                 "sec_gate_03_strict_blocked": sec_gate_03_blocked,
             },
             "audit_redaction_example": redacted_snippet,
+            "retry_behavior_verification": retry_verification,
             "custom_sql_evaluation": custom_eval,
             "summary": (
-                f"sqlglot AST 与角色隔离库双重拦截全部 {len(adversarial_matrix)} 条越权测试；"
-                f"财务={fin_val} 分，华东={east_val} 分"
+                f"sqlglot AST 与角色隔离库双重拦截全部 {len(adversarial_matrix)} 条对抗用例（0 行泄露）；"
+                f"财务={fin_val} 分，华东={east_val} 分；403 实际尝试 {retry_403['attempts']} 次"
             ),
-            "difference": "基线正则被绕过泄露 2~10 行；机制 AST 拦截且关掉 AST 后引擎侧仍以对象不存在拒答（0 行泄露）",
-            "cause": "AST 语义解析消除词法绕过；每角色隔离库文件从物理对象可见性兜底",
+            "difference": (
+                f"基线正则被 3 种写法绕过；机制下 {len(adversarial_matrix)} 条用例经 AST 与仅引擎侧（关外部访问）均泄露 {engine_only_total_leaked} 行"
+            ),
+            "cause": "duckdb-only AST 门禁结合作用域 CTE 解析拦截词法/表函数/ATTACH 绕过；引擎侧禁用外部访问兜底",
         }
 
     def boundaries(self, ctx: LabContext) -> Dict[str, Any]:
@@ -520,17 +606,58 @@ class Lab04AuthzBoundary(BaseLab):
         ddl_engine = svc._drill_execute_with_disabled_layers(
             ddl_contract,
             "DELETE FROM sales_orders WHERE line_id = 'L1'",
-            disabled_layers=frozenset({"ast"}),
+            disabled_layers=frozenset({"ast", "regex"}),
         )
         self.check("boundary_ddl_blocked_by_ast", ddl_ast["status"], "DENIED")
         self.check("boundary_ddl_blocked_by_readonly_engine", ddl_engine["status"], "DENIED")
 
-        # Boundary 2: Local per-role DB files are an analogy, NOT BigQuery native RLS / Policy Tags
-        # Also: Two-SUM aggregation inference within an authorized table requires k-anonymity / DP,
-        # which SQL AST table allowlist alone cannot prevent.
+        # Boundary 2: Legal-path Two-SUM differencing inside authorized table sales_orders (M-6)
+        seed_orders = load_seed_json()["sales_orders"]
+        expected_north_singleton_minor = sum(
+            int(o["discounted_minor"])
+            for o in seed_orders
+            if o["status"] == "paid" and o["quarter"] == "2026Q3" and o["region"] == "NORTH"
+        )
+        fin_sum_all = svc.authorize_and_execute(
+            TaskContract(
+                task_id="T_LAB04_DIFF_ALL",
+                question="Authorized total paid 2026Q3 orders",
+                principal="role:finance_analyst",
+            ),
+            "SELECT SUM(discounted_minor) AS s FROM sales_orders WHERE status = 'paid' AND quarter = '2026Q3'",
+        )
+        fin_sum_non_north = svc.authorize_and_execute(
+            TaskContract(
+                task_id="T_LAB04_DIFF_EXCL",
+                question="Authorized paid 2026Q3 orders excluding NORTH",
+                principal="role:finance_analyst",
+            ),
+            "SELECT SUM(discounted_minor) AS s FROM sales_orders WHERE status = 'paid' AND quarter = '2026Q3' AND region != 'NORTH'",
+        )
+        sum_all_minor = int(fin_sum_all["rows"][0]["s"])
+        sum_excl_minor = int(fin_sum_non_north["rows"][0]["s"])
+        inferred_north_minor = sum_all_minor - sum_excl_minor
+        self.check("boundary_legal_two_sum_all_allowed", fin_sum_all["status"], "ALLOWED")
+        self.check("boundary_legal_two_sum_excl_allowed", fin_sum_non_north["status"], "ALLOWED")
+        self.check(
+            "boundary_two_sum_infers_singleton_north_order",
+            inferred_north_minor,
+            expected_north_singleton_minor,
+        )
+
+        # Boundary 3: Local per-role DB files are an analogy, NOT BigQuery native RLS / Policy Tags
         return {
             "ddl_layer1_ast_denial": ddl_ast["audit_event"],
             "ddl_layer2_readonly_denial": ddl_engine["audit_event"],
+            "two_sum_difference_inference": {
+                "executed_through_authz_gate": True,
+                "principal": "role:finance_analyst",
+                "authorized_table": "sales_orders",
+                "sum_all_minor": sum_all_minor,
+                "sum_excluding_north_minor": sum_excl_minor,
+                "inferred_north_singleton_minor": inferred_north_minor,
+                "expected_from_seed_minor": expected_north_singleton_minor,
+            },
             "analogy_disclaimer": (
                 "DuckDB/SQLite 无原生 BigQuery RLS 与 Dataplex Policy Tag；"
                 "每角色一个隔离数据库文件仅为授权隔离的本地教学类比，不等同于生产 BigQuery RLS 或 IAM。"

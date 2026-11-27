@@ -170,32 +170,38 @@ class Lab02CatalogContext(BaseLab):
             "join_pre_aggregation" in sec_trunc["truncated_sections"],
         )
 
-        # 4. C3: Cross-domain conflict (finance 23000 vs ops 25000) -> falls back to clarification
+        # 4. C3: Cross-domain conflict -> compile & execute BOTH domains to reveal real divergence
         c3_conflict = gateway.lookup_governed_context(
-            None, FULL_PERMS, domain_scope=None
+            None, FULL_PERMS, domain_scope=None, warehouse_conn=conn
         )
+        c3_vals = {
+            c["context_set"]: c["delivered_value_minor"] for c in c3_conflict["candidates"]
+        }
         self.check("c3_cross_domain_conflict_clarifies", c3_conflict["status"], "STOPPED_CROSS_DOMAIN_CONFLICT")
         self.check("c3_stage_waiting_clarification", c3_conflict["stage"], TaskLifecycleStage.WAITING_CLARIFICATION.value)
+        self.check("c3_finance_computed_23000", c3_vals.get("finance-cs"), bm["q3_v2_net_s1_minor"])
+        self.check("c3_ops_computed_25000", c3_vals.get("ops-cs-v1"), bm["q3_v1_discounted_minor"])
 
-        # 5. C5: Structural drift after underlying column rename -> STRUCTURAL_DRIFT
-        drifted_cols = {
-            "sales_orders": [
-                "line_id",
-                "order_id",
-                "sale_date",
-                "quarter",
-                "product_id",
-                "region",
-                "status",
-                "gross_minor",
-                "discount_minor",
-                "net_payable_minor",  # renamed from discounted_minor!
-            ]
-        }
+        # 5. C5: Structural drift -> create a real physical drifted table renaming ONLY discounted_minor
+        drifted_db = str(ctx.temp_dir / "drifted_warehouse.db")
+        with build_warehouse_db(drifted_db, snapshot_id="S1", engine=ctx.capabilities.engine_mode) as dconn:
+            dconn.execute("ALTER TABLE sales_orders RENAME COLUMN discounted_minor TO net_payable_minor")
+            if dconn.capabilities.engine_mode == "native":
+                col_rows = dconn.execute_dicts("DESCRIBE sales_orders")
+                phys_sales_cols = [str(r["column_name"]) for r in col_rows]
+            else:
+                col_rows = dconn.execute_dicts("PRAGMA table_info(sales_orders)")
+                phys_sales_cols = [str(r["name"]) for r in col_rows]
+        drifted_cols = {"sales_orders": phys_sales_cols}
         c5_drift = gateway.lookup_governed_context(
             "finance-cs", FULL_PERMS, physical_table_columns=drifted_cols
         )
         self.check("c5_structural_drift_detected", c5_drift["status"], "STRUCTURAL_DRIFT")
+        self.check(
+            "c5_exact_single_missing_column",
+            c5_drift["invalidated_overlays"],
+            ["sales_orders:missing_columns=['discounted_minor']"],
+        )
 
         # 6. Permission pruning & missing join link boundaries
         perm_pruned = gateway.lookup_governed_context(
@@ -243,9 +249,27 @@ class Lab02CatalogContext(BaseLab):
                 unit="chars",
                 note="Server-side ranking/truncation order is [U]; client gate checks anchors deterministically [D1]",
             ),
-            "summary": f"同一 ContextDrivenPlannerStub 拿到完备上下文后生成 CTE 预聚合 SQL，算出 {gov_val} 分；11 资源分 2 批合并；C3/C4/C5 均被门禁拦截",
-            "difference": f"裸 Schema 为 40000 分，完备受控上下文为 {gov_val} 分",
-            "cause": "ContextDrivenPlannerStub 严格依赖上下文中的指标公式、status='paid' 过滤与 1:N 预聚合锚点生成 SQL",
+            "summary": (
+                f"同一 ContextDrivenPlannerStub 拿到完备上下文后算出 {gov_val} 分；11 资源分 2 批合并；"
+                f"C3 实测域冲突 finance={c3_vals.get('finance-cs')} vs ops={c3_vals.get('ops-cs-v1')}；"
+                f"C5 检出漂移 {c5_drift['invalidated_overlays']}"
+            ),
+            "cause": "ContextDrivenPlannerStub 严格从上下文锚点与 CTE 提取 SQL；完备性门禁阻断 C1-C5 缺陷",
+        }
+
+    def explain_comparison(
+        self,
+        baseline_res: Dict[str, Any],
+        mechanism_res: Dict[str, Any],
+        boundaries_res: Dict[str, Any],
+    ) -> Dict[str, str]:
+        bare_val = baseline_res["delivered_value_minor"]
+        gov_val = mechanism_res["governed_context"]["delivered_value_minor"]
+        return {
+            "baseline_summary": str(baseline_res.get("summary", "")),
+            "mechanism_summary": str(mechanism_res.get("summary", "")),
+            "difference": f"裸 Schema 实算为 {bare_val} 分，完备受控上下文实算为 {gov_val} 分",
+            "cause": str(mechanism_res.get("cause", "")),
         }
 
     def boundaries(self, ctx: LabContext) -> Dict[str, Any]:

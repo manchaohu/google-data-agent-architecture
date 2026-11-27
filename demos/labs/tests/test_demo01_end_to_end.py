@@ -161,6 +161,7 @@ class TestDemo01EndToEnd(unittest.TestCase):
         ):
             src = inspect.getsource(fn)
             self.assertNotIn("return True", src)
+            self.assertNotIn("or True", src)
 
         # AstPolicyGate has no SQL execution method
         self.assertFalse(hasattr(AstPolicyGate, "execute"))
@@ -184,10 +185,29 @@ class TestDemo01EndToEnd(unittest.TestCase):
                 contract=TaskContract(task_id="t_good", question="good sql"),
                 caller_permissions=DEFAULT_PERMISSIONS,
             )
+            # Counterfactual without L2 pre-agg gate: executing naive join directly inflates Q3 to 35000
+            from data_agent_labs.demo_service import post_process_qoq_l5
+            from data_agent_labs.engine import open_db
+
+            with open_db(wh, read_only=True, engine=mode) as raw_conn:
+                p_vals = (
+                    ["2026-04-01", "2026-07-01", "2026-04-01", "2026-10-01"]
+                    if mode == "compat"
+                    else [
+                        __import__("datetime").date(2026, 4, 1),
+                        __import__("datetime").date(2026, 7, 1),
+                        __import__("datetime").date(2026, 4, 1),
+                        __import__("datetime").date(2026, 10, 1),
+                    ]
+                )
+                bypass_rows = raw_conn.execute_dicts(NAIVE_UNPREAGGREGATED_JOIN_SQL, p_vals)
+            bypass_q3 = post_process_qoq_l5(bypass_rows)["q3_total_net_minor"]
+            self.assertEqual(bypass_q3, 35000)
+
             assert_counterfactual_gate_bypass(
                 self,
                 governed_blocked=(bad_res["lifecycle_stage"] == "FAILED_SEMANTICS"),
-                counterfactual_blocked=False,
+                counterfactual_blocked=(len(bypass_rows) == 0),
                 msg="L2 must block naive un-preaggregated JOIN before execution",
             )
             self.assertEqual(svc.job_cp.count_physical_executions("t_bad"), 0)
@@ -246,6 +266,47 @@ class TestDemo01EndToEnd(unittest.TestCase):
                 rep_east["mechanism"]["interactive_cli_run"]["result"]["q3_total_net_minor"],
                 18000,
             )
+
+    def test_05_m7_l3_truncation_reason_and_recovery_order(self) -> None:
+        """Pre-fix failing test for M-7: L3 must hit truncation branch, no hardcoded context_version, check DONE before reconciling."""
+        self._require_sqlglot()
+        sig = inspect.signature(DataAgentThinService.recover_interrupted_run)
+        self.assertIsNone(
+            sig.parameters["context_version"].default,
+            "recover_interrupted_run must not hardcode default context_version",
+        )
+        rep = Demo01EndToEnd().run(engine=detect_engine("auto").engine_mode)
+        assert_report_passed(self, rep)
+        self.assertEqual(
+            rep["boundaries"]["l3_negative_check"]["reason"],
+            "L3_RESULT_TRUNCATED:returned=2!=total=10",
+        )
+        # Verify recover_interrupted_run inspects job DONE BEFORE marking RECONCILED_FROM_BACKEND_DONE
+        with tempfile.TemporaryDirectory() as tmp:
+            wh = str(Path(tmp) / "wh.db")
+            st = str(Path(tmp) / "st.db")
+            build_warehouse_db(wh, snapshot_id="S1", engine="compat").close()
+            svc = DataAgentThinService(st, wh, engine="compat")
+            c = TaskContract(task_id="t_not_done", question="failed job recovery check")
+            svc.task_store.save_task_plan(c, [{"step": 1}], __import__("data_agent_labs.contracts", fromlist=["TaskLifecycleStage"]).TaskLifecycleStage.RUNNING, active_attempt_id="r_fail")
+            svc.task_store.register_attempt_wal("r_fail", c.task_id, 1, "job_fail_m7", "WAL_REGISTERED")
+            svc.job_cp.submit_or_execute_job(
+                job_id="job_fail_m7",
+                task_id=c.task_id,
+                attempt_id="r_fail",
+                sql_text="SELECT 1",
+                inject_job_failed=True,
+            )
+            st_out = svc.recover_interrupted_run(
+                "r_fail",
+                c,
+                expected_sql="SELECT 1",
+                context_version="finance-ctx-20261108-r2",
+            )
+            self.assertEqual(st_out["lifecycle_stage"], "FAILED_SEMANTICS")
+            attempts = svc.task_store.get_task_summary(c.task_id, revision_no=1)["attempts"]
+            self.assertEqual(attempts[0]["status"], "RECOVERY_JOB_NOT_DONE")
+            self.assertFalse(attempts[0]["reconciled_from_job"])
 
 
 if __name__ == "__main__":

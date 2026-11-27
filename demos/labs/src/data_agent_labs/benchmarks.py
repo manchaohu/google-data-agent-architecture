@@ -311,6 +311,12 @@ def compute_all_benchmarks(fixtures_dir: Optional[Path] = None) -> Dict[str, Any
     late_data_delta_minor = q3_s1["v2_net_minor"] - q3_s0["v2_net_minor"]
     metric_upgrade_delta_minor = q3_s1["v2_net_minor"] - q3_s1["v1_discounted_minor"]
 
+    # MIXED_CAUSE (v1, S0) -> (v2, S1) dual-order decomposition (D-6)
+    v1_s0_minor = q3_s0["v1_discounted_minor"]
+    v2_s0_minor = q3_s0["v2_net_minor"]
+    v1_s1_minor = q3_s1["v1_discounted_minor"]
+    v2_s1_minor = q3_s1["v2_net_minor"]
+
     return {
         "q2_v2_net_s1_minor": q2_s1["v2_net_minor"],
         "q3_gross_minor": q3_s1["gross_minor"],
@@ -339,6 +345,21 @@ def compute_all_benchmarks(fixtures_dir: Optional[Path] = None) -> Dict[str, Any
             "m1_s1_v1_minor": q3_s1["v1_discounted_minor"],
             "m2_s1_v2_minor": q3_s1["v2_net_minor"],
             "delta_minor": metric_upgrade_delta_minor,
+        },
+        "mixed_cause_revision": {
+            "v1_s0_minor": v1_s0_minor,
+            "v2_s0_minor": v2_s0_minor,
+            "v1_s1_minor": v1_s1_minor,
+            "v2_s1_minor": v2_s1_minor,
+            "total_delta_minor": v2_s1_minor - v1_s0_minor,
+            "order_1_definition_first": {
+                "definition_delta_minor": v2_s0_minor - v1_s0_minor,
+                "snapshot_delta_minor": v2_s1_minor - v2_s0_minor,
+            },
+            "order_2_snapshot_first": {
+                "snapshot_delta_minor": v1_s1_minor - v1_s0_minor,
+                "definition_delta_minor": v2_s1_minor - v1_s1_minor,
+            },
         },
         "observability": obs,
         "snapshot_s0_sha256": canonical_sha256({"orders": orders, "refunds": r_s0}),

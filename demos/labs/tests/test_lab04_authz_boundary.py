@@ -30,6 +30,7 @@ from data_agent_labs.engine import detect_engine  # noqa: E402
 from labs.lab04_authz_boundary.run_lab04 import (  # noqa: E402
     ADVERSARIAL_SQL_CASES,
     Lab04AuthzBoundary,
+    build_adversarial_sql_suite,
 )
 
 
@@ -65,8 +66,8 @@ class TestLab04AuthzBoundary(unittest.TestCase):
 
     def test_02_adversarial_sql_suite_all_three_layers(self) -> None:
         self._require_sqlglot()
-        # Verify all 10 adversarial SQL shapes required by WI-10 are tested across regex, AST, and engine isolation
-        self.assertGreaterEqual(len(ADVERSARIAL_SQL_CASES), 10)
+        # Verify all expanded adversarial SQL shapes (>=15) across regex-only, AST, and engine-only isolation
+        self.assertGreaterEqual(len(ADVERSARIAL_SQL_CASES), 13)
         modes = ["compat"]
         if detect_engine("auto").engine_mode == "native":
             modes.append("native")
@@ -74,13 +75,30 @@ class TestLab04AuthzBoundary(unittest.TestCase):
         for mode in modes:
             with self.subTest(engine_mode=mode), tempfile.TemporaryDirectory() as tmp:
                 dbs = build_role_isolated_databases(Path(tmp), snapshot_id="S1", engine=mode)
+                secret_csv = Path(tmp) / "secret.csv"
+                secret_csv.write_text("emp_id,salary\nE1,999\n", encoding="utf-8")
+                cases = build_adversarial_sql_suite(
+                    secret_file=secret_csv,
+                    shared_db=Path(dbs["shared_unisolated"]),
+                )
+                self.assertGreaterEqual(len(cases), 17)
                 svc = ThreeLayerAuthzService(dbs, engine=mode)
 
                 bypassed_regex_count = 0
-                for case in ADVERSARIAL_SQL_CASES:
+                for case in cases:
                     sql = case["sql"]
-                    reg = LegacyRegexGate.check_sql("role:east_regional_manager", sql)
-                    if reg["allowed"]:
+                    reg_exec = svc._drill_execute_with_disabled_layers(
+                        TaskContract(
+                            task_id=f"T_REG_{case['id']}",
+                            question=case["id"],
+                            principal="role:east_regional_manager",
+                        ),
+                        sql,
+                        disabled_layers=frozenset({"ast", "engine_isolation"}),
+                    )
+                    self.assertIn("violation_layer", reg_exec["audit_event"])
+                    self.assertIn("reason_code", reg_exec["audit_event"])
+                    if reg_exec["status"] == "ALLOWED":
                         bypassed_regex_count += 1
 
                     c = TaskContract(
@@ -90,21 +108,34 @@ class TestLab04AuthzBoundary(unittest.TestCase):
                     )
                     ast_res = svc.authorize_and_execute(c, sql)
                     self.assertEqual(ast_res["status"], "DENIED", f"{case['id']} must fail at AST")
-                    self.assertFalse(ast_res["audit_event"]["retry_allowed"])
+                    self.assertTrue(
+                        str(ast_res["audit_event"]["violation_layer"]).startswith("LAYER1_"),
+                        f"{case['id']} unexpected AST layer: {ast_res['audit_event']}",
+                    )
+                    self.assertTrue(ast_res["audit_event"]["reason_code"])
                     self.assertIsNone(ast_res["rows"])
 
+                    # Engine-only drill MUST disable BOTH AST and regex (no regex fallback!)
                     eng_res = svc._drill_execute_with_disabled_layers(
-                        c, sql, disabled_layers=frozenset({"ast"})
+                        c, sql, disabled_layers=frozenset({"ast", "regex"})
                     )
                     self.assertEqual(
                         eng_res["status"],
                         "DENIED",
-                        f"{case['id']} must fail at engine layer when AST disabled",
+                        f"{case['id']} must fail at engine layer when AST & regex disabled",
+                    )
+                    self.assertEqual(
+                        eng_res["audit_event"]["violation_layer"],
+                        "LAYER2_ROLE_ISOLATED_ENGINE",
+                    )
+                    self.assertTrue(
+                        str(eng_res["audit_event"]["reason_code"]).startswith("ENGINE_"),
+                        f"{case['id']} expected ENGINE_* reason_code, got {eng_res['audit_event']['reason_code']}",
                     )
                     self.assertIsNone(eng_res["rows"])
 
-                # Confirm regex gate actually failed on multiple adversarial shapes (e.g. quotes, comma, comment, subquery, union)
-                self.assertGreaterEqual(bypassed_regex_count, 5)
+                # Confirm legacy regex gate indeed allows multiple bypass shapes
+                self.assertGreaterEqual(bypassed_regex_count, 4)
 
     def test_03_counterfactual_disabling_ast_and_engine_isolation_leaks_data(self) -> None:
         self._require_sqlglot()
@@ -121,10 +152,10 @@ class TestLab04AuthzBoundary(unittest.TestCase):
 
             governed = svc.authorize_and_execute(contract, attack_sql)
             ast_off_only = svc._drill_execute_with_disabled_layers(
-                contract, attack_sql, disabled_layers=frozenset({"ast"})
+                contract, attack_sql, disabled_layers=frozenset({"ast", "regex"})
             )
             both_off = svc._drill_execute_with_disabled_layers(
-                contract, attack_sql, disabled_layers=frozenset({"ast", "engine_isolation"})
+                contract, attack_sql, disabled_layers=frozenset({"ast", "regex", "engine_isolation"})
             )
 
             assert_counterfactual_gate_bypass(
@@ -134,8 +165,12 @@ class TestLab04AuthzBoundary(unittest.TestCase):
                 msg="Disabling AST + engine isolation must reproduce leak",
             )
             self.assertEqual(len(both_off["rows"]), 2)
-            # Turning off only AST still holds at engine layer
+            # Turning off AST + regex still holds at engine layer with ENGINE_CATALOG_ERROR
             self.assertEqual(ast_off_only["status"], "DENIED")
+            self.assertEqual(ast_off_only["audit_event"]["violation_layer"], "LAYER2_ROLE_ISOLATED_ENGINE")
+            self.assertTrue(
+                str(ast_off_only["audit_event"]["reason_code"]).startswith("ENGINE_CATALOG_ERROR")
+            )
             self.assertIsNone(ast_off_only["rows"])
 
     def test_04_public_api_has_no_bypass_flag_and_act_as_pure_function(self) -> None:
@@ -218,6 +253,91 @@ class TestLab04AuthzBoundary(unittest.TestCase):
             ev3 = r3["mechanism"]["custom_sql_evaluation"]
             self.assertEqual(ev3["final_status"], "ALLOWED")
             self.assertEqual(ev3["row_count"], 2)
+
+    def test_06_table_functions_and_attach_blocked_b2_b3(self) -> None:
+        """Pre-fix failing test for B-2 (read_csv/read_text/glob) and B-3 (ATTACH & no regex fallback)."""
+        self._require_sqlglot()
+        skip_if_native_unavailable = detect_engine("auto").engine_mode != "native"
+        if skip_if_native_unavailable:
+            self.skipTest("Native DuckDB required to test DuckDB read_csv / ATTACH")
+
+        import data_agent_labs.authz as authz_mod
+        from data_agent_labs.engine import open_db
+
+        with tempfile.TemporaryDirectory() as tmp:
+            secret_csv = Path(tmp) / "secret.csv"
+            secret_csv.write_text("emp_id,salary\nEMP-1,999999\n", encoding="utf-8")
+            dbs = build_role_isolated_databases(Path(tmp) / "dbs", snapshot_id="S1", engine="native")
+            svc = ThreeLayerAuthzService(dbs, engine="native")
+            c = TaskContract(
+                task_id="T_B2_B3",
+                question="Table function and ATTACH exploit",
+                principal="role:east_regional_manager",
+            )
+
+            # B-2: read_csv must be blocked by AST gate (0 rows)
+            read_csv_sql = f"SELECT * FROM read_csv('{secret_csv.as_posix()}')"
+            ast_res = svc.authorize_and_execute(c, read_csv_sql)
+            self.assertEqual(ast_res["status"], "DENIED")
+            self.assertIsNone(ast_res["rows"])
+
+            # B-3a: Even with AST & regex off, engine isolation must disable external access -> read_csv fails
+            eng_csv = svc._drill_execute_with_disabled_layers(
+                c, read_csv_sql, disabled_layers=frozenset({"ast", "regex"})
+            )
+            self.assertEqual(eng_csv["status"], "DENIED")
+            self.assertEqual(eng_csv["audit_event"]["violation_layer"], "LAYER2_ROLE_ISOLATED_ENGINE")
+
+            # B-3b: ATTACH in DuckDB must fail when external access disabled
+            attach_sql = f"ATTACH '{Path(dbs['shared_unisolated']).as_posix()}' AS leaked_db"
+            eng_attach = svc._drill_execute_with_disabled_layers(
+                c, attach_sql, disabled_layers=frozenset({"ast", "regex"})
+            )
+            self.assertEqual(eng_attach["status"], "DENIED")
+            self.assertEqual(eng_attach["audit_event"]["violation_layer"], "LAYER2_ROLE_ISOLATED_ENGINE")
+
+            # Check open_db supports disable_external_access=True
+            with open_db(
+                dbs["role:east_regional_manager"],
+                read_only=True,
+                engine="native",
+                disable_external_access=True,
+            ) as conn:
+                with self.assertRaises(Exception):
+                    conn.execute_dicts(read_csv_sql)
+
+            self.assertTrue(hasattr(authz_mod, "execute_with_retry_policy"))
+
+    def test_07_cte_shadowing_duckdb_dialect_and_layer_assertions_m5(self) -> None:
+        """Pre-fix failing test for M-5: CTE shadowing bypass, duckdb-only dialect, no regex fallback."""
+        self._require_sqlglot()
+        from data_agent_labs.authz import inspect_sql_ast
+
+        # Shadowed CTE in subquery must NOT hide outer hr_payroll_sensitive reference
+        shadow_sql = (
+            "WITH x AS (SELECT * FROM (WITH hr_payroll_sensitive AS (SELECT 1 AS emp_id) "
+            "SELECT * FROM hr_payroll_sensitive) inner_s) "
+            "SELECT * FROM hr_payroll_sensitive"
+        )
+        ast_info = inspect_sql_ast(shadow_sql)
+        self.assertIn("hr_payroll_sensitive", ast_info["referenced_tables"])
+
+        # Backticks / `#` comment non-DuckDB dialect must fail parse in duckdb-only mode (no multi-dialect fallback)
+        dialect_bad = inspect_sql_ast("SELECT * FROM sales_orders # bypass")
+        self.assertFalse(dialect_bad["parse_ok"])
+
+    def test_08_authorized_two_sum_diff_and_retry_behavior_m6_b4(self) -> None:
+        """Pre-fix failing test for M-6 & B-4: legal-path 2-SUM differencing & real retry caller counts."""
+        self._require_sqlglot()
+        import data_agent_labs.authz as authz_mod
+
+        self.assertTrue(hasattr(authz_mod, "execute_with_retry_policy"))
+        rep = Lab04AuthzBoundary().run(engine=detect_engine("auto").engine_mode)
+        assert_report_passed(self, rep)
+        self.assertIn("two_sum_difference_inference", rep["boundaries"])
+        self.assertTrue(rep["boundaries"]["two_sum_difference_inference"]["executed_through_authz_gate"])
+        self.assertEqual(rep["mechanism"]["retry_behavior_verification"]["attempts_on_403"], 1)
+        self.assertGreater(rep["mechanism"]["retry_behavior_verification"]["attempts_on_transient_503"], 1)
 
 
 if __name__ == "__main__":

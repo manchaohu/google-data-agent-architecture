@@ -219,9 +219,11 @@ class EngineConnection:
         *,
         read_only: bool = False,
         engine: Optional[str] = None,
+        disable_external_access: bool = False,
     ):
         self.database = database
         self.read_only = read_only
+        self.disable_external_access = disable_external_access
         self.capabilities = detect_engine(engine)
         self._closed = False
 
@@ -229,7 +231,10 @@ class EngineConnection:
             import duckdb
 
             try:
-                self._conn = duckdb.connect(database, read_only=read_only)
+                config = {"enable_external_access": "false"} if disable_external_access else {}
+                self._conn = duckdb.connect(database, read_only=read_only, config=config)
+                if disable_external_access:
+                    self._conn.execute("SET lock_configuration = true")
             except Exception as exc:
                 msg = str(exc).lower()
                 if "does not exist" in msg or "cannot open" in msg:
@@ -250,6 +255,15 @@ class EngineConnection:
                 else:
                     os.makedirs(os.path.dirname(abs_path) or ".", exist_ok=True)
                     self._conn = sqlite3.connect(abs_path)
+            if disable_external_access:
+                def _restrict_authorizer(
+                    action: int, arg1: Any, arg2: Any, db_name: Any, trigger: Any
+                ) -> int:
+                    if action == sqlite3.SQLITE_ATTACH:
+                        return sqlite3.SQLITE_DENY
+                    return sqlite3.SQLITE_OK
+
+                self._conn.set_authorizer(_restrict_authorizer)
 
     def execute(
         self, query: str, parameters: Optional[Sequence[Any]] = None
@@ -296,13 +310,16 @@ class EngineConnection:
         except sqlite3.OperationalError as exc:
             msg = str(exc)
             low = msg.lower()
-            if "readonly" in low or "query_only" in low:
+            if "readonly" in low or "query_only" in low or "not authorized" in low:
                 raise EnginePermissionException(msg) from exc
             if "no such table" in low or "no such column" in low:
                 raise EngineCatalogException(msg) from exc
             raise EngineError(msg) from exc
         except sqlite3.Error as exc:
-            raise EngineError(str(exc)) from exc
+            msg = str(exc)
+            if "not authorized" in msg.lower():
+                raise EnginePermissionException(msg) from exc
+            raise EngineError(msg) from exc
 
     def execute_dicts(
         self, query: str, parameters: Optional[Sequence[Any]] = None
@@ -343,9 +360,15 @@ def open_db(
     *,
     read_only: bool = False,
     engine: Optional[str] = None,
+    disable_external_access: bool = False,
 ) -> EngineConnection:
     """Open a context-managed SQL connection using the resolved engine."""
-    return EngineConnection(database, read_only=read_only, engine=engine)
+    return EngineConnection(
+        database,
+        read_only=read_only,
+        engine=engine,
+        disable_external_access=disable_external_access,
+    )
 
 
 def build_warehouse_db(
