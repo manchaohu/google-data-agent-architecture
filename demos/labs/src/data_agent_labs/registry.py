@@ -77,6 +77,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("sqlglot",),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-05",
+        title="运行观测与成本防重账 (Runtime Observability & Anti-Double-Counting)",
+        folder_name="lab05_evidence_observability",
+        module_path="labs.lab05_evidence_observability.run_lab05",
+        class_name="Lab05EvidenceObservability",
+        book_chapters=("Ch09 (9.1-9.3, 9.6)", "Ch13 (13.1-13.5, 表 13-4, 图 13-2)"),
+        required_capabilities=(),
+        is_official=True,
+    ),
 )
 
 

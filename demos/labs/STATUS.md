@@ -187,3 +187,30 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.4s`）。
 - **与规划的偏差**：无。
+
+---
+
+## WI-14：LAB-05 运行观测与成本防重账（R1 修订）
+- **完成日期**：2026-11-27
+- **产物**：[observability_stub.py](src/data_agent_labs/stubs/observability_stub.py)、[observability.py](src/data_agent_labs/observability.py)、[registry.py](src/data_agent_labs/registry.py)、[run_lab05.py](labs/lab05_evidence_observability/run_lab05.py)、[README.md](labs/lab05_evidence_observability/README.md)、[test_lab05_evidence_observability.py](tests/test_lab05_evidence_observability.py)
+- **规格卡修订要点落实情况（第 7.1 节）**：
+  1. 父子作业数字对齐全书 `30 / 10 / 20 / 5`：将 `observability_telemetry.json` 加载至 `information_schema_jobs_sim` SQL 表，实测全表求和 = `65`、口径 A（`WHERE parent_job_id IS NULL`）= `35`、口径 B（`WHERE statement_type != 'SCRIPT'`）= `35`。
+  2. 字节数按扫描行数和列宽动态估算：`estimate_query_scanned_bytes()` 实际查询所涉底层表行数与顶层 `SELECT` 投影列宽（`scanned_rows * projected_columns * 64` 字节）并带 `[SIMULATED]` 标记，替代写死常量（测试插入新行验证估算同步增长）。
+  3. 新增重试扫描累计与 Token 对比：`RetryLoopPlannerStub` `[STUB]` 与 `compute_retry_scan_vs_tokens()` 按 `observability_telemetry.json` 演示 3 次重试累计扫描 `800 + 600 + 150 GB = 1.55 TB` `[SIMULATED]`，与 `1500` Prompt Tokens 对比量级差异。
+  4. 遥测用量 != 账单金额边界（图 13-2）与预算护栏：明确展示 10 MiB 最低起算与共享 Slot/缓存差异（`telemetry_equals_invoice = False`），并在宽表/低 `--byte-budget` 越界前中止（`ABORTED_BUDGET`、`UNRELEASED`）。
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_lab05.py` `[PASS]`（`19/19` 断言）；`run_all.py --clean` 5/5 `[PASS]`（`LAB-05` `185.53 ms`，总计 `1869.67 ms`）；全套 `unittest` **38/38 通过**（`13.771s`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：`run_lab05.py` `[PASS]`；`run_all.py --clean` 5/5 `[PASS]`（`LAB-05` `117.21 ms`，总计 `1403.17 ms`）；全套 `unittest` **38/38 通过**（`14.409s`）。
+  - Windows + 无依赖宿主 Python（`Python 3.12.10`）：`run_all.py --clean` `LAB-01/02/03/05 [PASS]`（`LAB-05` `120.2 ms`）、`LAB-04 [SKIP]`（总计 `949.24 ms`）；全套 `unittest` **33 通过 + 5 跳过**（`4.827s`）。
+  - Linux + 降级兼容层（WSL Ubuntu，`sqlite3-3.46.1`，无 `duckdb`/`sqlglot`）：`run_lab05.py` `[PASS]`；`run_all.py --clean` `LAB-01/02/03/05 [PASS]`（`LAB-05` `28.24 ms`）、`LAB-04 [SKIP]`（总计 `737.15 ms`）；全套 `unittest` **33 通过 + 5 跳过**（`2.872s`）。
+  - Linux + 原生 DuckDB：**Linux 原生模式未验证**（WSL 环境未安装原生 `duckdb`/`sqlglot`）。
+- **第 10 节完成标准逐条自查**：
+  1. 基线/机制/边界三段齐全且基线产生错误结果：**通过**（单轮日志缺 `job_id`；`JOBS` 全表求和 `65` 翻倍；超预算中止）。
+  2. 结论全部由运行结果计算：**通过**（`BaseLab.check()` 计算 `19` 项断言，无写死结论）。
+  3. ≥2 个 CLI 参数与带预期结果的练习：**通过**（`--retries`、`--byte-budget`，README 3 项练习由 `test_03` 验证）。
+  4. 机制/反事实/边界三类测试：**通过**（含 `65` vs `35` 反事实、关闭 `enforce_budget` 反事实、动态行×列宽增量验证及图 13-2 计费边界）。
+  5. README 含“能证明/不能证明”及证据等级：**通过**。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`UnlinkedTurnLoggerStub`、`RetryLoopPlannerStub` 带 `[STUB]`，字节/TB/参考美元带 `[SIMULATED]`）。
+  7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.2s`）。
+- **与规划的偏差**：无。
