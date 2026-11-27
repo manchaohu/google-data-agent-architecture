@@ -46,6 +46,23 @@ def execute_suite(
     for spec in specs:
         lab_out = output_root / spec.folder_name
         t0 = time.perf_counter()
+        missing_caps = sorted(set(spec.required_capabilities) - caps.available_capabilities())
+        if missing_caps:
+            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            skip_reason = (
+                f"Missing required engine capabilities {missing_caps} in {caps.engine_label}"
+            )
+            results[spec.lab_id] = {
+                "title": spec.title,
+                "book_chapters": list(spec.book_chapters),
+                "status": "SKIP",
+                "all_assertions_passed": None,
+                "elapsed_ms": elapsed_ms,
+                "skip_reason": skip_reason,
+                "evidence_path": f"outputs/{spec.folder_name}/{spec.lab_id.lower().replace('-', '')}_evidence.json",
+            }
+            print(f"[SKIP] {spec.lab_id}: {spec.title} -> {skip_reason}")
+            continue
         try:
             lab_cls = load_lab_class(spec)
             report = lab_cls().run(output_dir=lab_out, engine=caps.engine_mode)

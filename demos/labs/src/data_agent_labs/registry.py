@@ -36,7 +36,18 @@ EXAMPLE_LAB_SPEC = LabSpec(
 
 
 # Official experiments are registered incrementally as WI-10..WI-41 are completed.
-OFFICIAL_LABS: Tuple[LabSpec, ...] = ()
+OFFICIAL_LABS: Tuple[LabSpec, ...] = (
+    LabSpec(
+        lab_id="LAB-04",
+        title="执行权限的三层边界 (Three-Layer Execution Authorization Boundary)",
+        folder_name="lab04_authz_boundary",
+        module_path="labs.lab04_authz_boundary.run_lab04",
+        class_name="Lab04AuthzBoundary",
+        book_chapters=("Ch07 (7.4, 7.5)", "Ch12 (12.1-12.6, 表 12-6)"),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
+)
 
 
 def list_labs(*, include_example: bool = False) -> List[LabSpec]:

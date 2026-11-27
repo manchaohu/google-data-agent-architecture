@@ -78,6 +78,29 @@
 - **第 10 节逐条结论**：不适用（测试基础设施与 CI 工作项，已按第 5.4 节提供反事实断言辅助、双引擎运行辅助与不支持能力的 `SKIP` 机制）。
 - **与规划的偏差**：CI 工作流文件按 GitHub Actions 规范置于仓库根目录 `.github/workflows/labs-ci.yml`，其余全部测试与辅助代码均位于 `demos/labs/` 内。
 
+---
+
+## WI-10：LAB-04 执行权限的三层边界（R1 修订，最先实现）
+- **完成日期**：2026-11-27
+- **产物**：[authz.py](src/data_agent_labs/authz.py)、[registry.py](src/data_agent_labs/registry.py)、[run_all.py](run_all.py)、[run_lab04.py](labs/lab04_authz_boundary/run_lab04.py)、[README.md](labs/lab04_authz_boundary/README.md)、[test_lab04_authz_boundary.py](tests/test_lab04_authz_boundary.py)
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_lab04.py` `[PASS]`（`47/47` 断言，`695.89 ms`）；`run_all.py --clean` `[PASS]`（`689.05 ms`）；全套 `unittest` **25/25 通过**（`5.728s`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`，含 `sqlglot`）：`run_lab04.py` `[PASS]`（`46/46` 断言，`196.39 ms`，`supports_schemas=False` 时跳过 DuckDB `CREATE SCHEMA` 物理写并保留 AST 写集校验）；`run_all.py --clean` `[PASS]`（`207.24 ms`）；全套 `unittest` **25/25 通过**（`5.648s`）。
+  - Windows + 无依赖宿主 Python（`Python 3.12.10`，无 `duckdb`/`sqlglot`）：`run_all.py --clean` 明确标为 `[SKIP]`（`Missing required engine capabilities ['sqlglot']`）；`unittest` **20 通过 + 5 跳过**（`0.599s`）。
+  - Linux + 降级兼容层（WSL Ubuntu `Python 3.14.4`，无 `duckdb`/`sqlglot`）：`run_all.py --clean` 明确标为 `[SKIP]`；`unittest` **20 通过 + 5 跳过**（`0.129s`）。
+  - Linux + 原生 DuckDB：未验证（WSL 环境未安装原生 `duckdb`/`sqlglot`）。
+- **第 10 节逐条结论**：
+  1. 基线/机制/边界三段齐全且基线产生错误结果：**通过**（v0.1 正则被双引号/逗号/注释绕过泄露 2/14/2 行；CTE/UNION `WHERE` 注入失效；两轮 `SUM` 差分反推 `180000000`）。
+  2. 结论全部由运行结果计算：**通过**（`BaseLab.check` 计算全部断言，无写死结论）。
+  3. ≥2 个 CLI 参数与带预期结果的练习：**通过**（`--sql`、`--role`、`--disable-layer`，README 含 4 项练习且由 `test_05` 验证）。
+  4. 机制/反事实/边界/对抗测试：**通过**（10 条对抗 SQL × 三层校验、关闭 AST+隔离库反事实泄露、`actAs` 四级纯函数 `SEC-GATE-02`/`03`、审计脱敏、公开 API 无绕过参数）。
+  5. README 含“能证明/不能证明”及证据等级：**通过**（明确声明本地隔离库文件不等于 BigQuery RLS 或 IAM）。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`NaiveWhereInjectorStub` 带 `[STUB]`）。
+  7. 双平台与双引擎：**Windows 双模式通过；无 `sqlglot` 环境明确 `SKIP`；Linux 原生模式未验证**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.7s`）。
+- **与规划的偏差**：无。
+
+
 
 
 
