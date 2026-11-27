@@ -252,91 +252,82 @@ def recover_task_revision(
             attempt_id=rec_attempt_id,
         )
     elif job_meta is not None and job_meta["state"] == "FAILED":
-        # Backend job FAILED -> bounded retry with CAS switch of active_attempt_id & exhausted terminal guard (M-8)
+        # Backend job FAILED -> loop retries within max_retries budget with CAS switch & dedicated terminal stage
         bounded_retry_triggered = True
-        attempt_no = len(summary_before["attempts"]) + 1
-        if len(summary_before["attempts"]) >= max_retries:
-            store.update_task_stage(task_id, TaskLifecycleStage.ABORTED_BUDGET, revision_no=revision_no)
-            store.record_event(
+        current_attempts = len(summary_before["attempts"])
+        current_state_ver = summary_before["plan"]["state_version"]
+        rows = None
+        used_job_id = planned_job_id
+        while current_attempts < max_retries:
+            attempt_no = current_attempts + 1
+            retry_att_id = f"{task_id}_r{revision_no}_att_{attempt_no:02d}_retry"
+            retry_job_id = f"{planned_job_id}_retry{attempt_no}"
+            cas_ok, next_ver = store.start_new_attempt_with_cas(
                 task_id,
-                "BOUNDED_RETRY_EXHAUSTED",
-                {"attempts": len(summary_before["attempts"]), "max_retries": max_retries},
-                revision_no=revision_no,
-                attempt_id=last_attempt["attempt_id"],
+                revision_no,
+                retry_att_id,
+                retry_job_id,
+                expected_state_version=current_state_ver,
             )
-            return {
-                "task_id": task_id,
-                "revision_no": revision_no,
-                "status": "RETRY_EXHAUSTED_TERMINAL",
-                "used_job_id": planned_job_id,
-                "reconciled_existing_job": False,
-                "bounded_retry_triggered": True,
-                "physical_tool_calls": cp.count_physical_executions(task_id),
-                "publication_count": summary_before["publication_count"],
-                "created_new_publication": False,
-                "lifecycle_stage": TaskLifecycleStage.ABORTED_BUDGET.value,
-            }
+            if not cas_ok:
+                raise RuntimeError(f"CAS switch failed when scheduling retry attempt for {task_id}")
+            current_state_ver = next_ver
+            store.update_attempt(retry_att_id, "BOUNDED_RETRY_AFTER_BACKEND_FAILED", reconciled=False)
 
-        retry_att_id = f"{task_id}_r{revision_no}_att_{attempt_no:02d}_retry"
-        retry_job_id = f"{planned_job_id}_retry{attempt_no}"
-        cas_ok, _next_ver = store.start_new_attempt_with_cas(
-            task_id,
-            revision_no,
-            retry_att_id,
-            retry_job_id,
-            expected_state_version=summary_before["plan"]["state_version"],
-        )
-        if not cas_ok:
-            raise RuntimeError(f"CAS switch failed when scheduling retry attempt for {task_id}")
-        store.update_attempt(retry_att_id, "BOUNDED_RETRY_AFTER_BACKEND_FAILED", reconciled=False)
+            job_rec = cp.submit_or_execute_job(
+                job_id=retry_job_id,
+                task_id=task_id,
+                attempt_id=retry_att_id,
+                sql_text=_metric_sql(metric_version),
+                allow_duplicate_without_idempotency=False,
+                inject_job_failed=inject_retry_failed,
+            )
+            current_attempts += 1
+            if job_rec["state"] == "DONE" and job_rec.get("result_json"):
+                rows = json.loads(job_rec["result_json"])
+                used_job_id = retry_job_id
+                store.update_attempt(retry_att_id, "COMPLETED_AFTER_BOUNDED_RETRY", reconciled=False)
+                store.record_event(
+                    task_id,
+                    "BOUNDED_RETRY_SUCCEEDED",
+                    {"failed_job_id": planned_job_id, "retry_job_id": retry_job_id, "attempts": current_attempts},
+                    revision_no=revision_no,
+                    attempt_id=retry_att_id,
+                )
+                break
 
-        job_rec = cp.submit_or_execute_job(
-            job_id=retry_job_id,
-            task_id=task_id,
-            attempt_id=retry_att_id,
-            sql_text=_metric_sql(metric_version),
-            allow_duplicate_without_idempotency=False,
-            inject_job_failed=inject_retry_failed,
-        )
-        if job_rec["state"] != "DONE" or not job_rec.get("result_json"):
             store.update_attempt(
                 retry_att_id,
                 "RETRY_FAILED_ON_BACKEND",
                 reconciled=False,
                 error_detail=job_rec.get("error_detail"),
             )
-            store.update_task_stage(task_id, TaskLifecycleStage.ABORTED_BUDGET, revision_no=revision_no)
+            used_job_id = retry_job_id
+
+        if rows is None:
+            last_att = store.get_task_summary(task_id, revision_no=revision_no)["attempts"][-1]["attempt_id"]
+            store.update_task_stage(task_id, TaskLifecycleStage.RETRY_EXHAUSTED, revision_no=revision_no)
             store.record_event(
                 task_id,
                 "BOUNDED_RETRY_EXHAUSTED",
-                {"failed_job_id": retry_job_id, "attempts": attempt_no, "max_retries": max_retries},
+                {"failed_job_id": used_job_id, "attempts": current_attempts, "max_retries": max_retries},
                 revision_no=revision_no,
-                attempt_id=retry_att_id,
+                attempt_id=last_att,
             )
             summary_exhausted = store.get_task_summary(task_id, revision_no=revision_no)
             return {
                 "task_id": task_id,
                 "revision_no": revision_no,
                 "status": "RETRY_EXHAUSTED_TERMINAL",
-                "used_job_id": retry_job_id,
+                "used_job_id": used_job_id,
                 "reconciled_existing_job": False,
                 "bounded_retry_triggered": True,
+                "total_attempts": len(summary_exhausted["attempts"]),
                 "physical_tool_calls": cp.count_physical_executions(task_id),
                 "publication_count": summary_exhausted["publication_count"],
                 "created_new_publication": False,
                 "lifecycle_stage": summary_exhausted["plan"]["lifecycle_stage"],
             }
-
-        rows = json.loads(job_rec["result_json"])
-        used_job_id = retry_job_id
-        store.update_attempt(retry_att_id, "COMPLETED_AFTER_BOUNDED_RETRY", reconciled=False)
-        store.record_event(
-            task_id,
-            "BOUNDED_RETRY_SUCCEEDED",
-            {"failed_job_id": planned_job_id, "retry_job_id": retry_job_id},
-            revision_no=revision_no,
-            attempt_id=retry_att_id,
-        )
     else:
         # Crash happened BEFORE job reached backend (`before_job`) -> submit once cleanly
         job_rec = cp.submit_or_execute_job(

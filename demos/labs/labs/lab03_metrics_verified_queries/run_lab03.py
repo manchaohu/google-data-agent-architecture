@@ -668,8 +668,9 @@ class Lab03MetricsVerifiedQueries(BaseLab):
                 note="Explicit template_id replaces hidden Cloud semantic threshold [U]",
             ),
             "summary": (
-                "哈希门禁可拦截版本错配与 1 字符篡改，但无法判断新公式是否漏扣退款（须靠独立基准）；"
-                "排他上界 2026-09-30 漏算 L4 得 13000；空窗口严格返回 NULL 而非 0"
+                f"哈希门禁可拦截版本错配与 1 字符篡改，但无法判断新公式是否漏扣退款（{buggy_exec['delivered_value_minor'] if 'delivered_value_minor' in buggy_exec else buggy_exec['value_minor']} vs 基准 {bm['q3_v2_net_s1_minor']}）；"
+                f"排他上界 {contract_0930.end_date} 漏算 L4 得 {end_0930_exec.get('value_minor')} 分；"
+                f"空窗口（matched={empty_exec.get('matched_row_count')}）严格返回 {empty_exec.get('value_minor')}（NULL）"
             ),
         }
 

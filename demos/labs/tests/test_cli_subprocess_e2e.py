@@ -131,41 +131,56 @@ class TestCLISubprocessE2E(unittest.TestCase):
 
     def test_05_lab04_subprocess_cli_params(self) -> None:
         self._require_sqlglot()
+        quoted_sql = 'SELECT * FROM "hr_payroll_sensitive"'
         with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp) / "out_lab04"
-            proc = _run_cli_subprocess(
-                "labs/lab04_authz_boundary/run_lab04.py",
-                [
-                    "--output-dir",
-                    str(out_dir),
-                    "--role",
-                    "role:east_regional_manager",
-                    "--disable-layer",
-                    "both",
-                    "--sql",
-                    "SELECT 1 AS ok_probe",
-                    "--json",
-                ],
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            parsed_stdout = json.loads(proc.stdout)
-            self.assertEqual(parsed_stdout["lab_id"], "LAB-04")
-            ev_file = out_dir / "lab04_evidence.json"
-            self.assertTrue(ev_file.exists(), "LAB-04 subprocess must write evidence to --output-dir")
-            ev = json.loads(ev_file.read_text(encoding="utf-8"))
-            custom = ev["mechanism"]["custom_sql_evaluation"]
-            self.assertIsNotNone(custom, "custom_sql_evaluation must be populated when --sql is passed")
-            self.assertEqual(custom["final_status"], "ALLOWED")
-            self.assertEqual(custom["row_count"], 1)
+            outcomes: dict[str, tuple[str, str, int]] = {}
+            for layer_arg, exp_status, exp_layer, exp_reason_prefix, exp_rows in (
+                ("none", "DENIED", "LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:", 0),
+                ("ast", "DENIED", "LAYER2_ROLE_ISOLATED_ENGINE", "ENGINE_CATALOG_ERROR:", 0),
+                ("both", "ALLOWED", "SHARED_UNISOLATED_ENGINE", "OK_SHARED", 2),
+            ):
+                out_dir = Path(tmp) / f"out_lab04_{layer_arg}"
+                proc = _run_cli_subprocess(
+                    "labs/lab04_authz_boundary/run_lab04.py",
+                    [
+                        "--output-dir",
+                        str(out_dir),
+                        "--role",
+                        "role:east_regional_manager",
+                        "--disable-layer",
+                        layer_arg,
+                        "--sql",
+                        quoted_sql,
+                        "--json",
+                    ],
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                parsed_stdout = json.loads(proc.stdout)
+                self.assertEqual(parsed_stdout["lab_id"], "LAB-04")
+                ev_file = out_dir / "lab04_evidence.json"
+                self.assertTrue(ev_file.exists(), "LAB-04 subprocess must write evidence to --output-dir")
+                ev = json.loads(ev_file.read_text(encoding="utf-8"))
+                custom = ev["mechanism"]["custom_sql_evaluation"]
+                self.assertIsNotNone(custom, "custom_sql_evaluation must be populated when --sql is passed")
+                self.assertEqual(custom["final_status"], exp_status, layer_arg)
+                self.assertEqual(custom["violation_layer"], exp_layer, layer_arg)
+                self.assertTrue(custom["reason_code"].startswith(exp_reason_prefix), custom["reason_code"])
+                self.assertEqual(custom["row_count"], exp_rows, layer_arg)
+                outcomes[layer_arg] = (
+                    custom["final_status"],
+                    custom["violation_layer"],
+                    custom["row_count"],
+                )
+            self.assertEqual(len(set(outcomes.values())), 3)
 
     def test_06_lab05_subprocess_cli_params(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp) / "out_lab05"
-            proc = _run_cli_subprocess(
+            out_r2 = Path(tmp) / "out_lab05_r2"
+            proc_r2 = _run_cli_subprocess(
                 "labs/lab05_evidence_observability/run_lab05.py",
                 [
                     "--output-dir",
-                    str(out_dir),
+                    str(out_r2),
                     "--retries",
                     "2",
                     "--byte-budget",
@@ -173,15 +188,33 @@ class TestCLISubprocessE2E(unittest.TestCase):
                     "--json",
                 ],
             )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            parsed_stdout = json.loads(proc.stdout)
-            self.assertEqual(parsed_stdout["lab_id"], "LAB-05")
-            ev_file = out_dir / "lab05_evidence.json"
-            self.assertTrue(ev_file.exists(), "LAB-05 subprocess must write evidence to --output-dir")
-            ev = json.loads(ev_file.read_text(encoding="utf-8"))
-            ic = ev["mechanism"]["interactive_cli_run"]
-            self.assertEqual(ic["args"], {"retries": 2, "byte_budget": 3000})
-            self.assertEqual(ic["budget_pack"]["lifecycle_stage"], "ABORTED_BUDGET")
+            self.assertEqual(proc_r2.returncode, 0, proc_r2.stderr)
+            ev_r2 = json.loads((out_r2 / "lab05_evidence.json").read_text(encoding="utf-8"))
+            ic_r2 = ev_r2["mechanism"]["interactive_cli_run"]
+            self.assertEqual(ic_r2["args"], {"retries": 2, "byte_budget": 3000})
+            self.assertEqual(ic_r2["retry_scan_summary"]["total_scan_gb_simulated"]["value"], 1400)
+            self.assertEqual(ic_r2["retry_scan_summary"]["total_scan_tb_simulated"]["value"], "1.40")
+            self.assertEqual(ic_r2["budget_pack"]["lifecycle_stage"], "ABORTED_BUDGET")
+
+            out_r3 = Path(tmp) / "out_lab05_r3"
+            proc_r3 = _run_cli_subprocess(
+                "labs/lab05_evidence_observability/run_lab05.py",
+                [
+                    "--output-dir",
+                    str(out_r3),
+                    "--retries",
+                    "3",
+                    "--json",
+                ],
+            )
+            self.assertEqual(proc_r3.returncode, 0, proc_r3.stderr)
+            ev_r3 = json.loads((out_r3 / "lab05_evidence.json").read_text(encoding="utf-8"))
+            ic_r3 = ev_r3["mechanism"]["interactive_cli_run"]
+            self.assertEqual(ic_r3["retry_scan_summary"]["total_scan_gb_simulated"]["value"], 1550)
+            self.assertNotEqual(
+                ic_r2["retry_scan_summary"]["total_scan_gb_simulated"]["value"],
+                ic_r3["retry_scan_summary"]["total_scan_gb_simulated"]["value"],
+            )
 
     def test_07_lab06_subprocess_cli_params(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -216,27 +249,29 @@ class TestCLISubprocessE2E(unittest.TestCase):
     def test_08_demo01_subprocess_cli_params(self) -> None:
         self._require_sqlglot()
         with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp) / "out_demo01"
-            proc = _run_cli_subprocess(
+            # Change ONLY --snapshot S0
+            out_s0 = Path(tmp) / "out_demo01_s0"
+            proc_s0 = _run_cli_subprocess(
                 "labs/demo01_end_to_end/run_demo01.py",
-                [
-                    "--output-dir",
-                    str(out_dir),
-                    "--snapshot",
-                    "S0",
-                    "--context-budget",
-                    "50",
-                    "--json",
-                ],
+                ["--output-dir", str(out_s0), "--snapshot", "S0", "--json"],
             )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            parsed_stdout = json.loads(proc.stdout)
-            self.assertEqual(parsed_stdout["lab_id"], "DEMO-01")
-            ev_file = out_dir / "demo01_evidence.json"
-            self.assertTrue(ev_file.exists(), "DEMO-01 subprocess must write evidence to --output-dir")
-            ev = json.loads(ev_file.read_text(encoding="utf-8"))
+            self.assertEqual(proc_s0.returncode, 0, proc_s0.stderr)
+            ev_s0 = json.loads((out_s0 / "demo01_evidence.json").read_text(encoding="utf-8"))
+            ic_s0 = ev_s0["mechanism"]["interactive_cli_run"]
+            self.assertEqual(ic_s0["evidence_pack"]["readiness_gate"]["readiness_state"], "INCOMPLETE")
+            self.assertEqual(ic_s0["status"]["release_status"], "UNRELEASED")
+            self.assertEqual(ic_s0["result"]["q3_total_net_minor"], 25000)
+
+            # Change ONLY --context-budget 50
+            out_b50 = Path(tmp) / "out_demo01_b50"
+            proc_b50 = _run_cli_subprocess(
+                "labs/demo01_end_to_end/run_demo01.py",
+                ["--output-dir", str(out_b50), "--context-budget", "50", "--json"],
+            )
+            self.assertEqual(proc_b50.returncode, 0, proc_b50.stderr)
+            ev_b50 = json.loads((out_b50 / "demo01_evidence.json").read_text(encoding="utf-8"))
             self.assertEqual(
-                ev["mechanism"]["interactive_cli_run"]["status"]["lifecycle_stage"],
+                ev_b50["mechanism"]["interactive_cli_run"]["status"]["lifecycle_stage"],
                 "WAITING_CLARIFICATION",
             )
 

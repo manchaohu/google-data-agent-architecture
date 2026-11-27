@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DEMO-01: 从业务问题到可追溯交付（端到端闭环与 Thin Service）.
 
-Aligned with《Google Data Agent 架构解析》Ch01, Ch02, Ch06-Ch09, Ch12, Ch13, Ch15 (15.5)
+Aligned with《Google Data Agent 架构解析》Ch01, Ch06-Ch09, Ch12, Ch13
 and LAB_PLAN Section 7.1 (R1 revision):
 1. Real L1-L3 verification (AST contract scope, 1:N pre-agg & _minor precision, job receipt & truncation).
 2. Conclusion & L6 narrative synthesized dynamically from computed metrics; causal speculation stripped in L6.
@@ -88,7 +88,7 @@ class Demo01EndToEnd(BaseLab):
     lab_id = "DEMO-01"
     title = "从业务问题到可追溯交付（端到端闭环与 Thin Service）"
     folder_name = "demo01_end_to_end"
-    book_chapters = ("Ch01", "Ch02", "Ch06-Ch09", "Ch12", "Ch13", "Ch15 (15.5)")
+    book_chapters = ("Ch01", "Ch06-Ch09", "Ch12", "Ch13")
     required_capabilities = ("sqlglot",)
 
     def __init__(self, *, seed_data: Optional[Dict[str, Any]] = None) -> None:
@@ -526,6 +526,8 @@ class Demo01EndToEnd(BaseLab):
         self.check("boundary_l3_truncation_reason", l3_truncated["reason"], "L3_RESULT_TRUNCATED:returned=2!=total=10")
         self.check("boundary_l6_rejects_numeric_drift", l6_hallucinated["l6_passed"], False)
 
+        l2_exec_count = svc_neg.job_cp.count_physical_executions("task_demo01_l2_reject")
+        authz_exec_count = svc_neg.job_cp.count_physical_executions("task_demo01_authz_reject")
         return {
             "l1_negative_checks": {
                 "bad_table": l1_bad_table,
@@ -541,7 +543,8 @@ class Demo01EndToEnd(BaseLab):
             "l3_negative_check": l3_truncated,
             "l6_negative_check": l6_hallucinated,
             "summary": (
-                "L1/L2/L3/L6 均使用真实 AST、作业回执行数与数值保真度检查，全部负向样例均在 SQL 执行前或发布前被真实拦截（0 泄漏）"
+                f"L1/L2/L3/L6 均使用真实 AST、作业回执行数与数值保真度检查，全部负向样例均在 SQL 执行前或发布前被真实拦截"
+                f"（拦截后物理 SQL 执行 L2={l2_exec_count} 次、AuthZ={authz_exec_count} 次）"
             ),
         }
 
@@ -557,7 +560,7 @@ class Demo01EndToEnd(BaseLab):
                 claim_id="DEMO01-C1",
                 statement="端到端 Thin Service 经 Static AstPolicyGate 校验与 VerifiedQuery 编译后仅执行 1 次物理 SQL，L1/L2/L3/L4/L5/L6 全部执行真实核验而非常量放行",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch06-Ch09, Ch12, Ch15 (15.5)",
+                book_section="Ch01, Ch06-Ch09, Ch12, Ch13",
                 local_verification_anchor="normal_ev.physical_tool_calls == 1 & boundaries L1/L2/L3/L6 negative rejections",
             ).to_dict(),
             ClaimAnnotation(

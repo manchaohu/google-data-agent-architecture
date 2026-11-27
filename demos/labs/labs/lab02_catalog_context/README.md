@@ -75,5 +75,8 @@ python labs/lab02_catalog_context/run_lab02.py
 
 ## 5. 模拟与规则桩声明
 
-- **规则桩（`[STUB]`）**：`ContextDrivenPlannerStub` 用确定性规则严格读取上下文中的 `ANCHOR_*` 标记生成 SQL，用于建立“上下文内容 → 生成 SQL → 结果数字”的可见因果链，不代表真实 LLM 能力。
+- **规则桩（`[STUB]`）**：`ContextDrivenPlannerStub` 用确定性规则严格读取上下文中的 `ANCHOR_*` 标记生成 SQL，用于建立“上下文内容 → 生成 SQL → 结果数字”的可见因果链，不代表真实 LLM 能力。其具体分支规则如下：
+  1. 存在 `ANCHOR_METRIC_FORMULA` 时提取指标表达式；仅在解析出有效 `ANCHOR_STATUS_FILTER` 时追加 `s.status = 'paid'`；
+  2. 需要 JOIN `sales_refunds` 时，若存在 `ANCHOR_JOIN_PRE_AGG` 则按上下文中的 `cte=...` 使用预聚合 CTE；若缺少预聚合 CTE，则检查上下文中是否包含有效退款状态规则子串 `settled`：存在时按 `s.line_id = r.line_id AND r.refund_status = 'settled'` 直接 JOIN，否则无条件按 `line_id` 直接 `LEFT JOIN`；
+  3. **裸 Schema 退化规则**：缺少 `ANCHOR_METRIC_FORMULA`（裸表列清单）时，只要 Schema 列清单中存在 `gross_minor` 就默认选 `gross_minor`（否则退化为 `discounted_minor`），且不做状态过滤与预聚合。
 - **模拟量（`[SIMULATED]`）**：`lookupContext` 的字符预算截断、10 资源上限及序列化长度（带 `[SIMULATED]` 标记）均在本地内存中模拟 [G1] REST 契约形状，不调用 Knowledge Catalog 线上服务。

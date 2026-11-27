@@ -37,6 +37,7 @@ from data_agent_labs.observability import (  # noqa: E402
     ObservableExecutionRunner,
     compute_retry_scan_vs_tokens,
     install_telemetry_tables,
+    query_jobs_by_task_id,
     query_script_dedup_comparison,
 )
 from data_agent_labs.stubs.observability_stub import UnlinkedTurnLoggerStub  # noqa: E402
@@ -114,11 +115,9 @@ class Lab05EvidenceObservability(BaseLab):
         unlinked_params = prepare_engine_params(unlinked_gate["param_specs"], conn.capabilities.engine_mode)
         sql_rows = conn.execute_dicts(unlinked_gate["compiled_sql"], unlinked_params)
         unlinked_minor = int(sql_rows[0]["value_minor"])
-        matched_jobs = int(
-            conn.execute_dicts(
-                "SELECT COUNT(*) AS cnt FROM information_schema_jobs_sim WHERE job_id LIKE '%UNLINKED%'"
-            )[0]["cnt"]
-        )
+        # Run the exact same JOBS correlation SQL as mechanism(), proving missing labels yield 0 rows
+        unlinked_corr = query_jobs_by_task_id(conn, unlinked_contract.task_id)
+        matched_jobs = unlinked_corr["job_count"]
         unlinked_yuan = f"{(Decimal(unlinked_minor) / Decimal(100)):.2f}"
         unlinked_turn = UnlinkedTurnLoggerStub.log_turn(
             unlinked_contract.question,
@@ -169,6 +168,7 @@ class Lab05EvidenceObservability(BaseLab):
             snapshot_sha256=bm["snapshot_s1_sha256"],
             golden_expected_minor=bm["q3_v2_net_s1_minor"],
         )
+        jobs_corr = query_jobs_by_task_id(conn, contract_ok.task_id)
 
         # 2. SCRIPT parent-child deduplication: Mode A (parent_job_id IS NULL) & Mode B (statement_type != 'SCRIPT') -> 35 / 35
         jobs_comp = query_script_dedup_comparison(conn)
@@ -206,6 +206,12 @@ class Lab05EvidenceObservability(BaseLab):
         self.check("mechanism_pack_released", evidence_pack["release_status"], ReleaseLineageStatus.FORMAL_RELEASED.value)
         self.check("mechanism_delivered_23000", evidence_pack["verification"]["delivered_value_minor"], bm["q3_v2_net_s1_minor"])
         self.check("mechanism_all_steps_labeled", all(s["job_labels"]["task_id"] == contract_ok.task_id for s in evidence_pack["steps"]), True)
+        self.check("mechanism_jobs_table_correlated_count", jobs_corr["job_count"], len(evidence_pack["steps"]))
+        self.check(
+            "mechanism_jobs_table_correlated_bytes",
+            jobs_corr["total_scanned_bytes_simulated"],
+            evidence_pack["metrics_separation"]["cumulative_scanned_bytes_simulated"]["value"],
+        )
         self.check("mechanism_dynamic_bytes_positive", evidence_pack["metrics_separation"]["cumulative_scanned_bytes_simulated"]["value"] > 0, True)
         self.check("mechanism_script_dedup_mode_a_35", mode_a_units, obs_bm["script_dedup_a_units"])
         self.check("mechanism_script_dedup_mode_b_35", mode_b_units, obs_bm["script_dedup_b_units"])
@@ -220,6 +226,7 @@ class Lab05EvidenceObservability(BaseLab):
 
         return {
             "governed_evidence_pack": evidence_pack,
+            "jobs_table_correlation": jobs_corr,
             "script_dedup_comparison": jobs_comp,
             "retry_scan_vs_tokens_3_retries": retry_std,
             "interactive_cli_run": {
@@ -228,8 +235,10 @@ class Lab05EvidenceObservability(BaseLab):
                 "budget_pack": cli_pack,
             },
             "summary": (
-                f"打通 task_id/attempt_id/job_id 交付 {evidence_pack['verification']['delivered_value_minor']} 分；"
-                f"SCRIPT 口径 A/B 均去重为 {mode_a_units}/{mode_b_units}；3 次重试累计 {retry_std['total_scan_tb_simulated']['value']} TB"
+                f"打通 task_id/attempt_id/job_id（JOBS 关联 {jobs_corr['job_count']} 步、"
+                f"{jobs_corr['total_scanned_bytes_simulated']} B）并交付 {evidence_pack['verification']['delivered_value_minor']} 分；"
+                f"SCRIPT 口径 A/B 均去重为 {mode_a_units}/{mode_b_units}；"
+                f"{retry_std['retries']} 次重试累计 {retry_std['total_scan_tb_simulated']['value']} TB"
             ),
         }
 

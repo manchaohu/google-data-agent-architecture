@@ -232,6 +232,70 @@ class TestLab03MetricsVerifiedQueries(unittest.TestCase):
                 msg="Switching --principal isolates cache in 5-tuple vs leaking 23000 in 2-tuple",
             )
 
+    def test_04_r4_tampered_template_bypass_hash_gate_delivers_22998(self) -> None:
+        """Pre-fix failing test for R-4: test-only hash-gate bypass executes tampered template -> 22998."""
+        from data_agent_labs.benchmarks import load_seed_json
+        from data_agent_labs.engine import build_warehouse_db
+
+        catalog = load_catalog_json()
+        manifest = load_release_manifest()
+        gw = VerifiedQueryGateway(catalog, manifest)
+        orig_sql = catalog["verified_queries"]["vq_net_sales_total_v2"]["sql_template"]
+        tampered_sql = orig_sql.replace("COALESCE(r.refund_minor, 0)", "COALESCE(r.refund_minor, 1)")
+
+        # Independently compute expected tampered value from seed dataset:
+        # Q3 paid lines without settled refunds (L3, L5) each get 1 minor subtracted by COALESCE(..., 1).
+        seed = load_seed_json()
+        settled_by_line: dict[str, int] = {}
+        for rf in seed["refund_events_s1"]:
+            if rf["refund_status"] == "settled":
+                settled_by_line[rf["line_id"]] = settled_by_line.get(rf["line_id"], 0) + int(
+                    rf["refund_minor"]
+                )
+        expected_tampered_minor = sum(
+            int(o["discounted_minor"]) - settled_by_line.get(o["line_id"], 1)
+            for o in seed["sales_orders"]
+            if o["status"] == "paid" and "2026-07-01" <= o["sale_date"] < "2026-10-01"
+        )
+        self.assertEqual(expected_tampered_minor, 22998)
+
+        contract = TaskContract(
+            task_id="T_R4_BYPASS_HASH",
+            question="Counterfactual bypass hash gate",
+            start_date="2026-07-01",
+            end_date="2026-10-01",
+        )
+        default_gate = gw.validate_and_compile(
+            contract, "vq_net_sales_total_v2", tampered_sql_override=tampered_sql
+        )
+        self.assertEqual(default_gate["decision"], "STOP_HASH_MISMATCH_HALF_UPDATED")
+        self.assertFalse(default_gate["executed_sql"])
+
+        # Test-only switch disables hash gate and lets tampered template compile & execute wrong value 22998
+        bypass_gate = gw._test_only_validate_and_compile_without_hash_gate(
+            contract, "vq_net_sales_total_v2", tampered_sql_override=tampered_sql
+        )
+        with build_warehouse_db(":memory:", snapshot_id="S1", engine="compat") as conn:
+            bypass_exec = gw.execute_compiled(conn, bypass_gate)
+            clean_gate = gw.validate_and_compile(contract, "vq_net_sales_total_v2")
+            clean_exec = gw.execute_compiled(conn, clean_gate)
+
+        assert_counterfactual_divergence(
+            self,
+            governed_value=clean_exec["value_minor"],
+            counterfactual_value=bypass_exec["value_minor"],
+            expected_governed=23000,
+            expected_counterfactual=expected_tampered_minor,
+            msg="Disabling hash gate lets tampered COALESCE(..., 1) template deliver 22998",
+        )
+
+    def test_05_r8_lab03_summary_uses_runtime_vars(self) -> None:
+        """Pre-fix failing test for R-8: LAB-03 boundary summary must interpolate runtime results."""
+        src = (_LABS_ROOT / "labs" / "lab03_metrics_verified_queries" / "run_lab03.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("排他上界 2026-09-30 漏算 L4 得 13000；空窗口严格返回 NULL 而非 0", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

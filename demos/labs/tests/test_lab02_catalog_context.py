@@ -169,6 +169,53 @@ class TestLab02CatalogContext(unittest.TestCase):
                 ["sales_orders:missing_columns=['discounted_minor']"],
             )
 
+    def test_06_r8_r9_r10_v1_exec_readme_and_equal_domains_no_clarify(self) -> None:
+        """Pre-fix failing test for R-8/R-9/R-10: v1 result==25000, bm lookup, README rules, equal-domain convergence."""
+        import copy
+        from data_agent_labs.benchmarks import load_catalog_json
+        from data_agent_labs.catalog_context import LocalCatalogContextGateway
+        from data_agent_labs.engine import build_warehouse_db
+        from data_agent_labs.stubs.context_planner import ContextDrivenPlannerStub
+        from labs.lab02_catalog_context.run_lab02 import FULL_PERMS
+
+        # R-8 & R-9 source/README checks
+        run_src = (_LABS_ROOT / "labs" / "lab02_catalog_context" / "run_lab02.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn('self.check("boundary_wrong_formula_produces_26000", bad_val, 26000)', run_src)
+        self.assertNotIn("11 资源分 2 批合并", run_src)
+
+        readme_text = (_LABS_ROOT / "labs" / "lab02_catalog_context" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("gross_minor", readme_text)
+        self.assertIn("settled", readme_text)
+
+        # R-9: Execute v1 single-table SQL and verify 25000 result
+        gw = LocalCatalogContextGateway()
+        v1_ctx = gw.lookup_governed_context(
+            "finance-cs",
+            FULL_PERMS,
+            override_formula="SUM(s.discounted_minor) WHERE s.status = 'paid'",
+        )
+        v1_sql = ContextDrivenPlannerStub.generate_sql(v1_ctx["serialized_text"])["decision"]["sql"]
+        with build_warehouse_db(":memory:", snapshot_id="S1", engine="compat") as conn:
+            v1_val = int(conn.execute_dicts(v1_sql)[0]["value_minor"])
+            self.assertEqual(v1_val, 25000)
+
+            # R-10: When two domains produce the SAME formula/computed value, do NOT trigger clarification
+            equal_cat = copy.deepcopy(load_catalog_json())
+            equal_cat["context_sets"]["ops-cs-v1"] = copy.deepcopy(equal_cat["context_sets"]["finance-cs"])
+            equal_cat["context_sets"]["ops-cs-v1"]["context_set_id"] = "projects/demo/locations/us-central1/entryGroups/ops-cs-v1"
+            equal_cat["context_sets"]["ops-cs-v1"]["domain_scope"] = "ops_aligned_reporting"
+            gw_equal = LocalCatalogContextGateway(equal_cat)
+            res_equal = gw_equal.lookup_governed_context(
+                None, FULL_PERMS, domain_scope=None, warehouse_conn=conn
+            )
+            self.assertEqual(res_equal["status"], "READY_GOVERNED_CONTEXT")
+            self.assertNotEqual(res_equal["status"], "STOPPED_CROSS_DOMAIN_CONFLICT")
+            self.assertEqual(res_equal.get("distinct_formula_count"), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

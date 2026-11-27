@@ -217,6 +217,51 @@ class TestLab06LateDataRevision(unittest.TestCase):
             self.assertEqual((o1["definition_delta_minor"], o1["snapshot_delta_minor"]), (0, -2000))
             self.assertEqual((o2["snapshot_delta_minor"], o2["definition_delta_minor"]), (0, -2000))
 
+    def test_05_r7_r8_no_tautology_no_v0_dynamic_note_and_summary(self) -> None:
+        """Pre-fix failing test for R-7 & R-8: remove tautology check, remove v0 view, dynamic note/summary."""
+        from data_agent_labs.engine import build_warehouse_db
+        from data_agent_labs.revision_ledger import (
+            decompose_mixed_cause,
+            install_semantic_metric_views,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab06LateDataRevision().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            assertion_names = {a["name"] for a in rep["assertions"]}
+            self.assertNotIn("mechanism_mixed_o1_residual_zero", assertion_names)
+            self.assertNotIn("mechanism_mixed_o2_residual_zero", assertion_names)
+
+        # teaching_note must derive its numbers from computed deltas
+        custom_mix = decompose_mixed_cause(
+            v1_s0_minor=26000, v2_s0_minor=25000, v1_s1_minor=25500, v2_s1_minor=23000
+        )
+        self.assertIn("-1000", custom_mix["teaching_note"])
+        self.assertIn("-500", custom_mix["teaching_note"])
+        self.assertIn("-2500", custom_mix["teaching_note"])
+
+        # v_sem_gross_sales_v0 & gross_sales_v0 mapping must be removed from revision_ledger.py
+        ledger_src = (_LABS_ROOT / "src" / "data_agent_labs" / "revision_ledger.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("v_sem_gross_sales_v0", ledger_src)
+        self.assertNotIn("gross_sales_v0", ledger_src)
+
+        with build_warehouse_db(":memory:", snapshot_id="S1", engine="compat") as conn:
+            install_semantic_metric_views(conn)
+            views = {
+                r["name"]
+                for r in conn.execute_dicts(
+                    "SELECT name FROM sqlite_master WHERE type = 'view'"
+                )
+            }
+            self.assertNotIn("v_sem_gross_sales_v0", views)
+
+        run_src = (_LABS_ROOT / "labs" / "lab06_late_data_revision" / "run_lab06.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("账本归档值 25000 分", run_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

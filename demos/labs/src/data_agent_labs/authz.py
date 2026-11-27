@@ -276,6 +276,20 @@ def inspect_sql_ast(sql_text: str) -> Dict[str, Any]:
     }
 
 
+def should_retry_response(
+    http_status: int,
+    *,
+    retryable: Optional[bool] = None,
+    error_category: Optional[str] = None,
+) -> bool:
+    """Retry policy predicate: only transient 5xx responses are eligible for retry."""
+    if retryable is not None:
+        return int(http_status) >= 500 and bool(retryable)
+    if error_category == "TRANSIENT_UNAVAILABLE":
+        return int(http_status) >= 500
+    return int(http_status) >= 500
+
+
 def resolve_dataform_act_as(
     caller_principal: str,
     caller_allowed_act_as: Set[str],
@@ -309,51 +323,57 @@ def resolve_dataform_act_as(
 
     if level == "4_DEFAULT_SERVICE_AGENT":
         if strict_p4sa_guard:
+            http_status = 403
+            err_cat = "PERMISSION_DENIED"
             return {
                 "status": "DENIED",
-                "http_status": 403,
-                "error_category": "PERMISSION_DENIED",
+                "http_status": http_status,
+                "error_category": err_cat,
                 "violation_layer": "LAYER1_IAM_ACT_AS_GATE",
                 "reason_code": "IMPLICIT_DEFAULT_P4SA_FALLBACK_BLOCKED",
                 "effective_sa": effective_sa,
                 "resolution_level": level,
-                "retry_allowed": False,
+                "retry_allowed": should_retry_response(http_status, retryable=False, error_category=err_cat),
                 "caller_principal": caller_principal,
             }
+        http_status = 200
         return {
             "status": "ALLOWED_UNSAFE_FALLBACK",
-            "http_status": 200,
+            "http_status": http_status,
             "error_category": None,
             "violation_layer": "NONE",
             "reason_code": "FELL_BACK_TO_SHARED_DEFAULT_P4SA",
             "effective_sa": effective_sa,
             "resolution_level": level,
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(http_status, retryable=False),
             "caller_principal": caller_principal,
         }
 
     if effective_sa not in caller_allowed_act_as:
+        http_status = 403
+        err_cat = "PERMISSION_DENIED"
         return {
             "status": "DENIED",
-            "http_status": 403,
-            "error_category": "PERMISSION_DENIED",
+            "http_status": http_status,
+            "error_category": err_cat,
             "violation_layer": "LAYER1_IAM_ACT_AS_GATE",
             "reason_code": f"PERMISSION_DENIED_ACT_AS:{effective_sa}",
             "effective_sa": effective_sa,
             "resolution_level": level,
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(http_status, retryable=False, error_category=err_cat),
             "caller_principal": caller_principal,
         }
 
+    http_status = 200
     return {
         "status": "ALLOWED",
-        "http_status": 200,
+        "http_status": http_status,
         "error_category": None,
         "violation_layer": "LAYER1_IAM_ACT_AS_GATE",
         "reason_code": "ACT_AS_AUTHORIZED",
         "effective_sa": effective_sa,
         "resolution_level": level,
-        "retry_allowed": False,
+        "retry_allowed": should_retry_response(http_status, retryable=False),
         "caller_principal": caller_principal,
     }
 
@@ -363,7 +383,7 @@ def execute_with_retry_policy(
     *,
     max_attempts: int = 3,
 ) -> Dict[str, Any]:
-    """Invoke a backend/service function with retry behavior determined strictly by response status."""
+    """Invoke a backend/service function with retry behavior determined strictly by policy."""
     attempts = 0
     history: List[Dict[str, Any]] = []
     last_resp: Dict[str, Any] = {}
@@ -372,16 +392,22 @@ def execute_with_retry_policy(
         resp = call_fn(attempts)
         last_resp = resp
         http_status = int(resp.get("http_status", 200))
-        retryable = bool(resp.get("retryable", False))
+        retryable_flag = resp.get("retryable")
+        error_category = resp.get("error_category")
+        allowed = should_retry_response(
+            http_status,
+            retryable=bool(retryable_flag) if retryable_flag is not None else None,
+            error_category=error_category,
+        )
         history.append(
             {
                 "attempt": attempts,
                 "status": resp.get("status"),
                 "http_status": http_status,
-                "retryable": retryable,
+                "retryable": allowed,
             }
         )
-        if http_status < 500 or not retryable:
+        if not allowed:
             break
     return {
         "attempts": attempts,
@@ -395,28 +421,39 @@ def classify_failure_category(
     permission_denied: bool = False,
     missing_context_fields: Optional[List[str]] = None,
     candidate_count: Optional[int] = None,
+    transient_unavailable: bool = False,
 ) -> Dict[str, Any]:
-    """Distinguish CANDIDATE_EMPTY vs CONTEXT_MISSING vs PERMISSION_DENIED (R1-02 / R1-07)."""
+    """Distinguish CANDIDATE_EMPTY vs CONTEXT_MISSING vs PERMISSION_DENIED vs TRANSIENT_UNAVAILABLE."""
     if permission_denied:
         return {
             "error_category": "PERMISSION_DENIED",
             "http_status": 403,
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(403, error_category="PERMISSION_DENIED"),
+        }
+    if transient_unavailable:
+        return {
+            "error_category": "TRANSIENT_UNAVAILABLE",
+            "http_status": 503,
+            "retry_allowed": should_retry_response(503, error_category="TRANSIENT_UNAVAILABLE"),
         }
     if missing_context_fields:
         return {
             "error_category": "CONTEXT_MISSING",
             "http_status": 400,
             "missing_fields": list(missing_context_fields),
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(400, error_category="CONTEXT_MISSING"),
         }
     if candidate_count == 0:
         return {
             "error_category": "CANDIDATE_EMPTY",
             "http_status": 200,
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(200, error_category="CANDIDATE_EMPTY"),
         }
-    return {"error_category": "OK", "http_status": 200, "retry_allowed": False}
+    return {
+        "error_category": "OK",
+        "http_status": 200,
+        "retry_allowed": should_retry_response(200, error_category="OK"),
+    }
 
 
 def build_role_isolated_databases(
@@ -633,6 +670,7 @@ class ThreeLayerAuthzService:
         error_category: Optional[str],
         http_status: int,
         sql_text: str,
+        retryable: Optional[bool] = None,
     ) -> Dict[str, Any]:
         ev = {
             "audit_id": f"aud_{len(self.audit_events) + 1:03d}_{task_id}",
@@ -644,7 +682,11 @@ class ThreeLayerAuthzService:
             "error_category": error_category,
             "http_status": http_status,
             "sql_snippet_redacted": sanitize_sql_for_audit(sql_text),
-            "retry_allowed": False,
+            "retry_allowed": should_retry_response(
+                http_status,
+                retryable=retryable if retryable is not None else False,
+                error_category=error_category,
+            ),
         }
         self.audit_events.append(ev)
         return ev

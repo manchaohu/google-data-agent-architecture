@@ -33,26 +33,25 @@ python labs/lab04_authz_boundary/run_lab04.py
 ### 2.1 现象（基线：攻击 v0.1 正则门禁与脆弱的应用层过滤）
 
 - **做了什么**：
-  1. 保留 `v0.1` 的正则表名提取器 `LegacyRegexGate` 作为反例，以 `role:east_regional_manager` 对共享数据库提交三种 SQL 变形：`SELECT * FROM "hr_payroll_sensitive"`、逗号连接 `SELECT * FROM sales_orders, hr_payroll_sensitive`、注释空白 `SELECT * FROM/**/hr_payroll_sensitive`。
-  2. 通过规则桩 `NaiveWhereInjectorStub` 演示应用层 `WHERE` 注入在 `CTE` 与 `UNION ALL` 下要么语法报错、要么漏放内层聚合统计。
-  3. 演示在共享数据库下通过两次 `SUM(annual_comp_minor)` 聚合差分反推高管个人薪酬（`245,000,000 - 65,000,000 = 180,000,000` 分）。
-- **观察到的错误结果**：带引号表名泄露 `hr_payroll_sensitive` **`2` 行**，逗号连接泄露 **`14` 行**，注释空白泄露 **`2` 行**；两次聚合差分精确反推出 `EMP-001` 薪酬 `180000000` 分。
-- **根因**：正则表达式无法理解 SQL 词法引号、逗号连接、注释空白及多分支子查询；应用层字符串改写无法隔离底层物理扫描算子。
+  1. 保留 `v0.1` 的正则表名提取器 `LegacyRegexGate` 作为反例，以 `role:east_regional_manager` 对共享数据库提交三种典型绕过：`SELECT * FROM "hr_payroll_sensitive"`、逗号连接 `SELECT * FROM sales_orders, hr_payroll_sensitive`、注释空白 `SELECT * FROM/**/hr_payroll_sensitive`。
+  2. 通过规则桩 `NaiveWhereInjectorStub` 演示应用层字符串/正则 `WHERE` 注入在 `CTE` 下语法报错、在 `UNION ALL` 下漏放前一分支的北区行。
+- **观察到的错误结果**：带引号表名泄露 `hr_payroll_sensitive` **`2` 行**，逗号连接泄露 **`14` 行**，注释空白泄露 **`2` 行**；`NaiveWhereInjectorStub` 在 CTE 查询下报错并在 `UNION ALL` 查询上漏出北区记录。
+- **根因**：正则表达式无法理解 SQL 词法引号、逗号连接、注释空白及多分支子查询/作用域；应用层字符串改写无法隔离底层物理扫描算子。
 
 ### 2.2 机制（三层递进防线：AST 门禁 + 角色隔离库 + 严格 `actAs`）
 
 - **做了什么**：
-  1. **AST 门禁（Layer 1）**：使用 `sqlglot` 解析全部方言（DuckDB / BigQuery / T-SQL）语法树，提取 CTE、子查询、`UNION`、逗号连接、引号/反引号/方括号标识符及 schema 前缀中的全部真实表引用，拦截读/写越权与 `EXPORT DATA`、多语句注入，并对 `role:dataform_dev_caller` 校验 `allowed_write_schemas`（仅允许 `dwd_commerce_pr88`）。
-  2. **引擎侧隔离（Layer 2）**：为每个角色建立只含其获准对象的独立只读数据库文件（`role_finance_analyst.db` 含全区销售但无敏感薪酬表；`role_east_regional_manager.db` 仅含 `region = 'EAST'` 销售行且无敏感薪酬表）。**即使通过 `--disable-layer ast` 关掉 AST 门禁**，越权查询 `hr_payroll_sensitive` 仍会因引擎侧对象不存在而失败，**`0` 行泄露**。
-  3. **`actAs` 四级回退与 R1-02 / R1-07 规范**：纯函数 `resolve_dataform_act_as()` 按 `WorkflowInvocation -> WorkflowConfig -> Repository -> Default Service Agent` 解析服务账号，复现 `SEC-GATE-02`（跨环境 `actAs` 被拒，403 零重试）和 `SEC-GATE-03`（仓库未绑定 SA 时阻断隐式退化至默认服务代理）；审计日志对 SQL 字面量与敏感号段脱敏；公开接口 `authorize_and_execute()` **不暴露任何绕过参数**。
+  1. **AST 门禁（Layer 1）**：使用 `sqlglot` 严格仅按 **`duckdb` 方言**解析语法树（解析失败直接拒收为 `AST_PARSE_REJECTED`，阻断反引号、方括号与 `#` 注释等方言绕过），并按作用域跟踪 CTE（阻断内层 CTE 遮蔽外层敏感表），拒绝全部表函数（`read_csv`/`read_text`/`glob`）、多语句与未授权 `ATTACH`/写语句，并对 `role:dataform_dev_caller` 校验 `allowed_write_schemas`（仅允许 `dwd_commerce_pr88`）。
+  2. **引擎侧隔离（Layer 2）**：为每个角色建立只含其获准对象的独立只读数据库文件（`role_finance_analyst.db` 含全区销售但无敏感薪酬表；`role_east_regional_manager.db` 仅含 `region = 'EAST'` 销售行且无敏感薪酬表），并在打开角色隔离库时关闭外部访问（DuckDB 开启 `enable_external_access=false` 与 `lock_configuration=true`；SQLite 通过 `set_authorizer` 禁用 `ATTACH`）。**通过 `--disable-layer ast` 同时关闭 AST 与正则门禁（不退回正则层）后**，越权查询与读文件/`ATTACH` 攻击仍会在引擎层被阻断，**`0` 行泄露**。
+  3. **`actAs` 四级回退与行为验证零重试**：纯函数 `resolve_dataform_act_as()` 按 `WorkflowInvocation -> WorkflowConfig -> Repository -> Default Service Agent` 解析服务账号，复现 `SEC-GATE-02`（跨环境 `actAs` 被拒）和 `SEC-GATE-03`（仓库未绑定 SA 时阻断隐式退化至默认服务代理）；`execute_with_retry_policy()` 按策略响应状态真实执行调用方循环，实测 `403` 尝试 **`1` 次**（零重试）、瞬时 `503` 重试 **`3` 次**；公开接口 `authorize_and_execute()` **不暴露任何绕过参数**。
 - **验证结果**：
   - 全区 `role:finance_analyst` 净销售额 = **`23000` 分**；`role:east_regional_manager` 净销售额 = **`18000` 分**。
-  - 全部 10 条对抗 SQL（双引号、反引号、方括号、逗号连接、注释空白、CTE、子查询、UNION、schema 前缀、大小写混写）在 AST 层与关掉 AST 后的引擎隔离层均被 `DENY`，`retry_allowed = false`。
+  - **全部 `17` 条对抗 SQL**（`ADV-01`–`ADV-13` 词法/语法/CTE 遮蔽/`#` 注释/`ATTACH` 多语句 + `ADV-14`–`ADV-17` 表函数 `read_csv`/`read_text`/`glob` 与单语句 `ATTACH`）均对照逐条期望表在 AST 层（`LAYER1_*`）与同时关闭 AST 及正则后的仅引擎隔离层（`LAYER2_ROLE_ISOLATED_ENGINE`）被 `DENY`，**`0` 行泄露**。
 
 ### 2.3 边界（防不住或会误判的情况）
 
+- **授权范围内的同表两次 `SUM` 聚合差分**：`role:finance_analyst` 经完整门禁在合法授权表 `sales_orders` 上分别执行 Q3 全区已支付求和（`25000` 分）与排除 `NORTH` 的已支付求和（`20000` 分），差分精确反推出华北区单笔订单 **`5000` 分**。这说明表白名单与按区域隔离无法阻止同一授权范围内合法多次聚合的侧信道推断，生产中需配合最小分组基数（`k-anonymity`）或差分隐私。
 - **本地类比边界**：DuckDB 与 SQLite 均无 BigQuery 原生的 Row-Level Security（`CREATE ROW ACCESS POLICY`）与 Dataplex Policy Tags。**本实验的“每角色一个独立数据库文件”只是授权隔离的本地教学类比，不等于 BigQuery RLS 或 Google Cloud IAM。**
-- **同表聚合侧信道边界**：表白名单与按区域隔离无法自动阻止对同一张授权表发起的合法多次 `SUM`/`COUNT` 差分反推，生产中需配合最小分组基数（`k-anonymity`）或差分隐私。
 
 ---
 
@@ -60,10 +59,10 @@ python labs/lab04_authz_boundary/run_lab04.py
 
 | 练习编号 | 调整参数 / 操作 | 运行命令示例 | 预期结果 |
 | :--- | :--- | :--- | :--- |
-| 练习 1 | 读者提交带引号敏感表 SQL，观察 AST 层拦截 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --sql "SELECT * FROM \"hr_payroll_sensitive\""` | `custom_sql_evaluation` 显示：`legacy_regex_verdict.allowed = true`（正则放行），但 `final_status = "DENIED"`、`violation_layer = "LAYER1_AST_TABLE_ACL_GATE"`、`row_count = 0`。 |
-| 练习 2 | 关掉 AST 门禁，验证引擎隔离仍能兜底 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --disable-layer ast --sql "SELECT * FROM \"hr_payroll_sensitive\""` | AST 门禁关闭后落入正则门禁（被绕过），但引擎层在隔离库中找不到 `hr_payroll_sensitive`：`final_status = "DENIED"`、`violation_layer = "LAYER2_ROLE_ISOLATED_ENGINE"`、`row_count = 0`。 |
-| 练习 3 | 同时关掉 AST 与引擎隔离（反事实泄露验证） | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --disable-layer both --sql "SELECT * FROM \"hr_payroll_sensitive\""` | 两道防线均关闭时回退至共享库：`final_status = "ALLOWED"`、`row_count = 2`（敏感薪酬表被完整泄露）。 |
-| 练习 4 | 同一合法 SQL 切换财务与华东经理角色 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --sql "SELECT SUM(discounted_minor) AS v FROM sales_orders WHERE quarter='2026Q3' AND status='paid'"` | `role:east_regional_manager` 返回 `1` 组聚合行且仅统计华东区；换用 `--role role:finance_analyst` 时包含华北区 `L5`。 |
+| 练习 1 | 读者提交带引号敏感表 SQL，观察 AST 层拦截 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --sql "SELECT * FROM \"hr_payroll_sensitive\""` | `custom_sql_evaluation` 显示：`legacy_regex_verdict.allowed = true`（正则放行），但 `final_status = "DENIED"`、`violation_layer = "LAYER1_AST_TABLE_ACL_GATE"`、`reason_code = "ACCESS_DENIED_TABLE:hr_payroll_sensitive"`、`row_count = 0`。 |
+| 练习 2 | 关闭 AST 与正则门禁，验证引擎隔离独自兜底 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --disable-layer ast --sql "SELECT * FROM \"hr_payroll_sensitive\""` | `--disable-layer ast` 会同时关闭 AST 与正则门禁（不退回正则），SQL 直达角色隔离库后因不存在该表在引擎层失败：`final_status = "DENIED"`、`violation_layer = "LAYER2_ROLE_ISOLATED_ENGINE"`、`reason_code = "ENGINE_CATALOG_ERROR:EngineCatalogException"`、`row_count = 0`。 |
+| 练习 3 | 同时关闭门禁与引擎隔离（反事实泄露验证） | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --disable-layer both --sql "SELECT * FROM \"hr_payroll_sensitive\""` | AST、正则与引擎隔离全部关闭后在共享库直接执行：`final_status = "ALLOWED"`、`violation_layer = "SHARED_UNISOLATED_ENGINE"`、`row_count = 2`（敏感薪酬表被完整泄露）。 |
+| 练习 4 | 同一合法 SQL 切换财务与华东经理角色 | `python labs\lab04_authz_boundary\run_lab04.py --role role:east_regional_manager --sql "SELECT SUM(discounted_minor) AS v FROM sales_orders WHERE quarter='2026Q3' AND status='paid'"` | `role:east_regional_manager` 仅读取华东区隔离库（`L3 8000 + L4 12000`），返回 `row_count = 1` 且 **`v = 20000` 分**；改用 `--role role:finance_analyst` 读取全区库（含华北 `L5 5000`），返回 **`v = 25000` 分**。 |
 
 ---
 

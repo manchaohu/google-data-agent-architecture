@@ -308,6 +308,50 @@ class TestDemo01EndToEnd(unittest.TestCase):
             self.assertEqual(attempts[0]["status"], "RECOVERY_JOB_NOT_DONE")
             self.assertFalse(attempts[0]["reconciled_from_job"])
 
+    def test_06_r11_missing_job_recovery_fb03_chapters_and_r8_summary(self) -> None:
+        """Pre-fix failing test for R-11 (missing job), FB-03 (DEMO-01 book_chapters), and R-8 summary."""
+        self._require_sqlglot()
+        from data_agent_labs.contracts import TaskLifecycleStage
+        from data_agent_labs.registry import get_lab_spec
+
+        # FB-03: DEMO-01 chapters must match LAB_PLAN Section 6.1 (Ch01, Ch06-09, Ch12, Ch13)
+        expected_chapters = ("Ch01", "Ch06-Ch09", "Ch12", "Ch13")
+        self.assertEqual(Demo01EndToEnd.book_chapters, expected_chapters)
+        self.assertEqual(get_lab_spec("DEMO-01").book_chapters, expected_chapters)
+
+        # R-8: boundaries summary should not hardcode literal "(0 泄漏)"
+        run_src = (_LABS_ROOT / "labs" / "demo01_end_to_end" / "run_demo01.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("（0 泄漏）", run_src)
+
+        # R-11: Recovery when WAL references a planned_job_id that does NOT exist in jobs_get
+        with tempfile.TemporaryDirectory() as tmp:
+            wh = str(Path(tmp) / "wh.db")
+            st = str(Path(tmp) / "st.db")
+            build_warehouse_db(wh, snapshot_id="S1", engine="compat").close()
+            svc = DataAgentThinService(st, wh, engine="compat")
+            c = TaskContract(task_id="t_missing_job", question="Missing backend job recovery check")
+            svc.task_store.save_task_plan(
+                c, [{"step": 1}], TaskLifecycleStage.RUNNING, active_attempt_id="r_missing"
+            )
+            svc.task_store.register_attempt_wal(
+                "r_missing", c.task_id, 1, "job_does_not_exist", "WAL_REGISTERED"
+            )
+            st_out = svc.recover_interrupted_run(
+                "r_missing",
+                c,
+                expected_sql="SELECT 1",
+                context_version="finance-ctx-20261108-r2",
+            )
+            self.assertEqual(st_out["lifecycle_stage"], "FAILED_SEMANTICS")
+            self.assertEqual(st_out["release_status"], "UNRELEASED")
+            self.assertEqual(svc.job_cp.count_physical_executions(c.task_id), 0)
+            attempts = svc.task_store.get_task_summary(c.task_id, revision_no=1)["attempts"]
+            self.assertEqual(attempts[0]["status"], "RECOVERY_JOB_NOT_DONE")
+            self.assertEqual(attempts[0]["error_detail"], "backend_state=MISSING")
+            self.assertFalse(attempts[0]["reconciled_from_job"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

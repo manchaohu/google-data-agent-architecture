@@ -211,6 +211,44 @@ class TestLab01TaskRecovery(unittest.TestCase):
             summary = store.get_task_summary(c.task_id, revision_no=1)
             self.assertNotEqual(summary["plan"]["active_attempt_id"], "att_1")
 
+    def test_07_r11_retries_within_budget_max_3_and_retry_exhausted_terminal(self) -> None:
+        """Pre-fix failing test for R-11: max_retries=3 retries until budget exhausted -> RETRY_EXHAUSTED."""
+        self.assertTrue(hasattr(TaskLifecycleStage, "RETRY_EXHAUSTED"))
+        with tempfile.TemporaryDirectory() as tmp:
+            wh = str(Path(tmp) / "wh.db")
+            st = str(Path(tmp) / "st.sqlite")
+            with build_warehouse_db(wh, snapshot_id="S1", engine="compat"):
+                pass
+            store = SQLiteTaskStateStore(st)
+            cp = LocalBackendJobControlPlane(st, wh, engine="compat")
+
+            c = TaskContract(task_id="T_R11_EXHAUST_3", question="Retry 3 times before exhaustion")
+            store.save_task_plan(c, [{"step": 1}], TaskLifecycleStage.RUNNING, active_attempt_id="att_1")
+            store.register_attempt_wal("att_1", c.task_id, 1, "job_fail_1")
+            cp.submit_or_execute_job(
+                job_id="job_fail_1",
+                task_id=c.task_id,
+                attempt_id="att_1",
+                sql_text="SELECT 23000 AS value_minor",
+                inject_job_failed=True,
+            )
+            rec = recover_task_revision(
+                state_db_path=st,
+                warehouse_db_path=wh,
+                task_id=c.task_id,
+                revision_no=1,
+                engine="compat",
+                max_retries=3,
+                inject_retry_failed=True,
+            )
+            self.assertEqual(rec["status"], "RETRY_EXHAUSTED_TERMINAL")
+            self.assertEqual(rec["lifecycle_stage"], TaskLifecycleStage.RETRY_EXHAUSTED.value)
+            self.assertEqual(rec["physical_tool_calls"], 3)
+            self.assertEqual(rec["total_attempts"], 3)
+            self.assertEqual(rec["publication_count"], 0)
+            summary = store.get_task_summary(c.task_id, revision_no=1)
+            self.assertEqual(len(summary["attempts"]), 3)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

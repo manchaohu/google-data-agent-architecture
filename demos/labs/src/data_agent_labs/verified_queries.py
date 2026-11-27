@@ -183,6 +183,52 @@ class VerifiedQueryGateway:
         apply_principal_scope: bool = True,
     ) -> Dict[str, Any]:
         """Validate all gates before SQL execution; never hardcode periods or concat SQL values."""
+        return self._validate_and_compile_impl(
+            contract,
+            requested_template_id,
+            requested_intent=requested_intent,
+            requested_dimension_filter=requested_dimension_filter,
+            contract_params=contract_params,
+            tampered_sql_override=tampered_sql_override,
+            apply_principal_scope=apply_principal_scope,
+            enforce_hash_gate=True,
+        )
+
+    def _test_only_validate_and_compile_without_hash_gate(
+        self,
+        contract: TaskContract,
+        requested_template_id: str,
+        *,
+        requested_intent: str = "net_sales",
+        requested_dimension_filter: Optional[Dict[str, str]] = None,
+        contract_params: Optional[Dict[str, Any]] = None,
+        tampered_sql_override: Optional[str] = None,
+        apply_principal_scope: bool = True,
+    ) -> Dict[str, Any]:
+        """Test-only switch bypassing Gate 2 (SHA-256 verification) for counterfactual tamper execution."""
+        return self._validate_and_compile_impl(
+            contract,
+            requested_template_id,
+            requested_intent=requested_intent,
+            requested_dimension_filter=requested_dimension_filter,
+            contract_params=contract_params,
+            tampered_sql_override=tampered_sql_override,
+            apply_principal_scope=apply_principal_scope,
+            enforce_hash_gate=False,
+        )
+
+    def _validate_and_compile_impl(
+        self,
+        contract: TaskContract,
+        requested_template_id: str,
+        *,
+        requested_intent: str = "net_sales",
+        requested_dimension_filter: Optional[Dict[str, str]] = None,
+        contract_params: Optional[Dict[str, Any]] = None,
+        tampered_sql_override: Optional[str] = None,
+        apply_principal_scope: bool = True,
+        enforce_hash_gate: bool = True,
+    ) -> Dict[str, Any]:
         # Table 5-4 non-net intents must reject net templates upfront.
         if requested_intent in ("row_count", "order_count", "T06"):
             return {
@@ -272,7 +318,7 @@ class VerifiedQueryGateway:
                 "template_id": requested_template_id,
                 "executed_sql": False,
             }
-        if actual_sql_sha256 != expected_sql_sha256:
+        if enforce_hash_gate and actual_sql_sha256 != expected_sql_sha256:
             return {
                 "decision": "STOP_HASH_MISMATCH_HALF_UPDATED",
                 "reason": (

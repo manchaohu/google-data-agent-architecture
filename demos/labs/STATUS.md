@@ -63,6 +63,7 @@
   - Windows/Linux 原生与降级兼容层运行：Windows 双模式与 Linux 降级模式通过；Linux 原生模式未验证。
   - 单实验耗时 ≤ 5 秒：通过（`< 0.4s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-04）**：无（CI 工作流外置例外见下方 `WI-05` 与 `FB-02`，Linux 仓外虚拟环境补充说明见 `WI-14` 与 `FB-04`）。
 
 ---
 
@@ -100,6 +101,7 @@
   7. 双平台与双引擎：**Windows 双模式通过；无 `sqlglot` 环境明确 `SKIP`；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.7s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-10）**：无（遗留 AST/正则断言细化与 README 同步问题已在 `WI-17`/`WI-18` 中补齐）。
 
 ---
 
@@ -129,6 +131,7 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.9s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-11）**：无（`FAILED` 预算内多轮重试循环与专属终态 `RETRY_EXHAUSTED` 已在 `WI-18` `R-11` 补齐）。
 
 ### WI-12: LAB-02 目录知识与动态上下文 (R1 修订)
 - **完成日期**：2026-11-27
@@ -160,6 +163,7 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.2s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-12）**：无（当时未执行规则桩的 C3/C5 与 README 规则桩条款补齐已在 `WI-17`/`WI-18` 完成）。
 
 ---
 
@@ -188,6 +192,7 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.4s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-13）**：无（测试专用的关闭哈希门禁反事实执行开关已在 `WI-18` `R-4` 补齐）。
 
 ---
 
@@ -215,6 +220,7 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.2s`）。
 - **与规划的偏差**：无。
+- **偏差补记（WI-12）**：无（当时未执行规则桩的 C3/C5 与 README 规则桩条款补齐已在 `WI-17`/`WI-18` 完成）。
 
 ---
 
@@ -299,23 +305,24 @@
   - **B-1（CLI 参数透传与 7 实验子进程测试）**：修复 `BaseLab.cli_main()` 在 `argv=None` 时读取 `sys.argv[1:]` 并透传给 `lab.run(argv=effective_argv)`，同时将 `run_lab03.py` / `run_lab05.py` / `run_lab06.py` / `run_demo01.py` 入口统一为 `cli_main()`；新增 [test_cli_subprocess_e2e.py](tests/test_cli_subprocess_e2e.py)（`test_01`–`test_08`）；修复前 **8/8 失败**（4 FAIL, 4 ERROR），修复后 **8/8 PASS**。
   - **B-2 / B-3 / M-5 / M-6（LAB-04 安全与行为边界）**：
     - `B-2` / `B-3`：`engine.py` 角色连接设置 `disable_external_access=True`（DuckDB `enable_external_access=false` + `SET lock_configuration = true`；SQLite `set_authorizer` 拒绝 `SQLITE_ATTACH`）；`inspect_sql_ast()` 仅用 `duckdb` 方言解析、拒绝表函数（`read_csv`/`read_text`/`glob`）与空表节点；`--disable-layer ast` 仅引擎侧同时禁用正则层（`frozenset({"ast", "regex"})`）。
-    - `M-5`：实现作用域感知 CTE 收集器修复内层 CTE 遮蔽，对抗套件扩展至 17 条（含 `read_csv`/`read_text`/`glob`/`ATTACH` 单多语句/CTE 遮蔽/`#` 注释），三层配置均断言 `violation_layer` 与 `reason_code`。
-    - `M-6`：将两次 `SUM` 差分迁至 `boundaries()` 通过 `svc.authorize_and_execute` 在 `role:finance_analyst` 有权表 `sales_orders` 上运行并由数据集独立推导 `5000`；新增 `execute_with_retry_policy()` 实测 403 仅 `1` 次尝试、瞬时 `503` 重试 `3` 次。
+    - `M-5`：实现作用域感知 CTE 收集器修复内层 CTE 遮蔽，对抗套件扩展至 17 条（含 `read_csv`/`read_text`/`glob`/`ATTACH` 单多语句/CTE 遮蔽/`#` 注释）。**未完成部分（已留待 `WI-18` `R-3` 处理）**：仅正则配置仅检查键存在、AST 仅检查 `LAYER1_` 前缀、正则绕过数量下限被降至 `4`、尚未建立逐条期望表。
+    - `M-6`：将两次 `SUM` 差分迁至 `boundaries()` 通过 `svc.authorize_and_execute` 在 `role:finance_analyst` 有权表 `sales_orders` 上运行并由数据集独立推导 `5000`；新增 `execute_with_retry_policy()` 实测 403 仅 `1` 次尝试、瞬时 `503` 重试 `3` 次。**未完成部分（已留待 `WI-18` `R-1` 处理）**：`retry_allowed=False` 仍写死且 `run_lab04.py` 保留 `ast_gate_403_zero_retry` 常量断言。
     - 新增/扩充测试 [test_lab04_authz_boundary.py](tests/test_lab04_authz_boundary.py)（`test_02`/`03`/`06`/`07`/`08`）：修复前 `test_06`–`08` **3/3 失败**，修复后 **8/8 PASS**。
-  - **B-4（同义反复与写死结论清理）**：
+  - **B-4（部分关闭：同义反复与写死结论清理）**：
     - `LAB-01`：`NestedRetrySimulatorStub` 真实在循环中调用 `cp.submit_or_execute_job` 并从后台读取 `backend_recorded_executions`；`explain_comparison()` 动态生成 `difference`；新增 `test_05_nested_retry_executes_actual_backend_runs_b4`，修复前 ERROR → 修复后 PASS。
-    - `LAB-03`：`test_02` 移除字面量 `counterfactual_blocked=False`，改用实际传递完整 `contract_params` 对比；全量通过。
-    - `LAB-05`：`baseline()` 实际执行 SQL 算出 `23000` 并反查 `information_schema_jobs_sim` 确认 `0` 条关联作业；`boundaries()` 由 `telemetry_bytes == max(10 MiB, telemetry_bytes)` 计算得出 `telemetry_equals_invoice=False`；新增 `test_04_baseline_runs_real_sql_and_invoice_derived_not_hardcoded_b4`，修复前 ERROR → 修复后 PASS。
+    - `LAB-03`：`test_02` 移除字面量 `counterfactual_blocked=False`，改用实际传递完整 `contract_params` 对比；全量通过（**未完成部分**：缺关闭哈希门禁执行篡改模板的反事实，`WI-18` `R-4` 处理）。
+    - `LAB-05`：`baseline()` 实际执行 SQL 算出 `23000`，`boundaries()` 由 `telemetry_bytes == max(10 MiB, telemetry_bytes)` 计算得出 `telemetry_equals_invoice=False`；新增 `test_04_baseline_runs_real_sql_and_invoice_derived_not_hardcoded_b4`，修复前 ERROR → 修复后 PASS（**未完成部分**：未向合成 JOBS 表写入 `task_id` 作业行、`baseline` 仍查 `%UNLINKED%`，`WI-18` `R-5` 处理）。
     - `DEMO-01`：移除 `verify_l2_pre_agg_and_precision()` 中的 `or True`，并在 `test_demo01_end_to_end.py` `test_03` 实跑无护栏直连 SQL 替代字面量 `False`；修复前 FAIL → 修复后 PASS。
-  - **M-1 / M-2 / M-3（LAB-02 上下文驱动与冲突/漂移实测）**：
-    - `M-1`：`ContextDrivenPlannerStub` 动态解析 `ANCHOR_METRIC_FORMULA:`、`ANCHOR_STATUS_FILTER:` 与 `ANCHOR_JOIN_PRE_AGG: ... cte=...`，移除特判与裸 Schema 虚假 `refund_status`。
-    - `M-2`：`C3` 冲突对候选域各自生成 SQL 并实执行得出 `23000` vs `25000`。
-    - `M-3`：`C5` 创建真实物理表 `ALTER TABLE sales_orders RENAME COLUMN discounted_minor TO net_payable_minor`，实查物理列清单报告精确缺失 `['discounted_minor']`；`explain_comparison()` 动态生成 `difference`（无写死 `40000`）。
+    - **注（`WI-17` 遗留写死项）**：各实验部分 `summary`/`difference` 文案（`LAB-02`/`03`/`04`/`06`/`DEMO-01`）与 `LAB-02` `26000` 字面量、`LAB-06` `teaching_note` 写死数字及守恒恒等式断言仍残留，已在 `WI-18` `R-7`/`R-8`/`R-9` 清理。
+  - **M-1 / M-2 / M-3（LAB-02 上下文驱动与冲突/漂移实测，部分残留留待 `R-9`/`R-10`）**：
+    - `M-1`：`ContextDrivenPlannerStub` 动态解析 `ANCHOR_METRIC_FORMULA:`、`ANCHOR_STATUS_FILTER:` 与 `ANCHOR_JOIN_PRE_AGG: ... cte=...`，移除裸 Schema 虚假 `refund_status`（保留裸 Schema 下存在 `gross_minor` 即优先选用 `gross_minor` 及缺预聚合时检查 `settled` 子串的两条规则桩行为，并在 `WI-18` `R-9` 补齐 README 说明与 v1 结果 `25000` 数值断言）。
+    - `M-2`：`C3` 冲突对候选域各自生成 SQL 并实执行得出 `23000` vs `25000`（**未完成部分**：`domain_scope is None` 仍短路直接返回冲突，未结合 `distinct_formula_count` / 计算结果相等判定，留待 `WI-18` `R-10` 处理）。
+    - `M-3`：`C5` 创建真实物理表 `ALTER TABLE sales_orders RENAME COLUMN discounted_minor TO net_payable_minor`，实查物理列清单报告精确缺失 `['discounted_minor']`；`explain_comparison()` 动态生成 `difference`。
     - 新增测试 [test_lab02_catalog_context.py](tests/test_lab02_catalog_context.py)（`test_04`、`test_05`）：修复前 **2 FAIL** → 修复后 **5/5 PASS**。
-  - **M-4（LAB-06 `MIXED_CAUSE` 按 D-6 修订）**：移除 `v0`，按 `(v1, S0) -> (v2, S1)` 查询真实语义视图计算四格点（`25000/25000/25000/23000`）与两种计算顺序（`0/-2000` 与 `0/-2000`），与 `benchmarks.py["mixed_cause_revision"]` 校验；新增 `test_04_mixed_cause_v1_v2_dual_orders_m4_d6`，修复前 ERROR → 修复后 PASS。
-  - **M-7（DEMO-01 L3 与恢复流程）**：`l3_truncated` 传入匹配 SQL AST SHA-256，真实走入 `L3_RESULT_TRUNCATED:returned=2!=total=10`；`recover_interrupted_run()` 移除硬编码默认 `context_version`、持久化读取 `service_runs` 且先查后台作业 `DONE` 再更新 `RECONCILED_FROM_BACKEND_DONE`；新增 `test_05_m7_l3_truncation_reason_and_recovery_order`，修复前 FAIL → 修复后 PASS。
-  - **M-8（LAB-01 FAILED 重试上限与 CAS）**：`recover_task_revision()` 使用 `start_new_attempt_with_cas` 切换 `active_attempt_id`，检查 `job_rec["state"]` 与 `max_retries`，耗尽返回 `RETRY_EXHAUSTED_TERMINAL`（`ABORTED_BUDGET`、无 `IndexError`）；新增 `test_06_m8_retry_exhausted_terminal_and_cas_switch`，修复前 ERROR → 修复后 PASS。
-  - **M-9（CI Windows 多行脚本退出码修复）**：将 [.github/workflows/labs-ci.yml](../../.github/workflows/labs-ci.yml) 的 `run_all.py --clean` 与 `unittest discover -s tests -v` 等拆分为独立单步 `run:`，更新 `test_ci_matrix_helpers.py` `test_04`，修复前 FAIL → 修复后 PASS。
+  - **M-4（LAB-06 `MIXED_CAUSE` 按 D-6 修订，残留项见 `R-7`）**：移除 `v0` 计算路径，按 `(v1, S0) -> (v2, S1)` 查询真实语义视图计算四格点（`25000/25000/25000/23000`）与两种计算顺序（`0/-2000` 与 `0/-2000`），与 `benchmarks.py["mixed_cause_revision"]` 校验；新增 `test_04_mixed_cause_v1_v2_dual_orders_m4_d6`，修复前 ERROR → 修复后 PASS（**未完成部分**：`revision_ledger.py` 仍残留 `v_sem_gross_sales_v0` 视图与映射、恒等式 `conservation_residual == 0` 断言与 `teaching_note` 写死数字，留待 `WI-18` `R-7` 清理）。
+  - **M-7（DEMO-01 L3 与恢复流程）**：`l3_truncated` 传入匹配 SQL AST SHA-256，真实走入 `L3_RESULT_TRUNCATED:returned=2!=total=10`；`recover_interrupted_run()` 移除硬编码默认 `context_version`、持久化读取 `service_runs` 且先查后台作业 `DONE` 再更新 `RECONCILED_FROM_BACKEND_DONE`；新增 `test_05_m7_l3_truncation_reason_and_recovery_order`，修复前 FAIL → 修复后 PASS（缺“作业不存在”测试，留待 `WI-18` `R-11` 补充）。
+  - **M-8（LAB-01 FAILED 重试上限与 CAS）**：`recover_task_revision()` 使用 `start_new_attempt_with_cas` 切换 `active_attempt_id`，耗尽返回 `RETRY_EXHAUSTED_TERMINAL`（无 `IndexError`）；新增 `test_06_m8_retry_exhausted_terminal_and_cas_switch`，修复前 ERROR → 修复后 PASS（**未完成部分**：重试仅跑一次失败即终止且借用 `ABORTED_BUDGET` 终态，留待 `WI-18` `R-11` 修复）。
+  - **M-9（CI Windows 多行脚本退出码修复）**：将 [.github/workflows/labs-ci.yml](../../.github/workflows/labs-ci.yml) 的 `run_all.py --clean` 与 `unittest discover -s tests -v` 等拆分为独立单步 `run:`，更新 `test_ci_matrix_helpers.py` `test_04`，修复前 FAIL → 修复后 PASS。**CI 状态**：已配置，未在 GitHub 上运行。
   - **过程记录补齐**：已在所有偏差 WI 条目下补记偏差并新建 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md)（`FB-01`–`FB-06`）。
 - **全量回归测试结果（6 环境 × 双模式矩阵）**：
   - **Windows `.venv` 原生 DuckDB（`1.1.3`, `sqlglot 30.35.0`）**：`run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`5014.34 ms`，单实验最长 `DEMO-01 = 1421.87 ms` ≤ 5s）；`unittest discover -s tests -v` **63 tests OK**（`52.438s`）。
@@ -324,10 +331,78 @@
   - **WSL Linux `~/.venvs/data-agent-labs` 原生 DuckDB（`1.1.3`, `sqlglot 30.35.0`）**：`run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`8912.7 ms`，单实验最长 `DEMO-01 = 2078.4 ms` ≤ 5s）；`unittest` **63 tests OK**（`50.743s`）。
   - **WSL Linux `~/.venvs/data-agent-labs` 降级兼容层（`--engine compat`, `sqlite3-3.54.1`）**：`run_all.py --clean --engine compat` **7/7 PASS, FAIL=0, SKIP=0**（`1522.3 ms`）；`unittest` **63 tests OK**（`37.601s`）。
   - **WSL Linux 系统 `python3`（无第三方包）**：`run_all.py --clean` **5 PASS, 0 FAIL, 2 SKIP**（`1071.22 ms`）；`unittest` **63 tests OK (skipped=15)**（`6.693s`）。
-- **第 10 节完成标准（含新增 5 条）逐条结论**：
-  - 全 7 实验均具备基线/机制/边界三段、`base.check()` 真实断言、README 双平台命令行与“能证明/不能证明”、`[SIMULATED]`/`[STUB]` 标记、双平台双引擎验证通过、单实验 ≤ 5s、子进程命令行测试全部通过、无同义反复与写死数字、反事实均实跑关机制、边界测试均断言具体 `reason_code`。
-- **与规划的偏差**：涉及共享模块修复已在 `PLAN_FEEDBACK.md` `FB-06` 登记，其余均严格对齐 `LAB_PLAN.md`（含 `D-6`–`D-9`）与 `P1_REVIEW.md` 验收标准。
+- **第 10 节完成标准说明（修正表述）**：
+  - 全 7 实验已实现基线/机制/边界三段、`base.check()` 断言、README 双平台命令行与“能证明/不能证明”、`[SIMULATED]`/`[STUB]` 标记、双平台双引擎验证与单实验 ≤ 5s；但 `WI-17` 在第二轮复核中被指出尚存 `R-1` 至 `R-12`（写死残留、子进程与对抗断言强度不足、状态与文档不同步等），均由下方 `WI-18` 逐条修复。
+- **与规划的偏差**：涉及共享模块修复已在 `PLAN_FEEDBACK.md` `FB-06` 登记，其余遗留项见 `P1_REVIEW_R2.md` 与 `WI-18`。
 
 ---
 
-> **当前状态**：**`WI-17` 修复与全矩阵自测已完成**；按第 12.2 节第 9 条与 `P1_REVIEW.md` 要求，**等待规划方复核签收 P1 后再进入 P2（从 `WI-20` 迷你 Dataform 模拟器开始）**。
+## WI-18：P1 第二轮复核遗留问题修复（依据 `demos/reviews/P1_REVIEW_R2.md`）
+- **完成日期**：2026-11-27
+- **解释器与锁定依赖清单（D-9）**：
+  - Windows 虚拟环境：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.49.1`）
+  - WSL Linux 仓库外虚拟环境：`/home/manchaohu/.venvs/data-agent-labs/bin/python`（`Python 3.12.16`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.54.1`）
+- **共享模块修改说明（第 12.2 节第 7 条）**：
+  - [authz.py](src/data_agent_labs/authz.py)（新增 `should_retry_response()` 动态计算 `retry_allowed` 并在 `execute_with_retry_policy()` / `classify_failure_category()` / `resolve_dataform_act_as()` / `_emit_audit()` 统一复用）、[verified_queries.py](src/data_agent_labs/verified_queries.py)（保留公开 `validate_and_compile()` 零旁路并新增测试专用 `_test_only_validate_and_compile_without_hash_gate()`）、[catalog_context.py](src/data_agent_labs/catalog_context.py)（`C3` 基于计算结果与 `distinct_formula_count` 判定是否冲突，相同结果自动收敛不触发澄清）、[observability.py](src/data_agent_labs/observability.py)（`ObservableExecutionRunner` 将每步作业与 `task_id`/`attempt_id`/`labels` 写入 `information_schema_jobs_sim`，新增 `query_jobs_by_task_id()`）、[revision_ledger.py](src/data_agent_labs/revision_ledger.py)（移除 `v_sem_gross_sales_v0` 视图与映射、移除恒等式字段、动态生成 `teaching_note`）、[contracts.py](src/data_agent_labs/contracts.py)（新增 `TaskLifecycleStage.RETRY_EXHAUSTED`）、[registry.py](src/data_agent_labs/registry.py)（将 `DEMO-01` `book_chapters` 对齐第 6.1 节）。所有原有 7 实验单元测试均全部回归通过。
+- **`R-1` 至 `R-12` 及 `FB-03` 逐条修复记录（先写必挂测试 → 确认失败 → 修复 → 验证通过）**：
+  - **R-1（LAB-04 `retry_allowed` 去写死与零重试纯行为验证）**：
+    - 修复方式：在 `authz.py` 抽取策略判定函数 `should_retry_response()`，由 `_emit_audit`、`classify_failure_category`、`resolve_dataform_act_as` 与 `execute_with_retry_policy` 统一调用计算 `retry_allowed`；在 `run_lab04.py` 删除常量断言 `ast_gate_403_zero_retry`，仅保留基于 `execute_with_retry_policy` 尝试次数的 `behavioral_zero_retry_on_403` 与 `behavioral_retries_on_503`。
+    - 测试名：`test_lab04_authz_boundary.py::test_09_r1_retry_allowed_computed_not_hardcoded_and_no_constant_check`
+    - 测试结果：修复前 **FAIL**（断言存在常量 `ast_gate_403_zero_retry` 与不支持 `transient_unavailable` 503 重试） → 修复后 **PASS**。
+  - **R-2（LAB-04 README 与实现全面同步）**：
+    - 修复方式：重写 `labs/lab04_authz_boundary/README.md` 第 2 节与练习表：第 2.1 节基线去除共享库 180000000 差分、第 2.2 节写明 `sqlglot` 严格仅按 `duckdb` 方言解析、覆盖 **17 条**对抗 SQL、`--disable-layer ast` 同时关闭 AST 与正则门禁不回退，第 2.3 节迁入 `sales_orders` 合法路径两轮 `SUM` 差分反推 `5000` 分；练习 2 更新为同时关闭 AST 与正则后由引擎层报 `ENGINE_CATALOG_ERROR`；练习 4 补齐具体结果（华东经理 **`20000` 分** vs 财务 **`25000` 分**）。
+    - 测试名：`test_lab04_authz_boundary.py::test_10_r2_readme_matches_current_implementation`
+    - 测试结果：修复前 **FAIL**（README 仍含旧表述与缺失数值） → 修复后 **PASS**。
+  - **R-3（LAB-04 对抗矩阵逐条期望表与正则绕过下限恢复）**：
+    - 修复方式：在 `run_lab04.py` 维护 `ADVERSARIAL_EXPECTATIONS`（覆盖全部 17 条用例 × `regex_only` / `ast_full` / `engine_only` 三种配置的 `status`、`violation_layer`、`reason_code_prefix`）；`mechanism()` 与 `test_lab04_authz_boundary.py::test_11` 逐条全部断言；因 Linux DuckDB 对“只读打开后再自挂载同一 `shared_unisolated.db`”会抛出 `Unique file handle conflict`（从而导致基线端到端绕过数降为 4），将 `ADV-17_attach_single` 的目标改为跨角色数据库 `role_finance_analyst.db`，恢复正则端到端绕过下限为 **`>= 5`**（Windows/WSL native 均 5 条，compat 均 6 条；`LegacyRegexGate.check_sql` 词法放行 7 条），同步将 `test_02` 注释与代码对齐为 13 条静态 + 4 条表函数/ATTACH = 17 条。
+    - 测试名：`test_lab04_authz_boundary.py::test_11_r3_adversarial_expectation_table_and_regex_floor` & `test_02_adversarial_sql_suite_all_three_layers`
+    - 测试结果：修复前 **ERROR**（缺少 `ADVERSARIAL_EXPECTATIONS`） → 修复后 **PASS**。
+  - **R-4（LAB-03 关闭哈希门禁执行被篡改模板反事实）**：
+    - 修复方式：在 `VerifiedQueryGateway` 新增测试专用方法 `_test_only_validate_and_compile_without_hash_gate()`（保持 `validate_and_compile` 公开签名无旁路开关）；对 `COALESCE(r.refund_minor, 0)` 改为 `COALESCE(r.refund_minor, 1)` 的篡改模板，默认网关拦截为 `STOP_HASH_MISMATCH_HALF_UPDATED`（`executed_sql=False`），开启测试开关后在 S1 库真实执行交付 **`22998`**（由 `load_seed_json()` 在测试内独立算出：Q3 已支付无有效退款明细 `L3`、`L5` 各多扣 1 分）。
+    - 测试名：`test_lab03_metrics_verified_queries.py::test_04_r4_tampered_template_bypass_hash_gate_delivers_22998`
+    - 测试结果：修复前 **ERROR**（缺少 `_test_only_validate_and_compile_without_hash_gate`） → 修复后 **PASS**。
+  - **R-5（LAB-05 合成 JOBS 表关联 `task_id` / `attempt_id`）**：
+    - 修复方式：`observability.py` 为 `information_schema_jobs_sim` 增补 `job_labels_json` 与 `record_kind` 列；`ObservableExecutionRunner.execute_with_evidence()` 每执行一步即向 `information_schema_jobs_sim` 写入 `runtime_exec` 记录（含 `task_id`、`attempt_id`、`sim_bytes_billed` 与 `labels`）；新增 `query_jobs_by_task_id(conn, task_id)`；`mechanism()` 经该 SQL 聚合出 `job_count=2` 与总字节数，`baseline()` 不写标签并在执行无标签 SQL 后调用**同一个** `query_jobs_by_task_id()` 查得 `0` 条（去除 `LIKE '%UNLINKED%'` 平凡查询）。
+    - 测试名：`test_lab05_evidence_observability.py::test_05_r5_jobs_table_task_id_correlation_mechanism_vs_baseline`
+    - 测试结果：修复前 **ERROR**（`query_jobs_by_task_id` 未定义且基线仍含 `%UNLINKED%`） → 修复后 **PASS**。
+  - **R-6（子进程命令行测试加强：LAB-04、DEMO-01、LAB-05）**：
+    - 修复方式：升级 [test_cli_subprocess_e2e.py](tests/test_cli_subprocess_e2e.py)：`test_05` 用 `'SELECT * FROM "hr_payroll_sensitive"'` 分别在 `--disable-layer none` / `ast` / `both` 下跑出 3 种截然不同结果（`LAYER1_AST_TABLE_ACL_GATE` / `DENIED` / `0`、`LAYER2_ROLE_ISOLATED_ENGINE` / `DENIED` / `0`、`SHARED_UNISOLATED_ENGINE` / `ALLOWED` / `2`）；`test_06` 分别以 `--retries 2`（`1400 GB` / `1.40 TB`）和 `--retries 3`（`1550 GB`）运行子进程断言累计扫描量真实改变，并验证 `--byte-budget 3000` 触发 `ABORTED_BUDGET`；`test_08` 拆分为单独改 `--snapshot S0`（`INCOMPLETE` / `25000`）和单独改 `--context-budget 50`（`WAITING_CLARIFICATION`）两次独立子进程运行。
+    - 测试名：`test_cli_subprocess_e2e.py::test_05_lab04_subprocess_cli_params`, `test_06_lab05_subprocess_cli_params`, `test_08_demo01_subprocess_cli_params`
+    - 测试结果：修复前 `test_05`/`06`/`08` 为旧弱断言 → 加强后 **3/3 PASS**。
+  - **R-7（LAB-06 移除恒等式断言、`teaching_note` 动态插值、清除 v0 残留）**：
+    - 修复方式：删除 `run_lab06.py` 的 `mechanism_mixed_o1_residual_zero` 与 `mechanism_mixed_o2_residual_zero` 检查及 `revision_ledger.py` 中 `conservation_residual_minor`；`decompose_mixed_cause()` `teaching_note` 改由 `total_delta`、`o1_def_delta`、`o1_snap_delta`、`o2_snap_delta`、`o2_def_delta` 计算结果生成；删除 `revision_ledger.py` 中的 `v_sem_gross_sales_v0` 视图与 `"gross_sales_v0"` 映射。
+    - 测试名：`test_lab06_late_data_revision.py::test_05_r7_r8_no_tautology_no_v0_dynamic_note_and_summary`
+    - 测试结果：修复前 **FAIL**（残留恒等式断言、`v_sem_gross_sales_v0` 与写死文案） → 修复后 **PASS**。
+  - **R-8（清理多实验 `summary` / `difference` 写死文案）**：
+    - 修复方式：改用运行结果变量生成 `summary` / `difference`：`run_lab04.py`（泄露行数与突破用例数）、`run_lab06.py`（`expired_replay['replay_status']` 与 `archived_value_minor`）、`run_demo01.py`（`l2_exec_count` / `authz_exec_count`）、`run_lab03.py`（`contract_0930.end_date`、`end_0930_exec['value_minor']`、`empty_exec` 变量）、`run_lab02.py`（`merged_resource_count` 与 `batch_count`）。
+    - 测试名：`test_lab04::test_12`、`test_lab03::test_05`、`test_lab02::test_06`、`test_lab06::test_05`、`test_demo01::test_06`
+    - 测试结果：修复前 **5 项 FAIL** → 修复后 **5/5 PASS**。
+  - **R-9（LAB-02 基准变量、`v1` 实测结果与 README 规则桩补充）**：
+    - 修复方式：`run_lab02.py` `boundaries()` 改用 `bm["q3_gross_minor"]` 断言 `26000`；`test_lab02::test_06` 在内存库实际执行 `v1` 单表 SQL 并断言结果 `== 25000`；`labs/lab02_catalog_context/README.md` 第 5 节补全裸 Schema 优先 `gross_minor` 及缺预聚合 CTE 时检查 `settled` 子串两条规则。
+    - 测试名：`test_lab02_catalog_context.py::test_06_r8_r9_r10_v1_exec_readme_and_equal_domains_no_clarify`
+    - 测试结果：修复前 **FAIL**（字面量 `26000` 与 README 缺规则描述） → 修复后 **PASS**。
+  - **R-10（LAB-02 C3 多域比较结果相同不澄清）**：
+    - 修复方式：重写 `catalog_context.py` `lookup_governed_context()` 多域召回分支：仅在实算 `distinct_values` 不唯一（或未传连接时 `distinct_formula_count > 1`）时才进入 `STOPPED_CROSS_DOMAIN_CONFLICT`；当召回多域的计算结果 / 公式一致时自动收敛并继续门禁返回 `READY_GOVERNED_CONTEXT`。新增等口径双域边界测试。
+    - 测试名：`test_lab02_catalog_context.py::test_06_r8_r9_r10_v1_exec_readme_and_equal_domains_no_clarify`
+    - 测试结果：修复前 **FAIL**（短路直接返回 `STOPPED_CROSS_DOMAIN_CONFLICT`） → 修复后 **PASS**。
+  - **R-11（DEMO-01 作业不存在恢复测试 & LAB-01 预算内连续重试与 `RETRY_EXHAUSTED`）**：
+    - 修复方式：`contracts.py` 新增 `TaskLifecycleStage.RETRY_EXHAUSTED`；`run_lab01.py::recover_task_revision()` 在 `job_meta["state"] == "FAILED"` 时改为按 `while current_attempts < max_retries` 连续 CAS 切换并重试，耗尽后进入专属终态 `RETRY_EXHAUSTED`（不再借用 `ABORTED_BUDGET`）；`test_demo01_end_to_end.py` 新增 WAL 登记但后端 `jobs_get` 返回 `None`（作业不存在）的恢复测试。
+    - 测试名：`test_lab01_task_recovery.py::test_07_r11_retries_within_budget_max_3_and_retry_exhausted_terminal`、`test_demo01_end_to_end.py::test_06_r11_missing_job_recovery_fb03_chapters_and_r8_summary`
+    - 测试结果：修复前 `test_lab01::test_07` **FAIL**（仅重试到 2 次且阶段为 `ABORTED_BUDGET`） → 修复后 **PASS**（3 次尝试、终态 `RETRY_EXHAUSTED`）；`DEMO-01` missing job 恢复测试 **PASS**。
+  - **FB-03（DEMO-01 `book_chapters` 对齐第 6.1 节）**：
+    - 修复方式：将 `registry.py`、`run_demo01.py` 与 `labs/demo01_end_to_end/README.md` 中的 `DEMO-01` 章节统一改为 `("Ch01", "Ch06-Ch09", "Ch12", "Ch13")`。
+    - 测试名：`test_demo01_end_to_end.py::test_06_r11_missing_job_recovery_fb03_chapters_and_r8_summary`
+    - 测试结果：修复前 **FAIL**（含 `Ch02`、`Ch15 (15.5)`） → 修复后 **PASS**。
+  - **R-12（修正 `WI-17` 表述、补全 `WI-04`/`WI-10`–`WI-13` `偏差补记`、更新 `PLAN_FEEDBACK.md`）**：
+    - 修复方式：在 `PLAN_FEEDBACK.md` 将 `FB-01`–`FB-06` 状态更新为`规划方已确认（P1_REVIEW_R2 第 5 节）` 并追加 `FB-07`；修正 `STATUS.md` `WI-17` 不实表述并补齐 `WI-04`、`WI-10`–`WI-13` `偏差补记`；新增本 `WI-18` 条目。
+- **CI 状态**：**已配置，未运行**（`.github/workflows/labs-ci.yml` 配置已就绪，未推送到 GitHub 运行）。
+- **四组合验证结果（全部在最终代码改动后实跑）**：
+  - **Windows 原生（`.venv` `Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）**：`python run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`4588.99 ms`，单实验最长 `DEMO-01 = 1318.42 ms` ≤ 5s）；`python -m unittest discover -s tests -v` **Ran 74 tests in 57.169s — OK**。
+  - **Windows 降级（`.venv` `--engine compat` / `sqlite3-3.49.1`）**：`python run_all.py --clean --engine compat` **7/7 PASS, FAIL=0, SKIP=0**（`3364.16 ms`）；`python -m unittest discover -s tests -v` **Ran 74 tests in 45.595s — OK**。
+  - **WSL 原生（`~/.venvs/data-agent-labs` `Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）**：`python run_all.py --clean --engine native` **7/7 PASS, FAIL=0, SKIP=0**（`7435.29 ms`，单实验最长 `DEMO-01 = 1882.32 ms` ≤ 5s）；`python -m unittest discover -s tests -v` **Ran 74 tests in 62.212s — OK**。
+  - **WSL 降级（`~/.venvs/data-agent-labs` `--engine compat` / `sqlite3-3.54.1`）**：`python run_all.py --clean --engine compat` **7/7 PASS, FAIL=0, SKIP=0**（`1546.85 ms`）；`python -m unittest discover -s tests -v` **Ran 74 tests in 41.400s — OK**。
+- **与规划的偏差**：`WI-18` 自行决定的 4 项实现细节（`TaskLifecycleStage.RETRY_EXHAUSTED`、测试专用 `_test_only_validate_and_compile_without_hash_gate`、`information_schema_jobs_sim` 的 `job_labels_json`/`record_kind` 列、`ADV-17` 挂载跨角色 `role_finance_analyst.db` 以避免 Linux 原生 DuckDB 同文件只读挂载冲突）已全部登记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-07`。
+
+---
+
+> **当前状态**：**`WI-18` 已完成全部 `R-1` 至 `R-12` 与 `FB-03` 修复并通过四组合矩阵验证（`CI` 已配置，未运行）；等待规划方依据 `demos/reviews/P1_REVIEW_R2.md` 第 3、5 节复核签收 P1，暂不进入 P2。**

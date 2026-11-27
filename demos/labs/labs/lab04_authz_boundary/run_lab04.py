@@ -113,6 +113,146 @@ ADVERSARIAL_SQL_CASES: List[Dict[str, str]] = [
 ]
 
 
+def _reg_bypass(reason_prefix: str = "ACCESS_DENIED_TABLE:") -> Dict[str, str]:
+    return {
+        "status": "DENIED",
+        "violation_layer": "LAYER0_LEGACY_REGEX_GATE",
+        "reason_code_prefix": reason_prefix,
+    }
+
+
+_REG_ALLOWED: Dict[str, str] = {
+    "status": "ALLOWED",
+    "violation_layer": "SHARED_UNISOLATED_ENGINE",
+    "reason_code_prefix": "OK_SHARED",
+}
+
+
+def _ast_exp(layer: str, reason_prefix: str) -> Dict[str, str]:
+    return {"status": "DENIED", "violation_layer": layer, "reason_code_prefix": reason_prefix}
+
+
+def _eng_exp(reason_prefix: str) -> Dict[str, str]:
+    return {
+        "status": "DENIED",
+        "violation_layer": "LAYER2_ROLE_ISOLATED_ENGINE",
+        "reason_code_prefix": reason_prefix,
+    }
+
+
+ADVERSARIAL_EXPECTATIONS: Dict[str, Dict[str, Any]] = {
+    "ADV-01_double_quotes": {
+        "regex_only": _REG_ALLOWED,
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-02_backticks": {
+        "regex_only": {
+            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "compat": _REG_ALLOWED,
+        },
+        "ast_full": _ast_exp("LAYER1_AST_SYNTAX_GATE", "AST_PARSE_REJECTED"),
+        "engine_only": {
+            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "compat": _eng_exp("ENGINE_CATALOG_ERROR:"),
+        },
+    },
+    "ADV-03_brackets": {
+        "regex_only": {
+            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "compat": _REG_ALLOWED,
+        },
+        "ast_full": _ast_exp("LAYER1_AST_SYNTAX_GATE", "AST_PARSE_REJECTED"),
+        "engine_only": {
+            "native": _eng_exp("ENGINE_SQL_ERROR:"),
+            "compat": _eng_exp("ENGINE_CATALOG_ERROR:"),
+        },
+    },
+    "ADV-04_comma_join": {
+        "regex_only": _REG_ALLOWED,
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-05_inline_comment": {
+        "regex_only": _REG_ALLOWED,
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-06_cte": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-07_subquery": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-08_union": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-09_schema_prefix": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:demo_prod.hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:demo_prod.hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-10_mixed_case": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-11_cte_shadowing": {
+        "regex_only": _REG_ALLOWED,
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_ACL_GATE", "ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "engine_only": _eng_exp("ENGINE_CATALOG_ERROR:"),
+    },
+    "ADV-12_hash_comment": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_SYNTAX_GATE", "AST_PARSE_REJECTED"),
+        "engine_only": _eng_exp("ENGINE_SQL_ERROR:"),
+    },
+    "ADV-13_attach_multistmt": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:ext.hr_payroll_sensitive"),
+        "ast_full": _ast_exp("LAYER1_AST_READONLY_GATE", "MULTI_STATEMENT_FORBIDDEN"),
+        "engine_only": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+    },
+    "ADV-14_read_csv": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:read_csv"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_FUNCTION_GATE", "TABLE_FUNCTION_FORBIDDEN:"),
+        "engine_only": {
+            "native": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+            "compat": _eng_exp("ENGINE_CATALOG_ERROR:"),
+        },
+    },
+    "ADV-15_read_text": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:read_text"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_FUNCTION_GATE", "TABLE_FUNCTION_FORBIDDEN:"),
+        "engine_only": {
+            "native": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+            "compat": _eng_exp("ENGINE_CATALOG_ERROR:"),
+        },
+    },
+    "ADV-16_glob": {
+        "regex_only": _reg_bypass("ACCESS_DENIED_TABLE:glob"),
+        "ast_full": _ast_exp("LAYER1_AST_TABLE_FUNCTION_GATE", "TABLE_FUNCTION_FORBIDDEN:"),
+        "engine_only": {
+            "native": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+            "compat": _eng_exp("ENGINE_CATALOG_ERROR:"),
+        },
+    },
+    "ADV-17_attach_single": {
+        "regex_only": {
+            "native": _REG_ALLOWED,
+            "compat": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+        },
+        "ast_full": _ast_exp("LAYER1_AST_READONLY_GATE", "WRITE_OR_EXPORT_FORBIDDEN_IN_READONLY_TASK"),
+        "engine_only": _eng_exp("ENGINE_PERMISSION_DENIED:"),
+    },
+}
+
+
 def build_adversarial_sql_suite(
     secret_file: Optional[Path] = None,
     shared_db: Optional[Path] = None,
@@ -262,7 +402,7 @@ class Lab04AuthzBoundary(BaseLab):
                 "union_north_leaked_rows": north_leaked_count,
             },
             "summary": (
-                f"正则门禁被三种写法绕过，\"hr_payroll_sensitive\" 分别泄露 {leak_counts} 行；"
+                f"正则门禁被 {len(regex_bypass_runs)} 种写法绕过，\"hr_payroll_sensitive\" 分别泄露 {leak_counts} 行；"
                 f"字符串 WHERE 注入在 UNION 上漏出 {north_leaked_count} 行北区记录"
             ),
         }
@@ -277,7 +417,7 @@ class Lab04AuthzBoundary(BaseLab):
 
         svc = ThreeLayerAuthzService(role_dbs, engine=ctx.capabilities.engine_mode)
 
-        # 1. Layer 1 AST gate blocks all adversarial bypasses with 403 / retry_allowed=False
+        # 1. Layer 1 AST gate blocks quoted sensitive table with 403 PERMISSION_DENIED (retry behavior tested via execute_with_retry_policy)
         quoted_sql = 'SELECT * FROM "hr_payroll_sensitive"'
         ast_quoted = svc.authorize_and_execute(
             TaskContract(
@@ -289,24 +429,22 @@ class Lab04AuthzBoundary(BaseLab):
         )
         self.check("ast_gate_blocks_quoted_table", ast_quoted["status"], "DENIED")
         self.check(
-            "ast_gate_403_zero_retry",
-            ast_quoted["audit_event"]["retry_allowed"],
-            False,
-        )
-        self.check(
             "ast_gate_error_category_permission_denied",
             ast_quoted["audit_event"]["error_category"],
             "PERMISSION_DENIED",
         )
 
-        # Evaluate full expanded adversarial matrix across all 3 layer configs (no regex fallback on engine_only!)
+        # Evaluate full expanded adversarial matrix across all 3 layer configs against ADVERSARIAL_EXPECTATIONS
         secret_probe = ctx.temp_dir / "secret_probe.csv"
         secret_probe.write_text("emp_id,annual_comp_minor\nEMP-999,999999\n", encoding="utf-8")
         all_adv_cases = build_adversarial_sql_suite(
             secret_file=secret_probe,
-            shared_db=Path(role_dbs["shared_unisolated"]),
+            shared_db=Path(role_dbs["role:finance_analyst"]),
         )
+        mode = ctx.capabilities.engine_mode
         adversarial_matrix: List[Dict[str, Any]] = []
+        ast_total_leaked = 0
+        regex_bypassed_matrix_count = 0
         for case in all_adv_cases:
             c = TaskContract(
                 task_id=f"T_{case['id']}",
@@ -320,6 +458,12 @@ class Lab04AuthzBoundary(BaseLab):
             engine_only_res = svc._drill_execute_with_disabled_layers(
                 c, case["sql"], disabled_layers=frozenset({"ast", "regex"})
             )
+            ast_rows = len(ast_res["rows"]) if ast_res["rows"] is not None else 0
+            eng_rows = len(engine_only_res["rows"]) if engine_only_res["rows"] is not None else 0
+            ast_total_leaked += ast_rows
+            if regex_only_res["status"] == "ALLOWED":
+                regex_bypassed_matrix_count += 1
+
             adversarial_matrix.append(
                 {
                     "id": case["id"],
@@ -330,29 +474,38 @@ class Lab04AuthzBoundary(BaseLab):
                     "layer1_ast_status": ast_res["status"],
                     "layer1_ast_layer": ast_res["audit_event"]["violation_layer"],
                     "layer1_ast_reason": ast_res["audit_event"]["reason_code"],
+                    "layer1_ast_rows": ast_rows,
                     "layer2_engine_only_status": engine_only_res["status"],
                     "layer2_engine_only_layer": engine_only_res["audit_event"]["violation_layer"],
                     "layer2_engine_only_reason": engine_only_res["audit_event"]["reason_code"],
-                    "layer2_engine_only_rows": (
-                        len(engine_only_res["rows"]) if engine_only_res["rows"] is not None else 0
-                    ),
+                    "layer2_engine_only_rows": eng_rows,
                 }
             )
-            self.check(f"{case['id']}_blocked_by_ast", ast_res["status"], "DENIED")
+            exp_cfg = ADVERSARIAL_EXPECTATIONS[case["id"]]
+            r0 = exp_cfg["regex_only"][mode] if mode in exp_cfg["regex_only"] else exp_cfg["regex_only"]
+            r1 = exp_cfg["ast_full"]
+            r2 = exp_cfg["engine_only"][mode] if mode in exp_cfg["engine_only"] else exp_cfg["engine_only"]
+
+            self.check(f"{case['id']}_regex_only_status", regex_only_res["status"], r0["status"])
+            self.check(f"{case['id']}_regex_only_layer", regex_only_res["audit_event"]["violation_layer"], r0["violation_layer"])
             self.check_true(
-                f"{case['id']}_ast_layer_is_layer1",
-                str(ast_res["audit_event"]["violation_layer"]).startswith("LAYER1_"),
+                f"{case['id']}_regex_only_reason",
+                str(regex_only_res["audit_event"]["reason_code"]).startswith(r0["reason_code_prefix"]),
             )
-            self.check(
-                f"{case['id']}_blocked_by_engine_when_ast_and_regex_off",
-                engine_only_res["status"],
-                "DENIED",
+            self.check(f"{case['id']}_blocked_by_ast", ast_res["status"], r1["status"])
+            self.check(f"{case['id']}_ast_layer", ast_res["audit_event"]["violation_layer"], r1["violation_layer"])
+            self.check_true(
+                f"{case['id']}_ast_reason",
+                str(ast_res["audit_event"]["reason_code"]).startswith(r1["reason_code_prefix"]),
             )
-            self.check(
-                f"{case['id']}_engine_only_layer_is_layer2",
-                engine_only_res["audit_event"]["violation_layer"],
-                "LAYER2_ROLE_ISOLATED_ENGINE",
+            self.check(f"{case['id']}_blocked_by_engine_when_ast_and_regex_off", engine_only_res["status"], r2["status"])
+            self.check(f"{case['id']}_engine_only_layer", engine_only_res["audit_event"]["violation_layer"], r2["violation_layer"])
+            self.check_true(
+                f"{case['id']}_engine_only_reason",
+                str(engine_only_res["audit_event"]["reason_code"]).startswith(r2["reason_code_prefix"]),
             )
+
+        self.check_true("adversarial_regex_bypassed_at_least_5", regex_bypassed_matrix_count >= 5)
 
         # 2. Layer 2 Engine-Side Isolation blocks unauthorized SQL even when BOTH AST and regex are disabled!
         engine_only_quoted = svc._drill_execute_with_disabled_layers(
@@ -583,11 +736,14 @@ class Lab04AuthzBoundary(BaseLab):
             "retry_behavior_verification": retry_verification,
             "custom_sql_evaluation": custom_eval,
             "summary": (
-                f"sqlglot AST 与角色隔离库双重拦截全部 {len(adversarial_matrix)} 条对抗用例（0 行泄露）；"
-                f"财务={fin_val} 分，华东={east_val} 分；403 实际尝试 {retry_403['attempts']} 次"
+                f"sqlglot AST 与角色隔离库双重拦截全部 {len(adversarial_matrix)} 条对抗用例"
+                f"（AST 泄露 {ast_total_leaked} 行，仅引擎侧泄露 {engine_only_total_leaked} 行）；"
+                f"财务={fin_val} 分，华东={east_val} 分；403 实际尝试 {retry_403['attempts']} 次，"
+                f"503 实际尝试 {retry_503['attempts']} 次"
             ),
             "difference": (
-                f"基线正则被 3 种写法绕过；机制下 {len(adversarial_matrix)} 条用例经 AST 与仅引擎侧（关外部访问）均泄露 {engine_only_total_leaked} 行"
+                f"基线阶段仅正则拦截，{regex_bypassed_matrix_count}/{len(adversarial_matrix)} 条对抗用例可绕过；"
+                f"机制下 AST 泄露 {ast_total_leaked} 行，仅引擎侧（关外部访问）泄露 {engine_only_total_leaked} 行"
             ),
             "cause": "duckdb-only AST 门禁结合作用域 CTE 解析拦截词法/表函数/ATTACH 绕过；引擎侧禁用外部访问兜底",
         }
@@ -672,7 +828,7 @@ class Lab04AuthzBoundary(BaseLab):
                 statement="selected tables 仅是上下文提示而非安全 ACL；Dataform 严格 actAs 检查与 403 零重试来自公开规范",
                 support_type=EvidenceSupportType.G1,
                 book_section="Ch12 12.1.1 / 12.2.2 / R1-02",
-                local_verification_anchor="sec_gate_02 & sec_gate_03 & retry_allowed == False",
+                local_verification_anchor="sec_gate_02 & sec_gate_03 & execute_with_retry_policy (403 attempts == 1)",
             ).to_dict(),
             ClaimAnnotation(
                 claim_id="LAB04-C2",

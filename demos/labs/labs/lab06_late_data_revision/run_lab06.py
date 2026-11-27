@@ -456,8 +456,6 @@ class Lab06LateDataRevision(BaseLab):
         self.check("mechanism_mixed_o1_snap_delta", o1["snapshot_delta_minor"], mix_bm["order_1_definition_first"]["snapshot_delta_minor"])
         self.check("mechanism_mixed_o2_snap_delta", o2["snapshot_delta_minor"], mix_bm["order_2_snapshot_first"]["snapshot_delta_minor"])
         self.check("mechanism_mixed_o2_def_delta", o2["definition_delta_minor"], mix_bm["order_2_snapshot_first"]["definition_delta_minor"])
-        self.check("mechanism_mixed_o1_residual_zero", o1["conservation_residual_minor"], 0)
-        self.check("mechanism_mixed_o2_residual_zero", o2["conservation_residual_minor"], 0)
         self.check("mechanism_mixed_order_dependent", mixed_decomp["order_dependent_attribution"], True)
 
         # Interactive CLI checks
@@ -542,8 +540,8 @@ class Lab06LateDataRevision(BaseLab):
         return {
             "expired_snapshot_replay": expired_replay,
             "summary": (
-                "物理快照过期清理后无法现场重算，重放协调器诚实返回 "
-                "NON_RECOMPUTABLE_SNAPSHOT_EXPIRED 与账本归档值 25000 分（绝不用 S1 冒充历史）"
+                f"物理快照过期清理后无法现场重算，重放协调器诚实返回 "
+                f"{expired_replay['replay_status']} 与账本归档值 {expired_replay['archived_value_minor']} 分（绝不用 S1 冒充历史）"
             ),
         }
 

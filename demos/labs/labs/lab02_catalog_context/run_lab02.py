@@ -250,7 +250,9 @@ class Lab02CatalogContext(BaseLab):
                 note="Server-side ranking/truncation order is [U]; client gate checks anchors deterministically [D1]",
             ),
             "summary": (
-                f"同一 ContextDrivenPlannerStub 拿到完备上下文后算出 {gov_val} 分；11 资源分 2 批合并；"
+                f"同一 ContextDrivenPlannerStub 拿到完备上下文后算出 {gov_val} 分；"
+                f"{batched_11['batch_info']['merged_resource_count']} 资源分 "
+                f"{batched_11['batch_info']['batch_count']} 批合并；"
                 f"C3 实测域冲突 finance={c3_vals.get('finance-cs')} vs ops={c3_vals.get('ops-cs-v1')}；"
                 f"C5 检出漂移 {c5_drift['invalidated_overlays']}"
             ),
@@ -274,6 +276,7 @@ class Lab02CatalogContext(BaseLab):
 
     def boundaries(self, ctx: LabContext) -> Dict[str, Any]:
         conn = self._get_warehouse(ctx)
+        bm = compute_all_benchmarks()
         gateway = LocalCatalogContextGateway(load_catalog_json())
 
         # Boundary: Gate only checks anchor PRESENCE, not semantic correctness of the formula!
@@ -285,7 +288,7 @@ class Lab02CatalogContext(BaseLab):
         self.check("boundary_wrong_formula_passes_presence_gate", wrong_formula_ctx["status"], "READY_GOVERNED_CONTEXT")
         bad_plan = ContextDrivenPlannerStub.generate_sql(wrong_formula_ctx["serialized_text"])
         bad_val = int(conn.execute_dicts(bad_plan["decision"]["sql"])[0]["value_minor"])
-        self.check("boundary_wrong_formula_produces_26000", bad_val, 26000)
+        self.check("boundary_wrong_formula_produces_26000", bad_val, bm["q3_gross_minor"])
 
         return {
             "wrong_formula_passed_gate": wrong_formula_ctx["status"],

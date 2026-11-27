@@ -1,7 +1,7 @@
 # DEMO-01：从业务问题到可追溯交付（端到端闭环与 Thin Service）
 
 > **核心问题**：将自然语言业务提问送入工程化的 Data Agent 系统后，控制面与执行面之间到底发生了什么？  
-> **对应章节**：Ch01、Ch02、Ch06–Ch09、Ch12、Ch13、Ch15（15.5）  
+> **对应章节**：Ch01、Ch06–Ch09、Ch12、Ch13  
 > **证据等级**：`[D1]` 参考实现（本地 DuckDB/SQLite + `sqlglot` AST 门禁 + WAL/账本 + `NarrativeDraftStub` `[STUB]`，不代表真实 Google Cloud 服务端点）  
 > **R1 修订要点**（相对 `labs-r1` v0.1）：  
 > 1. **L1–L3 核验做真实检查**：彻底移除 v0.1 常量 `True`，以 `verify_l1_contract_alignment`、`verify_l2_pre_agg_and_precision`、`verify_l3_job_and_completeness` 校验 AST、1:N 预聚合、`_minor` 精度与行数截断，并附完整负向测试。  

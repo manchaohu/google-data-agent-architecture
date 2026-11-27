@@ -12,6 +12,7 @@ Implements LAB-05 / Ch09 (9.1-9.3, 9.6), Ch13 (13.1, 13.2, 13.4, 13.5, Fig 13-2)
 from __future__ import annotations
 
 from decimal import Decimal
+import json
 import re
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -116,15 +117,11 @@ def estimate_query_scanned_bytes(
     }
 
 
-def install_telemetry_tables(
-    conn: EngineConnection, telemetry_data: Optional[Dict[str, Any]] = None
-) -> Dict[str, Any]:
-    """Populate simulated `information_schema_jobs_sim` table in DuckDB/SQLite."""
-    data = telemetry_data if telemetry_data is not None else load_telemetry_json()
-    conn.execute("DROP TABLE IF EXISTS information_schema_jobs_sim")
+def _ensure_telemetry_table(conn: EngineConnection) -> None:
+    """Create simulated `information_schema_jobs_sim` table if not already present."""
     conn.execute(
         """
-        CREATE TABLE information_schema_jobs_sim (
+        CREATE TABLE IF NOT EXISTS information_schema_jobs_sim (
             job_id VARCHAR PRIMARY KEY,
             parent_job_id VARCHAR,
             statement_type VARCHAR,
@@ -132,13 +129,32 @@ def install_telemetry_tables(
             attempt_id VARCHAR,
             usage_units BIGINT,
             sim_bytes_billed BIGINT,
-            estimated_row_width_bytes BIGINT
+            estimated_row_width_bytes BIGINT,
+            job_labels_json VARCHAR,
+            record_kind VARCHAR
         )
         """
     )
+
+
+def install_telemetry_tables(
+    conn: EngineConnection, telemetry_data: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Populate simulated `information_schema_jobs_sim` table in DuckDB/SQLite."""
+    data = telemetry_data if telemetry_data is not None else load_telemetry_json()
+    conn.execute("DROP TABLE IF EXISTS information_schema_jobs_sim")
+    _ensure_telemetry_table(conn)
     for row in data["information_schema_jobs"]:
+        labels_json = json.dumps(
+            {
+                "task_id": row["task_id"],
+                "attempt_id": row["attempt_id"],
+                "source": "script_dedup_sample",
+            },
+            ensure_ascii=False,
+        )
         conn.execute(
-            "INSERT INTO information_schema_jobs_sim VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO information_schema_jobs_sim VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 row["job_id"],
                 row["parent_job_id"],
@@ -148,6 +164,8 @@ def install_telemetry_tables(
                 int(row["usage_units"]),
                 int(row["sim_bytes_billed"]),
                 int(row["estimated_row_width_bytes"]),
+                labels_json,
+                "script_dedup_sample",
             ),
         )
     return data
@@ -157,15 +175,15 @@ def query_script_dedup_comparison(conn: EngineConnection) -> Dict[str, Any]:
     """Execute SQL queries demonstrating SCRIPT naive 65 vs Mode A 35 vs Mode B 35."""
     naive = conn.execute_dicts(
         "SELECT SUM(usage_units) AS units, SUM(sim_bytes_billed) AS bytes_val, COUNT(*) AS job_rows "
-        "FROM information_schema_jobs_sim"
+        "FROM information_schema_jobs_sim WHERE record_kind = 'script_dedup_sample'"
     )[0]
     mode_a = conn.execute_dicts(
         "SELECT SUM(usage_units) AS units, SUM(sim_bytes_billed) AS bytes_val, COUNT(*) AS job_rows "
-        "FROM information_schema_jobs_sim WHERE parent_job_id IS NULL"
+        "FROM information_schema_jobs_sim WHERE record_kind = 'script_dedup_sample' AND parent_job_id IS NULL"
     )[0]
     mode_b = conn.execute_dicts(
         "SELECT SUM(usage_units) AS units, SUM(sim_bytes_billed) AS bytes_val, COUNT(*) AS job_rows "
-        "FROM information_schema_jobs_sim WHERE statement_type != 'SCRIPT'"
+        "FROM information_schema_jobs_sim WHERE record_kind = 'script_dedup_sample' AND statement_type != 'SCRIPT'"
     )[0]
     return {
         "naive_all_rows": {
@@ -185,6 +203,30 @@ def query_script_dedup_comparison(conn: EngineConnection) -> Dict[str, Any]:
             "bytes_simulated": mark_simulated("dedup_b_script_bytes", int(mode_b["bytes_val"]), unit="bytes"),
             "job_rows": int(mode_b["job_rows"]),
         },
+    }
+
+
+def query_jobs_by_task_id(conn: EngineConnection, task_id: str) -> Dict[str, Any]:
+    """Correlate runtime warehouse jobs in synthetic JOBS table by task_id and labels."""
+    _ensure_telemetry_table(conn)
+    jobs = conn.execute_dicts(
+        "SELECT job_id, task_id, attempt_id, statement_type, sim_bytes_billed, job_labels_json "
+        "FROM information_schema_jobs_sim "
+        "WHERE record_kind = 'runtime_exec' AND task_id = ? "
+        "ORDER BY job_id",
+        (task_id,),
+    )
+    agg = conn.execute_dicts(
+        "SELECT COUNT(*) AS job_count, COALESCE(SUM(sim_bytes_billed), 0) AS total_bytes "
+        "FROM information_schema_jobs_sim "
+        "WHERE record_kind = 'runtime_exec' AND task_id = ?",
+        (task_id,),
+    )[0]
+    return {
+        "task_id": task_id,
+        "job_count": int(agg["job_count"]),
+        "total_scanned_bytes_simulated": int(agg["total_bytes"]),
+        "jobs": jobs,
     }
 
 
@@ -308,6 +350,24 @@ class ObservableExecutionRunner:
                 "step_id": step_id,
                 "env": "local_lab",
             }
+            _ensure_telemetry_table(self.conn)
+            exec_job_id = f"exec_{contract.task_id}_{attempt_id}_{job_id}"
+            self.conn.execute("DELETE FROM information_schema_jobs_sim WHERE job_id = ?", (exec_job_id,))
+            self.conn.execute(
+                "INSERT INTO information_schema_jobs_sim VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    exec_job_id,
+                    None,
+                    "SELECT",
+                    contract.task_id,
+                    attempt_id,
+                    0,
+                    step_bytes,
+                    int(est["bytes_per_column"]) * int(est["projected_columns"]),
+                    json.dumps(labels, ensure_ascii=False),
+                    "runtime_exec",
+                ),
+            )
             step_records.append(
                 {
                     "task_id": contract.task_id,

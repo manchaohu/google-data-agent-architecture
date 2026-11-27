@@ -33,16 +33,7 @@ def resolve_metric_lineage(
 
 
 def install_semantic_metric_views(conn: EngineConnection) -> None:
-    """Install local SQL views simulating semantic layer v0/v1/v2 metrics (D1 analogy without Wren)."""
-    conn.execute("DROP VIEW IF EXISTS v_sem_gross_sales_v0")
-    conn.execute(
-        """
-        CREATE VIEW v_sem_gross_sales_v0 AS
-        SELECT s.line_id, s.sale_date, s.product_id, s.region, s.gross_minor AS amount_minor
-        FROM sales_orders AS s
-        WHERE s.status = 'paid'
-        """
-    )
+    """Install local SQL views simulating semantic layer v1/v2 metrics (D1 analogy without Wren)."""
     conn.execute("DROP VIEW IF EXISTS v_sem_discounted_sales_v1")
     conn.execute(
         """
@@ -185,21 +176,21 @@ def decompose_mixed_cause(
             "definition_delta_minor": o1_def_delta,
             "snapshot_delta_minor": o1_snap_delta,
             "total_delta_minor": total_delta,
-            "conservation_residual_minor": (o1_def_delta + o1_snap_delta) - total_delta,
         },
         "order_2_snapshot_first": {
             "sequence": "(v1,S0) -> (v1,S1) -> (v2,S1)",
             "snapshot_delta_minor": o2_snap_delta,
             "definition_delta_minor": o2_def_delta,
             "total_delta_minor": total_delta,
-            "conservation_residual_minor": (o2_snap_delta + o2_def_delta) - total_delta,
         },
         "order_dependent_attribution": (
             o1_def_delta != o2_def_delta or o1_snap_delta != o2_snap_delta
         ),
         "teaching_note": (
-            "定义与数据同时变化时无法唯一拆分：顺序一先换定义得 0 再换快照得 −2000，"
-            "顺序二先换快照得 0 再换定义得 −2000，因为‘扣退款’规则只有在退款入库后才显现。"
+            f"定义与数据同时变化（总差额 {total_delta}）时无法唯一拆分："
+            f"顺序一先换定义得 {o1_def_delta} 再换快照得 {o1_snap_delta}，"
+            f"顺序二先换快照得 {o2_snap_delta} 再换定义得 {o2_def_delta}，"
+            "因为‘扣退款’规则只有在退款入库后才显现。"
         ),
     }
 
@@ -514,7 +505,6 @@ def replay_release_from_ledger(
         }
 
     view_map = {
-        "gross_sales_v0": "v_sem_gross_sales_v0",
         "discounted_sales_v1": "v_sem_discounted_sales_v1",
         "net_sales_v2": "v_sem_net_sales_v2",
     }

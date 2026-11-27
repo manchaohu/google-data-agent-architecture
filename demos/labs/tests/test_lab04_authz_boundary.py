@@ -66,8 +66,8 @@ class TestLab04AuthzBoundary(unittest.TestCase):
 
     def test_02_adversarial_sql_suite_all_three_layers(self) -> None:
         self._require_sqlglot()
-        # Verify all expanded adversarial SQL shapes (>=15) across regex-only, AST, and engine-only isolation
-        self.assertGreaterEqual(len(ADVERSARIAL_SQL_CASES), 13)
+        # Verify all 17 expanded adversarial SQL shapes (13 static ADVERSARIAL_SQL_CASES + 4 file/ATTACH shapes)
+        self.assertEqual(len(ADVERSARIAL_SQL_CASES), 13)
         modes = ["compat"]
         if detect_engine("auto").engine_mode == "native":
             modes.append("native")
@@ -79,7 +79,7 @@ class TestLab04AuthzBoundary(unittest.TestCase):
                 secret_csv.write_text("emp_id,salary\nE1,999\n", encoding="utf-8")
                 cases = build_adversarial_sql_suite(
                     secret_file=secret_csv,
-                    shared_db=Path(dbs["shared_unisolated"]),
+                    shared_db=Path(dbs["role:finance_analyst"]),
                 )
                 self.assertGreaterEqual(len(cases), 17)
                 svc = ThreeLayerAuthzService(dbs, engine=mode)
@@ -134,8 +134,8 @@ class TestLab04AuthzBoundary(unittest.TestCase):
                     )
                     self.assertIsNone(eng_res["rows"])
 
-                # Confirm legacy regex gate indeed allows multiple bypass shapes
-                self.assertGreaterEqual(bypassed_regex_count, 4)
+                # Confirm legacy regex gate allows >= 5 bypass shapes end-to-end across both engines (5 native / 6 compat)
+                self.assertGreaterEqual(bypassed_regex_count, 5)
 
     def test_03_counterfactual_disabling_ast_and_engine_isolation_leaks_data(self) -> None:
         self._require_sqlglot()
@@ -338,6 +338,95 @@ class TestLab04AuthzBoundary(unittest.TestCase):
         self.assertTrue(rep["boundaries"]["two_sum_difference_inference"]["executed_through_authz_gate"])
         self.assertEqual(rep["mechanism"]["retry_behavior_verification"]["attempts_on_403"], 1)
         self.assertGreater(rep["mechanism"]["retry_behavior_verification"]["attempts_on_transient_503"], 1)
+
+    def test_09_r1_retry_allowed_computed_not_hardcoded_and_no_constant_check(self) -> None:
+        """Pre-fix failing test for R-1: remove ast_gate_403_zero_retry constant check & compute retry_allowed."""
+        self._require_sqlglot()
+        from data_agent_labs.authz import classify_failure_category, execute_with_retry_policy
+
+        rep = Lab04AuthzBoundary().run(engine=detect_engine("auto").engine_mode)
+        assert_report_passed(self, rep)
+        assertion_names = {a["name"] for a in rep["assertions"]}
+        self.assertNotIn("ast_gate_403_zero_retry", assertion_names)
+        self.assertIn("behavioral_zero_retry_on_403", assertion_names)
+        self.assertIn("behavioral_retries_on_503", assertion_names)
+
+        # Transient 503 failure classification must compute retry_allowed=True dynamically
+        cat_503 = classify_failure_category(transient_unavailable=True)
+        self.assertEqual(cat_503["http_status"], 503)
+        self.assertTrue(cat_503["retry_allowed"])
+        self.assertFalse(classify_failure_category(permission_denied=True)["retry_allowed"])
+
+        # ActAs 403 passed into execute_with_retry_policy runs only once
+        sec02_call = execute_with_retry_policy(
+            lambda _attempt: resolve_dataform_act_as(
+                "role:dataform_dev_caller",
+                ROLE_POLICIES["role:dataform_dev_caller"]["allowed_act_as"],
+                invocation_sa="sa-dataform-prod@demo.iam.gserviceaccount.com",
+            ),
+            max_attempts=3,
+        )
+        self.assertEqual(sec02_call["attempts"], 1)
+
+    def test_10_r2_readme_matches_current_implementation(self) -> None:
+        """Pre-fix failing test for R-2: LAB-04 README reflects duckdb-only AST, 17 cases, legal-path diff, Ex2 & Ex4."""
+        readme_text = (_LABS_ROOT / "labs" / "lab04_authz_boundary" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("解析全部方言", readme_text)
+        self.assertNotIn("全部 10 条对抗 SQL", readme_text)
+        self.assertNotIn("AST 门禁关闭后落入正则门禁", readme_text)
+        self.assertIn("17", readme_text)
+        self.assertIn("duckdb", readme_text.lower())
+        self.assertIn("20000", readme_text)
+        self.assertIn("25000", readme_text)
+        self.assertIn("5000", readme_text)
+
+    def test_11_r3_adversarial_expectation_table_and_regex_floor(self) -> None:
+        """Pre-fix failing test for R-3: explicit per-case x 3-layer expectation table and restored >=5 floor."""
+        self._require_sqlglot()
+        from labs.lab04_authz_boundary.run_lab04 import ADVERSARIAL_EXPECTATIONS
+
+        mode = detect_engine("auto").engine_mode
+        rep = Lab04AuthzBoundary().run(engine=mode)
+        assert_report_passed(self, rep)
+        matrix = rep["mechanism"]["adversarial_matrix"]
+        self.assertEqual(len(matrix), 17)
+        self.assertEqual(set(ADVERSARIAL_EXPECTATIONS.keys()), {r["id"] for r in matrix})
+
+        regex_bypassed = sum(1 for r in matrix if r["layer0_regex_only_status"] == "ALLOWED")
+        self.assertGreaterEqual(regex_bypassed, 5)
+        for row in matrix:
+            exp_cfg = ADVERSARIAL_EXPECTATIONS[row["id"]]
+            r0 = exp_cfg["regex_only"][mode] if mode in exp_cfg["regex_only"] else exp_cfg["regex_only"]
+            r1 = exp_cfg["ast_full"]
+            r2 = exp_cfg["engine_only"][mode] if mode in exp_cfg["engine_only"] else exp_cfg["engine_only"]
+            self.assertEqual(row["layer0_regex_only_status"], r0["status"], row["id"])
+            self.assertEqual(row["layer0_regex_only_layer"], r0["violation_layer"], row["id"])
+            self.assertTrue(
+                row["layer0_regex_only_reason"].startswith(r0["reason_code_prefix"]),
+                f"{row['id']} regex_only reason {row['layer0_regex_only_reason']}",
+            )
+            self.assertEqual(row["layer1_ast_status"], r1["status"], row["id"])
+            self.assertEqual(row["layer1_ast_layer"], r1["violation_layer"], row["id"])
+            self.assertTrue(
+                row["layer1_ast_reason"].startswith(r1["reason_code_prefix"]),
+                f"{row['id']} ast_full reason {row['layer1_ast_reason']}",
+            )
+            self.assertEqual(row["layer2_engine_only_status"], r2["status"], row["id"])
+            self.assertEqual(row["layer2_engine_only_layer"], r2["violation_layer"], row["id"])
+            self.assertTrue(
+                row["layer2_engine_only_reason"].startswith(r2["reason_code_prefix"]),
+                f"{row['id']} engine_only reason {row['layer2_engine_only_reason']}",
+            )
+
+    def test_12_r8_lab04_summary_and_difference_use_runtime_vars(self) -> None:
+        """Pre-fix failing test for R-8: LAB-04 summary/difference strings must not hardcode literal phrases."""
+        src = (_LABS_ROOT / "labs" / "lab04_authz_boundary" / "run_lab04.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("（0 行泄露）", src)
+        self.assertNotIn("被 3 种写法绕过", src)
 
 
 if __name__ == "__main__":

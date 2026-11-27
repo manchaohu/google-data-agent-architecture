@@ -220,20 +220,60 @@ class LocalCatalogContextGateway:
                         "delivered_value_minor": c_val,
                     }
                 )
-            desc = " vs ".join(
-                f"{c['domain']} ({c['metric_id']}={c['delivered_value_minor']})"
-                if c["delivered_value_minor"] is not None
-                else f"{c['domain']} ({c['metric_id']})"
+            distinct_values = {
+                c["delivered_value_minor"]
                 for c in candidates_out
-            )
-            return {
-                "status": "STOPPED_CROSS_DOMAIN_CONFLICT",
-                "stage": TaskLifecycleStage.WAITING_CLARIFICATION.value,
-                "conflict_mode": ConflictModeId.CF1.value,
-                "distinct_formula_count": len(distinct_formulas),
-                "candidates": candidates_out,
-                "missing_reasons": [f"CROSS_DOMAIN_METRIC_CONFLICT: {desc}"],
+                if c["delivered_value_minor"] is not None
             }
+            if len(distinct_values) >= 2:
+                has_conflict = True
+            elif warehouse_conn is not None and len(candidates_out) >= 2 and len(distinct_values) == 1:
+                has_conflict = False
+            else:
+                has_conflict = len(distinct_formulas) > 1
+
+            if has_conflict:
+                desc = " vs ".join(
+                    f"{c['domain']} ({c['metric_id']}={c['delivered_value_minor']})"
+                    if c["delivered_value_minor"] is not None
+                    else f"{c['domain']} ({c['metric_id']})"
+                    for c in candidates_out
+                )
+                return {
+                    "status": "STOPPED_CROSS_DOMAIN_CONFLICT",
+                    "stage": TaskLifecycleStage.WAITING_CLARIFICATION.value,
+                    "conflict_mode": ConflictModeId.CF1.value,
+                    "distinct_formula_count": len(distinct_formulas),
+                    "distinct_value_count": len(distinct_values),
+                    "candidates": candidates_out,
+                    "missing_reasons": [f"CROSS_DOMAIN_METRIC_CONFLICT: {desc}"],
+                }
+
+            # All recalled domains agree on computed outcome / formula -> proceed without clarification
+            converged_name = (
+                context_set_name
+                if (context_set_name and context_set_name in self.catalog["context_sets"])
+                else candidate_names[0]
+            )
+            converged_item = self.catalog["context_sets"][converged_name]
+            converged_res = self.lookup_governed_context(
+                converged_name,
+                caller_permissions,
+                context_budget_chars=context_budget_chars,
+                all_schema_fields=all_schema_fields,
+                include_join_links=include_join_links,
+                dropped_anchors=dropped_anchors,
+                requested_resources=requested_resources,
+                allow_batched_lookup=allow_batched_lookup,
+                domain_scope=converged_item["domain_scope"],
+                physical_table_columns=physical_table_columns,
+                override_formula=override_formula,
+            )
+            converged_res["c3_converged"] = True
+            converged_res["distinct_formula_count"] = len(distinct_formulas)
+            converged_res["distinct_value_count"] = len(distinct_values)
+            converged_res["candidates"] = candidates_out
+            return converged_res
 
         if context_set_name not in self.catalog["context_sets"]:
             return {

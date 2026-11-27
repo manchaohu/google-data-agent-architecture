@@ -178,6 +178,27 @@ class TestLab05EvidenceObservability(unittest.TestCase):
             self.assertGreaterEqual(tvb["simulated_invoice_billable_bytes"]["value"], 10 * 1024 * 1024)
             self.assertFalse(tvb["telemetry_equals_invoice"])
 
+    def test_05_r5_jobs_table_task_id_correlation_mechanism_vs_baseline(self) -> None:
+        """Pre-fix failing test for R-5: runner writes JOBS rows by task_id; baseline & mechanism run same SQL."""
+        from data_agent_labs.observability import query_jobs_by_task_id
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab05EvidenceObservability().run(output_dir=tmp, engine="compat")
+            assert_report_passed(self, rep)
+            corr = rep["mechanism"]["jobs_table_correlation"]
+            pack = rep["mechanism"]["governed_evidence_pack"]
+            self.assertEqual(corr["task_id"], pack["task_id"])
+            self.assertEqual(corr["job_count"], len(pack["steps"]))
+            self.assertEqual(
+                corr["total_scanned_bytes_simulated"],
+                pack["metrics_separation"]["cumulative_scanned_bytes_simulated"]["value"],
+            )
+            self.assertEqual(rep["baseline"]["unlinked_sql_execution"]["telemetry_rows_matched_in_jobs"], 0)
+            src = (_LABS_ROOT / "labs" / "lab05_evidence_observability" / "run_lab05.py").read_text(
+                encoding="utf-8"
+            )
+            self.assertNotIn("%UNLINKED%", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

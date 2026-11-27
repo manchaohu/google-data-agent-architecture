@@ -103,7 +103,7 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         folder_name="demo01_end_to_end",
         module_path="labs.demo01_end_to_end.run_demo01",
         class_name="Demo01EndToEnd",
-        book_chapters=("Ch01", "Ch02", "Ch06-Ch09", "Ch12", "Ch13", "Ch15 (15.5)"),
+        book_chapters=("Ch01", "Ch06-Ch09", "Ch12", "Ch13"),
         required_capabilities=("sqlglot",),
         is_official=True,
     ),
