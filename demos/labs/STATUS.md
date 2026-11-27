@@ -1,0 +1,24 @@
+# 实验工程状态记录（STATUS）
+
+> 依据 `demos/LAB_PLAN.md` 与 `demos/EXECUTION_PROMPTS.md` 维护。每个工作项完成时追加记录。
+
+---
+
+## WI-00：打基线标签 `labs-r1-v0.1`
+- **完成日期**：2026-11-27
+- **提交 / Tag**：本地 tag `labs-r1-v0.1` 指向 commit `46b2eab`（`docs: add unified lab plan and execution prompts`）
+- **测试结果（模式 × 平台）**：非代码工作项，仅确认工作区干净后打 tag（Windows PowerShell 验证通过；Linux 无适用测试）。
+- **第 10 节逐条结论**：不适用（准备阶段 Git 基线标签工作项）。
+- **与规划的偏差**：无。
+
+---
+
+## WI-01：v0.1 现状基线审计
+- **完成日期**：2026-11-27
+- **产物**：[BASELINE_AUDIT.md](BASELINE_AUDIT.md)、[.gitignore](.gitignore)
+- **测试结果（模式 × 平台）**：
+  - Windows + 降级兼容层（无 duckdb，`Python 3.12.10`）：`run_all.py` 7/7 通过，`unittest` 22/22 通过（`sql_engine = duckdb-compat(sqlite3-3.49.1)`）。
+  - Windows + 原生 DuckDB 尝试（`.tmp_audit/.venv` 安装 `duckdb==1.1.3`）：`vendor/duckdb` 因 `sys.modules["duckdb"]` 冲突静默失败并回退至 `sqlite3-3.49.1`，实测未能加载原生 DuckDB；且原生 `DuckDBPyRelation` 无 `to_dicts()` 方法。
+  - Linux（WSL）：WI-01 未在 Linux 执行（待后续工程化框架阶段纳入双平台矩阵）。
+- **第 10 节逐条结论**：不适用（现状审计工作项，未新建实验；已完整复现并记录安全绕过、静默降级、结论写死、因果链缺失与平台路径问题）。
+- **与规划的偏差**：无。

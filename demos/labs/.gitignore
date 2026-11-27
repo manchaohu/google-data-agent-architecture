@@ -1,0 +1,17 @@
+# Audit & virtual environments
+.tmp_audit/
+.venv/
+venv/
+
+# Generated experiment runs & local databases
+outputs/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
