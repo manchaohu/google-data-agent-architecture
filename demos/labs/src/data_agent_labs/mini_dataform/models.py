@@ -370,6 +370,7 @@ class TableSnapshot:
     snapshot_table: Optional[str]
     captured_at: str
     row_count: Optional[int]
+    view_definition: Optional[str] = None
 
 
 @dataclass

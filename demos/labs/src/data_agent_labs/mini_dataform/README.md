@@ -23,8 +23,13 @@
 - **断言门禁规则**：
   - `dependOnDependencyAssertions` 仅在动作级 `config` 中设置（默认 `False`），与 Dataform REST `InvocationConfig` 语义一致；`InvocationConfig` 不设断言覆盖字段。
   - 为 `True` 时，若上游 `targetTable` 或同上游关联的 `assertion` 为 `FAILED`，当前动作置为 `SKIPPED`；为 `False` 时，断言与下游并行，下游继续消费上游数据。
-- **动作前快照恢复**：
-  - 修改物理表前自动向 `_mini_dataform_snapshots` 捕获表快照（未曾存在的表记录 `existed_before = False`，恢复时 `DROP TABLE`），支持 `restore_snapshot` 与 `restore_before_invocation` 近似演示 BigQuery Time Travel 恢复。
+- **动作前快照恢复与清理**：
+  - 修改物理对象前自动向 `_mini_dataform_snapshots` 捕获快照：
+    - `table`、`incremental`、`operations` 动作对其自身的 `target` 表保存物理副本（未曾存在的对象记录 `existed_before = False`，恢复时按实际对象类型执行 `DROP TABLE` / `DROP VIEW`）。注意：`operations` 动作仅快照该动作自身的 `target`，若其 SQL 脚本修改了其他未声明的目标表，则不在本次快照范围内。
+    - `view` 动作在替换前保存当前视图的 `view_definition`（未曾存在的视图记 `existed_before = False`，恢复时 `DROP VIEW`；已存在的视图按保存的定义执行 `CREATE OR REPLACE VIEW`）。
+  - 提供 `restore_snapshot`、`restore_before_invocation` 与 `drop_snapshots(invocation_id)`（删除指定调用在 `_mini_dataform_snapshots` 里的快照副本并清理元数据，不反向修改已恢复的目标表）。
+- **WAP 与发布指针（`wap.py`）**：
+  - 提供 `WapPublishManager` 管理候选表 `dwd_commerce_wap.fct_order_settlement_staging`、对外视图 `pub_commerce.fct_order_settlement` 与指针表 `pub_commerce.publish_pointer`。断言失败时不启动切换事务；断言通过或回退指针时，在同一 DuckDB 事务内更新指针并执行 `CREATE OR REPLACE VIEW` 后 `COMMIT`。
 
 ## 2. 增量写入与 DuckDB 1.1.3 `MERGE` 替代说明
 
@@ -44,6 +49,7 @@
 | `incremental_write_mode = "insert"` | `InvocationConfig` | `LAB-12` 基线反例：跳过 `uniqueKey` 合并改用 `INSERT INTO` 追加，重跑产生重复行 | **真实 Dataform 无对应字段**（增量表由动作 `uniqueKey` 等配置决定合并语义） |
 | `allow_expired = True` | `MiniDataformSimulator.execute()` | 教学对照开关：跳过 24 小时编译过期校验，允许执行已过期 `CompilationResult` | **真实 Dataform 无对应字段**（过期编译产物在执行期直接拒绝） |
 | `fail_at_step` / `cancel_at_step` / `should_cancel` | `MiniDataformSimulator.execute()` | `LAB-12` 演示开关：在第 k 步注入故障或触发取消，验证下游 `SKIPPED` 与 `Cancel != Rollback` | **真实 Dataform 无对应字段**（其中 `cancel_*` 仅模拟外部调用 `workflowInvocations.cancel` 的时机） |
+| `merge_failpoint = "after_delete"` | `MiniDataformSimulator.execute()` | `LAB-12` 测试挂钩：在事务内 `DELETE` 之后、`INSERT` 之前抛出 `MERGE_FAILPOINT` 触发 `ROLLBACK` | **真实 Dataform 无对应字段**（仅为本地事务原子性测试挂钩） |
 
 ## 4. 引擎依赖说明
 

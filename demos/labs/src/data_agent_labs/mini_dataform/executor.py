@@ -99,6 +99,16 @@ class MiniDataformSimulator:
             return None
         return str(rows[0]["table_type"])
 
+    def _view_definition_in_duckdb(self, schema: str, view_name: str) -> Optional[str]:
+        rows = self.conn.execute_dicts(
+            "SELECT view_definition FROM information_schema.views "
+            "WHERE table_schema = ? AND table_name = ?",
+            (schema, view_name),
+        )
+        if not rows or rows[0].get("view_definition") is None:
+            return None
+        return str(rows[0]["view_definition"])
+
     def _capture_pre_action_snapshot(
         self,
         *,
@@ -106,7 +116,12 @@ class MiniDataformSimulator:
         step_index: int,
         action: CompilationAction,
     ) -> Optional[TableSnapshot]:
-        if action.action_type not in (ActionType.TABLE, ActionType.INCREMENTAL, ActionType.OPERATIONS):
+        if action.action_type not in (
+            ActionType.TABLE,
+            ActionType.INCREMENTAL,
+            ActionType.OPERATIONS,
+            ActionType.VIEW,
+        ):
             return None
 
         target = action.target
@@ -115,7 +130,41 @@ class MiniDataformSimulator:
         snap_id = f"snap_{self._snapshot_seq:04d}"
         captured_at = self._clock_fn().isoformat()
 
-        if obj_type == "BASE TABLE":
+        if action.action_type == ActionType.VIEW:
+            if obj_type == "VIEW":
+                view_def = self._view_definition_in_duckdb(target.schema, target.name)
+                snap = TableSnapshot(
+                    snapshot_id=snap_id,
+                    invocation_id=invocation_id,
+                    step_index=step_index,
+                    action_name=action.name,
+                    target_key=target.qualified_name,
+                    schema=target.schema,
+                    table_name=target.name,
+                    existed_before=True,
+                    object_type=obj_type,
+                    snapshot_table=None,
+                    captured_at=captured_at,
+                    row_count=None,
+                    view_definition=view_def,
+                )
+            else:
+                snap = TableSnapshot(
+                    snapshot_id=snap_id,
+                    invocation_id=invocation_id,
+                    step_index=step_index,
+                    action_name=action.name,
+                    target_key=target.qualified_name,
+                    schema=target.schema,
+                    table_name=target.name,
+                    existed_before=False,
+                    object_type=obj_type,
+                    snapshot_table=None,
+                    captured_at=captured_at,
+                    row_count=None,
+                    view_definition=None,
+                )
+        elif obj_type == "BASE TABLE":
             self.conn.execute(f"CREATE SCHEMA IF NOT EXISTS {_SNAPSHOT_SCHEMA}")
             safe_name = _SAFE_IDENT_RE.sub("_", target.qualified_name)
             snap_table = f"{_SNAPSHOT_SCHEMA}.s{self._snapshot_seq:04d}_{safe_name}"
@@ -138,6 +187,7 @@ class MiniDataformSimulator:
                 snapshot_table=snap_table,
                 captured_at=captured_at,
                 row_count=row_count,
+                view_definition=None,
             )
         else:
             snap = TableSnapshot(
@@ -153,6 +203,7 @@ class MiniDataformSimulator:
                 snapshot_table=None,
                 captured_at=captured_at,
                 row_count=None,
+                view_definition=None,
             )
 
         self._snapshots_by_id[snap_id] = snap
@@ -163,6 +214,8 @@ class MiniDataformSimulator:
         self,
         action: CompilationAction,
         invocation_cfg: InvocationConfig,
+        *,
+        merge_failpoint: Optional[str] = None,
     ) -> Tuple[int, Optional[int], str, str]:
         """Execute a single compiled action against DuckDB, returning execution metrics."""
         if action.action_type == ActionType.DECLARATION:
@@ -254,6 +307,11 @@ class MiniDataformSimulator:
                 self.conn.execute("BEGIN TRANSACTION")
                 try:
                     self.conn.execute(del_sql)
+                    if merge_failpoint == "after_delete":
+                        raise MiniDataformExecutionError(
+                            f"Injected MERGE failpoint 'after_delete' on {action.name!r}",
+                            reason_code="MERGE_FAILPOINT",
+                        )
                     self.conn.execute(ins_sql)
                     self.conn.execute("COMMIT")
                 except Exception:
@@ -302,8 +360,13 @@ class MiniDataformSimulator:
             Callable[[int, CompilationAction, Mapping[str, ActionExecutionRecord]], bool]
         ] = None,
         allow_expired: bool = False,
+        merge_failpoint: Optional[str] = None,
     ) -> WorkflowInvocationResult:
         """Execute a compiled DAG (or InvocationConfig subgraph) on DuckDB."""
+        if merge_failpoint is not None and merge_failpoint != "after_delete":
+            raise ValueError(
+                f"Unsupported merge_failpoint {merge_failpoint!r}; expected None or 'after_delete'"
+            )
         now_dt = self._clock_fn()
         if not allow_expired and compilation.is_expired(now_dt):
             raise MiniDataformExpiredError(
@@ -390,7 +453,11 @@ class MiniDataformSimulator:
                 continue
 
             try:
-                rows_affected, violations, strategy, exec_sql = self._run_action_sql(act, cfg)
+                rows_affected, violations, strategy, exec_sql = self._run_action_sql(
+                    act,
+                    cfg,
+                    merge_failpoint=merge_failpoint,
+                )
                 rec.rows_affected = rows_affected
                 rec.violation_count = violations
                 rec.write_strategy = strategy
@@ -458,22 +525,42 @@ class MiniDataformSimulator:
         return tuple(self._snapshots_by_id.values())
 
     def restore_snapshot(self, snapshot_id: str) -> str:
-        """Restore a single target table to a captured pre-action snapshot."""
+        """Restore a single target table or view to a captured pre-action snapshot."""
         snap = self._snapshots_by_id.get(snapshot_id)
         if snap is None:
             raise KeyError(f"Unknown snapshot_id: {snapshot_id!r}")
         qname = f"{snap.schema}.{snap.table_name}"
-        if snap.existed_before and snap.snapshot_table is not None:
+        if snap.existed_before:
             self.conn.execute(f"CREATE SCHEMA IF NOT EXISTS {snap.schema}")
-            self.conn.execute(
-                f"CREATE OR REPLACE TABLE {qname} AS SELECT * FROM {snap.snapshot_table}"
-            )
+            if snap.view_definition is not None:
+                view_sql = snap.view_definition.strip().rstrip(";")
+                if re.match(r"^\s*CREATE\s+VIEW\b", view_sql, re.IGNORECASE):
+                    ddl = re.sub(
+                        r"^\s*CREATE\s+VIEW\b",
+                        "CREATE OR REPLACE VIEW",
+                        view_sql,
+                        count=1,
+                        flags=re.IGNORECASE,
+                    )
+                elif re.match(r"^\s*CREATE\s+OR\s+REPLACE\s+VIEW\b", view_sql, re.IGNORECASE):
+                    ddl = view_sql
+                else:
+                    ddl = f"CREATE OR REPLACE VIEW {qname} AS {view_sql}"
+                self.conn.execute(ddl)
+            elif snap.snapshot_table is not None:
+                self.conn.execute(
+                    f"CREATE OR REPLACE TABLE {qname} AS SELECT * FROM {snap.snapshot_table}"
+                )
         else:
-            self.conn.execute(f"DROP TABLE IF EXISTS {qname}")
+            cur_type = self._object_type_in_duckdb(snap.schema, snap.table_name)
+            if cur_type == "VIEW":
+                self.conn.execute(f"DROP VIEW IF EXISTS {qname}")
+            else:
+                self.conn.execute(f"DROP TABLE IF EXISTS {qname}")
         return qname
 
     def restore_before_invocation(self, invocation_id: str) -> List[str]:
-        """Restore all tables touched by an invocation back to their earliest pre-run snapshots."""
+        """Restore all tables and views touched by an invocation back to earliest pre-run snapshots."""
         snaps = self._snapshots_by_invocation.get(invocation_id, ())
         earliest_by_target: Dict[str, TableSnapshot] = {}
         for snap in snaps:
@@ -484,3 +571,14 @@ class MiniDataformSimulator:
         for snap in earliest_by_target.values():
             restored.append(self.restore_snapshot(snap.snapshot_id))
         return restored
+
+    def drop_snapshots(self, invocation_id: str) -> List[str]:
+        """Drop _mini_dataform_snapshots copies for invocation_id and clear metadata without altering target tables."""
+        snaps = self._snapshots_by_invocation.pop(invocation_id, [])
+        dropped: List[str] = []
+        for snap in snaps:
+            if snap.snapshot_table is not None:
+                self.conn.execute(f"DROP TABLE IF EXISTS {snap.snapshot_table}")
+                dropped.append(snap.snapshot_table)
+            self._snapshots_by_id.pop(snap.snapshot_id, None)
+        return dropped

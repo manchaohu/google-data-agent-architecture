@@ -117,6 +117,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("sqlglot", "native_duckdb"),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-12",
+        title="断言门禁、部分失败与恢复 (Assertion Gates, Partial Failure & Recovery)",
+        folder_name="lab12_assertion_gate_recovery",
+        module_path="labs.lab12_assertion_gate_recovery.run_lab12",
+        class_name="Lab12AssertionGateRecovery",
+        book_chapters=("Ch08 (8.4)", "Ch10 (10.4-10.6)"),
+        required_capabilities=("native_duckdb",),
+        is_official=True,
+    ),
 )
 
 

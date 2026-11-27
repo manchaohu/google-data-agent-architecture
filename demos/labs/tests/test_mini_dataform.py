@@ -55,6 +55,10 @@ from data_agent_labs.mini_dataform import (  # noqa: E402
     MiniDataformSimulator,
     MiniDataformUnresolvedRefError,
     MiniDataformUnsupportedEngineError,
+    WAP_DEFAULT_CANDIDATE_TABLE,
+    WAP_DEFAULT_PUBLIC_VIEW,
+    WAP_POINTER_TABLE,
+    WapPublishManager,
     WorkflowInvocationResult,
     compile_project,
     dry_run,
@@ -1225,6 +1229,262 @@ class TestMiniDataformSimulator(unittest.TestCase):
             self.assertIsNone(decl_rec.snapshot_id)
             self.assertEqual(len(inv.snapshots), 1)
             self.assertEqual(inv.snapshots[0].action_name, "orders_copy")
+
+    def test_24_wi22_wap_publish_pointer_atomic_and_rollback(self) -> None:
+        with open_db(":memory:", engine="compat") as compat_conn:
+            with self.assertRaises(Exception):
+                WapPublishManager(compat_conn)
+
+        _skip_if_no_native_schema(self)
+
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            wap = WapPublishManager(conn)
+            conn.execute(
+                f"CREATE OR REPLACE TABLE {WAP_DEFAULT_CANDIDATE_TABLE} AS SELECT 23000 AS net_sales_minor, 'ORD-1' AS order_id"
+            )
+            r1 = wap.publish_candidate(assertion_passed=True)
+            self.assertTrue(r1.published)
+            self.assertEqual(r1.generation, 1)
+            self.assertIsNone(r1.previous_relation_name)
+            self.assertEqual(
+                conn.execute_dicts(f"SELECT net_sales_minor FROM {WAP_DEFAULT_PUBLIC_VIEW}")[0]["net_sales_minor"],
+                23000,
+            )
+
+            # Dirty staging + failed assertion -> no transaction, generation stays 1, public view stays 23000
+            conn.execute(
+                f"CREATE OR REPLACE TABLE {WAP_DEFAULT_CANDIDATE_TABLE} AS SELECT 31000 AS net_sales_minor, NULL::VARCHAR AS order_id"
+            )
+            r_abort = wap.publish_candidate(assertion_passed=False)
+            self.assertFalse(r_abort.published)
+            self.assertEqual(r_abort.generation, 1)
+            self.assertEqual(
+                conn.execute_dicts(f"SELECT net_sales_minor FROM {WAP_DEFAULT_PUBLIC_VIEW}")[0]["net_sales_minor"],
+                23000,
+            )
+            # Candidate stays in place for inspection
+            self.assertEqual(
+                conn.execute_dicts(f"SELECT net_sales_minor FROM {WAP_DEFAULT_CANDIDATE_TABLE}")[0]["net_sales_minor"],
+                31000,
+            )
+
+            # Clean generation 2 (e.g. 25000) -> generation=2, rollback returns to 23000 with generation=3
+            conn.execute(
+                f"CREATE OR REPLACE TABLE {WAP_DEFAULT_CANDIDATE_TABLE} AS SELECT 25000 AS net_sales_minor, 'ORD-2' AS order_id"
+            )
+            r2 = wap.publish_candidate(assertion_passed=True)
+            self.assertEqual(r2.generation, 2)
+            self.assertEqual(r2.previous_relation_name, r1.relation_name)
+            self.assertEqual(
+                conn.execute_dicts(f"SELECT net_sales_minor FROM {WAP_DEFAULT_PUBLIC_VIEW}")[0]["net_sales_minor"],
+                25000,
+            )
+
+            rb = wap.rollback_pointer()
+            self.assertEqual(rb.generation, 3)
+            self.assertEqual(rb.relation_name, r1.relation_name)
+            self.assertEqual(
+                conn.execute_dicts(f"SELECT net_sales_minor FROM {WAP_DEFAULT_PUBLIC_VIEW}")[0]["net_sales_minor"],
+                23000,
+            )
+            ptr_rows = conn.execute_dicts(f"SELECT * FROM {WAP_POINTER_TABLE}")
+            self.assertEqual(ptr_rows[0]["generation"], 3)
+            self.assertEqual(ptr_rows[0]["relation_name"], r1.relation_name)
+
+    def test_25_wi22_view_snapshot_restore_operations_snapshot_and_drop_snapshots(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+
+            # 1. Non-existent view created (existed_before=False) -> restore drops view
+            proj_v_new = {
+                "project_id": "view_new",
+                "actions": [
+                    {
+                        "name": "v_demo",
+                        "config": {"type": "view", "schema": "stg_commerce"},
+                        "sql": "SELECT line_id, product_id FROM sales_orders WHERE status = 'paid'",
+                    }
+                ],
+            }
+            cr_new = sim.compile(proj_v_new, CodeCompilationConfig(schema_suffix="vs"))
+            inv_new = sim.execute(cr_new)
+            snap_new = inv_new.snapshots[0]
+            self.assertFalse(snap_new.existed_before)
+            self.assertIsNone(snap_new.view_definition)
+            sim.restore_snapshot(snap_new.snapshot_id)
+            cnt_after_drop = conn.execute_dicts(
+                "SELECT COUNT(*) AS cnt FROM information_schema.tables "
+                "WHERE table_schema = 'stg_commerce_vs' AND table_name = 'v_demo'"
+            )[0]["cnt"]
+            self.assertEqual(cnt_after_drop, 0)
+
+            # 2. Existing view replaced -> snapshot captures view_definition, restore restores original rows
+            sim.execute(cr_new)
+            orig_rows = conn.execute_dicts("SELECT line_id FROM stg_commerce_vs.v_demo ORDER BY line_id")
+
+            proj_v_mod = {
+                "project_id": "view_mod",
+                "actions": [
+                    {
+                        "name": "v_demo",
+                        "config": {"type": "view", "schema": "stg_commerce"},
+                        "sql": "SELECT line_id, product_id FROM sales_orders WHERE status = 'paid' AND product_id = 'A'",
+                    }
+                ],
+            }
+            cr_mod = sim.compile(proj_v_mod, CodeCompilationConfig(schema_suffix="vs"))
+            inv_mod = sim.execute(cr_mod)
+            snap_mod = inv_mod.snapshots[0]
+            self.assertTrue(snap_mod.existed_before)
+            self.assertIsNotNone(snap_mod.view_definition)
+            self.assertNotEqual(
+                conn.execute_dicts("SELECT line_id FROM stg_commerce_vs.v_demo ORDER BY line_id"),
+                orig_rows,
+            )
+            sim.restore_snapshot(snap_mod.snapshot_id)
+            self.assertEqual(
+                conn.execute_dicts("SELECT line_id FROM stg_commerce_vs.v_demo ORDER BY line_id"),
+                orig_rows,
+            )
+
+            # 3. Operations target snapshot + drop_snapshots cleans snapshot copy without altering target table
+            conn.execute("CREATE SCHEMA IF NOT EXISTS dwd_commerce_vs")
+            conn.execute("CREATE TABLE dwd_commerce_vs.ops_tbl (id INT, val VARCHAR)")
+            conn.execute("INSERT INTO dwd_commerce_vs.ops_tbl VALUES (1, 'a'), (2, 'b')")
+            ops_proj = {
+                "project_id": "ops_snap",
+                "actions": [
+                    {
+                        "name": "ops_del",
+                        "config": {"type": "operations", "schema": "dwd_commerce", "name": "ops_tbl"},
+                        "sql": "DELETE FROM ${self()} WHERE id = 2",
+                    }
+                ],
+            }
+            cr_ops = sim.compile(ops_proj, CodeCompilationConfig(schema_suffix="vs"))
+            inv_ops = sim.execute(cr_ops)
+            self.assertEqual(conn.execute_dicts("SELECT COUNT(*) AS c FROM dwd_commerce_vs.ops_tbl")[0]["c"], 1)
+            snap_ops = inv_ops.snapshots[0]
+            sim.restore_snapshot(snap_ops.snapshot_id)
+            self.assertEqual(conn.execute_dicts("SELECT COUNT(*) AS c FROM dwd_commerce_vs.ops_tbl")[0]["c"], 2)
+
+            dropped = sim.drop_snapshots(inv_ops.invocation_id)
+            self.assertEqual(len(dropped), 1)
+            self.assertEqual(sim.list_snapshots(inv_ops.invocation_id), ())
+            snap_exists = conn.execute_dicts(
+                "SELECT COUNT(*) AS c FROM information_schema.tables "
+                "WHERE table_schema = '_mini_dataform_snapshots' AND table_name = ?",
+                (snap_ops.snapshot_table.split(".", 1)[1],),
+            )[0]["c"]
+            self.assertEqual(snap_exists, 0)
+            # Restored target table remains intact after drop_snapshots
+            self.assertEqual(conn.execute_dicts("SELECT COUNT(*) AS c FROM dwd_commerce_vs.ops_tbl")[0]["c"], 2)
+
+    def test_26_wi22_merge_failpoint_after_delete_rolls_back(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "merge_fp",
+            "actions": [
+                {
+                    "name": "inc_fp",
+                    "config": {"type": "incremental", "schema": "dwd_commerce", "uniqueKey": ["k"]},
+                    "sql": "SELECT k, v FROM src_fp",
+                }
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            conn.execute("CREATE TABLE src_fp (k INT, v INT)")
+            conn.execute("INSERT INTO src_fp VALUES (1, 100), (2, 200)")
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="fp"))
+            inv1 = sim.execute(cr)
+            self.assertEqual(inv1.status, "SUCCEEDED")
+
+            conn.execute("DELETE FROM src_fp")
+            conn.execute("INSERT INTO src_fp VALUES (1, 999)")
+            inv2 = sim.execute(cr, merge_failpoint="after_delete")
+            self.assertEqual(inv2.status, "FAILED")
+            rec2 = inv2.get_record("inc_fp")
+            self.assertEqual(rec2.status, ActionExecutionStatus.FAILED)
+            self.assertEqual(rec2.error_code, "MERGE_FAILPOINT")
+            self.assertEqual(inv2.error_code, "MERGE_FAILPOINT")
+
+            rows_after = conn.execute_dicts("SELECT k, v FROM dwd_commerce_fp.inc_fp ORDER BY k")
+            self.assertEqual(rows_after, [{"k": 1, "v": 100}, {"k": 2, "v": 200}])
+
+    def test_27_wi22_multicolumn_unique_key_merge_and_duplicate_key(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "multi_uk",
+            "actions": [
+                {
+                    "name": "inc_multi",
+                    "config": {"type": "incremental", "schema": "dwd_commerce", "uniqueKey": ["k1", "k2"]},
+                    "sql": "SELECT k1, k2, v FROM src_multi",
+                }
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            conn.execute("CREATE TABLE src_multi (k1 INT, k2 VARCHAR, v INT)")
+            conn.execute("INSERT INTO src_multi VALUES (1, 'a', 10), (1, 'b', 20)")
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="muk"))
+            inv1 = sim.execute(cr)
+            self.assertEqual(inv1.status, "SUCCEEDED")
+
+            conn.execute("DELETE FROM src_multi")
+            conn.execute("INSERT INTO src_multi VALUES (1, 'a', 11), (1, 'c', 30)")
+            inv2 = sim.execute(cr)
+            self.assertEqual(inv2.status, "SUCCEEDED")
+            rows2 = conn.execute_dicts("SELECT k1, k2, v FROM dwd_commerce_muk.inc_multi ORDER BY k1, k2")
+            self.assertEqual(
+                rows2,
+                [
+                    {"k1": 1, "k2": "a", "v": 11},
+                    {"k1": 1, "k2": "b", "v": 20},
+                    {"k1": 1, "k2": "c", "v": 30},
+                ],
+            )
+
+            # Duplicate composite (k1, k2) in source -> MERGE_DUPLICATE_SOURCE_KEY, target rows unchanged
+            conn.execute("DELETE FROM src_multi")
+            conn.execute("INSERT INTO src_multi VALUES (1, 'a', 77), (1, 'a', 88)")
+            inv3 = sim.execute(cr)
+            self.assertEqual(inv3.status, "FAILED")
+            self.assertEqual(inv3.error_code, "MERGE_DUPLICATE_SOURCE_KEY")
+            rows3 = conn.execute_dicts("SELECT k1, k2, v FROM dwd_commerce_muk.inc_multi ORDER BY k1, k2")
+            self.assertEqual(rows3, rows2)
+
+    def test_28_wi22_simultaneous_fail_at_step_and_cancel_at_step(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+
+            # Case 1: fail_at_step=3 and cancel_at_step=3 -> cancel wins, step 3 is CANCELLED
+            cr1 = sim.compile(self.project, CodeCompilationConfig(schema_suffix="fc1"))
+            inv1 = sim.execute(cr1, fail_at_step=3, cancel_at_step=3)
+            self.assertEqual(inv1.status, "CANCELLED")
+            self.assertEqual(inv1.get_record("stg_sales_orders").status, ActionExecutionStatus.SUCCEEDED)
+            self.assertEqual(inv1.get_record("fct_refunds_incremental").status, ActionExecutionStatus.SUCCEEDED)
+            self.assertEqual(inv1.get_record("fct_order_settlement").status, ActionExecutionStatus.CANCELLED)
+            self.assertNotIn("Injected failure", inv1.get_record("fct_order_settlement").error_message or "")
+            self.assertEqual(
+                conn.execute_dicts("SELECT COUNT(*) AS c FROM dwd_commerce_fc1.fct_refunds_incremental")[0]["c"],
+                2,
+            )
+
+            # Case 2: fail_at_step=3 and cancel_at_step=4 -> step 3 FAILED, step 4+ CANCELLED, status CANCELLED
+            cr2 = sim.compile(self.project, CodeCompilationConfig(schema_suffix="fc2"))
+            inv2 = sim.execute(cr2, fail_at_step=3, cancel_at_step=4)
+            self.assertEqual(inv2.status, "CANCELLED")
+            self.assertEqual(inv2.get_record("fct_order_settlement").status, ActionExecutionStatus.FAILED)
+            self.assertEqual(inv2.get_record("assert_settlement_quality").status, ActionExecutionStatus.CANCELLED)
+            self.assertEqual(inv2.get_record("dws_warehouse_daily_net_sales").status, ActionExecutionStatus.CANCELLED)
 
 
 if __name__ == "__main__":

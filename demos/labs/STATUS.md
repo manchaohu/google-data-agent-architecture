@@ -630,4 +630,35 @@
 
 ---
 
-> **当前状态**：**`WI-21`（`LAB-11` Dataform 隔离编译与写集审查及 4 项模拟器增量）已完成并通过四象限全量验证（原生 `8/8 PASS`、`112/112` 通过；降级 `7 PASS + 1 SKIP (LAB-11)`、`112 tests (skipped=16)`）；按协作约定在此停下，暂不开始 `WI-22`。**
+### WI-22：`LAB-12` 断言门禁、部分失败与恢复及模拟器三项增量（已完成）
+
+- **完成日期**：2026-11-27
+- **提交范围**：
+  - `src/data_agent_labs/mini_dataform/models.py`：`TableSnapshot` 新增 `view_definition: Optional[str] = None`。
+  - `src/data_agent_labs/mini_dataform/wap.py` 与 `src/data_agent_labs/mini_dataform/__init__.py`：新增并导出 `WapPublishManager`、`WapPublishResult`、`WapPointerState` 及对象常量（`dwd_commerce_wap.fct_order_settlement_staging`、`pub_commerce.fct_order_settlement`、`pub_commerce.publish_pointer`，含 `object_name`/`generation`/`relation_name`/`previous_relation_name`）；DuckDB 1.1.3 下在单事务内完成世代物化、指针更新、`CREATE OR REPLACE VIEW` 与 `ROLLBACK`/`COMMIT` 原子切换及回退。
+  - `src/data_agent_labs/mini_dataform/executor.py`：新增 `ActionType.VIEW` 视图定义快照与 `restore_snapshot` 恢复（不存在时 `DROP VIEW`，已存在时 `CREATE OR REPLACE VIEW`）、`drop_snapshots(invocation_id)` 清理 `_mini_dataform_snapshots` 副本及元数据且不反向改目标表，以及测试挂钩 `merge_failpoint="after_delete"`（事务内 DELETE 后 INSERT 前抛 `MERGE_FAILPOINT` 并 `ROLLBACK`）。
+  - `src/data_agent_labs/mini_dataform/README.md`：补充视图/`operations` 快照范围（`operations` 仅快照自身 `target`）、`drop_snapshots`、`wap.py` 说明，以及教学测试挂钩表（`merge_failpoint="after_delete"`）。
+  - `src/data_agent_labs/registry.py`：注册 `LAB-12`（`lab12_assertion_gate_recovery`，对应 `Ch08 (8.4)`、`Ch10 (10.4-10.6)`，`required_capabilities=("native_duckdb",)`）。
+  - `labs/lab12_assertion_gate_recovery/run_lab12.py` 与 `README.md`：实现 `LAB-12` 三项基线（无断言门禁脏数据进入 `dws_daily_sales` 得 `31000`；`MERGE` 与先写后发布/WAP 对比；`fail_at_step` 失败后重算 `SKIPPED` 与迟到窗口）、三项机制演示（断言门禁拦截 `2` 行 `order_id IS NULL`、`dws` 保持 `21000`/`23000`；WAP 单事务切视图与回退、动作前快照恢复、`Cancel` vs `ROLLBACK`；`late_arrival_scenario` 下 `lookback 3 -> 0/25000`、`lookback 30 -> 2/23000`、`lookback 3 + full-refresh -> 2/23000`）、边界实验与 4 个 CLI 参数（`--fail-at`、`--depend-on-assertions`、`--lookback-days`、`--full-refresh`），以及标准模板 README。
+  - `tests/test_mini_dataform.py`（`test_24`–`test_28`）、`tests/test_lab12_assertion_gate_recovery.py`（`test_01`–`test_05`）、`tests/test_cli_subprocess_e2e.py`（`test_10_lab12_subprocess_cli_params`）：覆盖三项模拟器增量、第 12.4 节全部关键值、反事实、边界对比、compat `SKIP`、无裸 `assert` 及子进程 CLI 参数验收。
+  - `PLAN_FEEDBACK.md`：追加 `FB-11` 登记 `WI-22` 自主确定的 4 项实现细节。
+- **共享模块修改说明**：按规划扩展 `mini_dataform/models.py`、`executor.py`、`__init__.py`、`registry.py` 与 `tests/test_cli_subprocess_e2e.py`；未修改 `fixtures/mini_dataform_project.json`、`seed_orders_refunds.json` 及 `LAB_PLAN.md`。原有 `LAB-01`–`LAB-11` 与既有单测全部继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=9, PASS=9, FAIL=0, SKIP=0`**（`8067.26 ms`；`LAB-12` `57/57 assertions, 2276.16 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 123 tests in 96.240s`（`OK`，123 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=9, PASS=7, FAIL=0, SKIP=2`**（`2817.98 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.49.1`）。
+    - `unittest discover -s tests -v`：**`Ran 123 tests in 56.312s`（`OK (skipped=25)`，98 通过 / 25 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=9, PASS=9, FAIL=0, SKIP=0`**（`16117.88 ms`；`LAB-12` `57/57 assertions, 4230.89 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 123 tests in 157.946s`（`OK`，123 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=9, PASS=7, FAIL=0, SKIP=2`**（`1251.2 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.54.1`）。
+    - `unittest discover -s tests -v`：**`Ran 123 tests in 48.100s`（`OK (skipped=25)`，98 通过 / 25 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无需求偏差；`WI-22` 自主确定的 4 项接口与交互细节（`WapPublishManager` 世代副本表物化、WAP/断点原因码命名、`TableSnapshot.view_definition` 恢复细节与 `--depend-on-assertions` `BooleanOptionalAction`）已登记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-11`。
+
+---
+
+> **当前状态**：**`WI-22`（`LAB-12` 断言门禁、部分失败与恢复及模拟器三项增量）已完成并通过四象限全量验证（原生 `9/9 PASS`、`123/123` 通过；降级 `7 PASS + 2 SKIP (LAB-11, LAB-12)`、`123 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `DEMO-02`。**

@@ -336,6 +336,57 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_dep["exec_count"], 1)
             self.assertEqual(ic_dep["sentinel_after"], 1)
 
+    def test_10_lab12_subprocess_cli_params(self) -> None:
+        caps = detect_engine()
+        if caps.engine_mode != "native" or not caps.supports_schemas:
+            self.skipTest(
+                f"LAB-12 subprocess CLI requires native DuckDB "
+                f"(skipped in {caps.engine_label}: {caps.fallback_reason})"
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. --depend-on-assertions -> dws SKIPPED, rows_affected=0, table absent
+            out_gate = Path(tmp) / "out_lab12_gate"
+            proc_gate = _run_cli_subprocess(
+                "labs/lab12_assertion_gate_recovery/run_lab12.py",
+                ["--output-dir", str(out_gate), "--depend-on-assertions", "--json"],
+            )
+            self.assertEqual(proc_gate.returncode, 0, proc_gate.stderr)
+            self.assertEqual(json.loads(proc_gate.stdout)["lab_id"], "LAB-12")
+            ic_gate = json.loads((out_gate / "lab12_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_gate["assertion_gate_run"]["dws_status"], "SKIPPED")
+            self.assertEqual(ic_gate["assertion_gate_run"]["dws_rows_affected"], 0)
+            self.assertEqual(ic_gate["assertion_gate_run"]["dws_table_exists"], 0)
+
+            # 2. --lookback-days 30 -> late arrival run 2 has 2 incremental rows, dws Q3 = 23000
+            out_lb30 = Path(tmp) / "out_lab12_lb30"
+            proc_lb30 = _run_cli_subprocess(
+                "labs/lab12_assertion_gate_recovery/run_lab12.py",
+                ["--output-dir", str(out_lb30), "--lookback-days", "30", "--json"],
+            )
+            self.assertEqual(proc_lb30.returncode, 0, proc_lb30.stderr)
+            ic_lb30 = json.loads((out_lb30 / "lab12_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_lb30["late_arrival_run2"]["incremental_rows"], 2)
+            self.assertEqual(ic_lb30["late_arrival_run2"]["dws_q3_net_minor"], 23000)
+
+            # 3. --fail-at 3 --lookback-days 3 --full-refresh -> step 3 FAILED, full refresh gives 2 rows & 23000
+            out_fr = Path(tmp) / "out_lab12_fr"
+            proc_fr = _run_cli_subprocess(
+                "labs/lab12_assertion_gate_recovery/run_lab12.py",
+                ["--output-dir", str(out_fr), "--fail-at", "3", "--lookback-days", "3", "--full-refresh", "--json"],
+            )
+            self.assertEqual(proc_fr.returncode, 0, proc_fr.stderr)
+            ic_fr = json.loads((out_fr / "lab12_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_fr["fail_at_run"]["action_statuses"]["fct_order_settlement"], "FAILED")
+            self.assertEqual(ic_fr["late_arrival_run2"]["incremental_rows"], 2)
+            self.assertEqual(ic_fr["late_arrival_run2"]["dws_q3_net_minor"], 23000)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
