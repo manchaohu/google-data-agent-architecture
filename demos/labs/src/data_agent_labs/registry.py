@@ -38,6 +38,16 @@ EXAMPLE_LAB_SPEC = LabSpec(
 # Official experiments are registered incrementally as WI-10..WI-41 are completed.
 OFFICIAL_LABS: Tuple[LabSpec, ...] = (
     LabSpec(
+        lab_id="LAB-01",
+        title="任务状态与断流恢复 (Task State & Crash Recovery)",
+        folder_name="lab01_task_recovery",
+        module_path="labs.lab01_task_recovery.run_lab01",
+        class_name="Lab01TaskRecovery",
+        book_chapters=("Ch02", "Ch06 (6.2)", "Ch08 (8.1.2, 8.3.1-8.3.3)", "Ch09 (9.3.1)"),
+        required_capabilities=(),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-04",
         title="执行权限的三层边界 (Three-Layer Execution Authorization Boundary)",
         folder_name="lab04_authz_boundary",

@@ -100,7 +100,31 @@
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.7s`）。
 - **与规划的偏差**：无。
 
+---
 
-
-
-
+## WI-11：LAB-01 任务状态与断流恢复（R1 修订）
+- **完成日期**：2026-11-27
+- **产物**：[recovery.py](src/data_agent_labs/recovery.py)、[registry.py](src/data_agent_labs/registry.py)、[run_lab01.py](labs/lab01_task_recovery/run_lab01.py)、[README.md](labs/lab01_task_recovery/README.md)、[test_lab01_task_recovery.py](tests/test_lab01_task_recovery.py)
+- **规格卡修订要点落实情况**：
+  1. `os._exit(42)` 真实跨进程崩溃且崩溃进程不写任何“中断状态”：`run_worker_subprocess()` 在 `before_job`/`after_job`/`before_publish` 直接调用 `os._exit(42)`，任务阶段保留 `RUNNING`，由恢复进程凭 WAL 与 `jobs.get` 自行判断。
+  2. 嵌套重试放大基线：`NestedRetrySimulatorStub` 计算 `client_retries × server_retries`（默认 `3 × 3 = 9` 次）。
+  3. 后端作业 `FAILED` 分支：`recover_task_revision()` 检测到 `job_meta["state"] == "FAILED"` 时生成新尝试与新 `job_id` 执行受限重试，成功交付 `23000`。
+  4. 迟到旧回执拦截：`SQLiteTaskStateStore.conditional_commit_attempt()` 以 `WHERE task_id = ? AND revision_no = ? AND state_version = ? AND active_attempt_id = ?` 执行条件更新，拒绝过期 `att_01` 并写入 `STALE_RECEIPT_REJECTED` 事件。
+  5. 修订隔离：`task_plans` 主键改为 `(task_id, revision_no)`，`revision 2` 切至 `v1` 得 `25000` 时 `revision 1` 仍保持 `23000`。
+  6. 边界盲区与跨平台修复：无句柄盲区返回 `TRANSPORT_UNKNOWN_ABANDONED`；子进程 `PYTHONPATH` 改用 `os.pathsep` 拼接；`ManagedSQLiteConnection` 显式关闭连接。
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`）：`run_lab01.py` `[PASS]`（`22/22` 断言，`879.36 ms`）；`run_all.py --clean` 2/2 `[PASS]`（`1537.46 ms`）；全套 `unittest` **29/29 通过**（`11.752s`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：`run_lab01.py` `[PASS]`（`22/22` 断言，`692.4 ms`）；`run_all.py --clean` 2/2 `[PASS]`（`949.48 ms`）；全套 `unittest` **29/29 通过**（`11.311s`）。
+  - Windows + 无依赖宿主 Python（`Python 3.12.10`）：`run_all.py --clean` `LAB-01 [PASS]`（`541.0 ms`）、`LAB-04 [SKIP]`；`unittest` **24 通过 + 5 跳过**（`5.034s`）。
+  - Linux + 降级兼容层（WSL Ubuntu `Python 3.14.4`）：`run_all.py --clean` `LAB-01 [PASS]`（`606.85 ms`）、`LAB-04 [SKIP]`；`unittest` **24 通过 + 5 跳过**（`3.685s`）。
+  - Linux + 原生 DuckDB：未验证（WSL 环境未安装原生 `duckdb`）。
+- **第 10 节逐条结论**：
+  1. 基线/机制/边界三段齐全且基线产生错误结果：**通过**（断流盲目重发 `2` 次执行/`2` 次发布；嵌套 `3×3=9` 次；边界盲区返回 `TRANSPORT_UNKNOWN_ABANDONED`）。
+  2. 结论全部由运行结果计算：**通过**（`BaseLab.check()` 计算 `22/22` 断言，无写死结论）。
+  3. ≥2 个 CLI 参数与带预期结果的练习：**通过**（`--crash-point`、`--client-retries`、`--server-retries`，README 3 项练习由 `test_03` 验证）。
+  4. 机制/反事实/边界三类测试：**通过**（含 WAL/幂等反事实测试、`FAILED` 分支、`state_version` CAS、修订隔离与盲区边界）。
+  5. README 含“能证明/不能证明”及证据等级：**通过**。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`NestedRetrySimulatorStub` 带 `[STUB]`、`jobs_get` 模拟计费字段带 `[SIMULATED]`）。
+  7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.9s`）。
+- **与规划的偏差**：无。
