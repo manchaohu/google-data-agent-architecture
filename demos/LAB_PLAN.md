@@ -419,7 +419,7 @@ demos/
 
 - **核心问题**：工作流跑到一半失败了，取消它能回滚吗？断言失败之前，下游读到脏数据了吗？
 - **基线**：
-  - `dependOnDependencyAssertions=false`：断言与下游并行，下游已经读入两条 `order_id` 为空的脏记录。
+  - `dependOnDependencyAssertions=false`：断言与下游并行，下游已经读入两条 `order_id` 为空的脏记录。该开关只在动作级 config 上设置（真实 InvocationConfig 没有这个字段），基线在内存中复制 fixture 后改为 `false`，不改 fixture 文件。
   - 用 `INSERT INTO` 增量追加，中断后重跑产生重复行。
   - 第 3 个节点失败后 Cancel，前 2 个节点的写入仍然保留（Cancel ≠ Rollback）。
 - **机制**：
@@ -427,9 +427,9 @@ demos/
   - 按 `uniqueKey` MERGE，重跑结果幂等。
   - 恢复分三类：取消调用、回退发布指针、修复物理数据（动作前快照表，模拟 Time Travel）。
   - WAP：写候选表，断言通过后原子切换对外视图。
-  - 3 天与 30 天回刷窗口对迟到退款的影响（第 10.6 节）。
+  - 3 天与 30 天回刷窗口对迟到退款的影响（第 10.6 节）。使用 `fixtures/mini_dataform_project.json` 中的 `late_arrival_scenario`：run 1（2026-10-02，S0）建表，run 2（2026-10-17，两笔 L4 退款发生后约 15 天到达）增量运行。3 天窗口漏掉迟到退款；30 天窗口或 `fullyRefresh` 能补回。场景定义见 `demos/reviews/P2_WI20_REVIEW.md` 第 5 节。
 - **边界**：断言门禁只保护 DAG 内部的下游；DAG 外部的消费者只能靠 WAP 保护。快照表只是 Time Travel 的近似。
-- **动手练习**：`--fail-at 3`、`--depend-on-assertions`、`--lookback-days 3|30`。
+- **动手练习**：`--fail-at 3`、`--depend-on-assertions`、`--lookback-days 3|30`、`--full-refresh`。
 - **证据与模拟声明**：断言语义和 Cancel 不回滚来自 [G1]；快照恢复和 WAP 编排为 [D1]。
 
 #### LAB-13 工具粒度、渐进披露与协作边界（Ch11）
@@ -492,8 +492,8 @@ demos/
 - **流程**：
   1. 只读分析任务发现 Q3 为 250，与独立基准 230 不一致。
   2. 状态机拒绝在只读会话中改表，新建工程任务（`parent_task_id` 指向分析任务）。
-  3. 工程任务在迷你 Dataform 中修复回刷窗口，经过隔离编译、写集审查、断言和 WAP 切换。
-  4. 重述账本追加 r2（parent 为 r1，delta 为 −2000，原因码 `LATE_REFUND_INGESTION`），r1 保持不变。
+  3. 工程任务在迷你 Dataform 中把 `lookback_days` 从 3 改为 30，经过隔离编译、写集审查、断言和 WAP 切换。r1 = 25000 是 LAB-12 `late_arrival_scenario` 中 run 2 在 3 天窗口下发布的结果，不是 S0 快照的结果。
+  4. 重述账本追加 r2 = 23000（parent 为 r1，delta 为 −2000，原因码 `LATE_REFUND_INGESTION`），r1 保持不变。
 - **复用**：LAB-06、LAB-08、LAB-11、LAB-12 的组件。
 - **验收**：全流程只有一次人工门禁（模拟审批），其余步骤全部自动化，并输出完整的证据链。
 
@@ -612,6 +612,7 @@ demos/
 | WI-18 | P1 | P1 第二轮复核遗留问题修复 | `demos/reviews/P1_REVIEW_R2.md` 第 3、5 节 | 修复代码与测试；STATUS 逐条记录 R-1 至 R-12 |
 | WI-19 | P2 | P1 遗留收尾（C-1 至 C-9） | `demos/reviews/P1_SIGNOFF.md` 第 3、4 节 | 修复代码与测试；STATUS 逐条记录 |
 | WI-20 | P2 | 迷你 Dataform 模拟器（LAB-11、LAB-12、DEMO-02 共用） | 第 7.2 节 | 模拟器代码与单元测试；README 首行声明不兼容真实 Dataform |
+| WI-20a | P2 | WI-20 复核问题修复（W-1 至 W-7）与迟到退款场景 | `demos/reviews/P2_WI20_REVIEW.md` 第 3 至 6 节 | 修复代码与测试；fixture 新增 `late_arrival_scenario`；STATUS 逐条记录 |
 | WI-21 | P2 | LAB-11 | 第 7.2 节 | 代码、测试、README |
 | WI-22 | P2 | LAB-12 | 第 7.2 节 | 同上 |
 | WI-23 | P2 | LAB-13 | 第 7.2 节 | 同上 |
@@ -627,7 +628,7 @@ demos/
 | WI-43 | P4 | 总 README、学习路径、录屏脚本 | 附录 B | `README.md`、`docs/` |
 | WI-44 | P4 | 全新环境复跑（Windows 与 Linux）并整理勘误清单 | 第 9 节 P4、附录 A | 复跑记录；`ERRATA.md` 提交给书稿作者 |
 
-工作项之间的依赖：WI-02、WI-04 完成后才能开始任何实验工作项；WI-17、WI-18 完成并经规划方复核签收后才能开始 P2（已于 2026-11-27 有条件签收，见 `demos/reviews/P1_SIGNOFF.md`）；WI-19 完成后才能开始 WI-20；WI-20 完成后才能开始 WI-21、WI-22、WI-41；WI-40 依赖全部 P1 工作项。
+工作项之间的依赖：WI-02、WI-04 完成后才能开始任何实验工作项；WI-17、WI-18 完成并经规划方复核签收后才能开始 P2（已于 2026-11-27 有条件签收，见 `demos/reviews/P1_SIGNOFF.md`）；WI-19 完成后才能开始 WI-20；WI-20 与 WI-20a 完成并经规划方签收后才能开始 WI-21、WI-22、WI-41；WI-40 依赖全部 P1 工作项。
 
 ### 12.4 关键断言值
 
@@ -668,11 +669,12 @@ demos/
 | LAB-06 | MIXED_CAUSE 顺序一（先换定义）/ 顺序二（先换快照） | 定义 0、快照 −2000 / 快照 0、定义 −2000；原因码 `MIXED_CAUSE` |
 | LAB-10 | 错误定义（漏扣退款）经过前五关 | 全部通过，返回 25000；第六关拦下 |
 | LAB-10 | `invented_column` | 只解析时通过，绑定校验（`EXPLAIN`）时失败 |
-| LAB-12 | 断言与下游并行 | 下游吸收 2 条 `order_id` 为空的记录 |
+| LAB-12 | 断言与下游并行（S1 + 2 条脏记录） | `fct_order_settlement` 中 `order_id` 为空 2 条；下游 dws 的 Q3 净额 31000（= 23000 + 5000 + 3000） |
 | LAB-12 | `dependOnDependencyAssertions = true` | 下游为 `SKIPPED`，吸收 0 条 |
-| LAB-12 | `INSERT INTO` 中断后重跑 / 按 `uniqueKey` MERGE 重跑 | 出现重复行 / 无重复行 |
+| LAB-12 | `INSERT INTO` 中断后重跑 / 按 `uniqueKey` MERGE 重跑 | 退款增量表 4 行、Q3 净额 21000 / 2 行、23000 |
+| LAB-12 | `late_arrival_scenario` run 2：`lookback_days = 3` / `= 30` / `= 3` 加 `fullyRefresh` | 增量表 0 行、Q3 25000 / 2 行、23000 / 2 行、23000 |
 | LAB-13 | 三层各 3 次 / 各 4 次 | 最坏 27 次 / 64 次 |
-| DEMO-02 | 管道修复后重述 | r1 = 25000 保持不变，r2 = 23000，parent 为 r1，delta = −2000 |
+| DEMO-02 | 管道修复后重述（r1 来自 3 天窗口，r2 来自 30 天窗口） | r1 = 25000 保持不变，r2 = 23000，parent 为 r1，delta = −2000 |
 
 第 12.4 节未列出的实验（LAB-07、08、09、11、14、15、16），由执行方按第 7 节规格卡设计具体数值，在实现前写进 `PLAN_FEEDBACK.md` 供规划方确认。
 
@@ -708,6 +710,7 @@ demos/
 | :--- | :--- |
 | 2026-11-27 | 初稿 |
 | 2026-11-27 | 确认 D-1 至 D-4，新增 D-5（规划与执行分工）；新增第 12 节执行交接（工作项清单、关键断言值、反馈流程） |
+| 2026-11-27 | WI-20 复核（`demos/reviews/P2_WI20_REVIEW.md`）：新增 WI-20a；WI-21、WI-22、WI-41 改为依赖 WI-20a 签收；LAB-12 断言依赖开关只在动作级设置，新增 `late_arrival_scenario` 回刷窗口场景和 `--full-refresh` 练习；DEMO-02 明确 r1 来自 3 天窗口；第 12.4 节 LAB-12 补具体数值和测量位置，新增回刷窗口一行 |
 | 2026-11-27 | P1 有条件签收（`demos/reviews/P1_SIGNOFF.md`）；新增 WI-19（P1 遗留收尾）作为 P2 第一个工作项 |
 | 2026-11-27 | P1 第二轮复核后：新增 WI-18（`demos/reviews/P1_REVIEW_R2.md`），P2 前置条件改为 WI-17、WI-18 完成并签收 |
 | 2026-11-27 | P1 复核后修订：新增 D-6 至 D-9；LAB-04 规格补引擎连接关闭外部访问、AST 硬性要求、扩充对抗用例、差分与零重试的演示要求；LAB-06 MIXED_CAUSE 改为 v1/v2 两种顺序；第 10 节新增 5 条完成标准；第 12.2 节新增第 7–10 条；新增 WI-17；第 12.4 节修订 LAB-04、新增 LAB-06 MIXED_CAUSE 关键值；P1 退出条件加入复核签收 |

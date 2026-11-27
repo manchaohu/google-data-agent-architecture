@@ -15,7 +15,8 @@
 0+P0 → 0+P1-A → 0+P1-B(WI-10) → 0+P1-C(WI-11…16，逐个) → R
      → 0+P1-D(WI-17 复核修复) → 0+P1-E(WI-18 第二轮修复) → 规划方复核签收 P1（已签收）
      → WI-19（P1 遗留收尾，依据 demos/reviews/P1_SIGNOFF.md 第 3、4 节）
-     → 0+P2-A(WI-20) → 0+P2-B(WI-21…25，逐个) → R
+     → 0+P2-A(WI-20) → WI-20a（依据 demos/reviews/P2_WI20_REVIEW.md 第 9 节）→ 规划方签收 WI-20
+     → 0+P2-B(WI-21…25，逐个) → R
      → 0+P3(WI-30…33，逐个，先提数值) → R
      → 0+P4 → R
 ```
@@ -192,7 +193,8 @@ README 按 templates/LAB_README.md 编写，"不能证明"部分必须写明：�
 - 动作前快照表，用于模拟 Time Travel 恢复。
 - 宏还需支持 ${var("name")}，从编译配置 vars 读取（LAB-12 用 lookback_days 比较 3 天与 30 天回刷窗口）。
 - 编译提供一个"非 Hermetic"反例开关：开启后编译过程读取时钟，相同输入两次编译得到不同哈希（LAB-11 基线用）。默认关闭。
-- dependOnDependencyAssertions 同时支持动作级 config 与 InvocationConfig 级设置，规则写进 README。
+- dependOnDependencyAssertions 只在动作级 config 上设置。（2026-11-27 更正：原文要求"同时支持 InvocationConfig 级设置"有误，真实 InvocationConfig 没有该字段，见 demos/reviews/P2_WI20_REVIEW.md W-2。）
+- incremental 动作支持 ${when(incremental(), "...")}，首次建表与 fullyRefresh 用全量 SQL，增量运行用增量 SQL（2026-11-27 补充，见 W-3）。
 - 输入使用 fixtures/mini_dataform_project.json。需要修改这个共享 fixture 时，按第 12.2 节第 7 条登记，并确认已有实验测试全部通过。
 - 模拟器依赖原生 DuckDB 的 schema 能力。降级兼容层下，模拟器测试 SKIP 并输出原因，不要在 SQLite 上模拟 schema。
 - 模拟器是共享模块，不注册为实验，不加入 run_all。
@@ -226,7 +228,7 @@ LAB_PLAN.md 第 12.4 节没有给出 LAB-07、08、09、11、14、15、16 的关
 ### 第二步：实现（规划方确认数值后）
 
 ```text
-本轮执行 <WI>：<LAB>（R2 新增）。前置条件：WI-04、WI-05 已完成；如果规格卡涉及迷你 Dataform，WI-20 已完成；如果有关键值提案，PLAN_FEEDBACK.md 中对应的 FB 条目已被标注"已确认"。
+本轮执行 <WI>：<LAB>（R2 新增）。前置条件：WI-04、WI-05 已完成；如果规格卡涉及迷你 Dataform，WI-20 与 WI-20a 已完成并经规划方签收；如果有关键值提案，PLAN_FEEDBACK.md 中对应的 FB 条目已被标注"已确认"。
 
 1. 按 LAB_PLAN.md 第 7.2 节 <LAB> 规格卡实现，基线、机制、边界三段齐全。
 2. 测试断言第 12.4 节中 <LAB> 的行，或 PLAN_FEEDBACK.md 中已确认的数值；包含机制正确、反事实、边界三类测试。
