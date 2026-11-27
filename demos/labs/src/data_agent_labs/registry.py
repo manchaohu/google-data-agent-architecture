@@ -87,6 +87,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=(),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-06",
+        title="迟到数据、口径升级与重述账本 (Late-Arriving Data, Metric Evolution & Revision Ledger)",
+        folder_name="lab06_late_data_revision",
+        module_path="labs.lab06_late_data_revision.run_lab06",
+        class_name="Lab06LateDataRevision",
+        book_chapters=("Ch05 (5.5.2)", "Ch14 (14.1-14.5, 表 14-3/14-4/14-6)"),
+        required_capabilities=(),
+        is_official=True,
+    ),
 )
 
 

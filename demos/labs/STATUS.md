@@ -226,3 +226,33 @@
   - `run_all.py --clean`：**5/5 `[PASS]`**（`LAB-01` `556.08 ms`、`LAB-02` `25.2 ms`、`LAB-03` `42.93 ms`、`LAB-04` `64.16 ms`、`LAB-05` `46.98 ms`，总计 `990.32 ms`）。
   - 全套 `unittest`：**38/38 通过**（`17.613s`，0 跳过）。
 - **结论**：至此 `WI-04` ~ `WI-14`（`LAB-01` ~ `LAB-05`）已在 **Windows × Linux × 原生 DuckDB × 降级兼容层** 全部 4 象限验证通过，且后续工作项（`WI-15` 起）将直接把 WSL 原生 DuckDB 纳入默认验收矩阵。
+
+---
+
+## WI-15：LAB-06 迟到数据、口径升级与重述账本（R1 修订）
+- **完成日期**：2026-11-27
+- **产物**：[revision_stub.py](src/data_agent_labs/stubs/revision_stub.py)、[revision_ledger.py](src/data_agent_labs/revision_ledger.py)、[registry.py](src/data_agent_labs/registry.py)、[run_lab06.py](labs/lab06_late_data_revision/run_lab06.py)、[README.md](labs/lab06_late_data_revision/README.md)、[test_lab06_late_data_revision.py](tests/test_lab06_late_data_revision.py)
+- **规格卡修订要点落实情况（第 7.1 节）**：
+  1. 真实 SQL `UPDATE` 原地覆写基线：`baseline()` 对同一可变库 `INSERT` 迟到退款并对 `mutable_reports` 执行 SQL `UPDATE`，之后重放 `r1` 仅算出错误的 `23000` 分，彻底丢失 `25000` 原报。
+  2. 快照 `S2` 触发 `REVIEW_REQUIRED` 且五态全覆盖：`S0 -> INCOMPLETE`、`S1 -> READY`、`S2 -> REVIEW_REQUIRED`、剥离证据 `-> UNKNOWN`、错配证据 `-> EVIDENCE_MISMATCH`。
+  3. 新增 `MIXED_CAUSE`：`decompose_mixed_cause()` 演示 `(v0, S0) -> (v2, S1)`：先固定旧快照 `S0` 算定义差额（`26000 -> 25000 = -1000`），再固定新定义 `v2` 算快照差额（`25000 -> 23000 = -2000`），合计 `-3000`。
+  4. 数据库触发器硬防改写：`AppendOnlyRevisionLedger` 建 `BEFORE UPDATE` 与 `BEFORE DELETE` SQLite 触发器，非法改写或删除直接抛出 `APPEND_ONLY_LEDGER` 异常。
+  5. 重放 `r1` 对照 SHA-256：`replay_release_from_ledger()` 在冻结快照 `S0` 重算还原 `25000` 分，并同时核验 `result_digest` 与账本 `record_content_sha256` 一致；快照过期时诚实返回 `NON_RECOMPUTABLE_SNAPSHOT_EXPIRED`。
+  6. 去掉 `metric_id == "net_sales_v2"` 硬编码：`resolve_metric_lineage()` 从 `catalog_context_releases.json["context_sets"]` 读取 `required_tables` 动态判断依赖表水位（测试中证实 `discounted_sales_v1` 单表依赖在 `S0` 上即可 `READY`）。
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_lab06.py` `[PASS]`（`35/35` 断言）；`run_all.py --clean` 6/6 `[PASS]`（`LAB-06` `724.19 ms`，总计 `2982.61 ms`）；全套 `unittest` **41/41 通过**（`16.976s`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：`run_lab06.py` `[PASS]`；`run_all.py --clean` 6/6 `[PASS]`（`LAB-06` `384.3 ms`，总计 `1714.14 ms`）；全套 `unittest` **41/41 通过**（`16.647s`）。
+  - Windows + 无依赖宿主 Python（`Python 3.12.10`）：`run_all.py --clean` 5 PASS + 1 SKIP（`LAB-06` `385.06 ms`）；`unittest` **36 通过 + 5 跳过**（`8.028s`）。
+  - Linux + 原生 DuckDB（WSL `Ubuntu`，`~/.venvs/data-agent-labs`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_lab06.py` `[PASS]`；`run_all.py --clean` 6/6 `[PASS]`（`LAB-06` `1021.59 ms`，总计 `4269.96 ms`）；全套 `unittest` **41/41 通过**（`19.348s`）。
+  - Linux + 降级兼容层（WSL `~/.venvs/data-agent-labs` `DATA_AGENT_ENGINE=compat`）：`run_all.py --clean` 6/6 `[PASS]`（`LAB-06` `38.31 ms`，总计 `1244.52 ms`）；`unittest` **41/41 通过**（`18.515s`）。
+  - Linux + 系统 `python3`（无 `duckdb`/`sqlglot`）：`run_all.py --clean` 5 PASS + 1 SKIP（`LAB-06` `35.46 ms`）；`unittest` **36 通过 + 5 跳过**（`3.166s`）。
+- **第 10 节完成标准逐条自查**：
+  1. 基线/机制/边界三段齐全且基线产生错误结果：**通过**（原地 `UPDATE` 后重放 `r1` 得 `23000` 而非 `25000`）。
+  2. 结论全部由运行结果计算：**通过**（`BaseLab.check()` 计算 `35` 项断言，无写死结论）。
+  3. ≥2 个 CLI 参数与带预期结果的练习：**通过**（`--snapshot`、`--strip-evidence`、`--replay-event`，README 3 项练习由 `test_03` 验证）。
+  4. 机制/反事实/边界三类测试：**通过**（含 `25000` vs `23000` 重放反事实、删除触发器反事实、血缘依赖表反事实、`N=5` 幂等折叠及快照过期边界）。
+  5. README 含“能证明/不能证明”及证据等级：**通过**（明确声明用 DuckDB/SQLite 视图模拟语义层，不使用 Wren）。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`NaiveOverwriteStorageStub`、`RestatementCoordinatorStub` 带 `[STUB]`，语义视图类比与过期策略带 `[SIMULATED]`）。
+  7. 双平台与双引擎：**Windows 与 WSL Linux 的原生 DuckDB 及降级兼容层全部 4 象限验证通过**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 1.1s`）。
+- **与规划的偏差**：无。
