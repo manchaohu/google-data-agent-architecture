@@ -64,5 +64,20 @@
   - 单实验耗时 ≤ 5 秒：通过（`< 0.4s`）。
 - **与规划的偏差**：无。
 
+---
+
+## WI-05：测试辅助与 CI 矩阵配置
+- **完成日期**：2026-11-27
+- **产物**：[_helpers.py](tests/_helpers.py)、[test_ci_matrix_helpers.py](tests/test_ci_matrix_helpers.py)、[.github/workflows/labs-ci.yml](../../.github/workflows/labs-ci.yml)
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：20/20 单元测试通过（`1.567s`）；`run_all.py --clean` 退出码 `0`。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：20/20 单元测试通过；`run_all.py --clean` 退出码 `0`。
+  - Windows + 无 `duckdb` 宿主 Python（`Python 3.12.10`）：19 通过 + 1 跳过（`0.542s`，缺失原生 `duckdb` 时按设计跳过原生用例）。
+  - Linux + 降级兼容层（WSL Ubuntu `Python 3.14.4`）：19 通过 + 1 跳过（`0.106s`）；`run_all.py --clean` 退出码 `0`。
+  - Linux + 原生 DuckDB：未验证（WSL 环境未安装原生 `duckdb`，已纳入 GitHub Actions `ubuntu-latest × native` 矩阵）。
+- **第 10 节逐条结论**：不适用（测试基础设施与 CI 工作项，已按第 5.4 节提供反事实断言辅助、双引擎运行辅助与不支持能力的 `SKIP` 机制）。
+- **与规划的偏差**：CI 工作流文件按 GitHub Actions 规范置于仓库根目录 `.github/workflows/labs-ci.yml`，其余全部测试与辅助代码均位于 `demos/labs/` 内。
+
+
 
 
