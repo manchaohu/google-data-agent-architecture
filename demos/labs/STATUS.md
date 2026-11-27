@@ -44,4 +44,25 @@
 - **第 10 节逐条结论**：不适用（文档模板工作项）。
 - **与规划的偏差**：无。
 
+---
+
+## WI-04：公共框架（`lab_base`、`engine`、`registry`、`run_all`、`pyproject.toml`、`lab00_example`）
+- **完成日期**：2026-11-27
+- **产物**：[pyproject.toml](pyproject.toml)、[contracts.py](src/data_agent_labs/contracts.py)、[engine.py](src/data_agent_labs/engine.py)、[lab_base.py](src/data_agent_labs/lab_base.py)、[registry.py](src/data_agent_labs/registry.py)、[run_all.py](run_all.py)、[stubs/__init__.py](src/data_agent_labs/stubs/__init__.py)、[run_lab00.py](labs/lab00_example/run_lab00.py)、[test_framework.py](tests/test_framework.py)、[test_lab00_example.py](tests/test_lab00_example.py)
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：16/16 单元测试通过（`1.041s`）；`run_lab00.py` `[PASS]`（`344.3 ms`）。
+  - Windows + 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat`）：16/16 单元测试通过；`run_all.py --lab LAB-00 --clean` `[PASS]`。
+  - Windows + 无 `duckdb` 宿主 Python（`Python 3.12.10`）：15 通过 + 1 跳过（`test_03_native_duckdb_when_available` 跳过）。
+  - Linux + 降级兼容层（WSL Ubuntu `Python 3.14.4`、`sqlite3-3.46.1`）：15 通过 + 1 跳过（`0.150s`）。
+  - Linux + 原生 DuckDB：未验证（WSL 环境未安装原生 `duckdb`）。
+- **第 10 节逐条结论**：
+  - 基线/机制/边界三段（`LAB-00` 示例验证）：通过。
+  - 结论由运行结果计算，无写死 PASS：通过（`--inject-fail` 实测返回 `FAIL` 与非零退出码）。
+  - CLI 参数与双输出（`--json` / `--snapshot` / `--engine`）：通过。
+  - 模拟量 `[SIMULATED]` 与规则桩 `[STUB]` 标记：通过（`mark_simulated` / `mark_stub`）。
+  - Windows/Linux 原生与降级兼容层运行：Windows 双模式与 Linux 降级模式通过；Linux 原生模式未验证。
+  - 单实验耗时 ≤ 5 秒：通过（`< 0.4s`）。
+- **与规划的偏差**：无。
+
+
 

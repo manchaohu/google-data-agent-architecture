@@ -1,0 +1,65 @@
+"""Single authoritative registry of companion labs and demos."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import importlib
+from typing import Dict, List, Optional, Tuple, Type
+
+from .lab_base import BaseLab
+
+
+@dataclass(frozen=True)
+class LabSpec:
+    """Metadata and entrypoint for an official experiment or framework smoke lab."""
+
+    lab_id: str
+    title: str
+    folder_name: str
+    module_path: str
+    class_name: str
+    book_chapters: Tuple[str, ...]
+    required_capabilities: Tuple[str, ...] = ()
+    is_official: bool = True
+
+
+EXAMPLE_LAB_SPEC = LabSpec(
+    lab_id="LAB-00",
+    title="框架自检示例 (Framework Smoke Example)",
+    folder_name="lab00_example",
+    module_path="labs.lab00_example.run_lab00",
+    class_name="Lab00Example",
+    book_chapters=("Framework",),
+    required_capabilities=(),
+    is_official=False,
+)
+
+
+# Official experiments are registered incrementally as WI-10..WI-41 are completed.
+OFFICIAL_LABS: Tuple[LabSpec, ...] = ()
+
+
+def list_labs(*, include_example: bool = False) -> List[LabSpec]:
+    specs = list(OFFICIAL_LABS)
+    if include_example:
+        specs.insert(0, EXAMPLE_LAB_SPEC)
+    return specs
+
+
+def get_lab_spec(lab_id: str, *, include_example: bool = True) -> LabSpec:
+    for spec in list_labs(include_example=include_example):
+        if spec.lab_id == lab_id:
+            return spec
+    raise KeyError(f"Unknown lab_id: {lab_id!r}")
+
+
+def load_lab_class(spec: LabSpec) -> Type[BaseLab]:
+    mod = importlib.import_module(spec.module_path)
+    cls = getattr(mod, spec.class_name)
+    if not isinstance(cls, type) or not issubclass(cls, BaseLab):
+        raise TypeError(f"{spec.module_path}.{spec.class_name} must subclass BaseLab")
+    return cls
+
+
+def get_registry_index() -> Dict[str, LabSpec]:
+    return {spec.lab_id: spec for spec in OFFICIAL_LABS}
