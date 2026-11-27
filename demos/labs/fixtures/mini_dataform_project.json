@@ -28,9 +28,9 @@
         "schema": "dwd_commerce",
         "name": "fct_refunds_incremental",
         "uniqueKey": ["refund_id"],
-        "description": "按 refund_id 幂等合并的已清算退款增量表（支持 lookback_days 回刷窗口）"
+        "description": "按 refund_id 幂等合并的已清算退款增量表（首次全量建表，增量运行时仅回刷 occurred_at >= as_of_date 00:00 UTC - lookback_days 天的已清算退款）"
       },
-      "sql": "SELECT refund_id, line_id, order_id, refund_minor, refund_status, occurred_at, ingested_at FROM sales_refunds WHERE refund_status = 'settled'"
+      "sql": "SELECT refund_id, line_id, order_id, refund_minor, refund_status, occurred_at, ingested_at FROM sales_refunds WHERE refund_status = 'settled' ${when(incremental(), \"AND CAST(occurred_at AS TIMESTAMP) >= CAST('${var('as_of_date')} 00:00:00' AS TIMESTAMP) - INTERVAL '${var('lookback_days')} days'\")}"
     },
     {
       "name": "fct_order_settlement",
@@ -94,5 +94,27 @@
       "discount_minor": 0,
       "discounted_minor": 3000
     }
-  ]
+  ],
+  "late_arrival_scenario": {
+    "description": "Ch10.6 迟到退款与回刷窗口场景（LAB-12 / DEMO-02 / 模拟器测试专用）：run 1 (2026-10-02, S0) 首次建表；run 2 (2026-10-17) 两笔 L4 退款发生约 15 天后入库，仅在本场景加载时改写 ingested_at，不改动 seed_orders_refunds.json。",
+    "runs": [
+      {
+        "run_id": "run_1",
+        "run_at_utc": "2026-10-02T08:00:00Z",
+        "as_of_date": "2026-10-02",
+        "refund_snapshot": "S0",
+        "ingested_at_overrides": {}
+      },
+      {
+        "run_id": "run_2",
+        "run_at_utc": "2026-10-17T08:00:00Z",
+        "as_of_date": "2026-10-17",
+        "refund_snapshot": "S1",
+        "ingested_at_overrides": {
+          "RF-2026Q3-L4-01": "2026-10-17T06:10:00Z",
+          "RF-2026Q3-L4-02": "2026-10-17T07:30:00Z"
+        }
+      }
+    ]
+  }
 }

@@ -516,4 +516,62 @@
 
 ---
 
-> **当前状态**：**`WI-20`（迷你 Dataform 模拟器共享模块与单元测试）已完成并通过四组合全量验证（原有 7 实验 `PASS`、`unittest` `91 tests` 原生全过 / 降级 `skipped=6`；`CI` 已配置，未运行）；按协作约定在此停下，暂不开始 `WI-21`。**
+---
+
+## WI-20a：WI-20 迷你 Dataform 模拟器复核问题修复（依据 `demos/reviews/P2_WI20_REVIEW.md` 第 3–6 节）
+- **完成日期**：2026-11-27
+- **起点基线**：`HEAD b36905c` 之后规划方补充 `P2_WI20_REVIEW.md` 后的工作区基线
+- **解释器与锁定依赖清单（D-9）**：
+  - Windows 虚拟环境：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.49.1`）
+  - WSL Linux 仓库外虚拟环境：`/home/manchaohu/.venvs/data-agent-labs/bin/python`（`Python 3.12.16`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.54.1`）
+- **共享模块与共享 Fixture 修改说明（第 12.2 节第 7 条）**：
+  - 修改 [models.py](src/data_agent_labs/mini_dataform/models.py)、[compiler.py](src/data_agent_labs/mini_dataform/compiler.py)、[executor.py](src/data_agent_labs/mini_dataform/executor.py)、[README.md](src/data_agent_labs/mini_dataform/README.md) 及 [test_mini_dataform.py](tests/test_mini_dataform.py)。
+  - 修改共享 fixture [mini_dataform_project.json](fixtures/mini_dataform_project.json)（同步更新 [DATA_DICTIONARY.md](DATA_DICTIONARY.md) 索引描述）：① 为 `fct_refunds_incremental` 的 SQL 加入 `${when(incremental(), "AND CAST(occurred_at AS TIMESTAMP) >= CAST('${var('as_of_date')} 00:00:00' AS TIMESTAMP) - INTERVAL '${var('lookback_days')} days'")}` 并更新 `description` 使其与 SQL 一致；② 新增 `late_arrival_scenario` 场景定义（`run_1`: `2026-10-02T08:00:00Z` / `as_of_date=2026-10-02` / `S0`；`run_2`: `2026-10-17T08:00:00Z` / `as_of_date=2026-10-17` / `S1` 两笔 L4 退款在本场景中改写 `ingested_at` 为 `2026-10-17T06:10:00Z` 与 `2026-10-17T07:30:00Z`）。未修改 `seed_orders_refunds.json`，原有 7 个官方实验全部通过且默认 `vars` 下既有数值 `31000 / 21000 / 23000` 保持不变。
+- **`W-1` 至 `W-7` 逐条修复记录**：
+  - **W-1（`CodeCompilationConfig` 逐字段合并）**：
+    - 修复内容：`models.py` 中 `CodeCompilationConfig` 的 `default_database`、`default_schema`、`assertion_schema`、`schema_suffix`、`table_prefix` 改为 `Optional[str] = None`；`from_project_defaults()` 按 `override 显式非 None 值 > 项目 default_config > 类默认` 逐字段合并，`vars` 按键合并；`compiler.py` 适配 `Optional` 字段。
+    - 对应测试：`test_mini_dataform.py::test_11_w1_config_field_merge_precedence_and_vars`。
+  - **W-2（删除 `InvocationConfig.depend_on_dependency_assertions`）**：
+    - 修复内容：删除 `models.py` 中 `InvocationConfig.depend_on_dependency_assertions` 及 `executor.py::_effective_dependency_map()` 中的覆盖分支（仅保留动作级 `config.dependOnDependencyAssertions`）；`test_06` 与 `test_08` 改为 `copy.deepcopy(self.project)` 后在内存中改写 `dws_warehouse_daily_net_sales` 的动作级 `dependOnDependencyAssertions = False`（不改 fixture 文件）；同步删除 `mini_dataform/README.md` 中的覆盖优先级规则。
+    - 对应测试：`test_mini_dataform.py::test_06_lab12_rows_1_and_2_parallel_vs_depend_on_dependency_assertions`、`test_08_pre_action_snapshots_and_time_travel_restore`、`test_09_readme_disclaimer_and_simulator_excluded_from_lab_registry`。
+  - **W-3（支持 `${when(incremental(), "...")}` 与双 SQL 保存/选择）**：
+    - 修复内容：`compiler.py` 实现 `_expand_when_incremental()` 解析 `${when(incremental(), "<SQL 片段>")}`（支持片段内 `${var()}`；非 `incremental` 动作使用时抛出 `MiniDataformCompileError(..., reason_code="INVALID_INCREMENTAL_MACRO")`）；`CompilationAction` 新增 `full_refresh_sql`（去掉片段）与 `incremental_sql`（保留片段）；`executor.py` 在目标表不存在或开启 `fullyRefreshIncrementalTablesEnabled` 时使用 `full_refresh_sql`，否则使用 `incremental_sql`；按第 5 节更新 `mini_dataform_project.json` 的 `fct_refunds_incremental` 并新增 `late_arrival_scenario`。
+    - 对应测试：`test_mini_dataform.py::test_12_w3_when_incremental_macro_dual_sql_and_non_incremental_error`、`test_18_w5f_late_arrival_scenario_lookback_3_vs_30_vs_full_refresh`。
+  - **W-4（`test_09` 移除实验总数硬编码断言）**：
+    - 修复内容：`test_09` 删除 `self.assertEqual(len(official_ids), 7)`，改为逐条检查 `list_labs(include_example=True)` 中不存在模拟器条目（不依赖总实验数）。
+    - 对应测试：`test_mini_dataform.py::test_09_readme_disclaimer_and_simulator_excluded_from_lab_registry`。
+  - **W-5（补齐 (a)–(f) 六类单元测试）**：
+    - `(a)` 引用未定义 `${var()}` 编译报错（含普通 SQL 与 `${when(incremental(), ...)}` 片段内），原因码 `UNDEFINED_VAR` → `test_13_w5a_undefined_var_compile_error_with_reason_code`。
+    - `(b)` 动作前不存在的表（`existed_before = False`）在 `restore_before_invocation()` 后执行 `DROP TABLE` 删除 → `test_14_w5b_restore_drops_table_when_existed_before_false`。
+    - `(c)` 编译后 `24h - 1s` 仍有效并成功执行，整 `24h` 判为过期并抛出 `COMPILATION_EXPIRED` → `test_15_w5c_exact_24h_expiration_boundary`。
+    - `(d)` 改动 `vars` 或 SQL 后 `content_hash` 发生变化 → `test_16_w5d_content_hash_changes_on_vars_or_sql_edit`。
+    - `(e)` MERGE 模式下 `incremental` 动作缺 `uniqueKey` 时失败，原因码 `MISSING_UNIQUE_KEY`（`ActionExecutionRecord.error_code` 与 `WorkflowInvocationResult.error_code` 均记录） → `test_17_w5e_missing_unique_key_in_merge_mode`。
+    - `(f)` 第 5 节 `late_arrival_scenario`（run 1 全量建表 → run 2 增量/全刷），期望值来自 `benchmarks.py` 与测试内纯 Python 窗口筛选：run 2 下 `lookback_days = 3` → 增量表 `0` 行、dws Q3 `25000`；`lookback_days = 30` → `2` 行、`23000`；`lookback_days = 3 + fullyRefresh` → `2` 行、`23000`；默认 `vars` 下原有 `31000 / 21000 / 23000` 保持不变 → `test_18_w5f_late_arrival_scenario_lookback_3_vs_30_vs_full_refresh`（及 `test_06`、`test_07`）。
+  - **W-6（MERGE 差异文档与重复键前置检查）**：
+    - 修复内容：`mini_dataform/README.md` 第 2 节写明 `DELETE+INSERT` 与真实 `MERGE` 的 3 处差异（`IS NOT DISTINCT FROM` 对 `NULL` 键互匹配；源重复键前置校验对齐 BigQuery 失败语义；`INSERT ... SELECT *` 按列位置写入）；`executor.py` 在事务改动目标表前执行 `GROUP BY uniqueKey HAVING COUNT(*) > 1` 检查，重复时抛出 `MERGE_DUPLICATE_SOURCE_KEY` 且目标表保持原状。
+    - 对应测试：`test_mini_dataform.py::test_19_w6_merge_duplicate_source_key_fails_before_mutating_target`、`test_09_readme_disclaimer_and_simulator_excluded_from_lab_registry`。
+  - **W-7（教学反例开关表与删除 `expired_rejected`）**：
+    - 修复内容：`mini_dataform/README.md` 第 3 节增加“教学反例开关（真实 Dataform 无对应字段）”表（列出 `non_hermetic`、`incremental_write_mode = "insert"`、`allow_expired`、`fail_at_step`/`cancel_at_step`/`should_cancel`）；删除 `models.py` 与 `executor.py` 中的 `WorkflowInvocationResult.expired_rejected`。
+    - 对应测试：`test_mini_dataform.py::test_04_compilation_24h_expiration_with_fake_clock`、`test_09_readme_disclaimer_and_simulator_excluded_from_lab_registry`。
+- **`PLAN_FEEDBACK.md` 更新**：
+  - `FB-08` 状态更新为`已确认（见 demos/reviews/P2_WI20_REVIEW.md 第 4 节）`。
+  - 新增 `FB-09` 记录 `WI-20a` 新增接口细节（`CompilationAction.full_refresh_sql`/`incremental_sql`、`ActionExecutionRecord.error_code`、`UNDEFINED_VAR`/`INVALID_INCREMENTAL_MACRO`/`INVALID_WHEN_MACRO` 原因码与 `late_arrival_scenario` JSON 结构）。
+- **四象限验证结果**（最终代码修改后实测）：
+  - Windows 原生（`.venv` `Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=7, PASS=7, FAIL=0, SKIP=0`**（`11769.54 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 100 tests in 65.989s`（`OK`，100 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=7, PASS=7, FAIL=0, SKIP=0`**（`3447.41 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 100 tests in 57.813s`（`OK (skipped=12)`，88 通过 / 12 跳过；模拟器依赖 DuckDB schema 的 12 项测试已 `SKIP` 并输出原因）**。
+  - WSL 原生（`~/.venvs/data-agent-labs` `Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=7, PASS=7, FAIL=0, SKIP=0`**（`13194.32 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 100 tests in 105.386s`（`OK`，100 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=7, PASS=7, FAIL=0, SKIP=0`**（`1977.82 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 100 tests in 76.213s`（`OK (skipped=12)`，88 通过 / 12 跳过；模拟器依赖 DuckDB schema 的 12 项测试已 `SKIP` 并输出原因）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无新增需求偏差；落实 `W-3`、`W-5`、`W-6` 与第 5 节时自主确定的 4 项实现接口细节已如实登记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-09`。
+
+---
+
+> **当前状态**：**`WI-20a`（`WI-20` 复核问题修复 `W-1`–`W-7` 与迟到退款回刷场景）已完成并通过四象限全量验证（原有 7 实验 `PASS`、`unittest` `100 tests` 原生全过 / 降级 `skipped=12`）；等待规划方复核签收 `WI-20`，暂不开始 `WI-21` 或任何其他工作项。**

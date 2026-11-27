@@ -25,13 +25,107 @@ _SELF_MACRO_RE = re.compile(r"\$\{\s*self\s*\(\s*\)\s*\}")
 _REF_MACRO_RE = re.compile(
     r"\$\{\s*ref\s*\(\s*(['\"])([^'\"]+)\1(?:\s*,\s*(['\"])([^'\"]+)\3)?\s*\)\s*\}"
 )
+_WHEN_START_RE = re.compile(r"\$\{\s*when\s*\(")
+_WHEN_COND_RE = re.compile(r"incremental\s*\(\s*\)\s*,")
 
 
-def _apply_schema_suffix(base_schema: str, suffix: str) -> str:
-    clean = suffix.strip()
+def _apply_schema_suffix(base_schema: str, suffix: Optional[str]) -> str:
+    clean = (suffix or "").strip()
     if not clean:
         return base_schema
     return f"{base_schema}_{clean.lstrip('_')}"
+
+
+def _expand_when_incremental(
+    sql_str: str,
+    *,
+    action_name: str,
+    action_type: ActionType,
+    include_incremental: bool,
+) -> str:
+    """Expand or strip ${when(incremental(), '<fragment>')} macros."""
+    out: List[str] = []
+    pos = 0
+    n = len(sql_str)
+
+    while pos < n:
+        match = _WHEN_START_RE.search(sql_str, pos)
+        if match is None:
+            out.append(sql_str[pos:])
+            break
+
+        out.append(sql_str[pos : match.start()])
+        cursor = match.end()
+        while cursor < n and sql_str[cursor].isspace():
+            cursor += 1
+
+        cond_match = _WHEN_COND_RE.match(sql_str, cursor)
+        if cond_match is None:
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} has unsupported ${{when(...)}} condition; only incremental() is supported",
+                reason_code="INVALID_WHEN_MACRO",
+            )
+        cursor = cond_match.end()
+        while cursor < n and sql_str[cursor].isspace():
+            cursor += 1
+
+        if cursor >= n or sql_str[cursor] not in ("'", '"', "`"):
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} ${{when(incremental(), ...)}} requires a quoted SQL fragment string",
+                reason_code="INVALID_WHEN_MACRO",
+            )
+        quote_ch = sql_str[cursor]
+        cursor += 1
+
+        frag_chars: List[str] = []
+        closed = False
+        while cursor < n:
+            ch = sql_str[cursor]
+            if ch == "\\" and cursor + 1 < n and sql_str[cursor + 1] in ("\\", quote_ch):
+                frag_chars.append(sql_str[cursor + 1])
+                cursor += 2
+                continue
+            if ch == quote_ch:
+                closed = True
+                cursor += 1
+                break
+            frag_chars.append(ch)
+            cursor += 1
+
+        if not closed:
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} has unterminated ${{when(incremental(), ...)}} string literal",
+                reason_code="INVALID_WHEN_MACRO",
+            )
+
+        while cursor < n and sql_str[cursor].isspace():
+            cursor += 1
+        if cursor >= n or sql_str[cursor] != ")":
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} has malformed ${{when(incremental(), ...)}}: missing ')'",
+                reason_code="INVALID_WHEN_MACRO",
+            )
+        cursor += 1
+        while cursor < n and sql_str[cursor].isspace():
+            cursor += 1
+        if cursor >= n or sql_str[cursor] != "}":
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} has malformed ${{when(incremental(), ...)}}: missing '}}'",
+                reason_code="INVALID_WHEN_MACRO",
+            )
+        cursor += 1
+
+        if action_type != ActionType.INCREMENTAL:
+            raise MiniDataformCompileError(
+                f"Action {action_name!r} of type {action_type.value!r} cannot use ${{when(incremental(), ...)}}",
+                reason_code="INVALID_INCREMENTAL_MACRO",
+            )
+
+        if include_incremental:
+            out.append("".join(frag_chars))
+        pos = cursor
+
+    return "".join(out).strip()
 
 
 def _split_sql_statements(sql_text: str) -> Tuple[str, ...]:
@@ -210,7 +304,7 @@ def compile_project(
         physical_target = Target(
             database=canonical_target.database,
             schema=_apply_schema_suffix(canonical_target.schema, effective_cfg.schema_suffix),
-            name=f"{effective_cfg.table_prefix}{canonical_target.name}",
+            name=f"{effective_cfg.table_prefix or ''}{canonical_target.name}",
         )
 
         spec = {
@@ -255,7 +349,8 @@ def compile_project(
             var_name = match.group(2)
             if var_name not in effective_cfg.vars:
                 raise MiniDataformCompileError(
-                    f"Action {owner_spec['name']!r} references undefined var {var_name!r}"
+                    f"Action {owner_spec['name']!r} references undefined var {var_name!r}",
+                    reason_code="UNDEFINED_VAR",
                 )
             return str(effective_cfg.vars[var_name])
 
@@ -283,6 +378,7 @@ def compile_project(
         raw = spec["raw"]
         cfg_block = spec["cfg_block"]
         action_name = spec["name"]
+        action_type = spec["action_type"]
         declaration_order.append(action_name)
 
         raw_queries = raw.get("queries")
@@ -291,11 +387,46 @@ def compile_project(
         else:
             raw_sql = str(raw.get("sql", "")).strip()
 
-        expanded_sql, found_deps = _expand_sql(raw_sql, spec)
-        if non_hermetic_sample is not None:
-            expanded_sql = f"-- non_hermetic_compiled_at={non_hermetic_sample}\n{expanded_sql}"
+        full_refresh_sql: Optional[str] = None
+        incremental_sql: Optional[str] = None
+        if action_type == ActionType.INCREMENTAL:
+            full_raw = _expand_when_incremental(
+                raw_sql,
+                action_name=action_name,
+                action_type=action_type,
+                include_incremental=False,
+            )
+            inc_raw = _expand_when_incremental(
+                raw_sql,
+                action_name=action_name,
+                action_type=action_type,
+                include_incremental=True,
+            )
+            full_refresh_sql, full_deps = _expand_sql(full_raw, spec)
+            incremental_sql, inc_deps = _expand_sql(inc_raw, spec)
+            found_deps: List[Dict[str, Any]] = []
+            seen_dep_names: set[str] = set()
+            for dep in (*full_deps, *inc_deps):
+                if dep["name"] not in seen_dep_names:
+                    seen_dep_names.add(dep["name"])
+                    found_deps.append(dep)
+            if non_hermetic_sample is not None:
+                prefix_comment = f"-- non_hermetic_compiled_at={non_hermetic_sample}\n"
+                full_refresh_sql = f"{prefix_comment}{full_refresh_sql}"
+                incremental_sql = f"{prefix_comment}{incremental_sql}"
+            expanded_sql = incremental_sql
+        else:
+            checked_raw = _expand_when_incremental(
+                raw_sql,
+                action_name=action_name,
+                action_type=action_type,
+                include_incremental=False,
+            )
+            expanded_sql, found_deps = _expand_sql(checked_raw, spec)
+            if non_hermetic_sample is not None:
+                expanded_sql = f"-- non_hermetic_compiled_at={non_hermetic_sample}\n{expanded_sql}"
 
-        if spec["action_type"] == ActionType.OPERATIONS:
+        if action_type == ActionType.OPERATIONS:
             queries = _split_sql_statements(expanded_sql)
         else:
             queries = (expanded_sql,) if expanded_sql else ()
@@ -313,7 +444,7 @@ def compile_project(
         compiled_actions.append(
             CompilationAction(
                 name=action_name,
-                action_type=spec["action_type"],
+                action_type=action_type,
                 canonical_target=spec["canonical_target"],
                 target=spec["target"],
                 dependency_targets=dep_targets,
@@ -321,6 +452,8 @@ def compile_project(
                 expanded_sql=expanded_sql,
                 queries=queries,
                 raw_sql=raw_sql,
+                full_refresh_sql=full_refresh_sql,
+                incremental_sql=incremental_sql,
                 unique_key=unique_key,
                 depend_on_dependency_assertions=bool(
                     cfg_block.get("dependOnDependencyAssertions", False)

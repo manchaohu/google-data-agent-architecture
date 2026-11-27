@@ -106,15 +106,18 @@ class Target:
 class CodeCompilationConfig:
     """Compilation overrides mirroring Dataform CodeCompilationConfig."""
 
-    default_database: str = "mini_commerce_dw"
-    default_schema: str = "dwd_commerce"
+    DEFAULT_DATABASE = "mini_commerce_dw"
+    DEFAULT_SCHEMA = "dwd_commerce"
+
+    default_database: Optional[str] = None
+    default_schema: Optional[str] = None
     assertion_schema: Optional[str] = None
-    schema_suffix: str = ""
-    table_prefix: str = ""
+    schema_suffix: Optional[str] = None
+    table_prefix: Optional[str] = None
     vars: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "vars", MappingProxyType(dict(self.vars)))
+        object.__setattr__(self, "vars", MappingProxyType(dict(self.vars or {})))
 
     @classmethod
     def from_project_defaults(
@@ -122,35 +125,70 @@ class CodeCompilationConfig:
         default_cfg: Optional[Mapping[str, Any]] = None,
         override: Optional["CodeCompilationConfig"] = None,
     ) -> "CodeCompilationConfig":
-        """Build effective config from project defaults and optional caller overrides."""
+        """Build effective config from project defaults and optional caller overrides.
+
+        Field-level precedence: explicit non-None override > project default > class default.
+        ``vars`` are merged by key (override keys overwrite project default keys).
+        """
         defaults = default_cfg or {}
-        if override is not None:
-            merged_vars: Dict[str, Any] = dict(defaults.get("vars") or {})
+
+        def _pick_str(override_val: Optional[str], default_key: str, fallback: str) -> str:
+            if override_val is not None:
+                return str(override_val)
+            if default_key in defaults and defaults[default_key] is not None:
+                return str(defaults[default_key])
+            return fallback
+
+        def _pick_opt_str(override_val: Optional[str], default_key: str) -> Optional[str]:
+            if override_val is not None:
+                return str(override_val)
+            if default_key in defaults and defaults[default_key] is not None:
+                return str(defaults[default_key])
+            return None
+
+        merged_vars: Dict[str, Any] = dict(defaults.get("vars") or {})
+        if override is not None and override.vars:
             merged_vars.update(dict(override.vars))
-            return cls(
-                default_database=override.default_database,
-                default_schema=override.default_schema or str(defaults.get("defaultSchema", "dwd_commerce")),
-                assertion_schema=override.assertion_schema or defaults.get("assertionSchema"),
-                schema_suffix=override.schema_suffix,
-                table_prefix=override.table_prefix,
-                vars=merged_vars,
-            )
+
         return cls(
-            default_database=str(defaults.get("defaultDatabase", "mini_commerce_dw")),
-            default_schema=str(defaults.get("defaultSchema", "dwd_commerce")),
-            assertion_schema=defaults.get("assertionSchema"),
-            schema_suffix=str(defaults.get("schemaSuffix", "")),
-            table_prefix=str(defaults.get("tablePrefix", "")),
-            vars=dict(defaults.get("vars") or {}),
+            default_database=_pick_str(
+                override.default_database if override is not None else None,
+                "defaultDatabase",
+                cls.DEFAULT_DATABASE,
+            ),
+            default_schema=_pick_str(
+                override.default_schema if override is not None else None,
+                "defaultSchema",
+                cls.DEFAULT_SCHEMA,
+            ),
+            assertion_schema=_pick_opt_str(
+                override.assertion_schema if override is not None else None,
+                "assertionSchema",
+            ),
+            schema_suffix=_pick_str(
+                override.schema_suffix if override is not None else None,
+                "schemaSuffix",
+                "",
+            ),
+            table_prefix=_pick_str(
+                override.table_prefix if override is not None else None,
+                "tablePrefix",
+                "",
+            ),
+            vars=merged_vars,
         )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "defaultDatabase": self.default_database,
-            "defaultSchema": self.default_schema,
+            "defaultDatabase": (
+                self.default_database if self.default_database is not None else self.DEFAULT_DATABASE
+            ),
+            "defaultSchema": (
+                self.default_schema if self.default_schema is not None else self.DEFAULT_SCHEMA
+            ),
             "assertionSchema": self.assertion_schema,
-            "schemaSuffix": self.schema_suffix,
-            "tablePrefix": self.table_prefix,
+            "schemaSuffix": self.schema_suffix if self.schema_suffix is not None else "",
+            "tablePrefix": self.table_prefix if self.table_prefix is not None else "",
             "vars": {k: self.vars[k] for k in sorted(self.vars)},
         }
 
@@ -168,6 +206,8 @@ class CompilationAction:
     expanded_sql: str
     queries: Tuple[str, ...]
     raw_sql: str
+    full_refresh_sql: Optional[str] = None
+    incremental_sql: Optional[str] = None
     unique_key: Tuple[str, ...] = ()
     depend_on_dependency_assertions: bool = False
     target_table: Optional[str] = None
@@ -178,7 +218,7 @@ class CompilationAction:
         object.__setattr__(self, "config", MappingProxyType(dict(self.config)))
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        payload: Dict[str, Any] = {
             "name": self.name,
             "action_type": self.action_type.value,
             "canonicalTarget": self.canonical_target.to_dict(),
@@ -192,6 +232,11 @@ class CompilationAction:
             "targetTable": self.target_table,
             "description": self.description,
         }
+        if self.full_refresh_sql is not None:
+            payload["full_refresh_sql"] = self.full_refresh_sql
+        if self.incremental_sql is not None:
+            payload["incremental_sql"] = self.incremental_sql
+        return payload
 
 
 @dataclass(frozen=True)
@@ -238,13 +283,12 @@ class CompilationResult:
 
 @dataclass(frozen=True)
 class InvocationConfig:
-    """Subgraph selection, assertion gating, and write-mode controls for execution."""
+    """Subgraph selection and write-mode controls for workflow execution."""
 
     included_targets: Tuple[str, ...] = ()
     transitive_dependencies_included: bool = False
     transitive_dependents_included: bool = False
     fully_refresh_incremental_tables_enabled: bool = False
-    depend_on_dependency_assertions: Optional[bool] = None
     incremental_write_mode: Literal["merge", "insert"] = "merge"
 
     def __post_init__(self) -> None:
@@ -291,6 +335,7 @@ class ActionExecutionRecord:
     write_strategy: Optional[str] = None
     snapshot_id: Optional[str] = None
     executed_sql: str = ""
+    error_code: Optional[str] = None
     error_message: Optional[str] = None
 
 
@@ -307,7 +352,6 @@ class WorkflowInvocationResult:
     started_at: str
     finished_at: str
     cancelled: bool = False
-    expired_rejected: bool = False
     error_code: Optional[str] = None
     error_message: Optional[str] = None
 

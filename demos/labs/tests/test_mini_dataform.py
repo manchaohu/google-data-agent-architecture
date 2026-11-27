@@ -19,6 +19,7 @@ Covers P2-A requirements:
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,6 +32,7 @@ for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src"), str(_LABS_ROOT / "tests")):
         sys.path.insert(0, _p)
 
 from data_agent_labs.benchmarks import (  # noqa: E402
+    compute_all_benchmarks,
     compute_period_metrics,
     load_mini_dataform_json,
     load_seed_json,
@@ -43,11 +45,13 @@ from data_agent_labs.mini_dataform import (  # noqa: E402
     CompilationResult,
     FakeClock,
     InvocationConfig,
+    MiniDataformCompileError,
     MiniDataformCyclicDependencyError,
     MiniDataformExpiredError,
     MiniDataformSimulator,
     MiniDataformUnresolvedRefError,
     MiniDataformUnsupportedEngineError,
+    WorkflowInvocationResult,
     compile_project,
 )
 
@@ -298,11 +302,16 @@ class TestMiniDataformSimulator(unittest.TestCase):
             sim = MiniDataformSimulator(conn, clock=clock)
             cr = sim.compile(self.project, CodeCompilationConfig(schema_suffix="exp_test"))
 
-            # Within 24h window -> succeeds
+            # Within 24h window -> succeeds (and expired_rejected is removed per W-7)
             clock.advance(hours=23, minutes=59)
             self.assertFalse(cr.is_expired(clock.now()))
             inv_ok = sim.execute(cr)
             self.assertEqual(inv_ok.status, "SUCCEEDED")
+            self.assertFalse(hasattr(inv_ok, "expired_rejected"))
+            self.assertNotIn(
+                "expired_rejected",
+                {f.name for f in dataclasses.fields(WorkflowInvocationResult)},
+            )
 
             # Past 24h -> must reject with MiniDataformExpiredError
             clock.advance(minutes=2)
@@ -417,15 +426,25 @@ class TestMiniDataformSimulator(unittest.TestCase):
         dirty_net = sum(int(r["discounted_minor"]) for r in dirty_rows if r.get("order_id") is None)
         expected_polluted_q3 = clean_q3 + dirty_net
 
-        # Row 1: Parallel (dependOnDependencyAssertions=False via InvocationConfig override)
+        # W-2: InvocationConfig must NOT carry depend_on_dependency_assertions
+        self.assertNotIn(
+            "depend_on_dependency_assertions",
+            {f.name for f in dataclasses.fields(InvocationConfig)},
+        )
+        with self.assertRaises(TypeError):
+            InvocationConfig(depend_on_dependency_assertions=False)  # type: ignore[call-arg]
+
+        # Row 1: Parallel (deep-copy fixture in memory and set action-level dependOnDependencyAssertions=False)
+        par_proj = copy.deepcopy(self.project)
+        for act in par_proj["actions"]:
+            if act["name"] == "dws_warehouse_daily_net_sales":
+                act["config"]["dependOnDependencyAssertions"] = False
+
         with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
             _load_clean_plus_dirty_into_db(conn, self.seed, dirty_rows)
             sim = MiniDataformSimulator(conn)
-            cr = sim.compile(self.project, CodeCompilationConfig(schema_suffix="par"))
-            inv_par = sim.execute(
-                cr,
-                InvocationConfig(depend_on_dependency_assertions=False),
-            )
+            cr = sim.compile(par_proj, CodeCompilationConfig(schema_suffix="par"))
+            inv_par = sim.execute(cr, InvocationConfig())
 
             assert_rec = inv_par.get_record("assert_settlement_quality")
             dws_rec = inv_par.get_record("dws_warehouse_daily_net_sales")
@@ -448,7 +467,7 @@ class TestMiniDataformSimulator(unittest.TestCase):
             _load_clean_plus_dirty_into_db(conn, self.seed, dirty_rows)
             sim = MiniDataformSimulator(conn)
             cr = sim.compile(self.project, CodeCompilationConfig(schema_suffix="gate"))
-            inv_gate = sim.execute(cr, InvocationConfig())  # None -> obeys action config (true)
+            inv_gate = sim.execute(cr, InvocationConfig())
 
             assert_rec = inv_gate.get_record("assert_settlement_quality")
             dws_rec = inv_gate.get_record("dws_warehouse_daily_net_sales")
@@ -463,19 +482,6 @@ class TestMiniDataformSimulator(unittest.TestCase):
                 "WHERE table_schema = 'dws_commerce_gate' AND table_name = 'dws_warehouse_daily_net_sales'"
             )[0]["cnt"]
             self.assertEqual(tbl_cnt, 0)
-
-        # Verify InvocationConfig(depend_on_dependency_assertions=True) overrides action-level False
-        no_flag_proj = load_mini_dataform_json()
-        no_flag_proj["actions"][-1]["config"]["dependOnDependencyAssertions"] = False
-        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
-            _load_clean_plus_dirty_into_db(conn, self.seed, dirty_rows)
-            sim = MiniDataformSimulator(conn)
-            cr_nf = sim.compile(no_flag_proj, CodeCompilationConfig(schema_suffix="ov"))
-            inv_ov = sim.execute(cr_nf, InvocationConfig(depend_on_dependency_assertions=True))
-            self.assertEqual(
-                inv_ov.get_record("dws_warehouse_daily_net_sales").status,
-                ActionExecutionStatus.SKIPPED,
-            )
 
     def test_07_lab12_row_3_insert_duplicates_vs_merge_idempotent_and_cancel_retains_writes(self) -> None:
         _skip_if_no_native_schema(self)
@@ -590,9 +596,14 @@ class TestMiniDataformSimulator(unittest.TestCase):
                 clean_q3,
             )
 
-            # Second run after dirty rows injection (assertions bypassed) pollutes downstream tables
+            # Second run after dirty rows injection (action-level gate disabled in memory) pollutes downstream tables
+            par_proj = copy.deepcopy(self.project)
+            for act in par_proj["actions"]:
+                if act["name"] == "dws_warehouse_daily_net_sales":
+                    act["config"]["dependOnDependencyAssertions"] = False
+            cr_par = sim.compile(par_proj, CodeCompilationConfig(schema_suffix="tt"))
             _load_clean_plus_dirty_into_db(conn, self.seed, dirty_rows)
-            inv_bad = sim.execute(cr, InvocationConfig(depend_on_dependency_assertions=False))
+            inv_bad = sim.execute(cr_par)
             self.assertGreater(len(inv_bad.snapshots), 0)
             self.assertEqual(
                 conn.execute_dicts(
@@ -620,21 +631,459 @@ class TestMiniDataformSimulator(unittest.TestCase):
         first_line = readme_path.read_text(encoding="utf-8").splitlines()[0]
         self.assertIn("不兼容真实 Dataform", first_line)
         full_text = readme_path.read_text(encoding="utf-8")
+        # W-2: action-level only, InvocationConfig has no assertion override
         self.assertIn("dependOnDependencyAssertions", full_text)
         self.assertIn("InvocationConfig", full_text)
+        self.assertNotIn("InvocationConfig.depend_on_dependency_assertions", full_text)
+        # W-6: 3 differences between DELETE+INSERT and real MERGE
+        self.assertIn("IS NOT DISTINCT FROM", full_text)
+        self.assertIn("MERGE_DUPLICATE_SOURCE_KEY", full_text)
+        self.assertIn("SELECT *", full_text)
+        # W-7: educational counterexample switches table
+        self.assertIn("真实 Dataform 无对应字段", full_text)
+        self.assertIn("incremental_write_mode", full_text)
+        self.assertIn("non_hermetic", full_text)
+        self.assertIn("allow_expired", full_text)
+        # Section 4: [D1] 24h boundary modeling note
+        self.assertIn("[D1]", full_text)
 
-        # Shared module must NOT be registered as an experiment or included in run_all
-        all_ids = {spec.lab_id for spec in list_labs(include_example=True)}
-        official_ids = {spec.lab_id for spec in list_labs(include_example=False)}
-        self.assertEqual(len(official_ids), 7)
-        for spec_id in all_ids:
-            self.assertNotIn("DATAFORM", spec_id.upper())
-            self.assertNotIn("MINI", spec_id.upper())
+        # W-4: Shared module must NOT be registered as an experiment (no total count check)
+        all_specs = list_labs(include_example=True)
+        self.assertGreater(len(all_specs), 0)
+        for spec in all_specs:
+            self.assertNotIn("MINI", spec.lab_id.upper())
+            self.assertNotIn("DATAFORM", spec.lab_id.upper())
+            self.assertNotIn("mini_dataform", spec.folder_name.lower())
+            self.assertNotIn("mini_dataform", spec.module_path.lower())
 
     def test_10_compat_connection_rejected_without_faking_schemas(self) -> None:
         with open_db(":memory:", engine="compat") as compat_conn:
             with self.assertRaises(MiniDataformUnsupportedEngineError):
                 MiniDataformSimulator(compat_conn)
+
+    def test_11_w1_config_field_merge_precedence_and_vars(self) -> None:
+        proj = {
+            "project_id": "w1_merge",
+            "default_config": {
+                "defaultDatabase": "proj_dw",
+                "defaultSchema": "proj_dwd",
+                "assertionSchema": "proj_assert",
+                "schemaSuffix": "dev",
+                "tablePrefix": "proj_",
+                "vars": {"lookback_days": 3, "as_of_date": "2026-10-03"},
+            },
+            "actions": [
+                {
+                    "name": "orders_tbl",
+                    "config": {"type": "table"},
+                    "sql": "SELECT '${var(\"as_of_date\")}' AS dt, ${var(\"lookback_days\")} AS lb",
+                },
+                {
+                    "name": "orders_ok",
+                    "config": {"type": "assertion"},
+                    "sql": "SELECT * FROM ${ref(\"orders_tbl\")} WHERE lb < 0",
+                },
+            ],
+        }
+
+        # Override sets ONLY vars -> project tablePrefix, schemaSuffix, defaultDatabase, defaultSchema preserved
+        cr_vars_only = compile_project(proj, CodeCompilationConfig(vars={"lookback_days": 14}))
+        tbl_act = cr_vars_only.get_action("orders_tbl")
+        assert_act = cr_vars_only.get_action("orders_ok")
+        self.assertEqual(cr_vars_only.config.default_database, "proj_dw")
+        self.assertEqual(cr_vars_only.config.default_schema, "proj_dwd")
+        self.assertEqual(cr_vars_only.config.assertion_schema, "proj_assert")
+        self.assertEqual(cr_vars_only.config.schema_suffix, "dev")
+        self.assertEqual(cr_vars_only.config.table_prefix, "proj_")
+        self.assertEqual(dict(cr_vars_only.config.vars), {"lookback_days": 14, "as_of_date": "2026-10-03"})
+        self.assertEqual(tbl_act.canonical_target.schema, "proj_dwd")
+        self.assertEqual(tbl_act.canonical_target.name, "orders_tbl")
+        self.assertEqual(tbl_act.target.schema, "proj_dwd_dev")
+        self.assertEqual(tbl_act.target.name, "proj_orders_tbl")
+        self.assertEqual(assert_act.target.schema, "proj_assert_dev")
+        self.assertEqual(assert_act.target.name, "proj_orders_ok")
+        self.assertIn("14 AS lb", tbl_act.expanded_sql)
+        self.assertIn("'2026-10-03' AS dt", tbl_act.expanded_sql)
+
+        # Override explicitly sets schemaSuffix='pr88' -> overrides project schemaSuffix while keeping tablePrefix
+        cr_suffix = compile_project(proj, CodeCompilationConfig(schema_suffix="pr88"))
+        self.assertEqual(cr_suffix.get_action("orders_tbl").target.schema, "proj_dwd_pr88")
+        self.assertEqual(cr_suffix.get_action("orders_tbl").target.name, "proj_orders_tbl")
+
+        # Override explicitly sets schema_suffix='' -> clears project suffix
+        cr_clear = compile_project(proj, CodeCompilationConfig(schema_suffix=""))
+        self.assertEqual(cr_clear.get_action("orders_tbl").target.schema, "proj_dwd")
+
+    def test_12_w3_when_incremental_macro_dual_sql_and_non_incremental_error(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        # Non-incremental actions using ${when(incremental(), ...)} must fail compilation
+        for bad_type in ("table", "view", "assertion", "operations"):
+            bad_proj = {
+                "project_id": f"bad_when_{bad_type}",
+                "actions": [
+                    {
+                        "name": "bad_act",
+                        "config": {"type": bad_type},
+                        "sql": "SELECT 1 AS k ${when(incremental(), \"WHERE 1=1\")}",
+                    }
+                ],
+            }
+            with self.assertRaises(MiniDataformCompileError) as ctx:
+                compile_project(bad_proj)
+            self.assertEqual(ctx.exception.reason_code, "INVALID_INCREMENTAL_MACRO")
+
+        # Incremental action keeps both full_refresh_sql and incremental_sql
+        cr = compile_project(self.project, CodeCompilationConfig(schema_suffix="w3"))
+        inc_act = cr.get_action("fct_refunds_incremental")
+        self.assertIsNotNone(inc_act.full_refresh_sql)
+        self.assertIsNotNone(inc_act.incremental_sql)
+        self.assertNotIn("INTERVAL", inc_act.full_refresh_sql or "")
+        self.assertIn("INTERVAL '3 days'", inc_act.incremental_sql or "")
+        self.assertIn("CAST('2026-10-03 00:00:00' AS TIMESTAMP)", inc_act.incremental_sql or "")
+
+        # Execution: 1st run (table missing) -> full_refresh_sql; 2nd run -> incremental_sql; fullyRefresh -> full_refresh_sql
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+            inv1 = sim.execute(cr, InvocationConfig(included_targets=("fct_refunds_incremental",)))
+            rec1 = inv1.get_record("fct_refunds_incremental")
+            self.assertEqual(rec1.write_strategy, "FULL_REFRESH_CREATE_OR_REPLACE")
+            self.assertIn(inc_act.full_refresh_sql or "", rec1.executed_sql)
+            self.assertNotIn("INTERVAL", rec1.executed_sql)
+
+            inv2 = sim.execute(cr, InvocationConfig(included_targets=("fct_refunds_incremental",)))
+            rec2 = inv2.get_record("fct_refunds_incremental")
+            self.assertEqual(rec2.write_strategy, "UNIQUE_KEY_MERGE")
+            self.assertIn(inc_act.incremental_sql or "", rec2.executed_sql)
+            self.assertIn("INTERVAL '3 days'", rec2.executed_sql)
+
+            inv3 = sim.execute(
+                cr,
+                InvocationConfig(
+                    included_targets=("fct_refunds_incremental",),
+                    fully_refresh_incremental_tables_enabled=True,
+                ),
+            )
+            rec3 = inv3.get_record("fct_refunds_incremental")
+            self.assertEqual(rec3.write_strategy, "FULL_REFRESH_CREATE_OR_REPLACE")
+            self.assertIn(inc_act.full_refresh_sql or "", rec3.executed_sql)
+            self.assertNotIn("INTERVAL", rec3.executed_sql)
+
+    def test_13_w5a_undefined_var_compile_error_with_reason_code(self) -> None:
+        proj_plain = {
+            "project_id": "undef_var_plain",
+            "actions": [
+                {
+                    "name": "a",
+                    "config": {"type": "table"},
+                    "sql": "SELECT ${var(\"missing_var\")} AS x",
+                }
+            ],
+        }
+        with self.assertRaises(MiniDataformCompileError) as ctx1:
+            compile_project(proj_plain)
+        self.assertTrue(bool(ctx1.exception.reason_code))
+        self.assertEqual(ctx1.exception.reason_code, "UNDEFINED_VAR")
+
+        proj_when = {
+            "project_id": "undef_var_when",
+            "actions": [
+                {
+                    "name": "inc",
+                    "config": {"type": "incremental", "uniqueKey": ["k"]},
+                    "sql": "SELECT 1 AS k ${when(incremental(), \"WHERE x = ${var('missing_inc_var')}\")}",
+                }
+            ],
+        }
+        with self.assertRaises(MiniDataformCompileError) as ctx2:
+            compile_project(proj_when)
+        self.assertEqual(ctx2.exception.reason_code, "UNDEFINED_VAR")
+
+    def test_14_w5b_restore_drops_table_when_existed_before_false(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "new_table_drop_restore",
+            "actions": [
+                {
+                    "name": "brand_new_tbl",
+                    "config": {"type": "table", "schema": "dwd_commerce"},
+                    "sql": "SELECT 1 AS id, 'hello' AS msg",
+                }
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="drop"))
+            inv = sim.execute(cr)
+            self.assertEqual(inv.status, "SUCCEEDED")
+            self.assertEqual(len(inv.snapshots), 1)
+            snap = inv.snapshots[0]
+            self.assertFalse(snap.existed_before)
+            self.assertIsNone(snap.snapshot_table)
+
+            exists_before = conn.execute_dicts(
+                "SELECT COUNT(*) AS cnt FROM information_schema.tables "
+                "WHERE table_schema = 'dwd_commerce_drop' AND table_name = 'brand_new_tbl'"
+            )[0]["cnt"]
+            self.assertEqual(exists_before, 1)
+
+            restored = sim.restore_before_invocation(inv.invocation_id)
+            self.assertEqual(restored, ["dwd_commerce_drop.brand_new_tbl"])
+
+            exists_after = conn.execute_dicts(
+                "SELECT COUNT(*) AS cnt FROM information_schema.tables "
+                "WHERE table_schema = 'dwd_commerce_drop' AND table_name = 'brand_new_tbl'"
+            )[0]["cnt"]
+            self.assertEqual(exists_after, 0)
+
+    def test_15_w5c_exact_24h_expiration_boundary(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        t0 = datetime(2026, 10, 3, 8, 0, 0, tzinfo=timezone.utc)
+        clock = FakeClock(t0)
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn, clock=clock)
+            cr = sim.compile(self.project, CodeCompilationConfig(schema_suffix="ttl24"))
+
+            # 24h minus 1 second -> still valid
+            clock.set_time(t0 + timedelta(hours=24) - timedelta(seconds=1))
+            self.assertFalse(cr.is_expired(clock.now()))
+            inv_valid = sim.execute(cr)
+            self.assertEqual(inv_valid.status, "SUCCEEDED")
+
+            # Exact 24h -> expired (>= expires_at)
+            clock.set_time(t0 + timedelta(hours=24))
+            self.assertTrue(cr.is_expired(clock.now()))
+            with self.assertRaises(MiniDataformExpiredError) as ctx:
+                sim.execute(cr)
+            self.assertEqual(ctx.exception.reason_code, "COMPILATION_EXPIRED")
+
+    def test_16_w5d_content_hash_changes_on_vars_or_sql_edit(self) -> None:
+        cr_base = compile_project(self.project)
+
+        cr_var = compile_project(
+            self.project,
+            CodeCompilationConfig(vars={"lookback_days": 30}),
+        )
+        self.assertNotEqual(cr_base.content_hash, cr_var.content_hash)
+
+        edited_proj = copy.deepcopy(self.project)
+        for act in edited_proj["actions"]:
+            if act["name"] == "stg_sales_orders":
+                act["sql"] = act["sql"] + " AND gross_minor > 0"
+        cr_sql = compile_project(edited_proj)
+        self.assertNotEqual(cr_base.content_hash, cr_sql.content_hash)
+
+    def test_17_w5e_missing_unique_key_in_merge_mode(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "missing_uk",
+            "actions": [
+                {
+                    "name": "inc_no_uk",
+                    "config": {"type": "incremental", "schema": "dwd_commerce"},
+                    "sql": "SELECT 1 AS id, 100 AS amt",
+                }
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="nouk"))
+            # 1st run creates table via FULL_REFRESH_CREATE_OR_REPLACE
+            inv1 = sim.execute(cr)
+            self.assertEqual(inv1.status, "SUCCEEDED")
+
+            # 2nd run enters MERGE path and fails with MISSING_UNIQUE_KEY
+            inv2 = sim.execute(cr, InvocationConfig(incremental_write_mode="merge"))
+            self.assertEqual(inv2.status, "FAILED")
+            rec2 = inv2.get_record("inc_no_uk")
+            self.assertEqual(rec2.status, ActionExecutionStatus.FAILED)
+            self.assertEqual(rec2.error_code, "MISSING_UNIQUE_KEY")
+            self.assertEqual(inv2.error_code, "MISSING_UNIQUE_KEY")
+            self.assertIn("MISSING_UNIQUE_KEY", rec2.error_message or "")
+
+    def test_18_w5f_late_arrival_scenario_lookback_3_vs_30_vs_full_refresh(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        scenario = self.project["late_arrival_scenario"]
+        run1, run2 = scenario["runs"]
+        self.assertEqual(run1["run_at_utc"], "2026-10-02T08:00:00Z")
+        self.assertEqual(run1["as_of_date"], "2026-10-02")
+        self.assertEqual(run1["refund_snapshot"], "S0")
+        self.assertEqual(run2["run_at_utc"], "2026-10-17T08:00:00Z")
+        self.assertEqual(run2["as_of_date"], "2026-10-17")
+        self.assertEqual(run2["refund_snapshot"], "S1")
+
+        # Pure-Python oracle from benchmarks + independent window filtering (never from tested SQL)
+        bm = compute_all_benchmarks()
+        refunds_run1 = list(self.seed["refund_events_s0"])
+        overrides = dict(run2["ingested_at_overrides"])
+        refunds_run2 = []
+        for rf in self.seed["refund_events_s1"]:
+            item = dict(rf)
+            if item["refund_id"] in overrides:
+                item["ingested_at"] = overrides[item["refund_id"]]
+            refunds_run2.append(item)
+        self.assertEqual(refunds_run2[0]["ingested_at"], "2026-10-17T06:10:00Z")
+        self.assertEqual(refunds_run2[1]["ingested_at"], "2026-10-17T07:30:00Z")
+
+        def _pure_python_expected(lookback_days: int, full_refresh: bool) -> Tuple[int, int]:
+            if full_refresh:
+                captured = [r for r in refunds_run2 if r.get("refund_status") == "settled"]
+            else:
+                as_of_dt = datetime.strptime(run2["as_of_date"], "%Y-%m-%d").replace(
+                    tzinfo=timezone.utc
+                )
+                cutoff = as_of_dt - timedelta(days=lookback_days)
+                captured = [
+                    r
+                    for r in refunds_run2
+                    if r.get("refund_status") == "settled"
+                    and datetime.fromisoformat(r["occurred_at"].replace("Z", "+00:00")) >= cutoff
+                ]
+            net_minor = compute_period_metrics(
+                self.seed["sales_orders"],
+                captured,
+                "2026-07-01",
+                "2026-10-01",
+            )["v2_net_minor"]
+            return len(captured), int(net_minor)
+
+        exp_lb3 = _pure_python_expected(3, False)
+        exp_lb30 = _pure_python_expected(30, False)
+        exp_fr = _pure_python_expected(3, True)
+        self.assertEqual(exp_lb3, (0, bm["q3_v2_net_s0_minor"]))
+        self.assertEqual(exp_lb30, (2, bm["q3_v2_net_s1_minor"]))
+        self.assertEqual(exp_fr, (2, bm["q3_v2_net_s1_minor"]))
+
+        t_run1 = datetime.fromisoformat(run1["run_at_utc"].replace("Z", "+00:00"))
+        t_run2 = datetime.fromisoformat(run2["run_at_utc"].replace("Z", "+00:00"))
+
+        for idx, (lookback, full_refresh, (exp_rows, exp_q3)) in enumerate(
+            (
+                (3, False, exp_lb3),
+                (30, False, exp_lb30),
+                (3, True, exp_fr),
+            ),
+            start=1,
+        ):
+            sfx = f"late{idx}"
+            with build_warehouse_db(snapshot_id="S0", engine="native") as conn:
+                clock = FakeClock(t_run1)
+                sim = MiniDataformSimulator(conn, clock=clock)
+
+                # Run 1 (2026-10-02, S0): target table does not exist -> full_refresh_sql
+                cr1 = sim.compile(
+                    self.project,
+                    CodeCompilationConfig(
+                        schema_suffix=sfx,
+                        vars={"as_of_date": run1["as_of_date"], "lookback_days": lookback},
+                    ),
+                )
+                inv1 = sim.execute(cr1)
+                self.assertEqual(inv1.status, "SUCCEEDED")
+                rec1 = inv1.get_record("fct_refunds_incremental")
+                self.assertEqual(rec1.write_strategy, "FULL_REFRESH_CREATE_OR_REPLACE")
+                self.assertIn(cr1.get_action("fct_refunds_incremental").full_refresh_sql or "", rec1.executed_sql)
+                self.assertEqual(len(refunds_run1), 0)
+
+                # Load S1 late refunds with scenario-rewritten ingested_at before Run 2 (2026-10-17)
+                for rf in refunds_run2:
+                    conn.execute(
+                        "INSERT INTO sales_refunds VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            rf["refund_id"],
+                            rf["line_id"],
+                            rf["order_id"],
+                            int(rf["refund_minor"]),
+                            rf["refund_status"],
+                            rf["occurred_at"],
+                            rf["ingested_at"],
+                            rf["snapshot_tag"],
+                            rf.get("return_note", ""),
+                            rf["note"],
+                        ),
+                    )
+                clock.set_time(t_run2)
+
+                cr2 = sim.compile(
+                    self.project,
+                    CodeCompilationConfig(
+                        schema_suffix=sfx,
+                        vars={"as_of_date": run2["as_of_date"], "lookback_days": lookback},
+                    ),
+                )
+                inc_act2 = cr2.get_action("fct_refunds_incremental")
+                inv2 = sim.execute(
+                    cr2,
+                    InvocationConfig(fully_refresh_incremental_tables_enabled=full_refresh),
+                )
+                self.assertEqual(inv2.status, "SUCCEEDED")
+                rec2 = inv2.get_record("fct_refunds_incremental")
+                if full_refresh:
+                    self.assertEqual(rec2.write_strategy, "FULL_REFRESH_CREATE_OR_REPLACE")
+                    self.assertIn(inc_act2.full_refresh_sql or "", rec2.executed_sql)
+                    self.assertNotIn("INTERVAL", rec2.executed_sql)
+                else:
+                    self.assertEqual(rec2.write_strategy, "UNIQUE_KEY_MERGE")
+                    self.assertIn(inc_act2.incremental_sql or "", rec2.executed_sql)
+                    self.assertIn(f"INTERVAL '{lookback} days'", rec2.executed_sql)
+
+                inc_cnt = conn.execute_dicts(
+                    f"SELECT COUNT(*) AS cnt FROM dwd_commerce_{sfx}.fct_refunds_incremental"
+                )[0]["cnt"]
+                dws_q3 = conn.execute_dicts(
+                    f"SELECT SUM(net_sales_minor) AS net_minor "
+                    f"FROM dws_commerce_{sfx}.dws_warehouse_daily_net_sales "
+                    f"WHERE quarter = '2026Q3'"
+                )[0]["net_minor"]
+                self.assertEqual(inc_cnt, exp_rows)
+                self.assertEqual(dws_q3, exp_q3)
+
+    def test_19_w6_merge_duplicate_source_key_fails_before_mutating_target(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "dup_merge_key",
+            "actions": [
+                {
+                    "name": "inc_target",
+                    "config": {
+                        "type": "incremental",
+                        "schema": "dwd_commerce",
+                        "uniqueKey": ["k"],
+                    },
+                    "sql": "SELECT k, v FROM src_events",
+                }
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            conn.execute("CREATE TABLE src_events (k INTEGER, v INTEGER)")
+            conn.execute("INSERT INTO src_events VALUES (1, 100), (2, 200)")
+
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="dup"))
+            inv1 = sim.execute(cr)
+            self.assertEqual(inv1.status, "SUCCEEDED")
+
+            # Now stage emits duplicate key k=1; target must fail BEFORE DELETE/INSERT mutates it
+            conn.execute("DELETE FROM src_events")
+            conn.execute("INSERT INTO src_events VALUES (1, 111), (1, 222)")
+
+            inv2 = sim.execute(cr, InvocationConfig(incremental_write_mode="merge"))
+            self.assertEqual(inv2.status, "FAILED")
+            rec2 = inv2.get_record("inc_target")
+            self.assertEqual(rec2.status, ActionExecutionStatus.FAILED)
+            self.assertEqual(rec2.error_code, "MERGE_DUPLICATE_SOURCE_KEY")
+            self.assertEqual(inv2.error_code, "MERGE_DUPLICATE_SOURCE_KEY")
+            self.assertIn("MERGE_DUPLICATE_SOURCE_KEY", rec2.error_message or "")
+
+            rows_after = conn.execute_dicts(
+                "SELECT k, v FROM dwd_commerce_dup.inc_target ORDER BY k"
+            )
+            self.assertEqual(rows_after, [{"k": 1, "v": 100}, {"k": 2, "v": 200}])
 
 
 if __name__ == "__main__":

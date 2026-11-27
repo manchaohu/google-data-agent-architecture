@@ -69,7 +69,7 @@
 | `fixtures/catalog_context_releases.json` | Knowledge Catalog Entry / Aspect / EntryLink / Context Set（`finance-cs` / `ops-cs-v1` / `gross-cs-v0`）与 Verified Queries | LAB-02, LAB-03, LAB-07, LAB-08, LAB-10 |
 | `fixtures/release_manifest.json` | **独立保存**的成员 SHA-256 发布清单（禁止运行时从模板现算） | LAB-03, LAB-06 |
 | `fixtures/observability_telemetry.json` | 合成 `INFORMATION_SCHEMA.JOBS`（`30/10/20/5` 单位）、三次重试扫描（`800+600+150 GB`）及 BigQuery 对话历史导出表（`session_id` 单轮粒度） | LAB-05, LAB-15 |
-| `fixtures/mini_dataform_project.json` | 5 节点迷你 Dataform 工程（`stg_sales_orders`, `fct_refunds_incremental`, `fct_order_settlement`, `assert_settlement_quality`, `dws_warehouse_daily_net_sales`）及 2 条 `order_id IS NULL` 脏行注入数据 | LAB-11, LAB-12, DEMO-02 |
+| `fixtures/mini_dataform_project.json` | 5 节点迷你 Dataform 工程（`stg_sales_orders`, `fct_refunds_incremental` 含 `${when(incremental(), ...)}` 回刷窗口, `fct_order_settlement`, `assert_settlement_quality`, `dws_warehouse_daily_net_sales`）、2 条 `order_id IS NULL` 脏行注入数据及 `late_arrival_scenario`（Ch10.6 迟到退款双轮场景） | LAB-11, LAB-12, DEMO-02 |
 | `fixtures/stream_events.jsonl` | 合成流事件序列（多尝试改写 `sql_a -> error -> sql_b`、`DataResult` 3MB 分页截断、HTTP 200 后 Trailer 错误、`J7/J8` 双作业歧义） | LAB-09 |
 | `fixtures/security_poison_samples.json` | 5 种不同措辞的间接提示注入对抗样本（`POISON-01`..`POISON-05`） | LAB-14 |
 

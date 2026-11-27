@@ -17,6 +17,7 @@ from .models import (
     CompilationResult,
     InvocationConfig,
     MiniDataformCompileError,
+    MiniDataformError,
     MiniDataformExecutionError,
     MiniDataformExpiredError,
     MiniDataformUnsupportedEngineError,
@@ -66,9 +67,8 @@ class MiniDataformSimulator:
     @staticmethod
     def _effective_dependency_map(
         compilation: CompilationResult,
-        invocation_cfg: InvocationConfig,
     ) -> Dict[str, Tuple[str, ...]]:
-        """Build effective DAG edges including assertion gating when enabled."""
+        """Build effective DAG edges including action-level assertion gating."""
         actions_by_name = {a.name: a for a in compilation.actions}
         assertions = [a for a in compilation.actions if a.action_type == ActionType.ASSERTION]
 
@@ -91,12 +91,7 @@ class MiniDataformSimulator:
         eff: Dict[str, Tuple[str, ...]] = {}
         for act in compilation.actions:
             deps = list(act.dependency_names)
-            use_assertion_gate = (
-                invocation_cfg.depend_on_dependency_assertions
-                if invocation_cfg.depend_on_dependency_assertions is not None
-                else act.depend_on_dependency_assertions
-            )
-            if use_assertion_gate and act.action_type != ActionType.ASSERTION:
+            if act.depend_on_dependency_assertions and act.action_type != ActionType.ASSERTION:
                 for dep_name in act.dependency_names:
                     for assert_name in assertion_targets_by_dep.get(dep_name, ()):
                         if assert_name != act.name and assert_name not in deps:
@@ -256,30 +251,66 @@ class MiniDataformSimulator:
             return cnt, None, "CREATE_OR_REPLACE_TABLE", ddl
 
         if action.action_type == ActionType.INCREMENTAL:
-            stage_name = "__mdf_stage"
-            self.conn.execute(
-                f"CREATE OR REPLACE TEMP TABLE {stage_name} AS {action.expanded_sql}"
+            existing_type = self._object_type_in_duckdb(target.schema, target.name)
+            use_full_refresh = (
+                existing_type != "BASE TABLE"
+                or invocation_cfg.fully_refresh_incremental_tables_enabled
             )
+            if use_full_refresh:
+                selected_sql = (
+                    action.full_refresh_sql
+                    if action.full_refresh_sql is not None
+                    else action.expanded_sql
+                )
+            else:
+                selected_sql = (
+                    action.incremental_sql
+                    if action.incremental_sql is not None
+                    else action.expanded_sql
+                )
+
+            stage_name = "__mdf_stage"
+            self.conn.execute(f"CREATE OR REPLACE TEMP TABLE {stage_name} AS {selected_sql}")
             try:
                 stage_cnt = int(
                     self.conn.execute_dicts(f"SELECT COUNT(*) AS cnt FROM {stage_name}")[0]["cnt"]
                 )
-                existing_type = self._object_type_in_duckdb(target.schema, target.name)
-                if existing_type != "BASE TABLE" or invocation_cfg.fully_refresh_incremental_tables_enabled:
+                if use_full_refresh:
                     ddl = f"CREATE OR REPLACE TABLE {qname} AS SELECT * FROM {stage_name}"
                     self.conn.execute(ddl)
-                    return stage_cnt, None, "FULL_REFRESH_CREATE_OR_REPLACE", ddl
+                    return (
+                        stage_cnt,
+                        None,
+                        "FULL_REFRESH_CREATE_OR_REPLACE",
+                        f"-- full_refresh\n{selected_sql}\n-- materialized: {ddl}",
+                    )
 
                 if invocation_cfg.incremental_write_mode == "insert":
                     dml = f"INSERT INTO {qname} SELECT * FROM {stage_name}"
                     self.conn.execute(dml)
-                    return stage_cnt, None, "INSERT_APPEND", dml
+                    return (
+                        stage_cnt,
+                        None,
+                        "INSERT_APPEND",
+                        f"-- incremental_insert\n{selected_sql}\n-- materialized: {dml}",
+                    )
 
                 if not action.unique_key:
                     raise MiniDataformExecutionError(
                         f"Incremental action {action.name!r} requires non-empty uniqueKey for MERGE mode",
                         reason_code="MISSING_UNIQUE_KEY",
                     )
+
+                key_cols = ", ".join(action.unique_key)
+                dup_rows = self.conn.execute_dicts(
+                    f"SELECT 1 FROM {stage_name} GROUP BY {key_cols} HAVING COUNT(*) > 1 LIMIT 1"
+                )
+                if dup_rows:
+                    raise MiniDataformExecutionError(
+                        f"Incremental MERGE for {action.name!r} failed: duplicate uniqueKey {list(action.unique_key)} in source stage",
+                        reason_code="MERGE_DUPLICATE_SOURCE_KEY",
+                    )
+
                 join_cond = " AND ".join(
                     f"tgt.{k} IS NOT DISTINCT FROM src.{k}" for k in action.unique_key
                 )
@@ -298,7 +329,12 @@ class MiniDataformSimulator:
                     except Exception:
                         pass
                     raise
-                return stage_cnt, None, "UNIQUE_KEY_MERGE", f"{del_sql}; {ins_sql}"
+                return (
+                    stage_cnt,
+                    None,
+                    "UNIQUE_KEY_MERGE",
+                    f"-- incremental_merge\n{selected_sql}\n-- materialized: {del_sql}; {ins_sql}",
+                )
             finally:
                 try:
                     self.conn.execute(f"DROP TABLE IF EXISTS {stage_name}")
@@ -343,7 +379,7 @@ class MiniDataformSimulator:
             )
 
         cfg = invocation_config or InvocationConfig()
-        eff_deps = self._effective_dependency_map(compilation, cfg)
+        eff_deps = self._effective_dependency_map(compilation)
         ordered_names = self._select_subgraph(compilation, cfg, eff_deps)
         selected_set = set(ordered_names)
 
@@ -437,13 +473,28 @@ class MiniDataformSimulator:
                 else:
                     rec.status = ActionExecutionStatus.SUCCEEDED
                     rec.state_history.append(ActionExecutionStatus.SUCCEEDED.value)
+            except MiniDataformError as exc:
+                has_failure = True
+                rec.status = ActionExecutionStatus.FAILED
+                rec.state_history.append(ActionExecutionStatus.FAILED.value)
+                rec.error_code = exc.reason_code
+                rec.error_message = f"[{exc.reason_code}] {type(exc).__name__}: {exc}"
             except Exception as exc:
                 has_failure = True
                 rec.status = ActionExecutionStatus.FAILED
                 rec.state_history.append(ActionExecutionStatus.FAILED.value)
+                rec.error_code = type(exc).__name__
                 rec.error_message = f"{type(exc).__name__}: {exc}"
 
         finished_at = self._clock_fn().isoformat()
+        first_error_code: Optional[str] = None
+        first_error_message: Optional[str] = None
+        for rec in ordered_records:
+            if rec.status == ActionExecutionStatus.FAILED:
+                first_error_code = rec.error_code
+                first_error_message = rec.error_message
+                break
+
         if cancelled:
             final_status = "CANCELLED"
         elif has_failure:
@@ -461,7 +512,8 @@ class MiniDataformSimulator:
             started_at=started_at,
             finished_at=finished_at,
             cancelled=cancelled,
-            expired_rejected=False,
+            error_code=first_error_code,
+            error_message=first_error_message,
         )
 
     def list_snapshots(

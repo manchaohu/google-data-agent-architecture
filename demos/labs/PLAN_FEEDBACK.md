@@ -50,4 +50,10 @@
 - 现象：在落实 `P2-A`（`WI-20`）时，执行方遇到并自行决定了 3 项规划未逐字指定的实现细节：(1) 锁定的 `duckdb==1.1.3` 原生解析器不支持 `MERGE INTO` 语法（实测报 `Parser Error: syntax error at or near "MERGE"`），因此在 `mini_dataform/executor.py` 中对增量表 `uniqueKey` MERGE 采用事务内 `DELETE FROM <target> USING __mdf_stage WHERE ...` + `INSERT INTO <target> SELECT * FROM __mdf_stage` 实现等价原子合并；(2) `InvocationConfig.depend_on_dependency_assertions` 定义为 `Optional[bool] = None`，规则为 `None` 时遵循动作级 `config.dependOnDependencyAssertions`（默认 `False`），显式设为 `True`/`False` 时覆盖动作级配置，以便在不改写共享 fixture JSON 的前提下复现 `LAB-12` 并行脏读基线；(3) 动作前表快照存放在原生 DuckDB `_mini_dataform_snapshots` schema，未曾存在的目标表记录 `existed_before=False`（还原时 `DROP TABLE`）。
 - 规划原文位置：`demos/EXECUTION_PROMPTS.md` 提示词 `P2-A`、`demos/LAB_PLAN.md` 第 7.2 节 `LAB-11`/`LAB-12` 及第 12.2 节第 8 条。
 - 你的建议：上述 3 项均不违背 `P2-A` 契约，且已在 `mini_dataform/README.md` 与 `STATUS.md` `WI-20` 条目如实写明，全量单测（含 `LAB-12` 第 12.4 节三行关键值独立计算验证）与四组合矩阵均已通过，请规划方在 P2 复核时确认。
-- 当前状态：已绕开不影响的部分继续（已在本地按规范实现并通过四组合验证，待规划方复核确认）
+- 当前状态：已确认（见 demos/reviews/P2_WI20_REVIEW.md 第 4 节）
+
+## FB-09 WI-20a 复核修复中的新增实现接口细节（双 SQL 字段、原因码与 `late_arrival_scenario` 结构）
+- 现象：在落实 `P2_WI20_REVIEW.md` 的 `W-3`、`W-5(a)/(e)`、`W-6` 与第 5 节时，执行方对规划未逐字指定的接口与 JSON 键名作出了 4 项具体设计：(1) `CompilationAction` 新增 `full_refresh_sql: Optional[str]` 与 `incremental_sql: Optional[str]` 字段（`incremental` 动作同时填充两份 SQL 并保持 `expanded_sql` 与 `incremental_sql` 一致，非 `incremental` 动作为 `None`）；(2) `ActionExecutionRecord` 新增 `error_code: Optional[str]` 字段，并在 `MiniDataformSimulator.execute()` 捕获异常时回填至动作记录与 `WorkflowInvocationResult.error_code`；(3) 编译错误原因码分别命名为 `UNDEFINED_VAR`（未定义 `${var()}`）、`INVALID_INCREMENTAL_MACRO`（非 `incremental` 动作使用 `${when(incremental(), ...)}`）与 `INVALID_WHEN_MACRO`（语法或条件无效）；(4) `fixtures/mini_dataform_project.json` 的 `late_arrival_scenario` 采用 `{description, runs: [{run_id, run_at_utc, as_of_date, refund_snapshot, ingested_at_overrides}]}` 结构。
+- 规划原文位置：`demos/reviews/P2_WI20_REVIEW.md` 第 3 节（`W-3`、`W-5`、`W-6`）与第 5 节；`demos/LAB_PLAN.md` 第 12.2 节第 7–8 条。
+- 你的建议：上述字段、原因码与场景结构均已写入单元测试与 `STATUS.md` `WI-20a` 条目，不影响已有 7 个实验与后续 `LAB-11`/`LAB-12`/`DEMO-02` 契约，请规划方在 `WI-20` 签收复核时一并确认。
+- 当前状态：已绕开不影响的部分继续（已完成实现并通过四象限全量测试，待规划方复核确认）
