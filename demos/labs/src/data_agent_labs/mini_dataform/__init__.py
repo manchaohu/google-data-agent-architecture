@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .clock import FakeClock
-from .compiler import compile_project
+from .compiler import compile_project, dry_run
 from .executor import MiniDataformSimulator
 from .models import (
     ActionExecutionRecord,
@@ -12,6 +12,8 @@ from .models import (
     CodeCompilationConfig,
     CompilationAction,
     CompilationResult,
+    CompilationWarning,
+    DryRunResult,
     InvocationConfig,
     MiniDataformCompileError,
     MiniDataformCyclicDependencyError,
@@ -32,6 +34,8 @@ __all__ = [
     "CodeCompilationConfig",
     "CompilationAction",
     "CompilationResult",
+    "CompilationWarning",
+    "DryRunResult",
     "FakeClock",
     "InvocationConfig",
     "MiniDataformCompileError",
@@ -46,4 +50,5 @@ __all__ = [
     "Target",
     "WorkflowInvocationResult",
     "compile_project",
+    "dry_run",
 ]

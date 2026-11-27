@@ -107,6 +107,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("sqlglot",),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-11",
+        title="Dataform 隔离编译与写集审查 (Dataform Isolated Compilation & Write-Set Inspection)",
+        folder_name="lab11_dataform_compile_writeset",
+        module_path="labs.lab11_dataform_compile_writeset.run_lab11",
+        class_name="Lab11DataformCompileWriteset",
+        book_chapters=("Ch10 (10.2-10.3, 表 10-2)",),
+        required_capabilities=("sqlglot", "native_duckdb"),
+        is_official=True,
+    ),
 )
 
 

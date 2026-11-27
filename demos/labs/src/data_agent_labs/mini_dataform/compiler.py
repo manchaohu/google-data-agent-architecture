@@ -14,6 +14,9 @@ from .models import (
     CodeCompilationConfig,
     CompilationAction,
     CompilationResult,
+    CompilationWarning,
+    DryRunResult,
+    InvocationConfig,
     MiniDataformCompileError,
     MiniDataformCyclicDependencyError,
     MiniDataformUnresolvedRefError,
@@ -42,11 +45,12 @@ def _expand_when_incremental(
     action_name: str,
     action_type: ActionType,
     include_incremental: bool,
-) -> str:
-    """Expand or strip ${when(incremental(), '<fragment>')} macros."""
+) -> Tuple[str, bool]:
+    """Expand or strip ${when(incremental(), '<fragment>')} macros, returning (sql, found_flag)."""
     out: List[str] = []
     pos = 0
     n = len(sql_str)
+    found = False
 
     while pos < n:
         match = _WHEN_START_RE.search(sql_str, pos)
@@ -121,11 +125,12 @@ def _expand_when_incremental(
                 reason_code="INVALID_INCREMENTAL_MACRO",
             )
 
+        found = True
         if include_incremental:
             out.append("".join(frag_chars))
         pos = cursor
 
-    return "".join(out).strip()
+    return "".join(out).strip(), found
 
 
 def _split_sql_statements(sql_text: str) -> Tuple[str, ...]:
@@ -301,11 +306,15 @@ def compile_project(
             schema=str(base_schema),
             name=model_name,
         )
-        physical_target = Target(
-            database=canonical_target.database,
-            schema=_apply_schema_suffix(canonical_target.schema, effective_cfg.schema_suffix),
-            name=f"{effective_cfg.table_prefix or ''}{canonical_target.name}",
-        )
+        if action_type == ActionType.DECLARATION:
+            # Declarations point to read-only external source tables and are never sandbox-suffixed.
+            physical_target = canonical_target
+        else:
+            physical_target = Target(
+                database=canonical_target.database,
+                schema=_apply_schema_suffix(canonical_target.schema, effective_cfg.schema_suffix),
+                name=f"{effective_cfg.table_prefix or ''}{canonical_target.name}",
+            )
 
         spec = {
             "raw": raw,
@@ -371,6 +380,7 @@ def compile_project(
 
     # Pass 2: expand macros & construct CompilationAction nodes
     compiled_actions: List[CompilationAction] = []
+    warnings: List[CompilationWarning] = []
     deps_map: Dict[str, Tuple[str, ...]] = {}
     declaration_order: List[str] = []
 
@@ -390,18 +400,29 @@ def compile_project(
         full_refresh_sql: Optional[str] = None
         incremental_sql: Optional[str] = None
         if action_type == ActionType.INCREMENTAL:
-            full_raw = _expand_when_incremental(
+            full_raw, has_when_inc = _expand_when_incremental(
                 raw_sql,
                 action_name=action_name,
                 action_type=action_type,
                 include_incremental=False,
             )
-            inc_raw = _expand_when_incremental(
+            inc_raw, _ = _expand_when_incremental(
                 raw_sql,
                 action_name=action_name,
                 action_type=action_type,
                 include_incremental=True,
             )
+            if not has_when_inc:
+                warnings.append(
+                    CompilationWarning(
+                        action_name=action_name,
+                        reason_code="INCREMENTAL_DEGENERATED_TO_FULL",
+                        message=(
+                            f"Incremental action {action_name!r} lacks ${{when(incremental(), ...)}}; "
+                            f"every run will scan the full source."
+                        ),
+                    )
+                )
             full_refresh_sql, full_deps = _expand_sql(full_raw, spec)
             incremental_sql, inc_deps = _expand_sql(inc_raw, spec)
             found_deps: List[Dict[str, Any]] = []
@@ -416,14 +437,14 @@ def compile_project(
                 incremental_sql = f"{prefix_comment}{incremental_sql}"
             expanded_sql = incremental_sql
         else:
-            checked_raw = _expand_when_incremental(
+            checked_raw, _ = _expand_when_incremental(
                 raw_sql,
                 action_name=action_name,
                 action_type=action_type,
                 include_incremental=False,
             )
             expanded_sql, found_deps = _expand_sql(checked_raw, spec)
-            if non_hermetic_sample is not None:
+            if non_hermetic_sample is not None and action_type != ActionType.DECLARATION:
                 expanded_sql = f"-- non_hermetic_compiled_at={non_hermetic_sample}\n{expanded_sql}"
 
         if action_type == ActionType.OPERATIONS:
@@ -491,6 +512,142 @@ def compile_project(
         config=effective_cfg,
         actions=tuple(compiled_actions),
         execution_order=execution_order,
+        warnings=tuple(warnings),
         git_commit_sha=git_commit_sha,
         non_hermetic_clock_sample=non_hermetic_sample,
+    )
+
+
+def effective_dependency_map(compilation: CompilationResult) -> Dict[str, Tuple[str, ...]]:
+    """Build effective DAG edges including action-level assertion gating."""
+    actions_by_name = {a.name: a for a in compilation.actions}
+    assertions = [a for a in compilation.actions if a.action_type == ActionType.ASSERTION]
+
+    assertion_targets_by_dep: Dict[str, List[str]] = {}
+    for act in assertions:
+        matched_upstreams = set(act.dependency_names)
+        if act.target_table:
+            for cand in compilation.actions:
+                if act.target_table in (
+                    cand.name,
+                    cand.canonical_target.name,
+                    cand.canonical_target.qualified_name,
+                    cand.target.name,
+                    cand.target.qualified_name,
+                ):
+                    matched_upstreams.add(cand.name)
+        for up_name in matched_upstreams:
+            assertion_targets_by_dep.setdefault(up_name, []).append(act.name)
+
+    eff: Dict[str, Tuple[str, ...]] = {}
+    for act in compilation.actions:
+        deps = list(act.dependency_names)
+        if act.depend_on_dependency_assertions and act.action_type != ActionType.ASSERTION:
+            for dep_name in act.dependency_names:
+                for assert_name in assertion_targets_by_dep.get(dep_name, ()):
+                    if assert_name != act.name and assert_name not in deps:
+                        deps.append(assert_name)
+        eff[act.name] = tuple(deps)
+    return {k: eff[k] for k in actions_by_name}
+
+
+def resolve_target_selector(selector: str, compilation: CompilationResult) -> str:
+    """Resolve action name or canonical/physical target name inside CompilationResult."""
+    for act in compilation.actions:
+        if selector in (
+            act.name,
+            act.canonical_target.qualified_name,
+            act.canonical_target.full_name,
+            act.target.qualified_name,
+            act.target.full_name,
+        ):
+            return act.name
+    raise MiniDataformCompileError(
+        f"Unknown included target {selector!r} in CompilationResult {compilation.compilation_id!r}"
+    )
+
+
+def select_subgraph(
+    compilation: CompilationResult,
+    invocation_cfg: InvocationConfig,
+    eff_deps: Optional[Mapping[str, Tuple[str, ...]]] = None,
+) -> Tuple[str, ...]:
+    """Select topologically sorted action subgraph matching InvocationConfig."""
+    deps_lookup = eff_deps if eff_deps is not None else effective_dependency_map(compilation)
+    if not invocation_cfg.included_targets:
+        selected = set(compilation.execution_order)
+    else:
+        selected = {
+            resolve_target_selector(sel, compilation)
+            for sel in invocation_cfg.included_targets
+        }
+
+        if invocation_cfg.transitive_dependencies_included:
+            queue = list(selected)
+            while queue:
+                cur = queue.pop(0)
+                for dep in deps_lookup.get(cur, ()):
+                    if dep not in selected:
+                        selected.add(dep)
+                        queue.append(dep)
+
+        if invocation_cfg.transitive_dependents_included:
+            rev: Dict[str, List[str]] = {a.name: [] for a in compilation.actions}
+            for act_name, deps in deps_lookup.items():
+                for dep in deps:
+                    rev.setdefault(dep, []).append(act_name)
+            queue = list(selected)
+            while queue:
+                cur = queue.pop(0)
+                for child in rev.get(cur, ()):
+                    if child not in selected:
+                        selected.add(child)
+                        queue.append(child)
+
+    sub_order_hint = [n for n in compilation.execution_order if n in selected]
+    sub_deps = {
+        n: tuple(d for d in deps_lookup[n] if d in selected)
+        for n in sub_order_hint
+    }
+    return _topological_sort(sub_order_hint, sub_deps)
+
+
+def dry_run(
+    compilation: CompilationResult,
+    invocation_config: Optional[InvocationConfig] = None,
+) -> DryRunResult:
+    """Compute write-impact preview without opening a DB connection or executing SQL."""
+    cfg = invocation_config or InvocationConfig()
+    eff_deps = effective_dependency_map(compilation)
+    ordered_names = select_subgraph(compilation, cfg, eff_deps)
+
+    overwritten_tables: List[Target] = []
+    view_targets: List[Target] = []
+    assertion_targets: List[Target] = []
+    operations_targets: List[Target] = []
+    declaration_targets: List[Target] = []
+
+    for name in ordered_names:
+        act = compilation.get_action(name)
+        if act.action_type in (ActionType.TABLE, ActionType.INCREMENTAL):
+            overwritten_tables.append(act.target)
+        elif act.action_type == ActionType.VIEW:
+            view_targets.append(act.target)
+        elif act.action_type == ActionType.ASSERTION:
+            assertion_targets.append(act.target)
+        elif act.action_type == ActionType.OPERATIONS:
+            operations_targets.append(act.target)
+        elif act.action_type == ActionType.DECLARATION:
+            declaration_targets.append(act.target)
+
+    return DryRunResult(
+        compilation_id=compilation.compilation_id,
+        compilation_hash=compilation.content_hash,
+        selected_targets=ordered_names,
+        overwritten_tables=tuple(overwritten_tables),
+        view_targets=tuple(view_targets),
+        assertion_targets=tuple(assertion_targets),
+        operations_targets=tuple(operations_targets),
+        declaration_targets=tuple(declaration_targets),
+        executed_sql_count=0,
     )

@@ -283,6 +283,59 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 "WAITING_CLARIFICATION",
             )
 
+    def test_09_lab11_subprocess_cli_params(self) -> None:
+        caps = detect_engine()
+        if caps.engine_mode != "native" or not caps.supports_sqlglot:
+            self.skipTest(
+                f"LAB-11 subprocess CLI requires native DuckDB and sqlglot "
+                f"(skipped in {caps.engine_label}: {caps.fallback_reason})"
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Empty --schema-suffix -> SANDBOX_TARGET_NOT_ISOLATED, exec_count=0, sentinel=1
+            out_empty = Path(tmp) / "out_lab11_empty"
+            proc_empty = _run_cli_subprocess(
+                "labs/lab11_dataform_compile_writeset/run_lab11.py",
+                ["--output-dir", str(out_empty), "--schema-suffix", "", "--json"],
+            )
+            self.assertEqual(proc_empty.returncode, 0, proc_empty.stderr)
+            self.assertEqual(json.loads(proc_empty.stdout)["lab_id"], "LAB-11")
+            ic_empty = json.loads((out_empty / "lab11_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_empty["write_set_inspection"]["reason_code"], "SANDBOX_TARGET_NOT_ISOLATED")
+            self.assertEqual(ic_empty["exec_count"], 0)
+            self.assertEqual(ic_empty["sentinel_after"], 1)
+
+            # 2. --schema-suffix pr88 --hardcode-target -> HARDCODED_TARGET_BYPASS, exec_count=0
+            out_hc = Path(tmp) / "out_lab11_hc"
+            proc_hc = _run_cli_subprocess(
+                "labs/lab11_dataform_compile_writeset/run_lab11.py",
+                ["--output-dir", str(out_hc), "--schema-suffix", "pr88", "--hardcode-target", "--json"],
+            )
+            self.assertEqual(proc_hc.returncode, 0, proc_hc.stderr)
+            ic_hc = json.loads((out_hc / "lab11_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_hc["write_set_inspection"]["reason_code"], "HARDCODED_TARGET_BYPASS")
+            self.assertEqual(ic_hc["exec_count"], 0)
+            self.assertEqual(ic_hc["sentinel_after"], 1)
+
+            # 3. --schema-suffix pr88 --include-dependents -> dry_run overwritten=3, approved=True, exec=1
+            out_dep = Path(tmp) / "out_lab11_dep"
+            proc_dep = _run_cli_subprocess(
+                "labs/lab11_dataform_compile_writeset/run_lab11.py",
+                ["--output-dir", str(out_dep), "--schema-suffix", "pr88", "--include-dependents", "--json"],
+            )
+            self.assertEqual(proc_dep.returncode, 0, proc_dep.stderr)
+            ic_dep = json.loads((out_dep / "lab11_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_dep["dry_run"]["overwritten_table_count"], 3)
+            self.assertTrue(ic_dep["write_set_inspection"]["approved"])
+            self.assertEqual(ic_dep["exec_count"], 1)
+            self.assertEqual(ic_dep["sentinel_after"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

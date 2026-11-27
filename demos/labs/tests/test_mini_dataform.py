@@ -26,6 +26,8 @@ from pathlib import Path
 import sys
 import unittest
 
+from unittest import mock
+
 _LABS_ROOT = Path(__file__).resolve().parents[1]
 for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src"), str(_LABS_ROOT / "tests")):
     if _p not in sys.path:
@@ -41,8 +43,10 @@ from data_agent_labs.engine import build_warehouse_db, detect_engine, open_db  #
 from data_agent_labs.registry import list_labs  # noqa: E402
 from data_agent_labs.mini_dataform import (  # noqa: E402
     ActionExecutionStatus,
+    ActionType,
     CodeCompilationConfig,
     CompilationResult,
+    DryRunResult,
     FakeClock,
     InvocationConfig,
     MiniDataformCompileError,
@@ -53,6 +57,7 @@ from data_agent_labs.mini_dataform import (  # noqa: E402
     MiniDataformUnsupportedEngineError,
     WorkflowInvocationResult,
     compile_project,
+    dry_run,
 )
 
 
@@ -1084,6 +1089,142 @@ class TestMiniDataformSimulator(unittest.TestCase):
                 "SELECT k, v FROM dwd_commerce_dup.inc_target ORDER BY k"
             )
             self.assertEqual(rows_after, [{"k": 1, "v": 100}, {"k": 2, "v": 200}])
+
+    def test_20_wi21_dry_run_pure_subgraph_without_db_runs_in_compat(self) -> None:
+        cr = compile_project(self.project, CodeCompilationConfig(schema_suffix="pr88"))
+
+        # Must never open a DB connection or execute SQL during dry_run
+        with mock.patch("data_agent_labs.engine.open_db", side_effect=AssertionError("dry_run opened DB")):
+            dr_closed = dry_run(
+                cr,
+                InvocationConfig(
+                    included_targets=("fct_refunds_incremental",),
+                    transitive_dependents_included=False,
+                ),
+            )
+            dr_open = dry_run(
+                cr,
+                InvocationConfig(
+                    included_targets=("fct_refunds_incremental",),
+                    transitive_dependents_included=True,
+                ),
+            )
+            dr_all = dry_run(cr, InvocationConfig())
+
+        self.assertIsInstance(dr_closed, DryRunResult)
+        self.assertEqual(dr_closed.executed_sql_count, 0)
+        self.assertEqual(dr_closed.overwritten_table_count, 1)
+        self.assertEqual(
+            [t.qualified_name for t in dr_closed.overwritten_tables],
+            ["dwd_commerce_pr88.fct_refunds_incremental"],
+        )
+
+        self.assertEqual(dr_open.executed_sql_count, 0)
+        self.assertEqual(dr_open.overwritten_table_count, 3)
+        self.assertEqual(
+            [t.qualified_name for t in dr_open.overwritten_tables],
+            [
+                "dwd_commerce_pr88.fct_refunds_incremental",
+                "dwd_commerce_pr88.fct_order_settlement",
+                "dws_commerce_pr88.dws_warehouse_daily_net_sales",
+            ],
+        )
+        self.assertIn("assert_settlement_quality", dr_open.selected_targets)
+        self.assertEqual(
+            [t.qualified_name for t in dr_open.assertion_targets],
+            ["dwd_commerce_pr88.assert_settlement_quality"],
+        )
+        self.assertNotIn("stg_sales_orders", dr_open.selected_targets)
+
+        # Full DAG includes view_targets separately without counting views in overwritten_tables
+        self.assertEqual(
+            [t.qualified_name for t in dr_all.view_targets],
+            ["stg_commerce_pr88.stg_sales_orders"],
+        )
+        self.assertEqual(dr_all.overwritten_table_count, 3)
+
+    def test_21_wi21_incremental_degeneration_warning_runs_in_compat(self) -> None:
+        cr_fixture = compile_project(self.project, CodeCompilationConfig(schema_suffix="pr88"))
+        self.assertEqual(cr_fixture.warnings, ())
+
+        degen_proj = copy.deepcopy(self.project)
+        for act in degen_proj["actions"]:
+            if act["name"] == "fct_refunds_incremental":
+                act["sql"] = (
+                    "SELECT refund_id, line_id, order_id, refund_minor, refund_status, "
+                    "occurred_at, ingested_at FROM sales_refunds WHERE refund_status = 'settled'"
+                )
+        cr_degen = compile_project(degen_proj, CodeCompilationConfig(schema_suffix="pr88"))
+        self.assertEqual(len(cr_degen.warnings), 1)
+        self.assertEqual(cr_degen.warnings[0].action_name, "fct_refunds_incremental")
+        self.assertEqual(cr_degen.warnings[0].reason_code, "INCREMENTAL_DEGENERATED_TO_FULL")
+
+    def test_22_wi21_declaration_compile_and_dry_run_runs_in_compat(self) -> None:
+        # Shared fixture must NOT contain declaration actions
+        self.assertFalse(
+            any(a.get("config", {}).get("type") == "declaration" for a in self.project["actions"])
+        )
+
+        proj_with_decl = copy.deepcopy(self.project)
+        proj_with_decl["actions"] = [
+            {
+                "name": "sales_orders",
+                "config": {"type": "declaration", "schema": "main", "name": "sales_orders"},
+            },
+            {
+                "name": "sales_refunds",
+                "config": {"type": "declaration", "schema": "main", "name": "sales_refunds"},
+            },
+        ] + proj_with_decl["actions"]
+
+        cr = compile_project(
+            proj_with_decl,
+            CodeCompilationConfig(schema_suffix="pr88", table_prefix="sbx_"),
+        )
+        decl = cr.get_action("sales_orders")
+        self.assertEqual(decl.action_type, ActionType.DECLARATION)
+        # External read-only sources are NOT sandbox-suffixed or table-prefixed
+        self.assertEqual(decl.target.schema, "main")
+        self.assertEqual(decl.target.name, "sales_orders")
+
+        dr = dry_run(cr, InvocationConfig())
+        self.assertIn("sales_orders", dr.selected_targets)
+        self.assertIn("sales_refunds", dr.selected_targets)
+        self.assertEqual(
+            [t.qualified_name for t in dr.declaration_targets],
+            ["main.sales_orders", "main.sales_refunds"],
+        )
+        self.assertEqual(dr.overwritten_table_count, 3)
+
+    def test_23_wi21_declaration_execution_is_noop_native(self) -> None:
+        _skip_if_no_native_schema(self)
+
+        proj = {
+            "project_id": "decl_exec_noop",
+            "actions": [
+                {
+                    "name": "sales_orders",
+                    "config": {"type": "declaration", "schema": "main", "name": "sales_orders"},
+                },
+                {
+                    "name": "orders_copy",
+                    "config": {"type": "table", "schema": "dwd_commerce"},
+                    "sql": "SELECT line_id FROM ${ref(\"sales_orders\")}",
+                },
+            ],
+        }
+        with build_warehouse_db(snapshot_id="S1", engine="native") as conn:
+            sim = MiniDataformSimulator(conn)
+            cr = sim.compile(proj, CodeCompilationConfig(schema_suffix="decl"))
+            inv = sim.execute(cr)
+            self.assertEqual(inv.status, "SUCCEEDED")
+            decl_rec = inv.get_record("sales_orders")
+            self.assertEqual(decl_rec.write_strategy, "DECLARATION_NOOP")
+            self.assertEqual(decl_rec.rows_affected, 0)
+            self.assertEqual(decl_rec.executed_sql, "")
+            self.assertIsNone(decl_rec.snapshot_id)
+            self.assertEqual(len(inv.snapshots), 1)
+            self.assertEqual(inv.snapshots[0].action_name, "orders_copy")
 
 
 if __name__ == "__main__":

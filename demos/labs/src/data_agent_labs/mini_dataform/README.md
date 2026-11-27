@@ -7,10 +7,12 @@
 ## 1. 能力范围与受限子集
 
 - **动作定义与宏**：
-  - 受限 JSON `config` 块 + SQL 正文，支持 5 种动作类型：`table`、`incremental`、`view`、`assertion`、`operations`。
+  - 受限 JSON `config` 块 + SQL 正文，支持 6 种动作类型：`table`、`incremental`、`view`、`assertion`、`operations`、`declaration`（仅声明只读源表，不产生写入，执行时为空操作）。
   - 支持宏：`${ref("name")}`、`${ref("schema", "name")}`、`${self()}`、`${var("name")}`，以及仅限 `incremental` 动作的 `${when(incremental(), "<SQL 片段>")}`（片段内可含 `${var()}`，非 `incremental` 动作使用时编译报错）。
-- **隔离编译（`compile_project`）**：
-  - 默认为 Hermetic 纯函数：输出不可变的 `CompilationResult`（含 `content_hash`、`canonicalTarget`、`target`、`dependencyTargets`、展开后 SQL）。相同输入（源码 + 合并后的 `defaultDatabase`、`defaultSchema`、`assertionSchema`、`schemaSuffix`、`tablePrefix`、`vars`）必然产生完全一致的 `content_hash`。
+- **隔离编译（`compile_project`）与 Dry-Run（`dry_run`）**：
+  - 默认为 Hermetic 纯函数：输出不可变的 `CompilationResult`（含 `content_hash`、`canonicalTarget`、`target`、`dependencyTargets`、展开后 SQL、`warnings`）。相同输入（源码 + 合并后的 `defaultDatabase`、`defaultSchema`、`assertionSchema`、`schemaSuffix`、`tablePrefix`、`vars`）必然产生完全一致的 `content_hash`。
+  - 编译期增量退化告警：当 `incremental` 动作原文缺少 `${when(incremental(), ...)}` 时，编译仍成功，但在 `CompilationResult.warnings` 中记录 `INCREMENTAL_DEGENERATED_TO_FULL` 告警。
+  - `dry_run(compilation, invocation_config)`：复用执行器同一子图选择逻辑，零数据库连接、零 SQL 执行地返回受影响目标；覆写表只计 `table` 与 `incremental` 的物理 `target`，`view` / `assertion` / `operations` / `declaration` 另列。
   - 配置合并优先级：`override` 显式非 `None` 值 > 项目 `default_config` > 类默认；`vars` 按键合并。
   - `incremental` 动作同时编译保存 `full_refresh_sql`（去掉 `${when(incremental(), ...)}` 片段）和 `incremental_sql`（保留片段）。执行时若目标表不存在或开启 `fullyRefreshIncrementalTablesEnabled` 则执行 `full_refresh_sql`，否则执行 `incremental_sql`。
   - 支持注入 `FakeClock` 验证 `CompilationResult` 24 小时过期机制（`expires_at = compiled_at + 24h`）。**[D1] 建模选择**：采用 `at_time >= expires_at`（整 24 小时即判为过期，差 1 秒仍有效），过期后执行直接抛出 `MiniDataformExpiredError`（`COMPILATION_EXPIRED`）。

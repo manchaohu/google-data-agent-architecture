@@ -67,6 +67,7 @@ class ActionType(str, Enum):
     VIEW = "view"
     ASSERTION = "assertion"
     OPERATIONS = "operations"
+    DECLARATION = "declaration"
 
 
 class ActionExecutionStatus(str, Enum):
@@ -240,6 +241,55 @@ class CompilationAction:
 
 
 @dataclass(frozen=True)
+class CompilationWarning:
+    """Non-fatal compilation warning (e.g. incremental degenerated to full refresh)."""
+
+    action_name: str
+    reason_code: str
+    message: str
+
+    def to_dict(self) -> Dict[str, str]:
+        return {
+            "action_name": self.action_name,
+            "reason_code": self.reason_code,
+            "message": self.message,
+        }
+
+
+@dataclass(frozen=True)
+class DryRunResult:
+    """Zero-execution subgraph impact preview computed from a CompilationResult."""
+
+    compilation_id: str
+    compilation_hash: str
+    selected_targets: Tuple[str, ...]
+    overwritten_tables: Tuple[Target, ...]
+    view_targets: Tuple[Target, ...]
+    assertion_targets: Tuple[Target, ...]
+    operations_targets: Tuple[Target, ...]
+    declaration_targets: Tuple[Target, ...]
+    executed_sql_count: int = 0
+
+    @property
+    def overwritten_table_count(self) -> int:
+        return len(self.overwritten_tables)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "compilation_id": self.compilation_id,
+            "compilation_hash": self.compilation_hash,
+            "selected_targets": list(self.selected_targets),
+            "overwritten_table_count": self.overwritten_table_count,
+            "overwritten_tables": [t.qualified_name for t in self.overwritten_tables],
+            "view_targets": [t.qualified_name for t in self.view_targets],
+            "assertion_targets": [t.qualified_name for t in self.assertion_targets],
+            "operations_targets": [t.qualified_name for t in self.operations_targets],
+            "declaration_targets": [t.qualified_name for t in self.declaration_targets],
+            "executed_sql_count": self.executed_sql_count,
+        }
+
+
+@dataclass(frozen=True)
 class CompilationResult:
     """Immutable compiled graph snapshot with deterministic hash and 24h TTL."""
 
@@ -252,6 +302,7 @@ class CompilationResult:
     config: CodeCompilationConfig
     actions: Tuple[CompilationAction, ...]
     execution_order: Tuple[str, ...]
+    warnings: Tuple[CompilationWarning, ...] = ()
     git_commit_sha: Optional[str] = None
     non_hermetic_clock_sample: Optional[str] = None
 
@@ -278,6 +329,7 @@ class CompilationResult:
             "codeCompilationConfig": self.config.to_dict(),
             "execution_order": list(self.execution_order),
             "actions": [a.to_dict() for a in self.actions],
+            "warnings": [w.to_dict() for w in self.warnings],
         }
 
 

@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import re
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
 from ..engine import EngineConnection
 from .clock import coerce_clock
-from .compiler import _topological_sort, compile_project
+from .compiler import (
+    compile_project,
+    effective_dependency_map,
+    resolve_target_selector,
+    select_subgraph,
+)
 from .models import (
     ActionExecutionRecord,
     ActionExecutionStatus,
@@ -16,7 +21,6 @@ from .models import (
     CompilationAction,
     CompilationResult,
     InvocationConfig,
-    MiniDataformCompileError,
     MiniDataformError,
     MiniDataformExecutionError,
     MiniDataformExpiredError,
@@ -69,52 +73,13 @@ class MiniDataformSimulator:
         compilation: CompilationResult,
     ) -> Dict[str, Tuple[str, ...]]:
         """Build effective DAG edges including action-level assertion gating."""
-        actions_by_name = {a.name: a for a in compilation.actions}
-        assertions = [a for a in compilation.actions if a.action_type == ActionType.ASSERTION]
-
-        assertion_targets_by_dep: Dict[str, List[str]] = {}
-        for act in assertions:
-            matched_upstreams: Set[str] = set(act.dependency_names)
-            if act.target_table:
-                for cand in compilation.actions:
-                    if act.target_table in (
-                        cand.name,
-                        cand.canonical_target.name,
-                        cand.canonical_target.qualified_name,
-                        cand.target.name,
-                        cand.target.qualified_name,
-                    ):
-                        matched_upstreams.add(cand.name)
-            for up_name in matched_upstreams:
-                assertion_targets_by_dep.setdefault(up_name, []).append(act.name)
-
-        eff: Dict[str, Tuple[str, ...]] = {}
-        for act in compilation.actions:
-            deps = list(act.dependency_names)
-            if act.depend_on_dependency_assertions and act.action_type != ActionType.ASSERTION:
-                for dep_name in act.dependency_names:
-                    for assert_name in assertion_targets_by_dep.get(dep_name, ()):
-                        if assert_name != act.name and assert_name not in deps:
-                            deps.append(assert_name)
-            eff[act.name] = tuple(deps)
-        return {k: eff[k] for k in actions_by_name}
+        return effective_dependency_map(compilation)
 
     @staticmethod
     def _resolve_target_selector(
         selector: str, compilation: CompilationResult
     ) -> str:
-        for act in compilation.actions:
-            if selector in (
-                act.name,
-                act.canonical_target.qualified_name,
-                act.canonical_target.full_name,
-                act.target.qualified_name,
-                act.target.full_name,
-            ):
-                return act.name
-        raise MiniDataformCompileError(
-            f"Unknown included target {selector!r} in CompilationResult {compilation.compilation_id!r}"
-        )
+        return resolve_target_selector(selector, compilation)
 
     def _select_subgraph(
         self,
@@ -122,42 +87,7 @@ class MiniDataformSimulator:
         invocation_cfg: InvocationConfig,
         eff_deps: Mapping[str, Tuple[str, ...]],
     ) -> Tuple[str, ...]:
-        if not invocation_cfg.included_targets:
-            selected = set(compilation.execution_order)
-        else:
-            selected = {
-                self._resolve_target_selector(sel, compilation)
-                for sel in invocation_cfg.included_targets
-            }
-
-            if invocation_cfg.transitive_dependencies_included:
-                queue = list(selected)
-                while queue:
-                    cur = queue.pop(0)
-                    for dep in eff_deps.get(cur, ()):
-                        if dep not in selected:
-                            selected.add(dep)
-                            queue.append(dep)
-
-            if invocation_cfg.transitive_dependents_included:
-                rev: Dict[str, List[str]] = {a.name: [] for a in compilation.actions}
-                for act_name, deps in eff_deps.items():
-                    for dep in deps:
-                        rev.setdefault(dep, []).append(act_name)
-                queue = list(selected)
-                while queue:
-                    cur = queue.pop(0)
-                    for child in rev.get(cur, ()):
-                        if child not in selected:
-                            selected.add(child)
-                            queue.append(child)
-
-        sub_order_hint = [n for n in compilation.execution_order if n in selected]
-        sub_deps = {
-            n: tuple(d for d in eff_deps[n] if d in selected)
-            for n in sub_order_hint
-        }
-        return _topological_sort(sub_order_hint, sub_deps)
+        return select_subgraph(compilation, invocation_cfg, eff_deps)
 
     def _object_type_in_duckdb(self, schema: str, table_name: str) -> Optional[str]:
         rows = self.conn.execute_dicts(
@@ -235,6 +165,9 @@ class MiniDataformSimulator:
         invocation_cfg: InvocationConfig,
     ) -> Tuple[int, Optional[int], str, str]:
         """Execute a single compiled action against DuckDB, returning execution metrics."""
+        if action.action_type == ActionType.DECLARATION:
+            return 0, None, "DECLARATION_NOOP", ""
+
         target = action.target
         qname = target.qualified_name
         self.conn.execute(f"CREATE SCHEMA IF NOT EXISTS {target.schema}")

@@ -574,4 +574,60 @@
 
 ---
 
-> **当前状态**：**`WI-20a`（`WI-20` 复核问题修复 `W-1`–`W-7` 与迟到退款回刷场景）已完成并通过四象限全量验证（原有 7 实验 `PASS`、`unittest` `100 tests` 原生全过 / 降级 `skipped=12`）；等待规划方复核签收 `WI-20`，暂不开始 `WI-21` 或任何其他工作项。**
+---
+
+## WI-21：`LAB-11` Dataform 隔离编译与写集审查（依据 `demos/LAB_PLAN.md` 第 7.2 节与 `demos/reviews/P2_WI20_REVIEW.md` 第 7 节）
+- **完成日期**：2026-11-27
+- **起点基线**：`HEAD 46e070f` 之后规划方签收 `WI-20`（`demos/reviews/P2_WI20_SIGNOFF.md`）的工作区基线
+- **解释器与锁定依赖清单（D-9）**：
+  - Windows 虚拟环境：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.49.1`）
+  - WSL Linux 仓库外虚拟环境：`/home/manchaohu/.venvs/data-agent-labs/bin/python`（`Python 3.12.16`、`duckdb==1.1.3`、`sqlglot==30.35.0`、`sqlite3-3.54.1`）
+- **产物与共享模块修改说明（第 12.2 节第 7 条）**：
+  - 共享模拟器 `mini_dataform`（严格仅限 `P2_WI20_REVIEW.md` 第 7 节归入 `WI-21` 的 4 项增量）：
+    1. [models.py](src/data_agent_labs/mini_dataform/models.py) & [compiler.py](src/data_agent_labs/mini_dataform/compiler.py) & [__init__.py](src/data_agent_labs/mini_dataform/__init__.py)：新增 `DryRunResult` 与公开 `dry_run()`（复用从 `executor.py` 抽出的 `effective_dependency_map()` / `select_subgraph()`，不打开数据库连接、不执行 SQL；覆写表仅计 `table` 与 `incremental` 的物理 `target`，`view` / `assertion` / `operations` / `declaration` 另列）。
+    2. [models.py](src/data_agent_labs/mini_dataform/models.py) & [compiler.py](src/data_agent_labs/mini_dataform/compiler.py)：新增 `CompilationWarning` 与 `CompilationResult.warnings`，对缺少 `${when(incremental(), ...)}` 的 `incremental` 动作发射 `INCREMENTAL_DEGENERATED_TO_FULL` 告警且编译仍成功；`fixtures/mini_dataform_project.json` 的 `fct_refunds_incremental` 告警数为 `0`。
+    3. [models.py](src/data_agent_labs/mini_dataform/models.py) & [compiler.py](src/data_agent_labs/mini_dataform/compiler.py) & [executor.py](src/data_agent_labs/mini_dataform/executor.py)：新增 `ActionType.DECLARATION`（保留外部只读源 `physical_target = canonical_target`，不写入、执行期返回 `DECLARATION_NOOP`；未写入 `fixtures/mini_dataform_project.json`）。
+    4. [README.md](src/data_agent_labs/mini_dataform/README.md)：补充 `declaration`、`dry_run` 与 `INCREMENTAL_DEGENERATED_TO_FULL` 说明。
+  - 新增治理审查与实验交付物：
+    - [write_set_inspector.py](src/data_agent_labs/write_set_inspector.py)（`inspect_compilation_write_set()`：双层 `canonicalTarget` vs `target` 隔离检查、`sqlglot` DuckDB 方言 AST 写目标/读源扫描、字符串字面量动态 SQL 盲区识别）。
+    - [registry.py](src/data_agent_labs/registry.py)（注册 `LAB-11`，声明 `required_capabilities=("sqlglot", "native_duckdb")`）。
+    - [run_lab11.py](labs/lab11_dataform_compile_writeset/run_lab11.py)、[README.md](labs/lab11_dataform_compile_writeset/README.md)。
+    - [test_mini_dataform.py](tests/test_mini_dataform.py)（新增 `test_20`–`test_23`，其中 `test_20`–`test_22` 在 `compat` 模式下不 `SKIP`）、[test_lab11_dataform_compile_writeset.py](tests/test_lab11_dataform_compile_writeset.py)（`test_01`–`test_03`/`06`/`07` 在 `compat` 模式下不 `SKIP`）、[test_cli_subprocess_e2e.py](tests/test_cli_subprocess_e2e.py)（新增 `test_09_lab11_subprocess_cli_params`）。
+  - 未修改 `fixtures/mini_dataform_project.json` 与 `seed_orders_refunds.json`，原有 7 个官方实验全部回归通过。
+- **第 12.4 节 `LAB-11` 关键值验证**：
+  - 无 `schemaSuffix` + 关审查：`physical_schema == canonical_schema == "dwd_commerce"`，哨兵 `line_id = 'SENTINEL_PROD'` 由 `1 -> 0`。
+  - `schemaSuffix = "pr88"` + 关审查执行硬编码 `DELETE FROM dwd_commerce.fct_order_settlement`：哨兵由 `1 -> 0`；开审查后：`sqlglot` 捕获 `HARDCODED_TARGET_BYPASS`，`DELETE` 执行次数 `0`，哨兵保持 `1`；空后缀亦被拒绝（`SANDBOX_TARGET_NOT_ISOLATED`）。
+  - `schemaSuffix = "pr88"` + 声明只读源 `sales_orders` / `sales_refunds`：合法 `SELECT` 通过审查，沙箱写入 `dwd_commerce_pr88`，生产哨兵保持 `1`。
+  - Hermetic 两次编译哈希一致 vs `non_hermetic = True` 两次哈希不同。
+  - 增量退化告警 `INCREMENTAL_DEGENERATED_TO_FULL` vs fixture `fct_refunds_incremental` 告警数 `0`。
+  - `dry_run` 从 `fct_refunds_incremental` 出发：关 `transitiveDependentsIncluded` 覆写表 `1`；开后覆写表 `3`（`dwd_commerce_pr88.fct_refunds_incremental`、`dwd_commerce_pr88.fct_order_settlement`、`dws_commerce_pr88.dws_warehouse_daily_net_sales`），`assert_settlement_quality` 在闭包内但不计入覆写表，`stg_sales_orders` 不在闭包内，`executed_sql_count = 0`，哨兵保持 `1`，未新建沙箱表。
+  - 假时钟推进整 `24` 小时执行拒绝：`COMPILATION_EXPIRED`，哨兵保持 `1`。
+  - 字符串字面量动态 SQL：AST `exp.Table` / `exp.Delete` 未解析出 `dwd_commerce.fct_order_settlement`（`ast_saw_prod_table = False`），审查结果 `DYNAMIC_SQL_NOT_VISIBLE`，执行次数 `0`，哨兵保持 `1`。
+- **第 10 节完成标准逐条自查**：
+  1. 基线、机制、边界三段齐全且基线产生错误结果：**通过**（基线一二哨兵 `1 -> 0`，基线三哈希分叉）。
+  2. 结论全部由运行结果计算，无裸 `assert` 或写死结论：**通过**（`BaseLab.check()` 计算 `41` 项断言）。
+  3. ≥2 个 CLI 参数与 README 预期结果练习：**通过**（`--schema-suffix`、`--hardcode-target`、`--include-dependents`）。
+  4. 机制/反事实/边界三类测试与子进程 CLI 测试：**通过**（含 `test_01`–`test_07` 与 `test_cli_subprocess_e2e.py::test_09`）。
+  5. README 首行声明不兼容真实 Dataform、含“能证明/不能证明”、证据等级及本地 `schemaSuffix` 非 IAM/数据集隔离声明：**通过**。
+  6. `[SIMULATED]` 标记与说明：**通过**（`mark_simulated` 标注编译与 `dry_run` 模拟产物）。
+  7. 双平台与双引擎：**通过**（Windows 与 WSL 原生全过；`compat` 模式下 `run_all` 对 `LAB-11` 明确 `SKIP`，而纯编译、`dry_run`、AST 写集审查单测照常运行通过）。
+  8. 单实验耗时 ≤ 5 秒：**通过**（Windows 原生 `1019.91 ms`，WSL 原生 `3051.15 ms`）。
+- **四象限验证结果**（最终代码修改后实测）：
+  - Windows 原生（`.venv` `Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=8, PASS=8, FAIL=0, SKIP=0`**（`5877.52 ms`；`LAB-11` `1019.91 ms`, `41/41 assertions`）。
+    - `unittest discover -s tests -v`：**`Ran 112 tests in 66.464s`（`OK`，112 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`.venv` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=8, PASS=7, FAIL=0, SKIP=1`**（`2413.64 ms`；`LAB-11` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.49.1`）。
+    - `unittest discover -s tests -v`：**`Ran 112 tests in 55.467s`（`OK (skipped=16)`，96 通过 / 16 跳过；纯编译、`dry_run`、AST 写集审查单测全部实际运行通过，仅依赖原生 DuckDB schema 写入执行的单测 `SKIP` 并输出原因）**。
+  - WSL 原生（`~/.venvs/data-agent-labs` `Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=8, PASS=8, FAIL=0, SKIP=0`**（`10752.19 ms`；`LAB-11` `3051.15 ms`, `41/41 assertions`）。
+    - `unittest discover -s tests -v`：**`Ran 112 tests in 109.528s`（`OK`，112 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=8, PASS=7, FAIL=0, SKIP=1`**（`1831.7 ms`；`LAB-11` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.54.1`）。
+    - `unittest discover -s tests -v`：**`Ran 112 tests in 50.633s`（`OK (skipped=16)`，96 通过 / 16 跳过；纯编译、`dry_run`、AST 写集审查单测全部实际运行通过，仅依赖原生 DuckDB schema 写入执行的单测 `SKIP` 并输出原因）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无新增需求偏差；`WI-21` 自主确定的 4 项接口细节（`DryRunResult`/`CompilationWarning` 结构、`ActionType.DECLARATION` 保持外部目标不加后缀、写集审查独立置于 `write_set_inspector.py` 与原因码命名、`SENTINEL_PROD` 构造方式）已登记至 [PLAN_FEEDBACK.md](PLAN_FEEDBACK.md) `FB-10`。
+
+---
+
+> **当前状态**：**`WI-21`（`LAB-11` Dataform 隔离编译与写集审查及 4 项模拟器增量）已完成并通过四象限全量验证（原生 `8/8 PASS`、`112/112` 通过；降级 `7 PASS + 1 SKIP (LAB-11)`、`112 tests (skipped=16)`）；按协作约定在此停下，暂不开始 `WI-22`。**
