@@ -162,18 +162,6 @@
 
 ---
 
-## 补充验证（2026-11-27）：WSL Linux 原生 DuckDB 全矩阵验证通过（WI-04 ~ WI-14）
-- **环境说明**：在 WSL 2 (`Ubuntu`) 用户目录 `~/.venvs/data-agent-labs` 下以 `uv` 安装锁定版本 `Python 3.12.16`、`duckdb==1.1.3`、`sqlglot==30.35.0`（未修改仓库文件，不与 Windows `demos/labs/.venv` 混用）。
-- **Linux + 原生 DuckDB 验证结果**（`~/.venvs/data-agent-labs/bin/python`）：
-  - `run_all.py --clean`：**5/5 `[PASS]`**（`LAB-01` `1093.49 ms`、`LAB-02` `285.88 ms`、`LAB-03` `599.09 ms`、`LAB-04` `1083.65 ms`、`LAB-05` `427.18 ms`，总计 `3742.25 ms`）。
-  - 全套 `unittest`：**38/38 通过**（`18.197s`，0 跳过）。
-- **Linux + 降级兼容层（含 `sqlglot`）验证结果**（`DATA_AGENT_ENGINE=compat ~/.venvs/data-agent-labs/bin/python`，`sqlite3-3.54.1`）：
-  - `run_all.py --clean`：**5/5 `[PASS]`**（`LAB-01` `556.08 ms`、`LAB-02` `25.2 ms`、`LAB-03` `42.93 ms`、`LAB-04` `64.16 ms`、`LAB-05` `46.98 ms`，总计 `990.32 ms`）。
-  - 全套 `unittest`：**38/38 通过**（`17.613s`，0 跳过）。
-- **结论**：至此 `WI-04` ~ `WI-14`（`LAB-01` ~ `LAB-05`）已在 **Windows × Linux × 原生 DuckDB × 降级兼容层** 全部 4 象限验证通过，且后续工作项（`WI-15` 起）将直接把 WSL 原生 DuckDB 纳入默认验收矩阵。
-
----
-
 ## WI-13：LAB-03 指标口径、Verified Queries 与缓存隔离（R1 修订）
 - **完成日期**：2026-11-27
 - **产物**：[metric_router.py](src/data_agent_labs/stubs/metric_router.py)、[verified_queries.py](src/data_agent_labs/verified_queries.py)、[registry.py](src/data_agent_labs/registry.py)、[run_lab03.py](labs/lab03_metrics_verified_queries/run_lab03.py)、[README.md](labs/lab03_metrics_verified_queries/README.md)、[test_lab03_metrics_verified_queries.py](tests/test_lab03_metrics_verified_queries.py)
