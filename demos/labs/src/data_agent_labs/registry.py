@@ -48,6 +48,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-02",
+        title="目录知识与动态上下文 (Catalog Knowledge & Dynamic Context)",
+        folder_name="lab02_catalog_context",
+        module_path="labs.lab02_catalog_context.run_lab02",
+        class_name="Lab02CatalogContext",
+        book_chapters=("Ch03 (3.2-3.7)", "Ch04 (4.1-4.7, 表 4-4)"),
+        required_capabilities=(),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-04",
         title="执行权限的三层边界 (Three-Layer Execution Authorization Boundary)",
         folder_name="lab04_authz_boundary",

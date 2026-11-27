@@ -1,0 +1,127 @@
+"""Tests for LAB-02 catalog knowledge, context-driven planner stub, and gates (WI-12)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+_LABS_ROOT = Path(__file__).resolve().parents[1]
+for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src"), str(_LABS_ROOT / "tests")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from _helpers import (  # noqa: E402
+    assert_counterfactual_divergence,
+    assert_report_passed,
+    run_lab_across_available_engines,
+)
+from labs.lab02_catalog_context.run_lab02 import Lab02CatalogContext  # noqa: E402
+
+
+class TestLab02CatalogContext(unittest.TestCase):
+    def test_01_section_12_4_key_assertions_and_revisions_across_engines(self) -> None:
+        runs = run_lab_across_available_engines(Lab02CatalogContext)
+        self.assertGreater(len(runs), 0)
+
+        for mode, rep in runs:
+            with self.subTest(engine_mode=mode):
+                assert_report_passed(self, rep)
+                # LAB_PLAN 12.4: Bare schema + ContextDrivenPlannerStub = 40000
+                self.assertEqual(rep["baseline"]["delivered_value_minor"], 40000)
+                # LAB_PLAN 12.4: Complete context + same planner = 23000
+                self.assertEqual(rep["mechanism"]["governed_context"]["delivered_value_minor"], 23000)
+                self.assertEqual(
+                    rep["mechanism"]["governed_context"]["context_version"],
+                    "finance-ctx-20261108-r2",
+                )
+                # 11-resource single rejected, batched merged
+                self.assertEqual(
+                    rep["mechanism"]["eleven_resources_batching"]["single_call"]["status"],
+                    "REJECTED_LOOKUP_LIMIT",
+                )
+                self.assertEqual(
+                    rep["mechanism"]["eleven_resources_batching"]["batched_merge"]["batch_count"],
+                    2,
+                )
+                self.assertEqual(
+                    rep["mechanism"]["eleven_resources_batching"]["batched_merge"]["merged_resource_count"],
+                    11,
+                )
+                # C3, C4, C5 checks
+                self.assertEqual(
+                    rep["mechanism"]["c3_cross_domain_conflict"]["status"],
+                    "STOPPED_CROSS_DOMAIN_CONFLICT",
+                )
+                self.assertEqual(
+                    rep["mechanism"]["c5_structural_drift"]["status"],
+                    "STRUCTURAL_DRIFT",
+                )
+                self.assertIn(
+                    "join_pre_aggregation",
+                    rep["mechanism"]["section_truncation_c4"]["truncated_sections"],
+                )
+                # Boundary: wrong formula passes presence gate -> 26000
+                self.assertEqual(rep["boundaries"]["wrong_formula_passed_gate"], "READY_GOVERNED_CONTEXT")
+                self.assertEqual(rep["boundaries"]["delivered_value_minor"], 26000)
+
+    def test_02_counterfactual_dropping_anchors_changes_generated_sql_result(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = Lab02CatalogContext().run(output_dir=tmp, engine="compat")
+            gov_val = clean["mechanism"]["governed_context"]["delivered_value_minor"]
+
+            drop_join = Lab02CatalogContext().run(
+                output_dir=tmp,
+                engine="compat",
+                argv=["--drop-anchor", "join_pre_aggregation"],
+            )
+            assert_report_passed(self, drop_join)
+            self.assertEqual(
+                drop_join["mechanism"]["interactive_cli_run"]["gate_result"]["status"],
+                "STOPPED_MISSING_ANCHOR",
+            )
+            assert_counterfactual_divergence(
+                self,
+                governed_value=gov_val,
+                counterfactual_value=drop_join["mechanism"]["interactive_cli_run"][
+                    "counterfactual_bypass_sql_value_minor"
+                ],
+                expected_governed=23000,
+                expected_counterfactual=35000,
+                msg="Dropping join_pre_aggregation anchor causes naive 1:N fanout",
+            )
+
+            drop_status = Lab02CatalogContext().run(
+                output_dir=tmp,
+                engine="compat",
+                argv=["--drop-anchor", "status_filter"],
+            )
+            assert_report_passed(self, drop_status)
+            assert_counterfactual_divergence(
+                self,
+                governed_value=gov_val,
+                counterfactual_value=drop_status["mechanism"]["interactive_cli_run"][
+                    "counterfactual_bypass_sql_value_minor"
+                ],
+                expected_governed=23000,
+                expected_counterfactual=27000,
+                msg="Dropping status_filter anchor includes cancelled L6 (+4000)",
+            )
+
+    def test_03_cli_exercise_all_schema_fields_budget_squeeze(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Lab02CatalogContext().run(
+                output_dir=tmp,
+                engine="compat",
+                argv=["--all-schema-fields", "--budget", "1000"],
+            )
+            assert_report_passed(self, rep)
+            inter = rep["mechanism"]["interactive_cli_run"]
+            self.assertEqual(inter["gate_result"]["status"], "STOPPED_BUDGET_TRUNCATED")
+            self.assertIn("join_pre_aggregation", inter["gate_result"]["truncated_sections"])
+            self.assertEqual(inter["counterfactual_bypass_sql_value_minor"], 35000)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

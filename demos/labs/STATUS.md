@@ -128,3 +128,34 @@
   7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
   8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.9s`）。
 - **与规划的偏差**：无。
+
+### WI-12: LAB-02 目录知识与动态上下文 (R1 修订)
+- **完成日期**：2026-11-27
+- **实现文件**：
+  - `demos/labs/src/data_agent_labs/stubs/context_planner.py`（`ContextDrivenPlannerStub`，`mark_stub` 标记）
+  - `demos/labs/src/data_agent_labs/catalog_context.py`（`LocalCatalogContextGateway`）
+  - `demos/labs/src/data_agent_labs/registry.py`（注册 `LAB-02`）
+  - `demos/labs/labs/lab02_catalog_context/run_lab02.py`、`README.md`
+  - `demos/labs/tests/test_lab02_catalog_context.py`
+- **规格卡逐条对照（第 7.1 节）**：
+  1. 语义锚点驱动规划桩（`ContextDrivenPlannerStub`）：解析 `context_text` 中的 `ANCHOR_METRIC_FORMULA`、`ANCHOR_STATUS_FILTER`、`ANCHOR_JOIN_PRE_AGG`、`ANCHOR_UNIT` 因果生成 SQL（裸表 `40000` vs 治理后 `23000`；缺失锚点分别导致 `35000` / `27000` / `26000`）。
+  2. Budget 真实按节截断与 10 资源硬上限批量拆分：低预算触发 `truncated_sections` 与完整性闸门拦截；11 个资源超过 `lookupContext` 单次 10 资源硬上限时拆分为 2 批并合并去重。
+  3. 异常注入全覆盖：涵盖 C3 跨域冲突（`STOPPED_CROSS_DOMAIN_CONFLICT` -> `WAITING_CLARIFICATION`）、C4 预算截断/锚点缺失、C5 结构漂移（`STRUCTURAL_DRIFT`）、权限剪枝（`STOPPED_PERMISSION_PRUNED`）及缺失 Join 契约（`STOPPED_MISSING_JOIN_CONTRACT`）。
+  4. CLI 参数交互练习：`--budget`、`--all-schema-fields`、`--drop-anchor` 支持命令行反事实实验，README 含预期结果。
+  5. 第 12.4 节关键值断言：`40000`（裸表未治理）、`23000`（目录治理后）全数通过计算断言验证。
+- **测试结果（模式 × 平台）**：
+  - Windows + 原生 DuckDB（`.venv`，`duckdb==1.1.3`，`sqlglot==30.35.0`）：`run_lab02.py` `[PASS]`（19/19 断言，198.04 ms）；`run_all.py --clean` 3/3 `[PASS]`（1633.98 ms）；`unittest` **32/32 通过**（10.936s）。
+  - Windows + 降级兼容层（`.venv`，`DATA_AGENT_ENGINE=compat`）：`run_lab02.py` `[PASS]`（19/19 断言，101.11 ms）；`run_all.py --clean` 3/3 `[PASS]`（936.02 ms）；`unittest` **32/32 通过**（11.088s）。
+  - Windows + 宿主 Python（`Python 3.12.10`，无 `duckdb`/`sqlglot`）：`run_all.py --clean` `LAB-01 [PASS]`、`LAB-02 [PASS]`（101.97 ms）、`LAB-04 [SKIP]`（667.55 ms）；`unittest` **27 通过 + 5 跳过**（4.539s）。
+  - Linux + 降级兼容层（WSL Ubuntu，`Python 3.14.4`，`sqlite3-3.46.1`，无 `duckdb`/`sqlglot`）：`run_all.py --clean` `LAB-01 [PASS]`、`LAB-02 [PASS]`（19.64 ms）、`LAB-04 [SKIP]`（648.83 ms）；`unittest` **27 通过 + 5 跳过**（3.225s）。
+  - Linux + 原生 DuckDB：**Linux 原生模式未验证**（WSL 环境未安装 `duckdb`/`sqlglot`）。
+- **第 10 节完成标准逐条自查**：
+  1. 双语编码与路径安全：**通过**（Windows PowerShell 与 WSL Linux 运行无乱码或路径错误）。
+  2. 无裸 `assert`：**通过**（`run_lab02.py` 全部使用 `self.check()`，结论由执行结果计算）。
+  3. 基准真值与第 12.4 节校验：**通过**（`40000` / `23000` 及反事实变体与计算结果一致）。
+  4. 双文件配套与 README 规范：**通过**（`labs/lab02_catalog_context/README.md` 含双平台命令、逐段解读、3 个动手练习与预期结果、证明边界及模拟声明）。
+  5. 不修改只读目录：**通过**（`demos/labs-r1/`、`book/`、`demos/LAB_PLAN.md` 均未改动）。
+  6. `[SIMULATED]` / `[STUB]` 标记：**通过**（`ContextDrivenPlannerStub` 使用 `mark_stub` / `[STUB]`，模拟目录与执行路径带 `[SIMULATED]`）。
+  7. 双平台与双引擎：**Windows 双模式与 Linux 降级模式全部通过；Linux 原生模式未验证**。
+  8. 单实验耗时 ≤ 5 秒：**通过**（`< 0.2s`）。
+- **与规划的偏差**：无。
