@@ -1,0 +1,37 @@
+{
+  "manifest_version": "2.0",
+  "description": "独立存储的发布包成员 SHA-256 清单（LAB-03 / LAB-06 门禁校验基准，严禁运行时从模板现算期望哈希）",
+  "releases": {
+    "gross-ctx-20260801-v0": {
+      "metric_id": "gross_sales_v0",
+      "definition_version": "v0",
+      "context_set_sha256": "sha256:a85d1ba8acde9149e9a39d62e70361bd9a0f0ce3d8985bd3aa087d72e8d44332",
+      "verified_query_sha256": {
+        "vq_gross_sales_total_v0": "sha256:1ea7a8e49ded9638c8b0feb4c3ae264493d33688f5c6624eeaf0638bf1dfbe13"
+      }
+    },
+    "ops-ctx-20260901-r1": {
+      "metric_id": "discounted_sales_v1",
+      "definition_version": "v1",
+      "context_set_sha256": "sha256:19f169178ade7c4099cdd040bb3de80036595e933ccaa6f2be071048120810d6",
+      "verified_query_sha256": {
+        "vq_discounted_sales_total_v1": "sha256:77c81f2302f08e5efd51e0c9ac6b7da60d121ee1e74c5db2f030ac6bf10f6f49"
+      }
+    },
+    "finance-ctx-20261108-r2": {
+      "metric_id": "net_sales_v2",
+      "definition_version": "v2",
+      "context_set_sha256": "sha256:10052a6d9ffa6b3c526144af245f088da52a309ed7b9e4d641a13471ae1a9bf0",
+      "verified_query_sha256": {
+        "vq_net_sales_total_v2": "sha256:41059ae9f36a31f2d3cf2cb558c099b1a0000855f6f49dfa8f61bb8844344933",
+        "vq_net_sales_qoq_v2": "sha256:d009587cac936fd60b46af08c3537e87ef3b37d505c4bafc882fd15e7480c609"
+      }
+    }
+  },
+  "snapshots": {
+    "S0": "sha256:4d7e57249a7e84cd17b950c8793985862ae9df0299365ed08da204aa7d6698e2",
+    "S1": "sha256:41f507177a1f991ac7d1f7a73a362a5c2aced07eefb09e4639ff583c8ab01dd5",
+    "S2": "sha256:7ddf583d83f79e0bf9e4e30942832d2076751bcc7ad169a5a91d1203bebe5991",
+    "S3_DRIFT": "sha256:fc464b2b969713597fd4c181e84d37efba5768a13e3e30087686cb91fb80e565"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "project_id": "mini_commerce_dataform",
+  "disclaimer": "教学用迷你 Dataform 工程定义，仅覆盖 LAB-11/LAB-12/DEMO-02 所需的受限 JSON config 与 ${ref()}/${self()} 子集，不兼容真实 Dataform CLI。",
+  "default_config": {
+    "defaultSchema": "dwd_commerce",
+    "schemaSuffix": "",
+    "tablePrefix": "",
+    "vars": {
+      "lookback_days": 3,
+      "as_of_date": "2026-10-03"
+    }
+  },
+  "actions": [
+    {
+      "name": "stg_sales_orders",
+      "config": {
+        "type": "view",
+        "schema": "stg_commerce",
+        "name": "stg_sales_orders",
+        "description": "清洗有效销售明细（排除 cancelled 与测试账号）"
+      },
+      "sql": "SELECT line_id, order_id, sale_date, quarter, product_id, region, warehouse_id, gross_minor, discount_minor, discounted_minor FROM sales_orders WHERE status = 'paid' AND is_test_account = FALSE"
+    },
+    {
+      "name": "fct_refunds_incremental",
+      "config": {
+        "type": "incremental",
+        "schema": "dwd_commerce",
+        "name": "fct_refunds_incremental",
+        "uniqueKey": ["refund_id"],
+        "description": "按 refund_id 幂等合并的已清算退款增量表（支持 lookback_days 回刷窗口）"
+      },
+      "sql": "SELECT refund_id, line_id, order_id, refund_minor, refund_status, occurred_at, ingested_at FROM sales_refunds WHERE refund_status = 'settled'"
+    },
+    {
+      "name": "fct_order_settlement",
+      "config": {
+        "type": "table",
+        "schema": "dwd_commerce",
+        "name": "fct_order_settlement",
+        "description": "订单结算事实表（按 line_id 预聚合退款后关联）"
+      },
+      "sql": "WITH refund_by_line AS (SELECT line_id, SUM(refund_minor) AS refund_minor FROM ${ref(\"dwd_commerce\", \"fct_refunds_incremental\")} GROUP BY line_id) SELECT s.line_id, s.order_id, s.sale_date, s.quarter, s.product_id, s.region, s.warehouse_id, s.gross_minor, s.discount_minor, s.discounted_minor, COALESCE(r.refund_minor, 0) AS refund_minor, (s.discounted_minor - COALESCE(r.refund_minor, 0)) AS net_sales_minor FROM ${ref(\"stg_commerce\", \"stg_sales_orders\")} AS s LEFT JOIN refund_by_line AS r ON s.line_id = r.line_id"
+    },
+    {
+      "name": "assert_settlement_quality",
+      "config": {
+        "type": "assertion",
+        "schema": "dwd_commerce",
+        "name": "assert_settlement_quality",
+        "targetTable": "fct_order_settlement",
+        "description": "断言 fct_order_settlement 无 order_id 为空或重复主键记录"
+      },
+      "sql": "SELECT line_id, order_id FROM ${ref(\"dwd_commerce\", \"fct_order_settlement\")} WHERE order_id IS NULL OR net_sales_minor < 0"
+    },
+    {
+      "name": "dws_warehouse_daily_net_sales",
+      "config": {
+        "type": "table",
+        "schema": "dws_commerce",
+        "name": "dws_warehouse_daily_net_sales",
+        "dependOnDependencyAssertions": true,
+        "description": "履约仓日/期净销售额汇总表"
+      },
+      "sql": "SELECT quarter, warehouse_id, product_id, COUNT(DISTINCT order_id) AS settled_orders, SUM(net_sales_minor) AS net_sales_minor FROM ${ref(\"dwd_commerce\", \"fct_order_settlement\")} GROUP BY quarter, warehouse_id, product_id"
+    }
+  ],
+  "dirty_rows_injection": [
+    {
+      "line_id": "L_DIRTY_01",
+      "order_id": null,
+      "sale_date": "2026-09-29",
+      "quarter": "2026Q3",
+      "product_id": "B",
+      "region": "EAST",
+      "warehouse_id": "WH_EAST_01",
+      "is_test_account": false,
+      "status": "paid",
+      "gross_minor": 5000,
+      "discount_minor": 0,
+      "discounted_minor": 5000
+    },
+    {
+      "line_id": "L_DIRTY_02",
+      "order_id": null,
+      "sale_date": "2026-09-29",
+      "quarter": "2026Q3",
+      "product_id": "A",
+      "region": "EAST",
+      "warehouse_id": "WH_EAST_01",
+      "is_test_account": false,
+      "status": "paid",
+      "gross_minor": 3000,
+      "discount_minor": 0,
+      "discounted_minor": 3000
+    }
+  ]
+}

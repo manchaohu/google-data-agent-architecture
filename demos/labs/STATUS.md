@@ -22,3 +22,16 @@
   - Linux（WSL）：WI-01 未在 Linux 执行（待后续工程化框架阶段纳入双平台矩阵）。
 - **第 10 节逐条结论**：不适用（现状审计工作项，未新建实验；已完整复现并记录安全绕过、静默降级、结论写死、因果链缺失与平台路径问题）。
 - **与规划的偏差**：无。
+
+---
+
+## WI-02：数据集 v2、数据字典与纯 Python 基准模块
+- **完成日期**：2026-11-27
+- **产物**：[DATA_DICTIONARY.md](DATA_DICTIONARY.md)、[benchmarks.py](src/data_agent_labs/benchmarks.py)、[test_benchmarks.py](tests/test_benchmarks.py)、`fixtures/`（7 个 v2 夹具文件，含独立 `release_manifest.json`）
+- **测试结果（模式 × 平台）**：
+  - Windows + 无 duckdb（纯 Python）：`test_benchmarks.py` 7/7 通过（0.002s）
+  - Windows + 审计 venv（含 `duckdb==1.1.3`，纯 Python 基准测试）：`test_benchmarks.py` 7/7 通过（0.002s）
+  - Linux（WSL Ubuntu，`Python 3.14.4`，纯 Python 基准测试）：`test_benchmarks.py` 7/7 通过（0.027s）
+- **第 10 节逐条结论**：不适用（共享基础设施数据与基准工作项，非独立实验；已确保所有数值由纯 Python `int`/`Decimal` 独立算出且不执行 SQL，成员 SHA-256 独立静态存储于 `release_manifest.json`）。
+- **与规划的偏差**：无。
+

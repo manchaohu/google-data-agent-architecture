@@ -1,0 +1,116 @@
+{
+  "description": "合成可观测性遥测数据集（Ch13 INFORMATION_SCHEMA.JOBS 父子去重、重试扫描量对比与 BigQuery 对话历史导出表）",
+  "information_schema_jobs": [
+    {
+      "job_id": "job_script_parent_01",
+      "parent_job_id": null,
+      "statement_type": "SCRIPT",
+      "task_id": "T_LAB05_OBSERVABLE_OK",
+      "attempt_id": "att_01",
+      "usage_units": 30,
+      "sim_bytes_billed": 3000000,
+      "estimated_row_width_bytes": 500,
+      "note": "SCRIPT 父作业汇总行（已包含两个子作业用量 10 + 20 = 30）[G1]"
+    },
+    {
+      "job_id": "job_script_child_01",
+      "parent_job_id": "job_script_parent_01",
+      "statement_type": "SELECT",
+      "task_id": "T_LAB05_OBSERVABLE_OK",
+      "attempt_id": "att_01",
+      "usage_units": 10,
+      "sim_bytes_billed": 1000000,
+      "estimated_row_width_bytes": 500,
+      "note": "SCRIPT 子作业 1（10 单位）"
+    },
+    {
+      "job_id": "job_script_child_02",
+      "parent_job_id": "job_script_parent_01",
+      "statement_type": "SELECT",
+      "task_id": "T_LAB05_OBSERVABLE_OK",
+      "attempt_id": "att_01",
+      "usage_units": 20,
+      "sim_bytes_billed": 2000000,
+      "estimated_row_width_bytes": 500,
+      "note": "SCRIPT 子作业 2（20 单位）"
+    },
+    {
+      "job_id": "job_standalone_03",
+      "parent_job_id": null,
+      "statement_type": "SELECT",
+      "task_id": "T_LAB05_OBSERVABLE_OK",
+      "attempt_id": "att_01",
+      "usage_units": 5,
+      "sim_bytes_billed": 500000,
+      "estimated_row_width_bytes": 500,
+      "note": "独立单语句验证查询作业（5 单位）"
+    }
+  ],
+  "retry_scan_cost_sample": {
+    "prompt_tokens": 1500,
+    "retry_scan_gb": [800, 600, 150],
+    "note": "Ch13 13.4.1 三次工具重试扫描累计：800 + 600 + 150 GB = 1550 GB = 1.55 TB [SIMULATED]"
+  },
+  "conversation_export_table": [
+    {
+      "user_sub": "user_fin_01",
+      "session_id": "sess_turn_001",
+      "conversation_id": "conv_q3_analysis_01",
+      "turn_index": 1,
+      "task_id": "T_CONV_01",
+      "attempt_id": "att_01",
+      "timestamp": "2026-10-03T09:00:00Z",
+      "user_question": "查一下 2026Q3 销售额",
+      "assistant_response": "请问需要毛额、折后未扣退还是扣退净额？",
+      "thumbs_up_down": null
+    },
+    {
+      "user_sub": "user_fin_01",
+      "session_id": "sess_turn_002",
+      "conversation_id": "conv_q3_analysis_01",
+      "turn_index": 2,
+      "task_id": "T_CONV_01",
+      "attempt_id": "att_02",
+      "timestamp": "2026-10-03T09:01:00Z",
+      "user_question": "按财务 v2 净销售额口径",
+      "assistant_response": "2026Q3 净销售额为 230.00 元。",
+      "thumbs_up_down": "THUMBS_UP"
+    },
+    {
+      "user_sub": "user_fin_01",
+      "session_id": "sess_turn_003",
+      "conversation_id": "conv_q3_analysis_01",
+      "turn_index": 3,
+      "task_id": "T_CONV_02",
+      "attempt_id": "att_01",
+      "timestamp": "2026-10-03T09:02:00Z",
+      "user_question": "只看产品 B 呢？",
+      "assistant_response": "产品 B 2026Q3 净销售额为 100.00 元。",
+      "thumbs_up_down": "THUMBS_UP"
+    },
+    {
+      "user_sub": "user_ops_02",
+      "session_id": "sess_turn_004",
+      "conversation_id": "conv_q3_ops_02",
+      "turn_index": 1,
+      "task_id": "T_CONV_03",
+      "attempt_id": "att_01",
+      "timestamp": "2026-10-03T10:00:00Z",
+      "user_question": "对比 Q3 和 Q2 净销售额",
+      "assistant_response": "Q3 较 Q2 下降 40.00 元（-14.81%）。",
+      "thumbs_up_down": "THUMBS_UP"
+    },
+    {
+      "user_sub": "user_ops_02",
+      "session_id": "sess_turn_005",
+      "conversation_id": "conv_q3_ops_02",
+      "turn_index": 2,
+      "task_id": "T_CONV_03",
+      "attempt_id": "att_02",
+      "timestamp": "2026-10-03T10:01:00Z",
+      "user_question": "产品 C 为什么没有 Q2 增长率？",
+      "assistant_response": "产品 C 在 Q2 基期为 0，标记为 N/A_ZERO_BASE。",
+      "thumbs_up_down": null
+    }
+  ]
+}
