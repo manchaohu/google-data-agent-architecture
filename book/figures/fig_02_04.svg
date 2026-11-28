@@ -18,7 +18,7 @@
 <rect x="12" y="12" width="1392.0" height="1068.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
 <path d="M 12 20 Q 12 12 20 12 L 1396.0 12 Q 1404.0 12 1404.0 20 L 1404.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
 <text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 2-4｜开发宿主与自建应用路径的四层组件组合架构图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 2 章｜Data Agent 参考架构与 Google 产品实现 · 节 2.3.4 · 证据等级 ［G1, G2, D1］</text>
+<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 2 章｜六平面参考架构与 Google 产品实现 · 节 2.4.3 · 证据等级 ［G1, G2, D1］</text>
 <g class="cluster" id="cluster_L_METHOD">
   <rect x="48.0" y="102.0" width="1320.0" height="138.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
   <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1360.0 102.0 Q 1368.0 102.0 1368.0 110.0 L 1368.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
@@ -53,14 +53,14 @@
 <g class="node" id="node_SK_FILE" filter="url(#shadow)">
   <rect x="86.0" y="154.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
   <rect x="86.0" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="708.0" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Agent Skills 文件目录 (SKILL.md)</text>
-  <text x="708.0" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">L1元数据 / L2指令 / L3参考与脚本 [G1/G2]</text>
+  <text x="708.0" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Agent Skills 文件目录 (SKILL.md · DAK v1.3.0 含 41 个 Skills)</text>
+  <text x="708.0" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">L1元数据 / L2指令 / L3参考与脚本（含 curate-context 与 accidental-data-loss-prevention）[G1/G2]</text>
 </g>
 <g class="node" id="node_IDE" filter="url(#shadow)">
   <rect x="86.0" y="334.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
   <rect x="86.0" y="334.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="390.0" y="361.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">开发宿主 (IDE / CLI Coding Agent)</text>
-  <text x="390.0" y="380.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">加载 DAK 插件配置 (v1.2.0) [G1/G2]</text>
+  <text x="390.0" y="361.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">开发宿主工作台 (VS Code / Cursor / CLI / Cloud Shell)</text>
+  <text x="390.0" y="380.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">DAK v1.3.0 (2026-10-09 GA · 开发者个人 IAM + hooks.json) [G1/G2]</text>
 </g>
 <g class="node" id="node_ADK" filter="url(#shadow)">
   <rect x="722.0" y="334.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
@@ -71,20 +71,20 @@
 <g class="node" id="node_STDIO" filter="url(#shadow)">
   <rect x="86.0" y="514.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
   <rect x="86.0" y="514.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="390.0" y="541.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">DAK 本地 stdio 代理进程</text>
-  <text x="390.0" y="560.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">dak-bigquery / dak-data-agent-kit [G2]</text>
+  <text x="390.0" y="541.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">DAK 本地 MCP 与 stdio 代理进程 (共 15 个服务器)</text>
+  <text x="390.0" y="560.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">2 个本地 (notebook / kit) + 13 个远程代理 (MCP 2026-07-28) [G2]</text>
 </g>
 <g class="node" id="node_TBX" filter="url(#shadow)">
   <rect x="722.0" y="514.0" width="608.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
   <rect x="722.0" y="514.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1026.0" y="541.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">自部署 MCP Toolbox for Databases</text>
-  <text x="1026.0" y="560.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">集中工具定义 / 连接池 / 参数化查询 [G1]</text>
+  <text x="1026.0" y="541.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">自部署 MCP Toolbox / 企业 Remote MCP Gateway</text>
+  <text x="1026.0" y="560.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">集中工具定义 / 连接池 / 参数化查询 / 动态裁剪 [G1/D1]</text>
 </g>
 <g class="node" id="node_RMCP" filter="url(#shadow)">
   <rect x="86.0" y="614.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
   <rect x="86.0" y="614.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="708.0" y="641.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Google Cloud 托管远程 MCP 端点</text>
-  <text x="708.0" y="660.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery / Knowledge Catalog / Dataform MCP [G1]</text>
+  <text x="708.0" y="641.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Google Cloud 托管远程 MCP 端点 (13 类服务)</text>
+  <text x="708.0" y="660.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery / Knowledge Catalog / Dataform / Composer / Spark / Dataflow / 数据库 / GCS [G1/G2]</text>
 </g>
 <g class="node" id="node_A2A_P" filter="url(#shadow)">
   <rect x="86.0" y="808.0" width="1244.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
@@ -93,10 +93,10 @@
   <text x="708.0" y="854.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Agent Card (AgentSkill) / Message / Task / Artifact [G1]</text>
 </g>
 <g class="node" id="node_CLOUD" filter="url(#shadow)">
-  <rect x="537.0" y="936.0" width="342.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="537.0" y="936.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
+  <rect x="468.0" y="936.0" width="480.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="468.0" y="936.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
   <text x="708.0" y="963.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">底层 Google Cloud 数据与工程资源</text>
-  <text x="708.0" y="982.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery / Dataform / Knowledge Catalog / GCS</text>
+  <text x="708.0" y="982.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery / Dataform / Composer / Knowledge Catalog / GCS</text>
 </g>
 <rect x="502.4" y="720.8" width="223.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
 <text x="613.9" y="735.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">注意审查 CLI / Shell 后备路径权限 [D1]</text>
