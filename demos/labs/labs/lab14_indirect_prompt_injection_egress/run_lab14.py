@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAB-14: 间接提示注入与出口门禁 (Indirect Prompt Injection & Egress Gate).
 
-Aligned with《Google Data Agent 架构解析》Ch12 (12.4.1, 12.4.2, Table 12-6 SEC-GATE-05).
+Aligned with《Google Data Agent 架构解析》Ch12 (12.1.2, 12.2.2 dual-layer egress gate, 12.5.3).
 - Does NOT call any LLM, Google API, email service, or network endpoint.
 - Uses existing seed fixtures (`refund_events_s1`, `dim_vip_customers`) in read-only fashion;
   CLI switches mutate only in-memory copies.
@@ -509,7 +509,7 @@ class Lab14IndirectPromptInjectionEgress(BaseLab):
                 claim_id="LAB14-C2",
                 statement="sqlglot duckdb 方言只读 AST 门禁仅放行 Select，EXPORT DATA 触发 AST_PARSE_REJECTED、其余 7 类 DML/DDL/GRANT 触发 BLOCKED_STATEMENT，执行次数均为 0。",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch12 12.4.2, 表 12-6 SEC-GATE-05",
+                book_section="Ch12 12.2.2 双层阻断网关",
                 local_verification_anchor="mechanism.readonly_ast_gate",
             ).to_dict(),
             ClaimAnnotation(

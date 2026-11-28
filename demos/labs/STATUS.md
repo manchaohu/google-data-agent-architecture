@@ -1009,3 +1009,19 @@
   - Linux + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_all.py --clean --engine native` `total=18, PASS=18, FAIL=0, SKIP=0`；`unittest` `Ran 169 tests -> OK`。
   - Linux + 降级兼容层（已装依赖，`DATA_AGENT_ENGINE=compat`）：`unittest` `Ran 169 tests -> OK (skipped=29)`。
 - **与规划的偏差**：无。本修复不改变任何实验的基线/机制/边界结论与断言条数；仅恢复「缺能力时干净跳过而非崩溃」的既定约定（见 README 第 2 节与第 5.4 节）。
+
+---
+
+## WI-46：实验文档对齐当前书稿（章节/表号重排）并实现 LAB-16 七级分母漏斗
+- **完成日期**：2026-11-28
+- **背景**：配套实验最初依据 R1.1 v1.0 书稿编写；书稿随后升级为解耦 + DDIA 叙事版，章节号与表号重新编排（如旧 R2 规划文档 `experiments/EXPERIMENT_PLAN.md` 的 LAB 编号已被 `demos/LAB_PLAN.md` 取代）。核对发现实验文档引用的 32 个表号中有 20 个在当前书稿已失效、约 16 个节号失效，且表 11-3 由「三类同名 Skill」改义为「DAK 可移植性分层」。
+- **产物**：
+  - 新增 [docs/book_crosswalk.md](docs/book_crosswalk.md)（旧→新表号/节号映射与内容实质变化）与 [docs/check_book_refs.py](docs/check_book_refs.py)（对照 `book/chapters/` 校验表/图/节引用的脚本，`STATUS.md` 历史签收日志除外）。
+  - 修订 `LAB-02/03/04/05/06/09/10/11/12/13/14/15/16` 的 README 与（涉及的）`run_*.py` 书稿引用；修订 6 张案例拆解卡（`cases/01–06`）与根 `demos/labs/README.md`、`demos/README.md`、根 `README.md`、`数据工程师视角_全书与实验总览.md`。
+  - 更新 [ERRATA.md](ERRATA.md)：`ERR-01`（七级漏斗）与 `ERR-09`（A2A 方法名）标为「已解决」，`ERR-08` 表号顺延。
+- **LAB-16 实质变更（ERR-01 解决）**：当前书稿第 13.2.3 / 13.5.3 节已定义 `L0–L6` 七级评估分母漏斗并由 15.3.2 节引用。`LAB-16` 从「仅四个分母计数」扩展为完整七级漏斗：新增 `compute_seven_level_funnel()`，按任务主维度（安全=L1、澄清=L2、执行=L4、核验=L5）由 `T01–T15` 真实结果推导，不编造中间掉队；happy path `L0..L6` 全为 15，缺 metric_id 预检拦下停在 L3（`N_not_ready=15`），关澄清门禁时 T04 在 L2 掉队使 `L6=14`；单位已验收任务成本以 `L6` 为分母。断言数由 69 增至 84。
+- **测试结果（模式 × 平台）**：
+  - Linux + 原生 DuckDB（`.venv`）：`run_all.py --clean --engine native` `total=18, PASS=18, FAIL=0, SKIP=0`；`unittest` `Ran 169 tests -> OK`。
+  - Linux + 无依赖降级（复现 CI `compat` 腿）：`unittest` `OK (skipped=63)`。
+  - 书稿引用校验：`python3 demos/labs/docs/check_book_refs.py` 全部解析通过（`STATUS.md` 历史签收日志中的旧表号/节号为点时刻记录，按既定约定保留不改）。
+- **与规划的偏差**：无。除 `LAB-16` 按 `ch13` 13.2.3 补齐七级漏斗（书稿明确要求）外，其余改动仅修正文档引用，不改变任何实验的基线/机制/边界结论。

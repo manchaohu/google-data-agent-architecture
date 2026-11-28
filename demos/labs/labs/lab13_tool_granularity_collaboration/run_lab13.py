@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAB-13: 工具粒度、渐进披露与协作边界 (Tool Granularity, Progressive Disclosure & Collaboration Boundaries).
 
-Aligned with《Google Data Agent 架构解析》Ch11 (11.3.1, 11.4.1, 11.4.2, 11.5.2).
+Aligned with《Google Data Agent 架构解析》Ch11 (11.3, 11.4.1, 11.4.2, 11.5.2).
 """
 
 from __future__ import annotations
@@ -1146,7 +1146,7 @@ class Lab13ToolGranularityCollaboration(BaseLab):
                 claim_id="LAB13-C2",
                 statement="L1 索引常驻 + 按需加载单个命中的 L2 显著降低提示上下文字符量，且 L3 外部资产在 L2 激活后仍不注入。",
                 support_type=EvidenceSupportType.G2,
-                book_section="Ch11 11.3.1",
+                book_section="Ch11 11.3",
                 local_verification_anchor="baseline.progressive_disclosure_full_resident vs mechanism.progressive_disclosure_l1_l2",
             ).to_dict(),
             ClaimAnnotation(
