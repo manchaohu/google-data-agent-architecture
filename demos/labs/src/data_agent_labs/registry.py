@@ -118,6 +118,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-10",
+        title="技术全绿不等于业务正确 (Technical Green Is Not Business Correctness)",
+        folder_name="lab10_technical_success_semantic_gate",
+        module_path="labs.lab10_technical_success_semantic_gate.run_lab10",
+        class_name="Lab10TechnicalSuccessSemanticGate",
+        book_chapters=("Ch09",),
+        required_capabilities=("sqlglot", "native_duckdb"),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-11",
         title="Dataform 隔离编译与写集审查 (Dataform Isolated Compilation & Write-Set Inspection)",
         folder_name="lab11_dataform_compile_writeset",

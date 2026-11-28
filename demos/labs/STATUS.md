@@ -724,4 +724,35 @@
 
 ---
 
-> **当前状态**：**`WI-24`（`LAB-09` 流式执行证据与结果完整性）已完成并通过四象限全量验证（原生 `11/11 PASS`、`133/133` 通过；降级 `9 PASS (含 LAB-09) + 2 SKIP (LAB-11, LAB-12)`、`133 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `LAB-10` 或 `DEMO-02`。**
+### WI-25：`LAB-10` 技术全绿不等于业务正确（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-10`（`lab10_technical_success_semantic_gate`，章节 `Ch09`，`required_capabilities=("sqlglot", "native_duckdb")`）。
+  - `labs/lab10_technical_success_semantic_gate/run_lab10.py` 与 `README.md`：实现 `LAB-10` 全部五段与 2 个交互 CLI 参数（`--definition`、`--disable-gate`）：
+    1. 表 9-1 六道技术与业务关口：错误定义（`S1` 漏扣退款）通过编译、策略、`dry-plan`、原生 DuckDB `EXPLAIN` 与执行，实际算出 `25000`（`== q3_v1_discounted_minor`），在第 6 关（第 9.2 节 `L5` 对照 `q3_v2_net_s1_minor = 23000`）失败，不发布，状态 `FAILED_SEMANTICS`；同快照 `v2` SQL 通过第六关并放行 `23000`；`SELECT invented_column FROM sales_orders` 在 `dry-plan` 通过并在 DuckDB `EXPLAIN` 真实失败；`DELETE` 在第 2 关被拒绝（`BLOCKED_STATEMENT`），不进入 `EXPLAIN`。表 9-1 六关与第 9.2 节 `L1–L6`（契约范围、关系代数与精度、条件化完整性、就绪水位、守恒、表述忠实度）采用正交独立编号，并在 README 写明相对第 9.6 节对 `L1/L2` 提前拦截的收窄。
+    2. 三种成因：按 `(definition_version, snapshot_id, implementation_ast)` 三自变量分别输出 `CASE-DEFECT-01`（`v2`、`S1`、漏退款 AST → `FAILED_SEMANTICS`）、`CASE-DEFINITION-01`（`v1`、`S1`、合法 v1 AST → `25000`，原因码 `METRIC_DEFINITION_UPGRADE`）、`CASE-SNAPSHOT-01`（`v2`、合法 v2 AST，`S0` 得 `25000` 放行 `PRELIMINARY`，`S1` 得 `23000` 放行 `FORMAL`，原因码 `LATE_REFUND_INGESTION`）。
+    3. 记忆晋升防火墙：基线将执行 `DONE` 的错误定义 SQL 写入示例库（`1` 条）并复用得 `25000`；机制仅在第六关通过后允许晋升，拦截时示例库为 `0` 条，回落命中已批准 `v2` 模板得 `23000`。
+    4. L6 边界：固定词表启发式剥离含“仓库缺货”或“市场需求萎缩”句子至 `FOLLOWUP_QUESTIONS` 并保留算术贡献；验证对同义改写“买家兴趣变淡”漏检，且对“报告中没有缺货字段”误伤。
+    5. L3 条件化完整性：仅校验本地查询返回行数等于实际查询行数且未截断，不调用 `jobs.get`、不分配 3 MB 缓冲区。
+  - `tests/test_lab10_technical_success_semantic_gate.py`（`test_01`–`test_04`）与 `tests/test_cli_subprocess_e2e.py`（`test_13_lab10_subprocess_cli_params`）：覆盖五段全量断言、第 12.4 节关键值、`invented_column` EXPLAIN 失败、4 组反事实、降级 `compat` 明确 `SKIP`、README 免责与边界声明、无裸 `assert`，以及 `--definition v2/v1/wrong` 与 `--disable-gate L5` 的 4 次子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-10` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_13_lab10_subprocess_cli_params`；未修改 `LAB_PLAN.md`、`benchmarks.py`、`fixtures/`、`book/` 与 `Wren`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=12, PASS=12, FAIL=0, SKIP=0`**（`9801.81 ms`；`LAB-10` `48/48 assertions, 396.17 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 138 tests in 120.817s`（`OK`，138 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=12, PASS=9, FAIL=0, SKIP=3`**（`3808.49 ms`；`LAB-10`、`LAB-11` 与 `LAB-12` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.49.1`）。
+    - `unittest discover -s tests -v`：**`Ran 138 tests in 62.130s`（`OK (skipped=28)`，110 通过 / 28 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=12, PASS=12, FAIL=0, SKIP=0`**（`17492.54 ms`；`LAB-10` `48/48 assertions, 1493.69 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 138 tests in 170.611s`（`OK`，138 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=12, PASS=9, FAIL=0, SKIP=3`**（`1668.72 ms`；`LAB-10`、`LAB-11` 与 `LAB-12` 明确 `[SKIP]`：`Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.54.1`）。
+    - `unittest discover -s tests -v`：**`Ran 138 tests in 49.441s`（`OK (skipped=28)`，110 通过 / 28 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无偏差；第 12.4 节关键值、`L1/L2` 相对第 9.6 节的收窄、表 9-1 六关与 `L1–L6` 分立编号均严格按规格卡与工作项指示落实。
+
+---
+
+> **当前状态**：**`WI-25`（`LAB-10` 技术全绿不等于业务正确）已完成并通过四象限全量验证（原生 `12/12 PASS`、`138/138` 通过；降级 `9 PASS + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`138 tests (skipped=28)`）；按协作约定在此停下，等待 P2 复核签收，暂不开始 `DEMO-02` 或后续工作项。**

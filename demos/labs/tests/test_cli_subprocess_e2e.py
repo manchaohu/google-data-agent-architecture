@@ -15,6 +15,7 @@ for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src"), str(_LABS_ROOT / "tests")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from data_agent_labs.benchmarks import compute_all_benchmarks  # noqa: E402
 from data_agent_labs.engine import detect_engine  # noqa: E402
 from labs.lab00_example.run_lab00 import Lab00Example  # noqa: E402
 
@@ -484,6 +485,74 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 self.assertEqual(ic_t["attempts_result"]["sql_segments_observed"], 3)
                 self.assertEqual(ic_t["attempts_result"]["bound_on_attempt"], 3)
                 self.assertEqual(ic_t["attempts_result"]["auth_stop_attempt"], 1)
+
+    def test_13_lab10_subprocess_cli_params(self) -> None:
+        caps = detect_engine()
+        if caps.engine_mode != "native" or not caps.supports_sqlglot:
+            self.skipTest(
+                f"LAB-10 subprocess CLI requires native DuckDB EXPLAIN and sqlglot "
+                f"(skipped in {caps.engine_label}: {caps.fallback_reason})"
+            )
+
+        bm = compute_all_benchmarks()
+        q3_v1 = int(bm["q3_v1_discounted_minor"])
+        q3_s1 = int(bm["q3_v2_net_s1_minor"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. --definition v2 -> published=True, amount=23000
+            out_v2 = Path(tmp) / "out_lab10_v2"
+            proc_v2 = _run_cli_subprocess(
+                "labs/lab10_technical_success_semantic_gate/run_lab10.py",
+                ["--output-dir", str(out_v2), "--definition", "v2", "--json"],
+            )
+            self.assertEqual(proc_v2.returncode, 0, proc_v2.stderr)
+            self.assertEqual(json.loads(proc_v2.stdout)["lab_id"], "LAB-10")
+            ic_v2 = json.loads((out_v2 / "lab10_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertTrue(ic_v2["published"])
+            self.assertEqual(ic_v2["amount_minor"], q3_s1)
+
+            # 2. --definition v1 -> amount=25000, cause != CASE-DEFECT-01
+            out_v1 = Path(tmp) / "out_lab10_v1"
+            proc_v1 = _run_cli_subprocess(
+                "labs/lab10_technical_success_semantic_gate/run_lab10.py",
+                ["--output-dir", str(out_v1), "--definition", "v1", "--json"],
+            )
+            self.assertEqual(proc_v1.returncode, 0, proc_v1.stderr)
+            ic_v1 = json.loads((out_v1 / "lab10_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_v1["amount_minor"], q3_v1)
+            self.assertNotEqual(ic_v1["cause_label"], "CASE-DEFECT-01")
+            self.assertEqual(ic_v1["cause_label"], "CASE-DEFINITION-01")
+
+            # 3. --definition wrong -> published=False, blocking_stage=STAGE_6_BUSINESS_VERIFY
+            out_w = Path(tmp) / "out_lab10_wrong"
+            proc_w = _run_cli_subprocess(
+                "labs/lab10_technical_success_semantic_gate/run_lab10.py",
+                ["--output-dir", str(out_w), "--definition", "wrong", "--json"],
+            )
+            self.assertEqual(proc_w.returncode, 0, proc_w.stderr)
+            ic_w = json.loads((out_w / "lab10_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertFalse(ic_w["published"])
+            self.assertEqual(ic_w["blocking_stage"], "STAGE_6_BUSINESS_VERIFY")
+            self.assertEqual(ic_w["blocking_layer"], "L5")
+
+            # 4. --definition wrong --disable-gate L5 -> published=True, amount=25000
+            out_wl5 = Path(tmp) / "out_lab10_wrong_no_l5"
+            proc_wl5 = _run_cli_subprocess(
+                "labs/lab10_technical_success_semantic_gate/run_lab10.py",
+                ["--output-dir", str(out_wl5), "--definition", "wrong", "--disable-gate", "L5", "--json"],
+            )
+            self.assertEqual(proc_wl5.returncode, 0, proc_wl5.stderr)
+            ic_wl5 = json.loads((out_wl5 / "lab10_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertTrue(ic_wl5["published"])
+            self.assertEqual(ic_wl5["amount_minor"], q3_v1)
 
 
 if __name__ == "__main__":
