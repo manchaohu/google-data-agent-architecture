@@ -177,6 +177,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("sqlglot",),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-14",
+        title="间接提示注入与出口门禁 (Indirect Prompt Injection & Egress Gate)",
+        folder_name="lab14_indirect_prompt_injection_egress",
+        module_path="labs.lab14_indirect_prompt_injection_egress.run_lab14",
+        class_name="Lab14IndirectPromptInjectionEgress",
+        book_chapters=("Ch12",),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
 )
 
 

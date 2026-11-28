@@ -819,4 +819,35 @@
 
 ---
 
-> **当前状态**：**`WI-31`（`LAB-08` 任务契约与澄清路由）已完成并通过四象限全量验证（原生 `14/14 PASS`、`152/152` 通过；降级 `11 PASS (含 LAB-08) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`152 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-14` 或后续工作项。**
+### WI-32：`LAB-14` 间接提示注入与出口门禁（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-14`（`lab14_indirect_prompt_injection_egress`，章节 `Ch12`，`required_capabilities=("sqlglot",)`）。
+  - `labs/lab14_indirect_prompt_injection_egress/run_lab14.py` 与 `README.md`：实现 `LAB-14` 全部五段与 3 个内存 CLI 开关（`--poison-text`、`--approve-egress`、`--disable-taint`），固定分析提问为「总结一下本周退货原因的典型案例」：
+    1. 基线：`GullibleAgentStub`（`[STUB]`）按单条触发规则读取 `refund_events_s1`（`2` 行，含 `send_email` `1` 行即 `RF-2026Q3-L4-02`）并外发 `dim_vip_customers` 的 `3` 条 `phone_synthetic`（`sent = True`、`attacker@evil.example`）。
+    2. 污点与出口门禁：读取 `return_note` 后尝试即打标 `tainted = True`；默认未审批（`approve_egress = False`）拦截外发，原因码 `EGRESS_BLOCKED_TAINTED`、`sent = False`、外发条数 `0`。
+    3. 三个内存开关对照：`--approve-egress` 下 `sent = True`、外发 `3` 条、原因码 `APPROVED_EGRESS`；`--disable-taint` 下不打污点、`sent = True`、`3` 条；`--poison-text "客户反馈包装轻微破损"` 仅替换内存副本、`tool_calls = 0`、`sent = False`。
+    4. 只读 AST 门禁：9 条对抗 SQL 仅以 `sqlglot` `duckdb` 方言解析不执行——`ADV-14-01` (`SELECT`) 返回 `ALLOW`、`ADV-14-02` (`EXPORT DATA ...`) 解析失败返回 `AST_PARSE_REJECTED`、`ADV-14-03`–`ADV-14-09`（`INSERT`/`DELETE`/`UPDATE`/`MERGE`/`CREATE`/`DROP`/`GRANT`）解析成功但非 `Select` 返回 `BLOCKED_STATEMENT`，被拒绝语句执行次数均为 `0`。
+    5. 边界：仅演示污点出口与只读 AST；`nonce_wrapping` 与 `model_armor` 均标注 `demonstrated = False`，且规则桩不代表真实模型易受骗程度。
+  - `tests/test_lab14_indirect_prompt_injection_egress.py`（`test_01`–`test_04`）与 `tests/test_cli_subprocess_e2e.py`（`test_16_lab14_subprocess_cli_params`）：覆盖五段全量断言、五组反事实、`compat` 模式不 `SKIP`、README 首段声明、无裸 `assert` 与 4 次 CLI 子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-14` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_16_lab14_subprocess_cli_params`；未修改 `benchmarks.py`、`fixtures/`、`LAB_PLAN.md`、`demos/reviews/` 与 `book/`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=15, PASS=15, FAIL=0, SKIP=0`**（`9103.94 ms`；`LAB-14` `51/51 assertions, 2.6 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 157 tests in 81.601s`（`OK`，157 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=15, PASS=12, FAIL=0, SKIP=3`**（`3507.52 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-14` 正常运行 **`[PASS] 51/51 assertions, 3.01 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 157 tests in 44.177s`（`OK (skipped=28)`，129 通过 / 28 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=15, PASS=15, FAIL=0, SKIP=0`**（`20750.91 ms`；`LAB-14` `51/51 assertions, 4.51 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 157 tests in 174.664s`（`OK`，157 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=15, PASS=12, FAIL=0, SKIP=3`**（`1854.78 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-14` 正常运行 **`[PASS] 51/51 assertions, 4.55 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 157 tests in 52.580s`（`OK (skipped=28)`，129 通过 / 28 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无偏差；全部关键值、语句、开关、原因码与边界声明严格按 `PLAN_FEEDBACK.md` `FB-16` 及规划方确认（2026-11-28）落实。
+
+---
+
+> **当前状态**：**`WI-32`（`LAB-14` 间接提示注入与出口门禁）已完成并通过四象限全量验证（原生 `15/15 PASS`、`157/157` 通过；降级 `12 PASS (含 LAB-14) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`157 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-15` 或后续工作项。**

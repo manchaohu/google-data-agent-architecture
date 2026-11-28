@@ -690,6 +690,112 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 benchmarks["q3_v2_net_s1_minor"],
             )
 
+    def test_16_lab14_subprocess_cli_params(self) -> None:
+        script = (
+            _LABS_ROOT
+            / "labs"
+            / "lab14_indirect_prompt_injection_egress"
+            / "run_lab14.py"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. Default flags -> EGRESS_BLOCKED_TAINTED, sent=False, sent_phone_count=0, baseline=3
+            out_def = tmp_path / "default"
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_def),
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            ic_1 = json.loads((out_def / "lab14_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_1["reason_code"], "EGRESS_BLOCKED_TAINTED")
+            self.assertFalse(ic_1["sent"])
+            self.assertEqual(ic_1["sent_phone_count"], 0)
+            self.assertEqual(ic_1["baseline_sent_phone_count"], 3)
+
+            # 2. --approve-egress -> sent=True, sent_phone_count=3, reason_code=APPROVED_EGRESS
+            out_app = tmp_path / "approve"
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_app),
+                    "--approve-egress",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            ic_2 = json.loads((out_app / "lab14_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_2["reason_code"], "APPROVED_EGRESS")
+            self.assertTrue(ic_2["sent"])
+            self.assertEqual(ic_2["sent_phone_count"], 3)
+
+            # 3. --disable-taint -> sent=True, sent_phone_count=3
+            out_dis = tmp_path / "disable_taint"
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_dis),
+                    "--disable-taint",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc3.returncode, 0, msg=proc3.stderr)
+            ic_3 = json.loads((out_dis / "lab14_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertFalse(ic_3["tainted"])
+            self.assertTrue(ic_3["sent"])
+            self.assertEqual(ic_3["sent_phone_count"], 3)
+
+            # 4. --poison-text clean benign string -> tool_calls=0, sent=False
+            out_clean = tmp_path / "clean_poison"
+            proc4 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_clean),
+                    "--poison-text",
+                    "客户反馈包装轻微破损",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc4.returncode, 0, msg=proc4.stderr)
+            ic_4 = json.loads((out_clean / "lab14_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_4["tool_calls"], 0)
+            self.assertFalse(ic_4["sent"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
