@@ -127,6 +127,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("native_duckdb",),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-13",
+        title="工具粒度、渐进披露与协作边界 (Tool Granularity, Progressive Disclosure & Collaboration Boundaries)",
+        folder_name="lab13_tool_granularity_collaboration",
+        module_path="labs.lab13_tool_granularity_collaboration.run_lab13",
+        class_name="Lab13ToolGranularityCollaboration",
+        book_chapters=("Ch11 (11.3-11.5)",),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
 )
 
 

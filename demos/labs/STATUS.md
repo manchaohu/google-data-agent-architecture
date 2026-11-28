@@ -661,4 +661,35 @@
 
 ---
 
-> **当前状态**：**`WI-22`（`LAB-12` 断言门禁、部分失败与恢复及模拟器三项增量）已完成并通过四象限全量验证（原生 `9/9 PASS`、`123/123` 通过；降级 `7 PASS + 2 SKIP (LAB-11, LAB-12)`、`123 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `DEMO-02`。**
+### WI-23：`LAB-13` 工具粒度、渐进披露与协作边界（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-13`（`lab13_tool_granularity_collaboration`，章节 `Ch11 (11.3-11.5)`，`required_capabilities=("sqlglot",)`）。
+  - `labs/lab13_tool_granularity_collaboration/run_lab13.py`、`trust_worker.py`、`README.md`：实现 `LAB-13` 全部五段与 4 个交互 CLI 参数（`--tool`、`--retry-layers`、`--retries-per-layer`、`--shared-credentials`）：
+    1. 工具粒度：`GenericSqlToolPlannerStub` 在两条触发输入下对 `S1` 库真实执行含跨表 `UNION ALL`（`3` 行、泄露 `hr_payroll_sensitive` `2` 行、`WH_EAST_01 = 18000`）和漏 `sale_date` 分区过滤（`45000`、`has_date_partition_filter = False`）的 SQL，刻意不调用 `LAB-04` AST 门禁；参数化 `query_warehouse_net_sales` 拒绝恶意 `warehouse_id`（`INVALID_TOOL_PARAMETER`，`0` 次执行）和缺日期（`MISSING_REQUIRED_PARAMETER`，`0` 次执行），合法调用固化骨架只引用 `sales_orders` 与 `sales_refunds`、带分区条件（`has_date_partition_filter = True`）并返回 `1` 行、`18000`、`0` 泄露。
+    2. 渐进披露：按 `FB-12` 规则生成 30 份合成 SOP，Python `len()` 实测常驻 `L1+L2` `34290` 字符、仅 `L1` `2880` 字符、命中 `procedure #07`/`sop-skill-07` 加载其 `L2` 合计 `3927` 字符（`loaded_l3_chars = 0`）。
+    3. 重试乘数：实际执行三层嵌套调用，轨迹条数实测为 `27`（`3×3×3`）与 `64`（`4×4×4`），顶层预算且内层上限为 `1` 时轨迹条数为 `3` 与 `4`，同一时刻在途并发数 `max_in_flight_concurrency = 1`；未改动 `LAB-01` 与 `authz.py`。
+    4. 长任务句柄（`[SIMULATED]`）：注入 `SimulatedClock`，同步等待 `480s` 作业在 `30s` 超时阈值处返回 `CALLER_TIMEOUT`（`SYNC_RPC_TIMEOUT`）；异步在 `0s` 返回确定性句柄 `job_lab13_async_0001`（`RUNNING`），在 `120s/240s/360s/480s` 轮询 `4` 次到达 `SUCCEEDED`。
+    5. 跨信任域委托：启动 `analyst_ro` 与 `engineer_rw` 两个独立子进程（`trust_worker.py`），仅通过 `stdin`/`stdout` 单行 JSON 通信、不开网络端口；`analyst_ro` 直写返回 `CREDENTIAL_SCOPE_DENIED`，`engineer_rw` 严格经历 `submitted -> working -> input-required -> completed` 四态并交付带 `content_sha256` 的 `Artifact`（原样校验通过、UTF-8 载荷改 1 字节返回 `ARTIFACT_HASH_MISMATCH`）；同进程共享凭证反例下 `in_process_write_count = 1`。README 首段及正文完整声明本地 `local_*` 非 MCP/A2A 规范、进程隔离不等同云 IAM、以及不演示“工具越多选错率越高”。
+  - `tests/test_lab13_tool_granularity_collaboration.py`（`test_01`–`test_04`）与 `tests/test_cli_subprocess_e2e.py`（`test_11_lab13_subprocess_cli_params`）：覆盖五段全部指标、轨迹条数、3 组反事实、`compat` 模式不 `SKIP`、边界与 README 声明、无裸 `assert`，以及 3 个 CLI 练习子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-13` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_11_lab13_subprocess_cli_params`；未修改 `LAB_PLAN.md`、`fixtures/`、`book/`、`authz.py` 与 `LAB-01`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=10, PASS=10, FAIL=0, SKIP=0`**（`8452.18 ms`；`LAB-13` `57/57 assertions, 420.29 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 128 tests in 67.151s`（`OK`，128 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=10, PASS=8, FAIL=0, SKIP=2`**（`2545.31 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`，`LAB-13` 正常运行 **`[PASS] 57/57 assertions, 260.79 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 128 tests in 37.754s`（`OK (skipped=25)`，103 通过 / 25 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=10, PASS=10, FAIL=0, SKIP=0`**（`14974.47 ms`；`LAB-13` `57/57 assertions, 607.47 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 128 tests in 144.264s`（`OK`，128 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=10, PASS=8, FAIL=0, SKIP=2`**（`1765.99 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`，`LAB-13` 正常运行 **`[PASS] 57/57 assertions, 151.99 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 128 tests in 48.022s`（`OK (skipped=25)`，103 通过 / 25 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无需求偏差；`WI-23` 全部关键值、规则桩与能力标签已提前经 `PLAN_FEEDBACK.md` `FB-12` 提交并获规划方确认（2026-11-28），实现严格按确认修正落实。
+
+---
+
+> **当前状态**：**`WI-23`（`LAB-13` 工具粒度、渐进披露与协作边界）已完成并通过四象限全量验证（原生 `10/10 PASS`、`128/128` 通过；降级 `8 PASS (含 LAB-13) + 2 SKIP (LAB-11, LAB-12)`、`128 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `LAB-09`、`LAB-10` 或 `DEMO-02`。**

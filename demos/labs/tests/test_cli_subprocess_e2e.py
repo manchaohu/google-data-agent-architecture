@@ -387,6 +387,53 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_fr["late_arrival_run2"]["incremental_rows"], 2)
             self.assertEqual(ic_fr["late_arrival_run2"]["dws_q3_net_minor"], 23000)
 
+    def test_11_lab13_subprocess_cli_params(self) -> None:
+        self._require_sqlglot()
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. --tool generic -> leaked 2 rows and missing partition filter amount 45000
+            out_gen = Path(tmp) / "out_lab13_gen"
+            proc_gen = _run_cli_subprocess(
+                "labs/lab13_tool_granularity_collaboration/run_lab13.py",
+                ["--output-dir", str(out_gen), "--tool", "generic", "--json"],
+            )
+            self.assertEqual(proc_gen.returncode, 0, proc_gen.stderr)
+            self.assertEqual(json.loads(proc_gen.stdout)["lab_id"], "LAB-13")
+            ic_gen = json.loads((out_gen / "lab13_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_gen["tool_result"]["mode"], "generic")
+            self.assertEqual(ic_gen["tool_result"]["leaked_sensitive_rows"], 2)
+            self.assertEqual(ic_gen["tool_result"]["missing_partition_amount"], 45000)
+            self.assertFalse(ic_gen["tool_result"]["has_date_partition_filter"])
+
+            # 2. --tool parameterized --retry-layers 3 --retries-per-layer 3 --shared-credentials
+            out_param = Path(tmp) / "out_lab13_param"
+            proc_param = _run_cli_subprocess(
+                "labs/lab13_tool_granularity_collaboration/run_lab13.py",
+                [
+                    "--output-dir",
+                    str(out_param),
+                    "--tool",
+                    "parameterized",
+                    "--retry-layers",
+                    "3",
+                    "--retries-per-layer",
+                    "3",
+                    "--shared-credentials",
+                    "--json",
+                ],
+            )
+            self.assertEqual(proc_param.returncode, 0, proc_param.stderr)
+            ic_param = json.loads((out_param / "lab13_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_param["tool_result"]["mode"], "parameterized")
+            self.assertEqual(ic_param["tool_result"]["net_sales_minor"], 18000)
+            self.assertTrue(ic_param["tool_result"]["has_date_partition_filter"])
+            self.assertEqual(ic_param["retry_result"]["nested_trace_count"], 27)
+            self.assertEqual(ic_param["retry_result"]["unified_trace_count"], 3)
+            self.assertEqual(ic_param["delegation_result"]["in_process_write_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

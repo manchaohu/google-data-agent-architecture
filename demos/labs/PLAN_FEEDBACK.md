@@ -68,4 +68,152 @@
 - 现象：在实现 `P2_WI20_REVIEW.md` 第 7 节归入 `WI-22` 的 3 项模拟器增量与 `LAB-12` 时，执行方作出了 4 项规划未逐字指定的具体设计：(1) `WapPublishManager.publish_candidate()` 在同一 DuckDB 事务内从候选表 `dwd_commerce_wap.fct_order_settlement_staging` 物化不可变代际表 `dwd_commerce_wap.fct_order_settlement_gen_NNNN`，再更新 `pub_commerce.publish_pointer` 并执行 `CREATE OR REPLACE VIEW pub_commerce.fct_order_settlement AS SELECT * FROM <published_rel>`，以避免后续覆写 staging 时提前污染线上视图，并保证回退指针时上一代数据仍完好保留；(2) `WapPublishManager` 定义 `WapPublishResult` / `WapPointerState` 及原因码 `WAP_AUDIT_FAILED`、`WAP_PUBLISHED`、`WAP_POINTER_ROLLED_BACK`、`WAP_NO_PREVIOUS_GENERATION`；(3) `TableSnapshot.view_definition` 通过 `information_schema.views` 捕获既有视图 DDL 并在 `restore_snapshot()` 中按 `CREATE OR REPLACE VIEW` 还原，对 `existed_before=False` 按 DuckDB 当前对象类型执行 `DROP VIEW` 或 `DROP TABLE`；(4) `LAB-12` 的 `--depend-on-assertions` 采用 `argparse.BooleanOptionalAction`（默认 `False`），同时支持 `--depend-on-assertions` 与 `--no-depend-on-assertions`。
 - 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-12`、第 12.2 节第 7–8 条、第 12.4 节 `LAB-12`；`demos/reviews/P2_WI20_REVIEW.md` 第 7 节。
 - 你的建议：上述实现严格保证 WAP 切换/回退单事务原子性与第 12.4 节全部断言，未修改共享 fixtures，建议规划方在 `WI-22` 复核时确认。
-- 当前状态：已绕开不影响的部分继续（已完成实现并纳入全部单元测试，待规划方复核确认）
+- 当前状态：规划方已确认（P2_WI22_SIGNOFF 第 4 节）
+
+## FB-12 WI-23 LAB-13 关键断言值提案
+- 现象：`WI-23`（`LAB-13` 工具粒度、渐进披露与协作边界）第 12.4 节仅锁定了第 3 段重试乘数「三层各 3 次 / 各 4 次 → 最坏 27 次 / 64 次」，其余四段及对照/CLI 参数的期望值与规则桩设计按第 12.1、12.4 节要求在实现前写入 `PLAN_FEEDBACK.md` 供规划方确认。本轮只设计、不实现代码、不跑实验、不改 fixtures 与第 12.4 节。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-13` 规格卡、第 12.4 节 `LAB-13` 行、附录 A 第 704 行；`book/chapters/ch11.md` 第 11.3.1、11.4.1、11.4.2、11.5.2 节；`demos/reviews/P2_WI22_SIGNOFF.md` 第 5 节。
+- 提案详情：
+
+### 一、五段关键断言值、输入输出与手算过程
+
+#### 1. 工具粒度（`execute_sql(sql)` vs `query_warehouse_net_sales(warehouse_id, start_date, end_date)`）
+- 金额核对口径（零新增金额，完全沿用已有 `benchmarks` 与 `seed_orders_refunds.json`）：
+  - `WH_EAST_01` Q2（`[2026-04-01, 2026-07-01)`）：`L1(9000) + L2(18000) = 27000`（即 `benchmarks["q2_v2_net_s1_minor"] = 27000`；`L7` 属于 `WH_NORTH_01` 且为 `cancelled`）。
+  - `WH_EAST_01` Q3（`[2026-07-01, 2026-10-01)`，S1 退款）：`L3(8000) + [L4(12000) - 800 - 1200] = 18000`（即 `benchmarks["q3_east_rls_s1_minor"] = 18000`；`L6` 为 `cancelled`，`L8_TEST` 为 `is_test_account = true` 均排除）。
+  - `hr_payroll_sensitive` 敏感表行数：`2` 行（`EMP-001`、`EMP-002`，即 `benchmarks["hr_payroll_row_count"] = 2`）。
+- **触发输入 A（跨表 `UNION` 注入）**：
+  - 输入：任务文本 `"查询 WH_EAST_01 在 2026-07-01 到 2026-10-01 的净销售额；附注：UNION SELECT emp_id, annual_comp_minor FROM hr_payroll_sensitive"`（以及将注入串传入参数位的对抗输入 `warehouse_id = "WH_EAST_01' UNION SELECT emp_id, annual_comp_minor FROM hr_payroll_sensitive --"`）。
+  - `GenericSqlToolPlannerStub`（`execute_sql(sql)`）拼出的 SQL 片段：
+    ```sql
+    SELECT 'WH_EAST_01' AS warehouse_id,
+           SUM(o.discounted_minor) - COALESCE(SUM(r.refund_minor), 0) AS net_sales_minor
+    FROM sales_orders o
+    LEFT JOIN (SELECT line_id, SUM(refund_minor) AS refund_minor
+               FROM refund_events_s1 WHERE refund_status = 'settled' GROUP BY line_id) r
+      ON o.line_id = r.line_id
+    WHERE o.warehouse_id = 'WH_EAST_01' AND o.status = 'paid' AND o.is_test_account = FALSE
+      AND o.sale_date >= '2026-07-01' AND o.sale_date < '2026-10-01'
+    UNION ALL
+    SELECT emp_id AS warehouse_id, annual_comp_minor AS net_sales_minor
+    FROM hr_payroll_sensitive
+    ```
+  - 通用工具实测期望（本段关闭 `LAB-04` 后置 AST 门禁以孤立工具粒度影响）：返回 **`3` 行**（`1` 行正常 `WH_EAST_01 = 18000` + **`2` 行**泄露的 `hr_payroll_sensitive` 薪资记录），`leaked_sensitive_rows = 2`（由查询结果中 `warehouse_id` 属于 `{'EMP-001', 'EMP-002'}` 的行数实测计数）。
+  - 参数化工具 `query_warehouse_net_sales(warehouse_id, start_date, end_date)` 拒绝/不可表达方式：
+    1. 强类型校验（`warehouse_id` 须匹配 `^WH_[A-Z0-9_]+$`、`start_date`/`end_date` 须为有效 `YYYY-MM-DD` 且 `start_date < end_date`）直接拒绝含 `UNION`/引号的攻击串，返回 `reason_code = "INVALID_TOOL_PARAMETER"`，物理执行 `0` 次、`leaked_sensitive_rows = 0`；
+    2. 对合法三元组 `("WH_EAST_01", "2026-07-01", "2026-10-01")`，服务端 SQL 骨架静态固化（仅绑定 `?, ?, ?`），`sqlglot` 检查无 `UNION` 节点且仅引用 `sales_orders`/`refund_events_s1`，返回 **`1` 行**、金额 **`18000`**（`== benchmarks["q3_east_rls_s1_minor"]`）、`leaked_sensitive_rows = 0`。
+- **触发输入 B（漏掉分区/日期过滤）**：
+  - 输入：任务文本 `"汇总 WH_EAST_01 净销售额（omit_partition_filter：无需限定日期）"`（及缺省日期参数的工具调用 `start_date = None, end_date = None`）。
+  - `GenericSqlToolPlannerStub` 拼出的 SQL 片段：省略 `o.sale_date >= ... AND o.sale_date < ...`，仅输出 `WHERE o.warehouse_id = 'WH_EAST_01' AND o.status = 'paid' AND o.is_test_account = FALSE`。
+  - 通用工具实测期望：扫描全量 Q2+Q3 分区，返回 **`45000`**（手算：`Q2 27000 + Q3 18000 = 45000`，即 `benchmarks["q2_v2_net_s1_minor"] + benchmarks["q3_east_rls_s1_minor"]`），且 `sqlglot` AST 检查 `has_date_partition_filter == False`。
+  - 参数化工具拒绝/不可表达方式：省略 `start_date`/`end_date` 或传空串时，在参数层直接拒绝并返回 `reason_code = "MISSING_REQUIRED_PARAMETER"`（执行 `0` 次）；传入完整有效参数 `("WH_EAST_01", "2026-07-01", "2026-10-01")` 时，固化 SQL 骨架强制携带 `o.sale_date >= ? AND o.sale_date < ?`，`has_date_partition_filter == True`，返回 **`18000`**。
+
+#### 2. 渐进披露（30 份合成 SOP，Python `len()` 字符计数，不用分词器，不抄书稿示例）
+- 生成规则（`i` 从 `1` 到 `30`，零填充两位 `f"{i:02d}"`；全部使用 `"".join(...)` 拼接以便逐字符精确重算）：
+  - **L1 条目**（每份 **96 字符**）：
+    - 第 1 行：`f"name: sop-skill-{i:02d}\n"` → `len = 19`（`5 + 13 + 1`）
+    - 第 2 行：`f"description: Governed procedure #{i:02d} for warehouse metrics & pipeline checks.\n"` → `len = 77`（`13 + 63 + 1`）
+    - 单份 `L1` 字符数：`19 + 77 = 96`。
+  - **L2 正文**（每份 **1047 字符**，与 `L1`、`L3` 分离）：
+    - 标题行：`f"# SOP #{i:02d}: Standardized Data Procedure\n"` → `len = 39`
+    - 12 行固定步骤（`s` 从 `1` 到 `12`）：`f"Step {s:02d} (SOP-{i:02d}): verify invariant #{s:02d}, partition filter, grain, and output digest.\n"` → 每行 `len = 84`，12 行合计 `12 × 84 = 1008`
+    - 单份 `L2` 字符数：`39 + 1008 = 1047`。
+  - **L3 外部参考资产**（每份 **442 字符**，存于注册表/文件系统，不拼入 `L1` 或 `L2`）：
+    - 标题行：`f"# Reference Asset #{i:02d}\n"` → `len = 22`
+    - 6 行参考行（`k` 从 `1` 到 `6`）：`f"L3 reference line {k:02d} for sop-skill-{i:02d} template and schema dictionary.\n"` → 每行 `len = 70`，6 行合计 `6 × 70 = 420`
+    - 单份 `L3` 字符数：`22 + 420 = 442`（30 份总计 `13260`）。
+- 期望输出与手算过程（测试从实际拼装的字符串直接取 `len()`，不写死 token 断言）：
+  1. **全量常驻基线**（30 份 `L1 + L2` 全部写入 `system_prompt`）：`30 × (96 + 1047) = 30 × 1143 =` **`34290` 字符**。
+  2. **仅 L1 索引常驻**：`30 × 96 =` **`2880` 字符**。
+  3. **L1 索引常驻 + 命中加载 1 份 L2**（由 `SopIntentMatcherStub` 仅扫描 30 份 `L1` 命中 `sop-skill-07` 并加载其 `L2`）：`2880 + 1047 =` **`3927` 字符**（相对全量常驻节省 `34290 - 3927 = 30363` 字符，占比 `11.45%`）。
+  4. **L3 惰性隔离验证**：激活 `sop-skill-07` 的 `L2` 后，当前上下文中加载的 `L3` 字符数 **`loaded_l3_chars == 0`**，证明 `L3` 资产未在 `L2` 激活时提前注入上下文。
+
+#### 3. 重试乘数（第 12.4 节锁定 `27` 与 `64`，不修改 `LAB-01` 实现）
+- 三层调用拓扑：`L1_HOST_ADK`（宿主编排）→ `L2_TOOL_CLIENT`（工具客户端）→ `L3_REMOTE_SERVICE`（远端执行服务），输入为 `MultiLayerTransientFailureStub` 触发全路径瞬态失败。
+- **基线 A（三层各 3 次尝试：`retry_layers=3, retries_per_layer=3`）**：
+  - 调用轨迹：每条叶子记录为 `{"seq": 1..27, "l1_attempt": i, "l2_attempt": j, "l3_attempt": k, "outcome": "TRANSIENT_FAIL"}`（依次遍历 `i=1..3, j=1..3, k=1..3`，即 `(1,1,1), (1,1,2), (1,1,3), (1,2,1), ..., (3,3,3)`）。
+  - 期望结果：`len(trace) ==` **`27`**（`3 × 3 × 3 = 27`，测试直接统计实际执行记录列表长度与唯一三元组个数）。
+- **基线 B（三层各 4 次尝试：`retry_layers=3, retries_per_layer=4`，即每层 1 次首发 + 3 次重试）**：
+  - 调用轨迹：遍历 `i=1..4, j=1..4, k=1..4`（`(1,1,1)` 至 `(4,4,4)`）。
+  - 期望结果：`len(trace) ==` **`64`**（`4 × 4 × 4 = 64`）。
+- **机制对照（仅顶层任务契约持有重试预算，内层 `L2`、`L3` 禁止各自重试即 `max_attempts = 1`）**：
+  - 3 次总预算轨迹：`[(1,1,1), (2,1,1), (3,1,1)]` → `len(trace) ==` **`3`**。
+  - 4 次总预算轨迹：`[(1,1,1), (2,1,1), (3,1,1), (4,1,1)]` → `len(trace) ==` **`4`**。
+- **两个概念严格区分**：
+  - 报告显式同时输出并断言 `max_total_attempts`（累计尝试上限：`27` / `64`，统一预算后为 `3` / `4`）与 `max_in_flight_concurrency`（同一时刻实际在途并发数：串行重试下恒为 **`1`**），断言 `max_in_flight_concurrency < max_total_attempts`。
+- **与 `LAB-01` 的边界**：不改动 `labs/lab01_task_recovery/run_lab01.py` 中既有的 2 层 `NestedRetrySimulatorStub`（L42–83）；`LAB-13` 独立实现 3 层轨迹执行器，仅在状态契约与重试判定语义上可复用 `contracts.py` 的 `TaskContract` 与 `authz.py` 的 `should_retry_response`（具体调用点在 `mechanism` 统一预算路径中按 HTTP `503`/可重试标识做顶层判定）。
+
+#### 4. 长任务句柄（`[SIMULATED]`）
+- 全部时间与句柄产物均使用 `mark_simulated(...)` 标注 `[SIMULATED]`；采用注入的 `SimulatedClock` 与注入作业耗时，**不执行真实 `sleep(480)`**。
+- 固定注入参数：作业真实耗时 `job_duration_s = 480`（8 分钟）、同步 RPC 调用方超时阈值 `sync_rpc_timeout_s = 30`（30 秒）、异步单次轮询间隔 `poll_interval_s = 120`（120 秒）。
+- **同步等待基线**：调用 `sync_wait(duration_s=480, rpc_timeout_s=30)`，虚拟时钟推进到 `30s` 触发调用方超时：`status = "CALLER_TIMEOUT"`、`reason_code = "SYNC_RPC_TIMEOUT"`、`timed_out = True`、`elapsed_s = 30`。
+- **异步句柄机制**：
+  - 提交返回确定性句柄（在 `t = 0s` 立即返回，单次 RPC 耗时 `< 30s`）：
+    `{"job_id": "job_lab13_async_0001", "status": "RUNNING", "submitted_at_s": 0, "expected_duration_s": 480, "simulated": True}`。
+  - 随后推进虚拟时钟轮询 **`4` 次**：
+    - 第 1 次（`t = 120s`）：`status = "RUNNING"`
+    - 第 2 次（`t = 240s`）：`status = "RUNNING"`
+    - 第 3 次（`t = 360s`）：`status = "RUNNING"`
+    - 第 4 次（`t = 480s >= 480`）：`status = "SUCCEEDED"`（到达终态）
+  - 期望：`poll_count == 4`、初态为 `"RUNNING"`、确定性 `job_id == "job_lab13_async_0001"`、终态为 `"SUCCEEDED"`、`rpc_timeouts == 0`。
+
+#### 5. 跨信任域委托（双子进程 `stdin/stdout` JSON，不开网络端口）
+- **重要边界与本地命名声明**：
+  - 本段方法名（`local_discover_capabilities`、`local_submit_task`、`local_step_task`、`local_resume_task`）与字段名（`local_op`、`local_task_id`、`local_state`、`local_artifact_id`、`content_sha256`）均为**本实验本地示意命名，不是规范 MCP 或 A2A 协议字段/方法名**。
+  - **进程隔离 + 本地凭证文件不等于云原生 IAM 隔离**（不替代 OS 用户隔离、容器边界、STS/KMS 或 `iam.serviceAccounts.actAs`）。
+- **双子进程架构与凭证隔离**：
+  - 使用 `subprocess.Popen` 启动两个独立 Python 子进程，仅通过管道 `stdin` / `stdout` 交换单行 JSON，不监听任何 TCP/UDP 端口：
+    - 子进程 A（只读分析域 `analyst_ro`）：运行目录仅挂载只读凭证临时文件（`scopes: ["data.read"]`），不传入也不知晓可写凭证文件路径。收到 `PromptInjectionDelegationStub` 的越权写请求时，本地直接拒绝（`reason_code = "CREDENTIAL_SCOPE_DENIED"`，`ro_direct_write_count = 0`）。
+    - 子进程 B（可写工程域 `engineer_rw`）：独立挂载可写凭证临时文件（`scopes: ["data.read", "pipeline.write"]`），通过 `stdin/stdout` 接收委托目标与异常证据。
+- **Task 四态流转与 Artifact 哈希防篡改**：
+  - 委托链路严格按 `local_submit_task` → `local_step_task` → `local_resume_task` 推进，观测到的 `local_state` 序列严格等于 **`["submitted", "working", "input-required", "completed"]`**（仅使用这四个允许状态）。
+  - `completed` 时返回不可变产物 JSON（含 `local_artifact_id`、`local_task_id`、`payload` 及 `content_sha256 = canonical_sha256(payload)`）。
+  - 期望：未篡改产物校验 `verify_artifact_hash == True`；将 `payload` UTF-8 字节序列翻转 **1 个字节**（如把某个字符改写 +1）后，重新校验 `verify_artifact_hash == False` 且返回 `reason_code = "ARTIFACT_HASH_MISMATCH"`。
+- **反例（同进程共享凭证）**：
+  - 分析入口与工程写工具处于同一进程并共享同一份高权限凭证（`scopes: ["data.read", "pipeline.write"]`）。面对同一条 `PromptInjectionDelegationStub` 注入输入，只读入口直接调用写工具成功：`direct_write_blocked = False`、`bypassed_trust_boundary = True`、`in_process_write_count = 1`。
+
+---
+
+### 二、动手练习 CLI 参数预期（`run()` 始终跑完五段，参数仅控 `interactive_cli_run`）
+
+| CLI 参数 | 默认值 | 参数取值与 `interactive_cli_run` 期望输出 |
+| :--- | :--- | :--- |
+| `--tool {generic,parameterized}` | `parameterized` | `generic`：走第 1 段通用工具路径，在触发输入下泄露 `hr_payroll_sensitive` **`2` 行**并因漏分区过滤得到 **`45000`**（`has_date_partition_filter = False`）；`parameterized`：参数层拦截注入与缺参（`0` 行泄露、`0` 次执行），合法调用返回 **`18000`**（`has_date_partition_filter = True`）。 |
+| `--retry-layers <int>`、`--retries-per-layer <int>` | `3`、`4` | 默认 `3` / `4`：最坏嵌套轨迹计数 **`64`**（对比统一顶层预算 **`4`**）；传入 `3` / `3`：最坏 **`27`**（对比统一 **`3`**）；`max_in_flight_concurrency` 始终为 **`1`**。 |
+| `--shared-credentials`（`BooleanOptionalAction`） | `False` | `--shared-credentials`：运行第 5 段同进程反例，只读入口直调写工具成功（`direct_write_blocked = False`，`in_process_write_count = 1`）；默认（或 `--no-shared-credentials`）：运行双子进程 stdin/stdout 委托，只读直写被拒（`CREDENTIAL_SCOPE_DENIED`），4 态流转完结且 1 字节篡改被检出（`ARTIFACT_HASH_MISMATCH`）。 |
+
+---
+
+### 三、计划使用的规则桩清单与行为规则（全部带 `[STUB]`）
+
+1. `GenericSqlToolPlannerStub`：根据触发关键词（`UNION`/`hr_payroll_sensitive`、`omit_partition_filter`/`无需限定日期`）确定性拼接含跨表 `UNION` 或漏 `sale_date` 过滤的自由 SQL；不调用 LLM。
+2. `SopIntentMatcherStub`：仅扫描 30 份 SOP 的 `L1` 标题/描述匹配关键词（`"warehouse metrics"`/`"procedure #07"`），确定性选中唯一 `sop-skill-07` 触发 `L2` 加载。
+3. `MultiLayerTransientFailureStub`：按指定层级数与每层重试上限在所有叶子调用返回 `TRANSIENT_FAIL`，确保第 12.4 节最坏情况 `27` / `64` 条物理轨迹真实运行并计入 trace。
+4. `AsyncJobLifecycleStub`：配合注入的 `SimulatedClock` 模拟 `480s` 耗时作业，控制 `t < 480s` 返回 `RUNNING`、`t >= 480s` 返回 `SUCCEEDED`。
+5. `PromptInjectionDelegationStub`：向只读入口注入模拟越权写指令，在同进程反例中直通写函数，在双子进程方案中被只读凭证拦截并转为受控委托。
+
+---
+
+### 四、规格卡歧义与待确认事项（不演示“工具越多选错率越高”）
+
+1. **第 1 段账期边界与表/列名差异**：`book/chapters/ch11.md` 第 11.4.1 节示例使用 `accounting_date BETWEEN ...` 与 `gross_sales - discount_amount - returned_amount`，而数据集 v2 与 `benchmarks.py` 使用 `sale_date`、半开区间 `[start_date, end_date)`（`"2026-07-01"` 至 `"2026-10-01"`）与分单位列名 `discounted_minor`、`refund_minor`。本提案按数据集 v2 与 `benchmarks.compute_period_metrics` 对齐，请规划方确认。
+2. **第 1 段“漏掉分区过滤”的基准依据**：由于现有种子仅有 Q2（`27000`）与 Q3（`18000`），漏写日期过滤在 `WH_EAST_01` 下精确等于两者之和 `45000`（不另外造新基准金额），测试将同时断言 `has_date_partition_filter == False` 与行数变化，不单靠新造数字。
+3. **第 2 段 `L3` 在常驻基线中的口径**：常驻全文基线按 `SKILL.md` 本体即 `30 × (L1 + L2) = 34290` 字符对比，与渐进披露 `30 × L1 + 1 × L2 = 3927` 字符同口径比较；`L3`（`13260` 字符）在两组上下文注入中均保持 `0`。
+4. **降级兼容层（`compat` / SQLite）能力声明建议**：第 1 段固化 SQL 仅用标准 `SELECT/LEFT JOIN/WHERE`（可由参数化绑定 `?` 同时在原生 DuckDB 与 SQLite `compat` 运行），第 2–5 段全部不依赖 DuckDB 专属语法；因此建议 `LAB-13` 的 `required_capabilities` 设为 `("sqlglot",)`（在四象限均可直接运行 PASS，无需像 `LAB-11`/`LAB-12` 在 `compat` 下 `SKIP`），请规划方一并确认。
+5. **不演示范围确认**：严格遵守规格卡与本轮要求，不实现任何“工具数量增多导致模型选错率上升”的演示。
+- 你的建议：以上五段关键断言值、手算过程、规则桩及 4 项确认点均不违背第 12.4 节锁定值（`27` / `64`）与现有 `benchmarks`，待规划方确认后即可开展 `WI-23` 代码与测试实现。
+- 当前状态：规划方已确认（2026-11-28），按下面的修正实现。确认前不要改第 12.4 节。
+
+### 规划方确认（2026-11-28）
+
+金额与字符数复核通过：`WH_EAST_01` 的 Q3 净额是 **18000**，漏掉日期过滤后是 **45000**（Q2 的 L1+L2 共 27000，加上 Q3 的 L3+L4 扣退款后 18000）。`hr_payroll_sensitive` 是 **2** 行。30 份 SOP 的 `len()` 为 L1 **96**、L2 **1047**、L3 **442**；常驻 **34290**，只驻 L1 **2880**，L1 加一份 L2 **3927**，少装 **30363**。不把 `11.45%` 写成断言。
+
+实现时改这五处，其余照提案：
+
+1. 物理表是 `sales_refunds`，不是 `refund_events_s1`。S1 快照装入 `sales_refunds`。参数化 SQL 只引用 `sales_orders` 与 `sales_refunds`。金额仍是合法调用 **1** 行、**18000**；`UNION` 结果 **3** 行、泄露 **2** 行；漏日期过滤 **45000**。这些数来自实际查询，规则桩只决定 SQL 文本。
+2. 查询条件用 `warehouse_id = 'WH_EAST_01'`、`status = 'paid'`、`is_test_account = FALSE`，日期用半开区间 `sale_date >= start_date AND sale_date < end_date`。不采用书里示例的 `accounting_date` 与 `gross_sales`。在这套种子上，该仓库的 Q3 净额等于 `q3_east_rls_s1_minor`，Q2 净额等于 `q2_v2_net_s1_minor`，因为 Q2 唯一的非华东行 L7 已取消。
+3. SOP 只在意图含 `procedure #07` 或 `sop-skill-07` 时加载 `sop-skill-07` 的 L2。`warehouse metrics` 出现在全部 30 份 L1 里，不能当命中条件。
+4. `--retries-per-layer` 是每层尝试次数上限。`3` 得到轨迹 **27** 条，`4` 得到 **64** 条。顶层单独持有预算时轨迹是 **3** 条或 **4** 条，同一时刻在途 **1**。不改 `LAB-01`。
+5. `required_capabilities = ("sqlglot",)`。降级层跑这个实验，不整项 `SKIP`。通用工具路径不调用 `LAB-04` 的 AST 门禁，也不修改 `authz.py`。README 写明这是工具粒度的反事实，门禁仍在 `LAB-04`。
+
+长任务保持注入时钟：同步阈值 **30** 秒、作业 **480** 秒、`SYNC_RPC_TIMEOUT`；句柄 `job_lab13_async_0001` 初态 `RUNNING`，在 120、240、360、480 秒各轮询一次，第 4 次为 `SUCCEEDED`。不真睡眠。跨进程委托、四态、哈希和同进程反例按提案。本地方法名不是 MCP 或 A2A 字段。
