@@ -597,6 +597,99 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_am["allow_missing_result"]["entry_count"], 2)
             self.assertTrue(ic_am["allow_missing_result"]["orderz_exists"])
 
+    def test_15_lab08_subprocess_cli_params(self) -> None:
+        script = (
+            _LABS_ROOT
+            / "labs"
+            / "lab08_task_contract_clarification_routing"
+            / "run_lab08.py"
+        )
+        benchmarks = compute_all_benchmarks()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # Exercise 1: ambiguous question with no org default -> WAITING_CLARIFICATION, compute_calls=0
+            out_clarify = tmp_path / "clarify"
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_clarify),
+                    "--question",
+                    "2026Q3 销售额",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            ic_1 = json.loads((out_clarify / "lab08_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_1["routing_result"]["state"], "WAITING_CLARIFICATION")
+            self.assertEqual(ic_1["routing_result"]["compute_calls"], 0)
+            self.assertIsNone(ic_1["routing_result"]["amount_minor"])
+
+            # Exercise 2: org default net_sales_v2 -> CONVERGE_WITH_DEFAULTS, 23000
+            out_def = tmp_path / "org_default"
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_def),
+                    "--question",
+                    "2026Q3 销售额",
+                    "--org-default",
+                    "net_sales_v2",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            ic_2 = json.loads((out_def / "lab08_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_2["routing_result"]["state"], "CONVERGE_WITH_DEFAULTS")
+            self.assertEqual(ic_2["routing_result"]["compute_calls"], 1)
+            self.assertEqual(
+                ic_2["routing_result"]["amount_minor"], benchmarks["q3_v2_net_s1_minor"]
+            )
+            self.assertIn("is_test_account = FALSE", ic_2["routing_result"]["echoed_filters"])
+
+            # Exercise 3: --history-window 2 -> baseline 38000 vs mechanism 23000
+            out_win = tmp_path / "win2"
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_win),
+                    "--history-window",
+                    "2",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc3.returncode, 0, msg=proc3.stderr)
+            ic_3 = json.loads((out_win / "lab08_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_3["history_window_result"]["baseline"]["amount_minor"], 38000)
+            self.assertEqual(
+                ic_3["history_window_result"]["mechanism"]["amount_minor"],
+                benchmarks["q3_v2_net_s1_minor"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

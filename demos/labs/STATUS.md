@@ -786,4 +786,37 @@
 
 ---
 
-> **当前状态**：**`WI-30`（`LAB-07` 目录元数据写入的陷阱）已完成并通过四象限全量验证（原生 `13/13 PASS`、`142/142` 通过；降级 `10 PASS (含 LAB-07) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`142 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-08` 或后续工作项。**
+### WI-31：`LAB-08` 任务契约与澄清路由（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-08`（`lab08_task_contract_clarification_routing`，章节 `Ch01`、`Ch02`、`Ch06`，`required_capabilities=("sqlglot",)`）。
+  - `labs/lab08_task_contract_clarification_routing/run_lab08.py` 与 `README.md`：实现 `LAB-08` 全部七段与 3 个交互 CLI 参数（`--question`、`--org-default`、`--history-window`）：
+    1. 三次措辞：实验模块内有序口径目录（`gross_sales` / `discounted_v1` / `net_sales_v2`）配合 `compute_period_metrics` 与 `benchmarks.py` 校验，`2026Q3 含税销售额` → `26000`、`2026Q3 折后销售额` → `25000`、`2026Q3 扣退净销售额` → `23000`；基线盲取首项对歧义问法 `"2026Q3 销售额"` 错跑 `gross_sales`（`26000`）。
+    2. 聊天窗口截断：4 轮历史切片最后 4 条与 2 条时，基线仅看可见文本，在 `window=2` 漏掉测试账号过滤掺入 `L8_TEST` 得 `38000` 分；机制将 `is_test_account = FALSE` 写入 `Lab08TaskContract`，`window=2` 仍保持 `23000` 分。
+    3. 四态路由：安全策略 → 口径唯一性 → 组织默认 → 直执；PII 明细导出进 `REJECTED`（`compute_calls=0`），无默认歧义进 `WAITING_CLARIFICATION`（3 候选、`0`），缺时间窗进 `WAITING_CLARIFICATION(MISSING_TIME_WINDOW)`（`0`），`--org-default net_sales_v2` 走 `CONVERGE_WITH_DEFAULTS`（`1` 次得 `23000` 分并回显约束），完整前提进 `DIRECT_EXECUTE`（`1` 次得 `23000` 分）。
+    4. 契约归并（局部 RFC 6902 `add`/`replace`）：三条追问各自独立从初始契约出发——`只看华东` 追加 `region = EAST`（`T_LAB08`, `rev=1`, `attempt=2`, `18000`），`改成折后` 替换 `metric_id`（`T_LAB08`, `rev=2`, `attempt=1`, `25000`，不串入华东），Dataform 工程变更加壳交接使原任务 `HANDED_OFF`（`compute_calls=0`）并新建 `T_LAB08_ENG`。
+    5. 三轨失败：语法错基线失控跑 `4` 次而机制上限 `3` 次进 `REPAIR_EXHAUSTED`；`PERMISSION_DENIED` 基线浪费第 `2` 轮而机制首轮 `REJECTED_BY_AUTH`（`next_rewrite_triggered=False`）；`"2026Q3 折后还是扣退"` 进 `HUMAN_HANDOFF`（`compute_calls=0`）交出双候选交接包。
+    6. AST 分区门禁与干跑三区：`sqlglot` 仅解析不执行，`DATE(create_time)` 报 `FUNCTION_WRAP`（`dry_run_calls=0`）、缺过滤报 `MISSING_PARTITION_FILTER`（`dry_run_calls=0`）；半开区间放行后进入 `[SIMULATED]` 干跑三区——绿区 `1073741824` 放行并设 `maximum_bytes_billed=10737418240`、黄区 `53687091200` 告警不熔断、红区 `108447924224` 触发 `DRY_RUN_EXCEEDED_BUDGET`（`compute_calls=0`）。
+    7. 边界：目录仅登 `net_sales_v2` 时，`"2026Q3 销售额"` 被误判为 `DIRECT_EXECUTE`（`false_unique=True`, `23000` 分）。
+  - `tests/test_lab08_task_contract_clarification_routing.py`（`test_01`–`test_09`）与 `tests/test_cli_subprocess_e2e.py`（`test_15_lab08_subprocess_cli_params`）：覆盖七段全部核心指标、反事实分叉、`compat` 模式不 `SKIP`、README 首段免责声明、无裸 `assert` 与 3 个 CLI 子进程练习。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-08` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_15_lab08_subprocess_cli_params`；未修改 `contracts.py`、`benchmarks.py`、`fixtures/`、`LAB_PLAN.md`、`demos/reviews/` 与 `book/`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=14, PASS=14, FAIL=0, SKIP=0`**（`9417.07 ms`；`LAB-08` `66/66 assertions, 4.53 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 152 tests in 112.980s`（`OK`，152 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=14, PASS=11, FAIL=0, SKIP=3`**（`3353.94 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-08` 正常运行 **`[PASS] 66/66 assertions, 3.65 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 152 tests in 69.249s`（`OK (skipped=28)`，124 通过 / 28 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=14, PASS=14, FAIL=0, SKIP=0`**（`19229.22 ms`；`LAB-08` `66/66 assertions, 24.04 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 152 tests in 173.800s`（`OK`，152 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=14, PASS=11, FAIL=0, SKIP=3`**（`2657.77 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-08` 正常运行 **`[PASS] 66/66 assertions, 13.38 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 152 tests in 53.650s`（`OK (skipped=28)`，124 通过 / 28 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无偏差；全部关键值、路径、字段与策略逻辑严格按 `PLAN_FEEDBACK.md` `FB-15` 及规划方确认（2026-11-28）落实。
+
+---
+
+> **当前状态**：**`WI-31`（`LAB-08` 任务契约与澄清路由）已完成并通过四象限全量验证（原生 `14/14 PASS`、`152/152` 通过；降级 `11 PASS (含 LAB-08) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`152 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-14` 或后续工作项。**

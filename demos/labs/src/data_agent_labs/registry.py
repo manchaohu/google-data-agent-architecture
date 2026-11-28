@@ -118,6 +118,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-08",
+        title="任务契约与澄清路由 (Task Contract & Clarification Routing)",
+        folder_name="lab08_task_contract_clarification_routing",
+        module_path="labs.lab08_task_contract_clarification_routing.run_lab08",
+        class_name="Lab08TaskContractClarificationRouting",
+        book_chapters=("Ch01", "Ch02", "Ch06"),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-09",
         title="流式执行证据与结果完整性 (Streaming Execution Evidence & Result Completeness)",
         folder_name="lab09_streaming_evidence_completeness",
