@@ -755,4 +755,35 @@
 
 ---
 
-> **当前状态**：**`WI-25`（`LAB-10` 技术全绿不等于业务正确）已完成并通过四象限全量验证（原生 `12/12 PASS`、`138/138` 通过；降级 `9 PASS + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`138 tests (skipped=28)`）；按协作约定在此停下，等待 P2 复核签收，暂不开始 `DEMO-02` 或后续工作项。**
+### WI-30：`LAB-07` 目录元数据写入的陷阱（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-07`（`lab07_catalog_metadata_write`，章节 `Ch03`，`required_capabilities=()`）。
+  - `labs/lab07_catalog_metadata_write/run_lab07.py` 与 `README.md`：实现 `LAB-07` 全部五段与 3 个交互 CLI 参数（`--scan-coverage`、`--allow-missing`、`--concurrent-writers`）：
+    1. 部分字段替换：`SimulatedCatalogStore` 为实验模块内 `[SIMULATED]` 内存目录，Entry 不含 `etag`/`ifMatch`。基线只发送 `evidence_ref = checks/order-grain/run-18` 导致整份替换后 `usage-contract` 仅剩 `1` 个键；机制先读全量再合并写回，保留全部 `4` 个键（前三个保持初始值，`evidence_ref` 更新为 `run-18`），同条目 `unit-spec`（`CNY_MINOR_CENTS`）保持 `1` 条。
+    2. 范围删除与写集所有权：`ScanCoverageScannerStub` 返回 `coverage = 3/50`、`full_coverage_confirmed = false`。基线以 `deleteMissingAspects=true` 误删 `47` 条，只余 `3` 条 `restricted`；机制降级 `deleteMissingAspects = false` 保留全部 `50` 条（`3` 条 `restricted`、`47` 条 `internal`）。另起含 50 条分类与 4 个契约字段的目录检验 `W_request <= W_owner`：超界写入根路径 `usage-contract` 被拒绝（`WRITE_SET_OUTSIDE_OWNERSHIP`），删除 `0` 条，50 条分类保持 `internal`、契约保持初始值。
+    3. 幽灵条目：错拼 `orderz` 时，基线 `allowMissing=true` 静默新建导致条目总数 `2`（原 `orders` 不变）；机制 `allowMissing=false` 返回 `NOT_FOUND`，条目总数 `1`、无 `orderz`。
+    4. 并发读改写：A 与 B 读同一初始态后按 A（`evidence_ref -> run-18`）再 B（`domain_scope -> finance_close`）到达。基线整份覆写使 `evidence_ref` 退回 `run-17`；机制对同一 `(entry, aspect_type, path)` 走 `SingleWriterAspectQueue` 增量合并，不重放过期整份，最终 4 键同时保留 `finance_close` 与 `run-18`。
+    5. 边界：目录同时持有概念条目 `net_sales_v2`、表条目 `orders` 与查询模板 `vq_net_sales_qoq`。只 PATCH `orders` 成功后前后两次读取算哈希，概念条目与查询模板哈希不变，`changed_object_count = 1`、`companion_consistent = false`。
+  - `tests/test_lab07_catalog_metadata_write.py`（`test_01`–`test_03`）与 `tests/test_cli_subprocess_e2e.py`（`test_14_lab07_subprocess_cli_params`）：覆盖原生与降级模式全部五段、4 组反事实、`compat` 模式不 `SKIP`、README 首段免责声明、无裸 `assert`，以及 3 个 CLI 练习子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-07` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_14_lab07_subprocess_cli_params`；未读取/未修改 `fixtures/`（含 `catalog_context_releases.json` 与 `release_manifest.json`）、`benchmarks.py`、`catalog_context.py`、`LAB-03`、`LAB_PLAN.md` 与 `book/`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=13, PASS=13, FAIL=0, SKIP=0`**（`9126.47 ms`；`LAB-07` `46/46 assertions, 1.95 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 142 tests in 110.362s`（`OK`，142 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=13, PASS=10, FAIL=0, SKIP=3`**（`3234.9 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-07` 正常运行 **`[PASS] 46/46 assertions, 1.52 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 142 tests in 63.951s`（`OK (skipped=28)`，114 通过 / 28 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=13, PASS=13, FAIL=0, SKIP=0`**（`19286.82 ms`；`LAB-07` `46/46 assertions, 1.14 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 142 tests in 191.551s`（`OK`，142 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=13, PASS=10, FAIL=0, SKIP=3`**（`1892.24 ms`；`LAB-10`/`LAB-11`/`LAB-12` 明确 `[SKIP]`，`LAB-07` 正常运行 **`[PASS] 46/46 assertions, 1.39 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 142 tests in 57.274s`（`OK (skipped=28)`，114 通过 / 28 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无偏差；全部关键值、路径、字段与策略逻辑严格按 `PLAN_FEEDBACK.md` `FB-14` 及规划方确认（2026-11-28）落实。
+
+---
+
+> **当前状态**：**`WI-30`（`LAB-07` 目录元数据写入的陷阱）已完成并通过四象限全量验证（原生 `13/13 PASS`、`142/142` 通过；降级 `10 PASS (含 LAB-07) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`142 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-08` 或后续工作项。**

@@ -554,6 +554,49 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertTrue(ic_wl5["published"])
             self.assertEqual(ic_wl5["amount_minor"], q3_v1)
 
+    def test_14_lab07_subprocess_cli_params(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Default (--scan-coverage 3/50, --no-allow-missing, --concurrent-writers 2)
+            out_def = Path(tmp) / "out_lab07_def"
+            proc_def = _run_cli_subprocess(
+                "labs/lab07_catalog_metadata_write/run_lab07.py",
+                ["--output-dir", str(out_def), "--scan-coverage", "3/50", "--concurrent-writers", "2", "--json"],
+            )
+            self.assertEqual(proc_def.returncode, 0, proc_def.stderr)
+            self.assertEqual(json.loads(proc_def.stdout)["lab_id"], "LAB-07")
+            ic_def = json.loads((out_def / "lab07_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_def["scan_coverage_result"]["baseline_remaining_count"], 3)
+            self.assertEqual(ic_def["scan_coverage_result"]["mechanism_remaining_count"], 50)
+            self.assertEqual(ic_def["allow_missing_result"]["reason_code"], "NOT_FOUND")
+            self.assertEqual(ic_def["allow_missing_result"]["entry_count"], 1)
+            self.assertEqual(
+                ic_def["concurrency_result"]["baseline_usage_contract"]["evidence_ref"],
+                "checks/order-grain/run-17",
+            )
+            self.assertEqual(
+                ic_def["concurrency_result"]["mechanism_usage_contract"]["evidence_ref"],
+                "checks/order-grain/run-18",
+            )
+            self.assertEqual(
+                ic_def["concurrency_result"]["mechanism_usage_contract"]["domain_scope"],
+                "finance_close",
+            )
+
+            # 2. --allow-missing -> entry_count=2, orderz_exists=True
+            out_am = Path(tmp) / "out_lab07_allow_missing"
+            proc_am = _run_cli_subprocess(
+                "labs/lab07_catalog_metadata_write/run_lab07.py",
+                ["--output-dir", str(out_am), "--allow-missing", "--json"],
+            )
+            self.assertEqual(proc_am.returncode, 0, proc_am.stderr)
+            ic_am = json.loads((out_am / "lab07_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_am["allow_missing_result"]["entry_count"], 2)
+            self.assertTrue(ic_am["allow_missing_result"]["orderz_exists"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

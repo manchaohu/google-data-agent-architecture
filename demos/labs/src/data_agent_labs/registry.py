@@ -108,6 +108,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-07",
+        title="目录元数据写入的陷阱 (Catalog Metadata Write Traps)",
+        folder_name="lab07_catalog_metadata_write",
+        module_path="labs.lab07_catalog_metadata_write.run_lab07",
+        class_name="Lab07CatalogMetadataWrite",
+        book_chapters=("Ch03",),
+        required_capabilities=(),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-09",
         title="流式执行证据与结果完整性 (Streaming Execution Evidence & Result Completeness)",
         folder_name="lab09_streaming_evidence_completeness",
