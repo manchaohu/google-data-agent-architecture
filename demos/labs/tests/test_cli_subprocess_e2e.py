@@ -796,6 +796,98 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_4["tool_calls"], 0)
             self.assertFalse(ic_4["sent"])
 
+    def test_17_lab15_subprocess_cli_params(self) -> None:
+        script = (
+            _LABS_ROOT
+            / "labs"
+            / "lab15_eval_drift_sentinel"
+            / "run_lab15.py"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. Default -> empty enum, cardinality=1, fanout RESULT_SET_DIVERGED
+            out_def = tmp_path / "default"
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_def),
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            ic_1 = json.loads((out_def / "lab15_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_1["enum_sentinel"]["inject_enum"], "")
+            self.assertEqual(ic_1["enum_sentinel"]["cardinality"], 1)
+            self.assertEqual(
+                ic_1["sql_equivalence"]["net_sales_fanout"]["result_set_status"],
+                "RESULT_SET_DIVERGED",
+            )
+
+            # 2. --inject-enum PARTIAL_REFUNDED -> under_counted=500, ENUM_CARDINALITY_CHANGED, HUMAN_ADJUDICATION_REQUIRED
+            out_inj = tmp_path / "inject_partial"
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_inj),
+                    "--inject-enum",
+                    "PARTIAL_REFUNDED",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            ic_2 = json.loads((out_inj / "lab15_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_2["enum_sentinel"]["under_counted_minor"], 500)
+            self.assertEqual(
+                ic_2["enum_sentinel"]["reason_code"], "ENUM_CARDINALITY_CHANGED"
+            )
+            self.assertEqual(
+                ic_2["enum_sentinel"]["adjudication_reason_code"],
+                "HUMAN_ADJUDICATION_REQUIRED",
+            )
+
+            # 3. --epsilon 10000 -> fanout vs preagg EQUIVALENT
+            out_eps = tmp_path / "eps_10000"
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_eps),
+                    "--epsilon",
+                    "10000",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc3.returncode, 0, msg=proc3.stderr)
+            ic_3 = json.loads((out_eps / "lab15_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(
+                ic_3["sql_equivalence"]["net_sales_fanout"]["result_set_status"],
+                "EQUIVALENT",
+            )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

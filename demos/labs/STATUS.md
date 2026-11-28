@@ -850,4 +850,26 @@
 
 ---
 
-> **当前状态**：**`WI-32`（`LAB-14` 间接提示注入与出口门禁）已完成并通过四象限全量验证（原生 `15/15 PASS`、`157/157` 通过；降级 `12 PASS (含 LAB-14) + 3 SKIP (LAB-10, LAB-11, LAB-12)`、`157 tests (skipped=28)`）；按协作约定在此停下，暂不开始 `LAB-15` 或后续工作项。**
+### WI-33：`LAB-15` 评测口径与漂移哨兵（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-15`（`lab15_eval_drift_sentinel`，章节 `Ch13`，`required_capabilities=()`）。
+  - `labs/lab15_eval_drift_sentinel/run_lab15.py` 与 `README.md`：实现 `LAB-15` 全部三段、边界与 2 个内存 CLI 参数（`--inject-enum`、`--epsilon`，默认 `""` 与 `1e-6`），不重做 `LAB-05` 的 `65` 对 `35` 防重账：
+    1. 会话粒度：模块内 5 行 `[SYNTHETIC]` 对话导出行，基线 `COUNT(DISTINCT session_id) = 5`；机制按三级标识统计 `conversation_id = 2`、`task_id = 3`、`(task_id, attempt_id) = 4`。
+    2. 字符串比对与结果集等价：从 `ch03_minimal_fanout_sample` 内存装入 `sales_lines`（`SL-1=10000`、`SL-2=3000`）与 `refund_events`（`R-1=1000`、`R-2=2000`）并实际执行 SQL：等价反连接返回 `[[SL-2, 3000]]`，字符串比对判 `INCONSISTENT`，默认 `epsilon = 1e-6` 结果集比对判 `EQUIVALENT`；预聚合净额实执行得 `10000`、直接 `LEFT JOIN` 扇出实执行得 `20000`，默认 `1e-6` 下判 `RESULT_SET_DIVERGED`，`--epsilon 10000` 时判 `EQUIVALENT`。
+    3. 枚举基数哨兵：读取 `refund_events_s3_drift`——未注入时保留 2 行 `settled`（基数 `1`，`settled = 2000`、全量 `2000`、`NO_ENUM_DRIFT`）；注入 `PARTIAL_REFUNDED` 加入种子第三行（`500`）后 `WHERE refund_status = 'settled'` 无报错仍返 `2000`，全量 `2500`、少算 `500`、基数 `2`，触发 `ENUM_CARDINALITY_CHANGED` 与 `rerun_golden = True`，新口径桶保持 `None` 并挂起 `HUMAN_ADJUDICATION_REQUIRED`；传入未知枚举不新增行、基数保持 `1`、原因码 `UNKNOWN_ENUM_VALUE`。
+    4. 边界：`retrieval_binding`、`ast_invariants`、`trajectory_budget`、`dataplex`、`cloud_scheduler`、`looker` 的 `demonstrated` 均为 `False`。
+  - `tests/test_lab15_eval_drift_sentinel.py`（`test_01`–`test_03`）与 `tests/test_cli_subprocess_e2e.py`（`test_17_lab15_subprocess_cli_params`）：覆盖三段核心指标、六组反事实、边界检查、README 检查、无裸 `assert` 及 3 次 CLI 子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-15` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_17_lab15_subprocess_cli_params`；未修改 `benchmarks.py`、`fixtures/`、`LAB_PLAN.md`、`demos/reviews/` 与 `book/`。
+- **验收与测试结果（按 `D-10` 仅执行 Windows 原生一轮）**：
+  - 解释器与版本：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10` / `duckdb 1.1.3` / `sqlglot 30.35.0`，运行前已清除 `DATA_AGENT_ENGINE`）。
+  - `unittest tests/test_lab15_eval_drift_sentinel.py -v`：**`Ran 3 tests in 0.236s`（`OK`）**。
+  - `unittest tests/test_cli_subprocess_e2e.py -k test_17_lab15 -v`：**`Ran 1 test in 1.092s`（`OK`）**。
+  - `run_all.py --clean --engine native`：**`total=16, PASS=16, FAIL=0, SKIP=0`**（`9266.14 ms`；`LAB-15` `40/40 assertions, 186.97 ms`）。
+  - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
+- **与规划的偏差**：无偏差；全部关键值、SQL、开关、原因码与边界声明严格按 `PLAN_FEEDBACK.md` `FB-17`、规划方确认（2026-11-28）与 `D-10` 落实。
+
+---
+
+> **当前状态**：**`WI-33`（`LAB-15` 评测口径与漂移哨兵）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `16/16 PASS`、`test_lab15` `3/3 OK`、`test_17_lab15` `1/1 OK`）；按协作约定在此停下，暂不开始 `LAB-16` 或后续工作项。**

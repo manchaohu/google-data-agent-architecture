@@ -187,6 +187,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=("sqlglot",),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-15",
+        title="评测口径与漂移哨兵 (Evaluation Metrics & Drift Sentinel)",
+        folder_name="lab15_eval_drift_sentinel",
+        module_path="labs.lab15_eval_drift_sentinel.run_lab15",
+        class_name="Lab15EvalDriftSentinel",
+        book_chapters=("Ch13",),
+        required_capabilities=(),
+        is_official=True,
+    ),
 )
 
 
