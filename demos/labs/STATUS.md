@@ -916,4 +916,24 @@
 
 ---
 
-> **当前状态**：**`WI-41`（`DEMO-02` 跨轨交接：从分析发现到管道修复与重述）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `18/18 PASS`、`test_demo02` `3/3 OK`、`test_19_demo02` `1/1 OK`）；按协作约定在此停下，暂不实现案例卡、总 README 或 `WI-44`。**
+### WI-42：6 张案例拆解卡（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：仅在 `demos/labs/cases/` 下新增 6 张案例拆解卡（严格按 `demos/labs/templates/CASE_CARD.md` 结构，引用书稿对应章节与表号，关联实验采用相对路径，延伸阅读指向对应 `book/chapters/chNN.md`）：
+  1. `cases/01_four_dimension_matrix.md`：第 1 章 表 1-2 五个四维任务样本（歧义度、变化频率、可核验性、副作用与 Agent 责任上界），关联 `LAB-08` 与 `DEMO-01`。
+  2. `cases/02_six_planes_three_paths.md`：第 2 章与表 2-3，同一净销售额问题在三条产品路径上的落点对照及八类组件边界，关联 `LAB-01` 与 `LAB-08`。
+  3. `cases/03_three_homonymous_skills.md`：第 11 章 表 11-3，辨析 `SKILL.md`、`AgentSkill`、`MCP Prompts` 并基于表内已有混淆推演事故，关联 `LAB-13`。
+  4. `cases/04_tool_integration_choice.md`：第 11 章 表 11-5，托管远程 MCP、自建 MCP Toolbox 与 ADK 进程内函数选择题、答案解析与权衡矩阵，关联 `LAB-13`。
+  5. `cases/05_iam_least_privilege.md`：第 12 章 表 12-2、表 12-5 与表 12-6，4 类运行主体最小权限/禁止角色及 `SEC-GATE-01`–`SEC-GATE-05` 红队清单，关联 `LAB-04` 与 `LAB-14`。
+  6. `cases/06_adopt_build_four_forms.md`：第 15 章 表 15-1 与表 15-2，六平面 Adopt/Build 分工与四种落地形态适用条件及误用案例，关联 `LAB-16`。
+- **共享模块修改说明**：本工作项仅新增案例卡，未修改任何实验代码、`fixtures/`、`benchmarks.py`、`registry.py`、`LAB_PLAN.md`、`demos/reviews/`、`demos/labs-r1/` 与 `book/`。
+- **验收与测试结果（按 `D-10` 仅执行 Windows 原生一轮）**：
+  - 解释器与版本：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10` / `duckdb 1.1.3` / `sqlglot 30.35.0`，运行前已清除 `DATA_AGENT_ENGINE`）。
+  - 案例卡相对链接校验：`LINK_ERRORS: []`（全部关联实验与书稿章节路径有效）。
+  - `run_all.py --clean --engine native`：**`total=18, PASS=18, FAIL=0, SKIP=0`**（`11940.04 ms`）。
+  - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
+- **与规划的偏差**：无偏差；全部案例卡结构、书稿表号、金额单位与相对链接严格按 `LAB_PLAN.md` 第 8 节与 `templates/CASE_CARD.md` 落实。
+
+---
+
+> **当前状态**：**`WI-42`（6 张案例拆解卡）已完成并通过 Windows 原生 `run_all.py --clean --engine native` 复核（`18/18 PASS`）；按协作约定在此停下，暂不实现总 README、学习路径、录屏脚本或 `WI-44`。**
