@@ -14,6 +14,7 @@ for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src"), str(_LABS_ROOT / "tests")):
         sys.path.insert(0, _p)
 
 from _helpers import assert_counterfactual_divergence, assert_report_passed  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import get_lab_spec  # noqa: E402
 from labs.lab07_catalog_metadata_write.run_lab07 import Lab07CatalogMetadataWrite  # noqa: E402
 from run_all import execute_suite  # noqa: E402
@@ -26,7 +27,10 @@ class TestLab07CatalogMetadataWrite(unittest.TestCase):
         self.assertEqual(spec.required_capabilities, ())
         self.assertIn("Ch03", spec.book_chapters[0])
 
-        for engine_mode in ("native", "compat"):
+        engine_modes = ["compat"]
+        if detect_engine("auto").engine_mode == "native":
+            engine_modes.insert(0, "native")
+        for engine_mode in engine_modes:
             with tempfile.TemporaryDirectory() as tmp:
                 rep = Lab07CatalogMetadataWrite().run(output_dir=tmp, engine=engine_mode)
             assert_report_passed(self, rep)

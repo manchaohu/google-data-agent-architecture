@@ -18,8 +18,12 @@ from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-import sqlglot
-from sqlglot import exp
+try:  # sqlglot is an optional capability; the registry gates this lab behind it.
+    import sqlglot
+    from sqlglot import exp
+except ImportError:  # keep the module importable under the compat engine (CI skips the lab)
+    sqlglot = None  # type: ignore[assignment]
+    exp = None  # type: ignore[assignment]
 
 _LABS_ROOT = Path(__file__).resolve().parents[2]
 for _p in (str(_LABS_ROOT), str(_LABS_ROOT / "src")):

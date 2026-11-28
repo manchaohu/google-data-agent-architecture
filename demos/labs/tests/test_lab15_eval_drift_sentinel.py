@@ -15,6 +15,7 @@ for _p in (str(LABS_ROOT), str(LABS_ROOT / "src"), str(LABS_ROOT / "tests")):
         sys.path.insert(0, _p)
 
 from _helpers import assert_counterfactual_divergence, assert_report_passed  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import OFFICIAL_LABS, get_lab_spec  # noqa: E402
 from labs.lab15_eval_drift_sentinel.run_lab15 import Lab15EvalDriftSentinel  # noqa: E402
 
@@ -22,8 +23,10 @@ from labs.lab15_eval_drift_sentinel.run_lab15 import Lab15EvalDriftSentinel  # n
 class TestLab15EvalDriftSentinel(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # LAB-15 declares no required capabilities; run under whichever engine is available.
+        engine_mode = detect_engine("auto").engine_mode
         with tempfile.TemporaryDirectory() as tmp:
-            cls.report = Lab15EvalDriftSentinel().run(output_dir=tmp, engine="native")
+            cls.report = Lab15EvalDriftSentinel().run(output_dir=tmp, engine=engine_mode)
 
     def test_01_registry_and_all_three_segments(self) -> None:
         lab_specs = {spec.lab_id: spec for spec in OFFICIAL_LABS}

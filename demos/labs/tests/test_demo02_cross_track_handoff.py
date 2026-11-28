@@ -20,6 +20,7 @@ from _helpers import (  # noqa: E402
     skip_if_native_unavailable,
 )
 from data_agent_labs.benchmarks import compute_all_benchmarks  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import OFFICIAL_LABS, get_lab_spec  # noqa: E402
 from labs.demo02_cross_track_handoff.run_demo02 import Demo02CrossTrackHandoff  # noqa: E402
 
@@ -27,6 +28,11 @@ from labs.demo02_cross_track_handoff.run_demo02 import Demo02CrossTrackHandoff  
 class TestDemo02CrossTrackHandoff(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # DEMO-02 requires native DuckDB + sqlglot; skip the whole class cleanly when unavailable.
+        if detect_engine("auto").engine_mode != "native":
+            raise unittest.SkipTest(
+                "DEMO-02 requires native DuckDB and sqlglot; not available in this environment"
+            )
         cls.bm = compute_all_benchmarks()
         with tempfile.TemporaryDirectory() as tmp:
             cls.report = Demo02CrossTrackHandoff().run(output_dir=tmp, engine="native")
