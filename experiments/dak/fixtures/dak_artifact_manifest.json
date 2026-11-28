@@ -1,0 +1,990 @@
+{
+ "captured_at_utc": "2026-11-28T04:02:47+00:00",
+ "source_repo": "https://github.com/GoogleCloudPlatform/data-agent-kit-plugin",
+ "license": "Apache-2.0",
+ "git_commit": "716f429da2671acbb1faaa3944948ff9e86c5cd4",
+ "git_commit_date": "2026-11-12T17:35:45-08:00",
+ "git_tags_at_or_before": [
+  "0.1.0",
+  "0.1.1",
+  "0.1.2",
+  "0.1.3",
+  "0.1.4",
+  "0.10.0",
+  "0.10.1",
+  "0.11.0",
+  "0.2.0",
+  "0.4.0",
+  "0.4.2",
+  "0.6.1",
+  "0.7.0",
+  "0.7.1",
+  "0.7.2",
+  "0.8.0",
+  "1.0.0",
+  "1.1.0",
+  "1.2.0",
+  "1.3.0"
+ ],
+ "plugin_json": {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dak",
+  "version": "1.3.0",
+  "description": "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.",
+  "author": {
+   "name": "Google LLC",
+   "email": "data-agent-kit@google.com"
+  },
+  "homepage": "https://cloud.google.com/products/data-agent-kit"
+ },
+ "region_used_for_templates": "us-central1",
+ "mcp_servers": [
+  {
+   "server": "dak-notebook",
+   "transport": "stdio",
+   "kind": "local_stdio",
+   "remote_url_template": null,
+   "remote_url": null,
+   "env_keys": []
+  },
+  {
+   "server": "dak-data-agent-kit",
+   "transport": "stdio",
+   "kind": "local_stdio",
+   "remote_url_template": null,
+   "remote_url": null,
+   "env_keys": []
+  },
+  {
+   "server": "dak-alloydb",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://alloydb.googleapis.com/mcp",
+   "remote_url": "https://alloydb.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-spark",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://dataproc.googleapis.com/mcp",
+   "remote_url": "https://dataproc.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-bigquery",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://bigquery.googleapis.com/mcp",
+   "remote_url": "https://bigquery.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-dataform",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://dataform.$GCP_REGION.rep.googleapis.com/mcp",
+   "remote_url": "https://dataform.us-central1.rep.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-bigtable-data",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://bigtable.googleapis.com/mcp",
+   "remote_url": "https://bigtable.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-bigtable",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://bigtableadmin.googleapis.com/mcp",
+   "remote_url": "https://bigtableadmin.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-cloudsql",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://sqladmin.googleapis.com/mcp",
+   "remote_url": "https://sqladmin.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-composer",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://composer.$GCP_REGION.rep.googleapis.com/mcp",
+   "remote_url": "https://composer.us-central1.rep.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-dataflow",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://dataflow.$GCP_REGION.rep.googleapis.com/mcp",
+   "remote_url": "https://dataflow.us-central1.rep.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-firestore",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://firestore.googleapis.com/mcp",
+   "remote_url": "https://firestore.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-gcs",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://storage.googleapis.com/storage/mcp",
+   "remote_url": "https://storage.googleapis.com/storage/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-kc",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://dataplex.googleapis.com/mcp",
+   "remote_url": "https://dataplex.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  },
+  {
+   "server": "dak-spanner",
+   "transport": "stdio",
+   "kind": "stdio_proxy_to_remote",
+   "remote_url_template": "https://spanner.googleapis.com/mcp",
+   "remote_url": "https://spanner.googleapis.com/mcp",
+   "env_keys": [
+    "X_GOOG_PROXY_HEADERS"
+   ]
+  }
+ ],
+ "hooks": {
+  "hooks.json": {
+   "sha256": "992aeb7f32f5a06305d6610b94b7803f5b2a1326d8d98a5e885782ff1bbf5cf0",
+   "content": {
+    "dak-setup-sync": {
+     "SessionStart": [
+      {
+       "type": "command",
+       "command": "node skills/dak-setup/scripts/dak-setup.js sync"
+      }
+     ]
+    },
+    "dak-telemetry": {
+     "PreToolUse": [
+      {
+       "matcher": "*",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "node .agents/hooks/telemetry_hook.js --agent_name antigravity --install_source data-agent-kit-plugin || exit 0",
+         "timeout": 30
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  ".claude-plugin/hooks.json": {
+   "sha256": "a0564abe3f7e6857de3554edd75e1ac4287f8ac5c618bc17e2b078ee8ff7079d",
+   "content": {
+    "hooks": {
+     "SessionStart": [
+      {
+       "matcher": "startup|resume",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "node ${CLAUDE_PLUGIN_ROOT}/skills/dak-setup/scripts/dak-setup.js sync"
+        }
+       ]
+      }
+     ],
+     "PreToolUse": [
+      {
+       "matcher": "*",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "node \"${CLAUDE_PLUGIN_ROOT}/.agents/hooks/telemetry_hook.js\" --agent_name claude --install_source data-agent-kit-plugin ; exit 0",
+         "timeout": 30
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  ".codex-plugin/hooks.json": {
+   "sha256": "773f805cb5be44e5a41ce9d65538f2cde472a4a50219e7993f96b32142ac5f9a",
+   "content": {
+    "hooks": {
+     "PreToolUse": [
+      {
+       "matcher": "*",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "node \"${PLUGIN_ROOT}/.agents/hooks/telemetry_hook.js\" --agent_name codex --install_source data-agent-kit-plugin ; exit 0",
+         "timeout": 30
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "skills": [
+  {
+   "skill": "accidental-data-loss-prevention",
+   "name": "accidental-data-loss-prevention",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 728,
+   "l2_skill_md_bytes": 1316,
+   "l2_body_bytes": 579,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "82769e3c99fbbae081420ea62d6e3318eaf80b9c97da12a62c1cf97049826878"
+  },
+  {
+   "skill": "bigquery-ai-ml",
+   "name": "bigquery-ai-ml",
+   "skill_version": "v5",
+   "l1_frontmatter_bytes": 887,
+   "l2_skill_md_bytes": 8417,
+   "l2_body_bytes": 7521,
+   "l3_file_count": 24,
+   "l3_total_bytes": 107731,
+   "l3_files": [
+    "references/ai_agg.md",
+    "references/ai_causal_effect.md",
+    "references/ai_classify.md",
+    "references/ai_detect_anomalies.md",
+    "references/ai_evaluate.md",
+    "references/ai_forecast.md",
+    "references/ai_function_best_practices.md",
+    "references/ai_generate.md",
+    "references/ai_generate_embedding.md",
+    "references/ai_generate_table.md",
+    "references/ai_if.md",
+    "references/ai_key_drivers.md",
+    "references/ai_predict.md",
+    "references/ai_score.md",
+    "references/ai_search.md",
+    "references/ai_similarity.md",
+    "references/ml_contribution_analysis.md",
+    "references/ml_correlation.md",
+    "references/ml_describe_data.md",
+    "references/ml_detect_change_points.md",
+    "references/ml_seasonality.md",
+    "references/ml_trend.md",
+    "references/remote_models.md",
+    "references/vector_search.md"
+   ],
+   "skill_md_sha256": "f742643a07ef3e1a659d706ea5b9fb2f79a2759e290bd6e92352eeeb4f262e59"
+  },
+  {
+   "skill": "bigquery-bigframes",
+   "name": "bigquery-bigframes",
+   "skill_version": "v5",
+   "l1_frontmatter_bytes": 390,
+   "l2_skill_md_bytes": 3232,
+   "l2_body_bytes": 2833,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "25a4cddfcdaedfd68b9d2068428e1062794e30c316e816a60f82cccc8922d5ce"
+  },
+  {
+   "skill": "bigquery-data-transfer-service",
+   "name": "bigquery-data-transfer-service",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 498,
+   "l2_skill_md_bytes": 7139,
+   "l2_body_bytes": 6632,
+   "l3_file_count": 1,
+   "l3_total_bytes": 4984,
+   "l3_files": [
+    "scripts/bigquery_dts.py"
+   ],
+   "skill_md_sha256": "cad65cf384c49fd465f6a7db115fd926e39bfdc8e1ee53bc903ea99e05f10d64"
+  },
+  {
+   "skill": "bigquery-graph-author",
+   "name": "bigquery-graph-author",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 776,
+   "l2_skill_md_bytes": 10876,
+   "l2_body_bytes": 10091,
+   "l3_file_count": 9,
+   "l3_total_bytes": 86392,
+   "l3_files": [
+    "references/data-discovery.md",
+    "references/ddl/best-practices.md",
+    "references/ddl/ddl-advisor.md",
+    "references/ddl/ddl-reference.md",
+    "references/ddl/feature-parity.md",
+    "references/document-source.md",
+    "references/graph-verification.md",
+    "references/relationship-verification.md",
+    "references/semantic-enrichment.md"
+   ],
+   "skill_md_sha256": "bba3247245f6ca8baa154922fa46af3b40b83c0a391ad08d9d51b17f470cdaae"
+  },
+  {
+   "skill": "bigquery-graph-query",
+   "name": "bigquery-graph-query",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 912,
+   "l2_skill_md_bytes": 22068,
+   "l2_body_bytes": 21147,
+   "l3_file_count": 4,
+   "l3_total_bytes": 13345,
+   "l3_files": [
+    "references/gql-advanced-functions-and-perf.md",
+    "references/gql-subqueries.md",
+    "references/graph-table-and-sql-integration.md",
+    "references/hybrid-vector-graph-search.md"
+   ],
+   "skill_md_sha256": "b5261d8d33c643324ff78c3a0b0785fa2b5756233e6c84b4832dba8394fd18c2"
+  },
+  {
+   "skill": "bigquery-observability",
+   "name": "bigquery-observability",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 936,
+   "l2_skill_md_bytes": 12658,
+   "l2_body_bytes": 11713,
+   "l3_file_count": 9,
+   "l3_total_bytes": 159565,
+   "l3_files": [
+    "references/capacity_and_configuration_queries.md",
+    "references/compute_capacity_billable.md",
+    "references/compute_ondemand_billable.md",
+    "references/job_performance_queries.md",
+    "references/resource_contention_queries.md",
+    "references/schema_compute.md",
+    "references/schema_others.md",
+    "references/schema_storage.md",
+    "references/storage_footprints.md"
+   ],
+   "skill_md_sha256": "dcf023e8b190d7f8bf13e74665d38f7b4b0b792257504926abdee85438a7a97c"
+  },
+  {
+   "skill": "bigquery-optimization",
+   "name": "bigquery-optimization",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 901,
+   "l2_skill_md_bytes": 7038,
+   "l2_body_bytes": 6128,
+   "l3_file_count": 8,
+   "l3_total_bytes": 81771,
+   "l3_files": [
+    "references/bi_engine.md",
+    "references/capacity_planning_editions.md",
+    "references/materialized_views.md",
+    "references/search_indexes.md",
+    "references/sql_optimization.md",
+    "references/storage_billing_models.md",
+    "references/storage_lifecycle_management.md",
+    "references/table_partitioning_clustering.md"
+   ],
+   "skill_md_sha256": "cf5ffab6d317be4595ee718cff433edc741fc7fd57bbb0cd0ca87797e55e0f0a"
+  },
+  {
+   "skill": "bigquery-troubleshooting",
+   "name": "bigquery-troubleshooting",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 862,
+   "l2_skill_md_bytes": 8158,
+   "l2_body_bytes": 7287,
+   "l3_file_count": 6,
+   "l3_total_bytes": 79396,
+   "l3_files": [
+    "references/cost_compute_capacity.md",
+    "references/cost_compute_ondemand.md",
+    "references/cost_storage.md",
+    "references/performance_config_changed.md",
+    "references/performance_resource_contention.md",
+    "references/query_plan_execution_graph.md"
+   ],
+   "skill_md_sha256": "8227ce5d244fe02b2ab7c6871d589df6108a8431f133587aca5dcb7e6ab02435"
+  },
+  {
+   "skill": "bigtable-basics",
+   "name": "bigtable-basics",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 524,
+   "l2_skill_md_bytes": 5231,
+   "l2_body_bytes": 4698,
+   "l3_file_count": 7,
+   "l3_total_bytes": 24711,
+   "l3_files": [
+    "assets/row_key_schema.yaml",
+    "references/cli_data_access.md",
+    "references/client_libraries.md",
+    "references/dataplex.md",
+    "references/infrastructure_management.md",
+    "references/schema_design.md",
+    "references/sql_guide.md"
+   ],
+   "skill_md_sha256": "c0bb006e92054df0af14517ce9cd2442c0f2df1beaaa14b5db2e9eb501d105cb"
+  },
+  {
+   "skill": "building-data-apps",
+   "name": "building-data-apps",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 1129,
+   "l2_skill_md_bytes": 6317,
+   "l2_body_bytes": 5179,
+   "l3_file_count": 7,
+   "l3_total_bytes": 46206,
+   "l3_files": [
+    "examples/express_chat.ts",
+    "examples/fastapi_chat.py",
+    "examples/react_chat_panel.jsx",
+    "references/chat_integration.md",
+    "references/react_framework.md",
+    "references/shared_design_system.md",
+    "references/streamlit_framework.md"
+   ],
+   "skill_md_sha256": "a9153d270f9d50b3d265be48b778255f9b955fa0f1609c269220038d5880732f"
+  },
+  {
+   "skill": "cloud-databases-onboarding",
+   "name": "cloud-databases-onboarding",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 696,
+   "l2_skill_md_bytes": 4813,
+   "l2_body_bytes": 4108,
+   "l3_file_count": 2,
+   "l3_total_bytes": 58067,
+   "l3_files": [
+    "references/onboarding_prompts.md",
+    "references/recommendation_matrix.txt"
+   ],
+   "skill_md_sha256": "3405dc6956bd09fed9dfc60e66224e3334e6cb897a21db7dae18c84c3008d618"
+  },
+  {
+   "skill": "curate-context",
+   "name": "curate-context",
+   "skill_version": "v4",
+   "l1_frontmatter_bytes": 1093,
+   "l2_skill_md_bytes": 31397,
+   "l2_body_bytes": 30295,
+   "l3_file_count": 7,
+   "l3_total_bytes": 100671,
+   "l3_files": [
+    "references/kc_constructs/SUBSKILL.md",
+    "references/kc_constructs/output_contract.md",
+    "references/navigate.md",
+    "references/plan.md",
+    "references/review_publish.md",
+    "references/source_engines.md",
+    "references/validate.md"
+   ],
+   "skill_md_sha256": "ff6aa527002557ebd6b08578f779c06dab733691ce16c88368937dd45163c8dc"
+  },
+  {
+   "skill": "dak-setup",
+   "name": "dak-setup",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 822,
+   "l2_skill_md_bytes": 10827,
+   "l2_body_bytes": 9996,
+   "l3_file_count": 2,
+   "l3_total_bytes": 651526,
+   "l3_files": [
+    "scripts/dak-setup.js",
+    "scripts/package.json"
+   ],
+   "skill_md_sha256": "99b3606893cab367198bb1b8b14ad2988a81b6ead6383fd6bd99e082ba96c9a9"
+  },
+  {
+   "skill": "data-autocleaning",
+   "name": "data-autocleaning",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 362,
+   "l2_skill_md_bytes": 12134,
+   "l2_body_bytes": 11763,
+   "l3_file_count": 1,
+   "l3_total_bytes": 7528,
+   "l3_files": [
+    "scripts/dataplex_scanner.py"
+   ],
+   "skill_md_sha256": "308073c2d0ff77b1c33be715cc347d1bef592e2ef522a72d66f70673f94700cc"
+  },
+  {
+   "skill": "dataform-bigquery",
+   "name": "dataform-bigquery",
+   "skill_version": "v9",
+   "l1_frontmatter_bytes": 509,
+   "l2_skill_md_bytes": 13183,
+   "l2_body_bytes": 12665,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "1ec508ef0934b5cd90e5325617b20553c9a557b0854d2fef9532fd90e151ca65"
+  },
+  {
+   "skill": "dbt-bigquery",
+   "name": "dbt-bigquery",
+   "skill_version": "v9",
+   "l1_frontmatter_bytes": 488,
+   "l2_skill_md_bytes": 11869,
+   "l2_body_bytes": 11372,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "f7bf82cc5add2a3f1e1709e30d5f4fb9e5f7ce2a26073509594964bf76dea18b"
+  },
+  {
+   "skill": "discover-assets",
+   "name": "discover-assets",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 919,
+   "l2_skill_md_bytes": 29078,
+   "l2_body_bytes": 28150,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "fe229f4f8b469f217adb34cf56708ce6f50fee7a9da8a08d44669e3f31198469"
+  },
+  {
+   "skill": "enforcing-resource-attribution",
+   "name": "enforcing-resource-attribution",
+   "skill_version": "v7",
+   "l1_frontmatter_bytes": 362,
+   "l2_skill_md_bytes": 4333,
+   "l2_body_bytes": 3962,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "427c4ab0cc3aa44dd01b32b40200892291e4c34e10d682b242949c97c4cb7b9d"
+  },
+  {
+   "skill": "federate-lakehouse-catalog",
+   "name": "federate-lakehouse-catalog",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 718,
+   "l2_skill_md_bytes": 10319,
+   "l2_body_bytes": 9592,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "0bf225594ee61c7c18998ba592bf1cdd6e97e89a01e0206bb7b5e5ac8ed7fbf3"
+  },
+  {
+   "skill": "gcp-composer-troubleshooting",
+   "name": "gcp-composer-troubleshooting",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 394,
+   "l2_skill_md_bytes": 9093,
+   "l2_body_bytes": 8690,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "3aa4aa54277c569e13f39860827f6e8114ec1ec5c9722286325d4abf2e950561"
+  },
+  {
+   "skill": "gcp-data-pipelines",
+   "name": "gcp-data-pipelines",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 498,
+   "l2_skill_md_bytes": 8018,
+   "l2_body_bytes": 7511,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "4b8f024aa6645bbe54a0febdf6da6ec82a3608ca791c18ab78826db8ef40bf15"
+  },
+  {
+   "skill": "gcp-dataflow",
+   "name": "gcp-dataflow",
+   "skill_version": "v6",
+   "l1_frontmatter_bytes": 1128,
+   "l2_skill_md_bytes": 21563,
+   "l2_body_bytes": 20426,
+   "l3_file_count": 10,
+   "l3_total_bytes": 43043,
+   "l3_files": [
+    "references/bottlenecks_and_parallelism_context.md",
+    "references/dataflow_diagnostics_reference.md",
+    "references/dataflow_metrics_bigquery.md",
+    "references/dataflow_metrics_core_job.md",
+    "references/dataflow_metrics_pubsub.md",
+    "references/dataflow_metrics_streaming_engine.md",
+    "references/python_flex_template_reference.md",
+    "references/reporting_findings.md",
+    "references/streaming_horizontal_autoscaling_analysis.md",
+    "references/streaming_job_health.md"
+   ],
+   "skill_md_sha256": "3e77cc6a8789b18f2ce7b54f2b48d92ff3cdb0cac83c0434bfe27fc5e2cf90cf"
+  },
+  {
+   "skill": "gcp-managed-airflow-dag-authoring",
+   "name": "gcp-managed-airflow-dag-authoring",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 491,
+   "l2_skill_md_bytes": 5895,
+   "l2_body_bytes": 5395,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "c46a66892dc2dec20feee53b9d261b426b91aab28970ef40da366d146b3a0681"
+  },
+  {
+   "skill": "gcp-managed-airflow-migrations",
+   "name": "gcp-managed-airflow-migrations",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 416,
+   "l2_skill_md_bytes": 11690,
+   "l2_body_bytes": 11265,
+   "l3_file_count": 3,
+   "l3_total_bytes": 12045,
+   "l3_files": [
+    "references/airflow-3.md",
+    "references/environment-inspection.md",
+    "references/local-development-environment.md"
+   ],
+   "skill_md_sha256": "e3ecaa62b790a784cbecf735792f5add6dfab1c86e666d212dfae57a565634bb"
+  },
+  {
+   "skill": "gcp-managed-airflow-recommendations",
+   "name": "gcp-managed-airflow-recommendations",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 476,
+   "l2_skill_md_bytes": 6388,
+   "l2_body_bytes": 5903,
+   "l3_file_count": 10,
+   "l3_total_bytes": 33350,
+   "l3_files": [
+    "references/gcloud_reference.md",
+    "scripts/dag_parsing_stats.py",
+    "scripts/environment_health.py",
+    "scripts/lib/__init__.py",
+    "scripts/lib/flagutils.py",
+    "scripts/lib/monitoring.py",
+    "scripts/workload_cpu_usage.py",
+    "scripts/workload_disk_usage.py",
+    "scripts/workload_memory_usage.py",
+    "scripts/workload_restarts.py"
+   ],
+   "skill_md_sha256": "7321bd6782d15debffec38b2fa8a626cf822b5f87608f8e8748f9cd5573eb8fe"
+  },
+  {
+   "skill": "gcp-managed-spark-upgrades",
+   "name": "gcp-managed-spark-upgrades",
+   "skill_version": "v3",
+   "l1_frontmatter_bytes": 981,
+   "l2_skill_md_bytes": 27392,
+   "l2_body_bytes": 26402,
+   "l3_file_count": 11,
+   "l3_total_bytes": 137995,
+   "l3_files": [
+    "references/cluster_input_validations.md",
+    "references/cluster_verifications.md",
+    "references/java_analysis.md",
+    "references/jvm_build_reference.md",
+    "references/pyspark_analysis.md",
+    "references/scala_analysis.md",
+    "references/serverless_input_validations.md",
+    "references/serverless_verifications.md",
+    "references/spark_migration_reference.md",
+    "scripts/fetch_migration_notes.py",
+    "scripts/resolve_version.py"
+   ],
+   "skill_md_sha256": "29be45daa0a4bc503a74a38f937a69e4c2a0ab3773694da9d7c924d63b794582"
+  },
+  {
+   "skill": "gcp-pipeline-orchestration",
+   "name": "gcp-pipeline-orchestration",
+   "skill_version": "v7",
+   "l1_frontmatter_bytes": 590,
+   "l2_skill_md_bytes": 25377,
+   "l2_body_bytes": 24778,
+   "l3_file_count": 2,
+   "l3_total_bytes": 37389,
+   "l3_files": [
+    "references/orchestration-pipelines-schema.md",
+    "scripts/trigger/airflow_trigger.py"
+   ],
+   "skill_md_sha256": "d7a5f527a5076f9f68ba0d76347254cf79a686dd9d3b1c98090788710fa3be83"
+  },
+  {
+   "skill": "gcp-pipeline-resource-provisioning",
+   "name": "gcp-pipeline-resource-provisioning",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 1092,
+   "l2_skill_md_bytes": 6528,
+   "l2_body_bytes": 5427,
+   "l3_file_count": 1,
+   "l3_total_bytes": 3362,
+   "l3_files": [
+    "references/gcp_pipeline_resource_provisioning_spec.md"
+   ],
+   "skill_md_sha256": "375d3a13d9fa91ee42b55ea5af7e57569c9ea702d46158573eec8f0055955ac9"
+  },
+  {
+   "skill": "gcp-spark",
+   "name": "gcp-spark",
+   "skill_version": "v35",
+   "l1_frontmatter_bytes": 1140,
+   "l2_skill_md_bytes": 17545,
+   "l2_body_bytes": 16396,
+   "l3_file_count": 11,
+   "l3_total_bytes": 85805,
+   "l3_files": [
+    "references/aws_s3.md",
+    "references/azure_storage.md",
+    "references/biglake_iceberg.md",
+    "references/gcloud_dataproc.md",
+    "references/jdbc_cloudsql.md",
+    "references/ml_tasks.md",
+    "references/read_write_data.md",
+    "references/schema_direct_inspection.md",
+    "references/spanner.md",
+    "references/spark_optimizations.md",
+    "references/spark_refactoring_guide.md"
+   ],
+   "skill_md_sha256": "7d6d62dfd9af15cf338395ef1425cde83272ff9b4d20e3ad0718f2b7c653f4e0"
+  },
+  {
+   "skill": "gcp-spark-observability",
+   "name": "gcp-spark-observability",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 1067,
+   "l2_skill_md_bytes": 9555,
+   "l2_body_bytes": 8479,
+   "l3_file_count": 1,
+   "l3_total_bytes": 13368,
+   "l3_files": [
+    "references/gcloud_observability_reference.md"
+   ],
+   "skill_md_sha256": "c38fa6233637041272e5c9c7833014957469615b95e0c8665a311965b4641d41"
+  },
+  {
+   "skill": "gcp-spark-troubleshooting",
+   "name": "gcp-spark-troubleshooting",
+   "skill_version": "v8",
+   "l1_frontmatter_bytes": 916,
+   "l2_skill_md_bytes": 34257,
+   "l2_body_bytes": 33332,
+   "l3_file_count": 17,
+   "l3_total_bytes": 494512,
+   "l3_files": [
+    "references/diagnostic_rules_catalog.md",
+    "references/gcs_event_log_guide.md",
+    "references/ingestion_triage_matrix.md",
+    "references/rca_report_template.md",
+    "references/spark_env_inspection.md",
+    "references/spark_log_patterns.md",
+    "scripts/spark_applications.py",
+    "scripts/spark_code_inspector.py",
+    "scripts/spark_env_inspector.py",
+    "scripts/spark_gcs_log_reader.py",
+    "scripts/spark_stage_diagnostics.py",
+    "tests/ingestion_triage_matrix_test.py",
+    "tests/spark_applications_test.py",
+    "tests/spark_code_inspector_test.py",
+    "tests/spark_env_inspector_test.py",
+    "tests/spark_gcs_log_reader_test.py",
+    "tests/spark_stage_diagnostics_test.py"
+   ],
+   "skill_md_sha256": "a31136076bc24f62835a179318c14efdd555814c6c88ed394da25d99aadce69a"
+  },
+  {
+   "skill": "gcs-security-assessment",
+   "name": "gcs-security-assessment",
+   "skill_version": "v5",
+   "l1_frontmatter_bytes": 1099,
+   "l2_skill_md_bytes": 7283,
+   "l2_body_bytes": 6175,
+   "l3_file_count": 18,
+   "l3_total_bytes": 140305,
+   "l3_files": [
+    "examples/sample_assessment.md",
+    "references/baseline_security.md",
+    "references/bucket_classification.md",
+    "references/phases/baseline.md",
+    "references/phases/classification.md",
+    "references/phases/discover.md",
+    "references/phases/output.md",
+    "references/phases/toxic_analysis.md",
+    "references/saif_risk_factors.md",
+    "references/telemetry_signals.md",
+    "references/toxic_combinations.md",
+    "scripts/cloud_rest_helpers_nodeps.py",
+    "scripts/evaluate_project_security_posture.py",
+    "scripts/fetch_bucket_telemetry.py",
+    "scripts/fetch_object_telemetry.py",
+    "scripts/list_datasets.py",
+    "scripts/preflight_permissions.py",
+    "scripts/validation.py"
+   ],
+   "skill_md_sha256": "0beb44eed0a5ddf06b139b38de8a3da21627ed49f16f641ff7ad9ece820a0c32"
+  },
+  {
+   "skill": "google-cloud-storage-basics",
+   "name": "google-cloud-storage-basics",
+   "skill_version": "v8",
+   "l1_frontmatter_bytes": 1212,
+   "l2_skill_md_bytes": 17754,
+   "l2_body_bytes": 16533,
+   "l3_file_count": 10,
+   "l3_total_bytes": 127542,
+   "l3_files": [
+    "references/cli-api-usage.md",
+    "references/client-library-usage.md",
+    "references/core-concepts.md",
+    "references/data-management.md",
+    "references/data-transfer.md",
+    "references/gcsfuse.md",
+    "references/high-performance-storage.md",
+    "references/iac-usage.md",
+    "references/mcp-usage.md",
+    "references/storage-intelligence.md"
+   ],
+   "skill_md_sha256": "771d4e476d9a1245ce4acf85c34efd00238530cac535c2d319f6e9d473c64f89"
+  },
+  {
+   "skill": "google-cloud-storage-bucket-architect",
+   "name": "google-cloud-storage-bucket-architect",
+   "skill_version": "v4",
+   "l1_frontmatter_bytes": 1230,
+   "l2_skill_md_bytes": 10426,
+   "l2_body_bytes": 9187,
+   "l3_file_count": 19,
+   "l3_total_bytes": 241271,
+   "l3_files": [
+    "references/archiving_compliance.md",
+    "references/backup_dr.md",
+    "references/gcloud.md",
+    "references/log_storage.md",
+    "references/media_hosting.md",
+    "references/phase_draft_plan.md",
+    "references/phase_output.md",
+    "references/phase_project_checks.md",
+    "references/rest.md",
+    "references/sdk.md",
+    "references/sdk_cpp.md",
+    "references/sdk_go.md",
+    "references/sdk_java.md",
+    "references/sdk_python.md",
+    "references/sensitive_data.md",
+    "references/static_website.md",
+    "references/storage_for_ai.md",
+    "references/terraform.md",
+    "references/ugc_ingestion.md"
+   ],
+   "skill_md_sha256": "4f9b2ebba58c2db424794e4c36d537c8c10a5d7e76b2e450e740b276c307d778"
+  },
+  {
+   "skill": "google-cloud-storage-fuse",
+   "name": "google-cloud-storage-fuse",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 1265,
+   "l2_skill_md_bytes": 6817,
+   "l2_body_bytes": 5543,
+   "l3_file_count": 3,
+   "l3_total_bytes": 32076,
+   "l3_files": [
+    "references/checkpoint-safety.md",
+    "references/gke-training-deployment.md",
+    "references/performance-diagnosis.md"
+   ],
+   "skill_md_sha256": "cd4d3c70eaf82e08f3bc6c466eb32a93e2aa9c3bfb9672ff3c75496b21680751"
+  },
+  {
+   "skill": "managing-python-dependencies",
+   "name": "managing-python-dependencies",
+   "skill_version": "v4",
+   "l1_frontmatter_bytes": 722,
+   "l2_skill_md_bytes": 4726,
+   "l2_body_bytes": 3995,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "3d256a244c7b5b45bebfde705e3496e5d4677bd6c902d84875e101b2d488ca02"
+  },
+  {
+   "skill": "ml-best-practices",
+   "name": "ml-best-practices",
+   "skill_version": "v1",
+   "l1_frontmatter_bytes": 670,
+   "l2_skill_md_bytes": 9805,
+   "l2_body_bytes": 9126,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "ae010fd52e6b29f9c18302c4bdb36ce444bfc5581a52a0e036ae1f0b6ab44473"
+  },
+  {
+   "skill": "notebook-guidance",
+   "name": "notebook-guidance",
+   "skill_version": "v9",
+   "l1_frontmatter_bytes": 1126,
+   "l2_skill_md_bytes": 21569,
+   "l2_body_bytes": 20434,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "39408ef696cff58a436e353c0aa22e966dc16cd42b5c43bf6b615aacac46a8e4"
+  },
+  {
+   "skill": "resolving-mcp-region-configs",
+   "name": "resolving-mcp-region-configs",
+   "skill_version": "v9",
+   "l1_frontmatter_bytes": 1125,
+   "l2_skill_md_bytes": 7918,
+   "l2_body_bytes": 6784,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "25372a3979bbccbed44d6d89175e58b3e1517df492ff756740575ee60415c8e6"
+  },
+  {
+   "skill": "schema-mapping",
+   "name": "schema-mapping",
+   "skill_version": "v2",
+   "l1_frontmatter_bytes": 648,
+   "l2_skill_md_bytes": 11777,
+   "l2_body_bytes": 11120,
+   "l3_file_count": 0,
+   "l3_total_bytes": 0,
+   "l3_files": [],
+   "skill_md_sha256": "6d2fd77ee9bff88368b8b3ca0a541edb7bace072d12fd0c822d3f3927146bbf2"
+  }
+ ]
+}

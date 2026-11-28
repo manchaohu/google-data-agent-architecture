@@ -51,6 +51,7 @@
 | [`book/`](book/README.md) | 全书 15 章正文（`front-matter.md`、5 篇、`ch01`–`ch15`、SVG 图表）与增补总规划 | R1.1 已入库；最新解耦版与 WP1/WP2 增量在专题分支 |
 | [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 纯离线可复跑实验（Python + DuckDB 兼容层/SQLite，0 云端 API 调用，含 6 个机制实验 + 1 个串联演示） | **已交付并验收通过** |
 | [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 在专题分支推进 |
+| [`experiments/DAK_OFFLINE_EXPERIMENT_PLAN.md`](experiments/DAK_OFFLINE_EXPERIMENT_PLAN.md) | Data Agent Kit 离线实验计划（DAK-01~09）与冻结快照 [`experiments/dak/fixtures/`](experiments/dak/fixtures/README.md) | 规划与快照已入库，实现待派发 |
 | [`book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK 深度拆解、企业自建 Remote MCP Gateway 蓝图与 `NL → IR → SQL` 增补总规划 | 随 PR #3 交付 |
 
 ### 核心专题分支说明
