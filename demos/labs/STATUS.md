@@ -895,4 +895,25 @@
 
 ---
 
-> **当前状态**：**`WI-40` 第二步（`LAB-16` 试点验收框架 T01–T15）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `17/17 PASS`、`test_lab16` `3/3 OK`、`test_18_lab16` `1/1 OK`）；按协作约定在此停下，暂不实现 `DEMO-02` 或后续工作项。**
+### WI-41：`DEMO-02` 跨轨交接：从分析发现到管道修复与重述（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `DEMO-02`（`demo02_cross_track_handoff`，章节 `Ch01`、`Ch10`、`Ch11`、`Ch14`，`required_capabilities=("sqlglot", "native_duckdb")`）。
+  - `labs/demo02_cross_track_handoff/run_demo02.py` 与 `README.md`：原样复用 `MiniDataformSimulator`、`WapPublishManager`、`inspect_compilation_write_set`、`AppendOnlyRevisionLedger`、`TaskContract` 与 `build_warehouse_db`，内置规则桩 `HumanApprovalGateStub`（`[STUB]`）、工程任务本地记录 `EngineeringTaskRecord`（含 `parent_task_id`）及 2 个默认参数（`--approve-change`、`BooleanOptionalAction` 默认 `False`；`--lookback-days` 默认 `30`），仅控制 `interactive_cli_run`：
+    1. 基线：准备阶段按 `late_arrival_scenario` 的 `run 1`（`S0`）建表、`run 2`（`lookback_days = 3`）增量运行并经 `WapPublishManager` 发布，对外 Q3 为 `25000`、增量表 `0` 行，账本追加 `r1`（`25000`）。只读分析任务 `authorized_write_set` 为空，通过 `read_only=True` 连接读到 `25000`（与独立基准 `23000` 不一致）；同一只读连接建表抛出 `EnginePermissionException`、不产生新表，此时无工程任务且账本仅 `r1`。
+    2. 机制：状态机拒绝在只读任务上改表并新建工程任务（`parent_task_id == analysis_contract.task_id`）；唯一人工门禁 `HG2_CHANGE_APPROVAL` 由 `HumanApprovalGateStub` 批准（`human_gate_count = 1`）；用非空 `schemaSuffix = "eng_pr41"` 隔离编译并通过 `inspect_compilation_write_set`（`violations == []`）后执行 `run 2`（`lookback_days = 30`），增量表 `2` 行、断言 `SUCCEEDED`、WAP 发布对外 Q3 为 `23000`；`AppendOnlyRevisionLedger.append_release` 追加 `r2`（`created = True`、`delivered_value_minor = 23000`、`parent_release_id = "r1"`、账本自动计算 `delta_from_parent_minor = -2000`、`revision_reason_code = "LATE_REFUND_INGESTION"`、`release_lineage_status = "RESTATED"`），`r1` 保持 `25000`。
+    3. 边界：未批准时不执行修复、不追加 `r2`、对外 Q3 为 `25000`、账本仅 `r1`、`human_gate_count = 0`；已批准但 `lookback_days = 3` 时增量表 `0` 行、对外 Q3 为 `25000`、不追加 `r2`、`r1` 保持 `25000`；`HG1`、`HG3`、`HG4`、真实 Git PR、`actAs`、Cloud Scheduler 与大模型的 `demonstrated` 均为 `False`。
+  - `tests/test_demo02_cross_track_handoff.py`（`test_01`–`test_03`）与 `tests/test_cli_subprocess_e2e.py`（`test_19_demo02_subprocess_cli_params`）：覆盖三段全量断言、四组反事实、边界与 README 首段检查、无裸 `assert` 及 3 次 CLI 子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `DEMO-02` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_19_demo02_subprocess_cli_params`；未修改 `contracts.py`、`benchmarks.py`、`fixtures/`、`mini_dataform/`、`wap.py`、`write_set_inspector.py`、`revision_ledger.py`、`LAB-06`/`LAB-08`/`LAB-11`/`LAB-12`/`DEMO-01`、`LAB_PLAN.md`、`demos/reviews/` 与 `book/`。
+- **验收与测试结果（按 `D-10` 仅执行 Windows 原生一轮）**：
+  - 解释器与版本：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10` / `duckdb 1.1.3` / `sqlglot 30.35.0`，运行前已清除 `DATA_AGENT_ENGINE`）。
+  - `unittest tests/test_demo02_cross_track_handoff.py -v`：**`Ran 3 tests in 2.063s`（`OK`）**。
+  - `unittest tests/test_cli_subprocess_e2e.py -k test_19_demo02 -v`：**`Ran 1 test in 6.796s`（`OK`）**。
+  - `run_all.py --clean --engine native`：**`total=18, PASS=18, FAIL=0, SKIP=0`**（`14124.41 ms`；`DEMO-02` `46/46 assertions, 2952.62 ms`）。
+  - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
+- **与规划的偏差**：无偏差；全部关键值、组件复用、工程任务本地记录与边界声明严格按 `LAB_PLAN.md` 第 7.2 节、第 12.4 节与 `D-10` 落实。
+
+---
+
+> **当前状态**：**`WI-41`（`DEMO-02` 跨轨交接：从分析发现到管道修复与重述）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `18/18 PASS`、`test_demo02` `3/3 OK`、`test_19_demo02` `1/1 OK`）；按协作约定在此停下，暂不实现案例卡、总 README 或 `WI-44`。**

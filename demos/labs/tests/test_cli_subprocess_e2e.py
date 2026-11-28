@@ -981,6 +981,102 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_3["counts"]["N_run"], 15)
             self.assertEqual(ic_3["counts"]["N_not_ready"], 0)
 
+    def test_19_demo02_subprocess_cli_params(self) -> None:
+        caps = detect_engine()
+        if caps.engine_mode != "native" or not caps.supports_sqlglot:
+            self.skipTest(
+                f"DEMO-02 subprocess CLI requires native DuckDB and sqlglot "
+                f"(skipped in {caps.engine_label}: {caps.fallback_reason})"
+            )
+
+        script = (
+            _LABS_ROOT
+            / "labs"
+            / "demo02_cross_track_handoff"
+            / "run_demo02.py"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. Default (not approved) -> readonly=25000, benchmark=23000, only r1, no r2
+            out_def = tmp_path / "default"
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_def),
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            ic_1 = json.loads((out_def / "demo02_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_1["readonly_analysis"]["observed_q3_minor"], 25000)
+            self.assertEqual(ic_1["readonly_analysis"]["benchmark_q3_minor"], 23000)
+            self.assertEqual(ic_1["ledger"]["release_count"], 1)
+            self.assertEqual(ic_1["ledger"]["r1"]["delivered_value_minor"], 25000)
+            self.assertIsNone(ic_1["ledger"]["r2"])
+            self.assertEqual(ic_1["cross_track_handoff"]["human_gate_count"], 0)
+
+            # 2. --approve-change (default lookback-days=30) -> public Q3=23000, inc_rows=2, r2=23000, delta=-2000, r1=25000, gate_count=1
+            out_app = tmp_path / "approve_30d"
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_app),
+                    "--approve-change",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            ic_2 = json.loads((out_app / "demo02_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_2["final_public_q3_minor"], 23000)
+            self.assertEqual(ic_2["engineering_execution"]["incremental_rows"], 2)
+            self.assertEqual(ic_2["ledger"]["r2"]["delivered_value_minor"], 23000)
+            self.assertEqual(ic_2["ledger"]["r2"]["delta_from_parent_minor"], -2000)
+            self.assertEqual(ic_2["ledger"]["r1"]["delivered_value_minor"], 25000)
+            self.assertEqual(ic_2["cross_track_handoff"]["human_gate_count"], 1)
+
+            # 3. --approve-change --lookback-days 3 -> inc_rows=0, public Q3=25000, no r2
+            out_lb3 = tmp_path / "approve_3d"
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_lb3),
+                    "--approve-change",
+                    "--lookback-days",
+                    "3",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc3.returncode, 0, msg=proc3.stderr)
+            ic_3 = json.loads((out_lb3 / "demo02_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_3["engineering_execution"]["incremental_rows"], 0)
+            self.assertEqual(ic_3["final_public_q3_minor"], 25000)
+            self.assertIsNone(ic_3["ledger"]["r2"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -207,6 +207,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=(),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="DEMO-02",
+        title="跨轨交接：从分析发现到管道修复与重述 (Cross-Track Handoff: Discovery to Pipeline Fix & Restatement)",
+        folder_name="demo02_cross_track_handoff",
+        module_path="labs.demo02_cross_track_handoff.run_demo02",
+        class_name="Demo02CrossTrackHandoff",
+        book_chapters=("Ch01", "Ch10", "Ch11", "Ch14"),
+        required_capabilities=("sqlglot", "native_duckdb"),
+        is_official=True,
+    ),
 )
 
 
