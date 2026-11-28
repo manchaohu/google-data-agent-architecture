@@ -108,6 +108,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         is_official=True,
     ),
     LabSpec(
+        lab_id="LAB-09",
+        title="流式执行证据与结果完整性 (Streaming Execution Evidence & Result Completeness)",
+        folder_name="lab09_streaming_evidence_completeness",
+        module_path="labs.lab09_streaming_evidence_completeness.run_lab09",
+        class_name="Lab09StreamingEvidenceCompleteness",
+        book_chapters=("Ch07",),
+        required_capabilities=("sqlglot",),
+        is_official=True,
+    ),
+    LabSpec(
         lab_id="LAB-11",
         title="Dataform 隔离编译与写集审查 (Dataform Isolated Compilation & Write-Set Inspection)",
         folder_name="lab11_dataform_compile_writeset",

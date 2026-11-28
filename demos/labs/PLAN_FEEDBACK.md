@@ -202,7 +202,7 @@
 4. **降级兼容层（`compat` / SQLite）能力声明建议**：第 1 段固化 SQL 仅用标准 `SELECT/LEFT JOIN/WHERE`（可由参数化绑定 `?` 同时在原生 DuckDB 与 SQLite `compat` 运行），第 2–5 段全部不依赖 DuckDB 专属语法；因此建议 `LAB-13` 的 `required_capabilities` 设为 `("sqlglot",)`（在四象限均可直接运行 PASS，无需像 `LAB-11`/`LAB-12` 在 `compat` 下 `SKIP`），请规划方一并确认。
 5. **不演示范围确认**：严格遵守规格卡与本轮要求，不实现任何“工具数量增多导致模型选错率上升”的演示。
 - 你的建议：以上五段关键断言值、手算过程、规则桩及 4 项确认点均不违背第 12.4 节锁定值（`27` / `64`）与现有 `benchmarks`，待规划方确认后即可开展 `WI-23` 代码与测试实现。
-- 当前状态：规划方已确认（2026-11-28），按下面的修正实现。确认前不要改第 12.4 节。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P2_WI23_SIGNOFF）。
 
 ### 规划方确认（2026-11-28）
 
@@ -217,3 +217,137 @@
 5. `required_capabilities = ("sqlglot",)`。降级层跑这个实验，不整项 `SKIP`。通用工具路径不调用 `LAB-04` 的 AST 门禁，也不修改 `authz.py`。README 写明这是工具粒度的反事实，门禁仍在 `LAB-04`。
 
 长任务保持注入时钟：同步阈值 **30** 秒、作业 **480** 秒、`SYNC_RPC_TIMEOUT`；句柄 `job_lab13_async_0001` 初态 `RUNNING`，在 120、240、360、480 秒各轮询一次，第 4 次为 `SUCCEEDED`。不真睡眠。跨进程委托、四态、哈希和同进程反例按提案。本地方法名不是 MCP 或 A2A 字段。
+
+## FB-13 WI-24 LAB-09 关键断言值提案
+- 现象：`WI-24`（`LAB-09` 流式执行证据与结果完整性）在 `LAB_PLAN.md` 第 12.4 节未单列关键值；按第 12.1、12.4 节与 `P2_WI23_SIGNOFF.md` 第 4 节要求，本轮只提交六段关键断言值、合成流事件序列、手算过程、本地回查桩与待确认事项至 `PLAN_FEEDBACK.md`，不实现代码、不新增目录、不跑实验、不修改 `fixtures/` 与 `benchmarks.py`。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-09` 规格卡、第 12.1/12.4 节；`book/chapters/ch07.md` 第 7.2.2、7.3、7.4.2、7.5 节；`src/data_agent_labs/benchmarks.py` `compute_qoq_breakdown`。
+- 基准核对前提（经核对与 `benchmarks.compute_all_benchmarks()["qoq_s1"]` 完全一致，零冲突）：
+  - `q2_net_minor = 27000`（`A=9000, B=18000, C=0`）
+  - `q3_net_minor = 23000`（`A=8000, B=10000, C=5000`）
+  - `delta_minor = -4000`，`qoq_pct = "-14.81%"`
+  - 分产品：`A: 9000 -> 8000 (delta=-1000, -11.11%)`；`B: 18000 -> 10000 (delta=-8000, -44.44%)`；`C: 0 -> 5000 (delta=+5000, "N/A_ZERO_BASE")`
+  - Q2+Q3 五行有效分组总净额：`27000 + 23000 = 50000`
+
+### 一、六段输入合成流事件序列、期望输出与手算过程
+
+> 全部流事件序列均为**合成数据（Synthetic Stream Data）**，不是真实 Google API 录制；均标 `[SYNTHETIC_STREAM]`。
+
+#### 1. 按位置配对 vs `sqlglot` 规范化 AST 对账
+- **合成流事件序列（`scenario="positional_vs_ast"`, `attempt_id="att_seg1_01"`）**：
+  1. `seq=1`：`systemMessage.data.matchedQuery` → `{"template_id": "vq_net_sales_qoq_v2"}`
+  2. `seq=2`：`systemMessage.data.generatedSql` → `candidate_id="sql_a"`（作废候选：误用 `INNER JOIN sales_refunds` 且漏掉 `CTE` 预聚合：`SELECT s.product_id, SUM(s.discounted_minor - r.refund_minor) AS net_minor FROM sales_orders s INNER JOIN sales_refunds r ON s.line_id = r.line_id GROUP BY 1`）
+  3. `seq=3`：`systemMessage.error` → `{"code": "INVALID_ARGUMENT", "message": "sql_a join semantics rejected"}`
+  4. `seq=4`：`systemMessage.data.generatedSql` → `candidate_id="sql_b"`（正确 5 行分组 SQL：`WITH refund_by_line AS (SELECT line_id, SUM(refund_minor) AS refund_minor FROM sales_refunds WHERE refund_status = 'settled' GROUP BY line_id) SELECT CASE WHEN s.sale_date < DATE '2026-07-01' THEN '2026Q2' ELSE '2026Q3' END AS quarter, s.product_id, SUM(s.discounted_minor - COALESCE(r.refund_minor, 0)) AS net_minor FROM sales_orders AS s LEFT JOIN refund_by_line AS r ON s.line_id = r.line_id WHERE s.sale_date >= DATE '2026-04-01' AND s.sale_date < DATE '2026-10-01' AND s.status = 'paid' AND s.is_test_account = FALSE GROUP BY 1, 2 ORDER BY 1, 2`）
+  5. `seq=5`：`systemMessage.data.bigQueryJob` → `{"projectId": "demo-proj", "location": "us-central1", "jobId": "bq_job_J7"}`
+  6. `seq=6`：`systemMessage.data.result` → `{"name": "net_by_quarter_product", "totalRows": 5}`
+- **本地回查桩 `LocalBigQueryJobStub.jobs_get("bq_job_J7")` 返回**：
+  - `status = {"state": "DONE", "errorResult": None}`，`configuration.query.query` 为 `sql_b` 加上审计注释与换行空格变体（`/* audit: att_seg1_01 */\n` + 折叠/重排空白后的 `sql_b`）。
+- **期望输出与手算过程**：
+  - **基线（按位置配对）**：把第 1 条候选 `sql_a` 绑定到第一个作业 `bq_job_J7` → `baseline_bound_candidate == "sql_a"`（错误绑定作废候选）。
+  - **机制（`sqlglot` 规范化 AST + `LocalBigQueryJobStub`）**：
+    - `sql_a` 保持作废候选（`sql_a_status == "DISCARDED_CANDIDATE"`）。
+    - `sql_b` 与 `bq_job_J7.configuration.query.query` 规范化 AST 等价 → `sql_b -> bq_job_J7` 关联边升级为 **`link_status == "VERIFIED"`**、**`basis_type == "JOB_QUERY_MATCH"`**。
+  - **额外 AST 对照断言**：
+    1. 两条仅差空白或 `--`/`/* */` 注释的等价 SQL：字节级字符串比较为 **`False`**，规范化 AST 比较为 **`True`**；
+    2. 漏掉 `sales_refunds` 连接的 SQL 与正确 `sql_b`：规范化 AST 比较为 **`False`**。
+
+#### 2. 截断求和 vs `pageToken` 分页拉齐（3 MB 上限的本地行前缀近似，不分配 3,000,000 字节）
+- **五条与 `qoq_s1` 对应的基础分组行（来自 `S1` 完整作业结果）**：
+  1. `{"quarter": "2026Q2", "product_id": "A", "net_minor": "9000"}`
+  2. `{"quarter": "2026Q2", "product_id": "B", "net_minor": "18000"}`
+  3. `{"quarter": "2026Q3", "product_id": "A", "net_minor": "8000"}`
+  4. `{"quarter": "2026Q3", "product_id": "B", "net_minor": "10000"}`
+  5. `{"quarter": "2026Q3", "product_id": "C", "net_minor": "5000"}`
+- **合成截断事件（标为 `[SIMULATED]`：以行前缀 `rows[:3]` 本地近似 3,000,000 字节截断上限，不分配真实 3 MB 缓冲区）**：
+  - `systemMessage.data.result`：`truncated = True`，`byteSize_simulated = 3_000_000`（`[SIMULATED]` 元数据），`totalRows = 5`，`pageToken = "tok_page_2"`，可见行前缀（3 行）：`[("2026Q2","A","9000"), ("2026Q2","B","18000"), ("2026Q3","A","8000")]`。
+  - `LocalBigQueryJobStub.jobs_get_query_results("bq_job_J7", pageToken="tok_page_2")` 返回第 2 页：`rows = [("2026Q3","B","10000"), ("2026Q3","C","5000")]`，`pageToken = None`（空），`totalRows = 5`，`jobComplete = True`。
+- **期望输出与手算过程**：
+  - **基线（对截断可见行前缀直接求和）**：可见行数 **`3`**（`< totalRows 5`），可见总额 = `9000 + 18000 + 8000 =` **`35000`**。
+  - **机制（按 `pageToken` 拉齐全部分页）**：
+    - 累计拉取行数：`3 + 2 =` **`5`**（严格等于 `totalRows == 5`），末页 **`pageToken is None`**。
+    - 完整 5 行总额（`Q2 净额 + Q3 净额` 现有口径）：`9000 + 18000 + 8000 + 10000 + 5000 = 27000 + 23000 =` **`50000`**（其中分季汇总亦分别核对 `Q2 = 27000`、`Q3 = 23000`）。
+    - 严格不等断言：截断可见行求和 **`35000 < 50000`**（完整总额）。
+
+#### 3. 尾部错误、幂等发布与只追加观察账本
+- **合成流事件序列（`scenario="trailer_error"`, `attempt_id="att_seg3_01"`）**：
+  - `seq=1` `generatedSql(sql_b)` → `seq=2` `bigQueryJob(bq_job_J7)` → `seq=3` `DataResult(5 rows)` → `seq=4` `systemMessage.text`（`textType="FINAL_RESPONSE"`, `"2026Q3 净销售额为 230.00 元..."`） → `seq=5` `transport.trailerError`（HTTP 响应头 `httpStatus=200` 之后在 Trailer 报错 `trailerStatus="INTERNAL"`）。
+- **期望输出与手算过程**：
+  - **基线**：见 `FINAL_RESPONSE` 即发布 → `baseline_published == True`、`deliverable_count == 1`（误发布未闭环响应）。
+  - **机制（两阶段消费-发布门禁）**：
+    - 在上述尾部报错流上：传输状态标为 **`"TRANSPORT_FAILED"`**（非成功态），阻断发布 **`published == False`**、`deliverable_count == 0`。
+    - **幂等发布检查**：在正常无报错流上，以 `(task_id="T_LAB09_PUB", revision_no=1)` 发布 1 次后，再次以同一 `(task_id="T_LAB09_PUB", revision_no=1)` 发布第 2 次 → 交付物总条数 **`deliverable_count == 1`**。
+    - **只追加观察节点（`R1-04`）**：该流写入 **`5`** 条原始观察节点（`raw_observation_count == 5`）及初始 `CANDIDATE` 边（`link_versions == 1`）；随后将关联边版本追加更新为 `SUPERSEDED`（`link_versions == 2`）后，**`raw_observation_count` 保持 `5`**（不减少、不删除、不改写原始节点 SHA-256 摘要）。
+
+#### 4. 字符串比较与零基数保护
+- **输入数据**：第 2 段拉齐后的 5 行结果（其中 `net_minor` 字段为协议字符串 `"9000"`, `"18000"`, `"8000"`, `"10000"`, `"5000"`）。
+- **期望输出与手算过程**：
+  - **基线（按字符串比较与裸除法）**：
+    - ASCII 字典序比较：`"9000" > "18000"` 为 **`True`**（错误判定 Q2 产品 A 高于产品 B）；
+    - 产品 C 基期缺失/为 `"0"` 直接除法触发 **`ZeroDivisionError`**（`baseline_zero_division_caught == True`）。
+  - **机制（整数分与 `Decimal` 纯函数，对齐 `benchmarks.compute_qoq_breakdown`）**：
+    - 整数比较：`9000 > 18000` 为 **`False`**（`9000 < 18000`）。
+    - 从 `qoq_s1` 计得与验证：
+      - `q2_net_minor == 27000`，`q3_net_minor == 23000`，`delta_minor == -4000`，`qoq_pct == "-14.81%"`
+      - 产品 A：`delta_minor == -1000`，`qoq_pct == "-11.11%"`
+      - 产品 B：`delta_minor == -8000`，`qoq_pct == "-44.44%"`
+      - 产品 C：基期补 `0` → `delta_minor == 5000`，`qoq_pct == "N/A_ZERO_BASE"`，`zero_division_raised == False`
+    - 分项守恒校验：`(-1000) + (-8000) + 5000 == -4000 == delta_minor`。
+
+#### 5. 同一 SQL 两个作业（`AMBIGUOUS` 消歧）
+- **合成流事件序列（`scenario="dual_job_same_sql"`, `attempt_id="att_seg5_01"`）**：
+  - `seq=1`：`generatedSql`（`sql_b_1`，完整 `sql_b`）
+  - `seq=2`：`bigQueryJob`（`jobId="bq_job_J7"`）
+  - `seq=3`：`generatedSql`（`sql_b_2`，与 `sql_b_1` 文本完全相同）
+  - `seq=4`：`bigQueryJob`（`jobId="bq_job_J8"`）
+- **作业回查桩设定（均为 `DONE` 且 `errorResult is None`，以体现“最后一个”规则）**：
+  - `bq_job_J7`（较早，`seq=2`）：`state="DONE", errorResult=None`，对应快照 `S0`（未含 L4 迟到退款）的 5 行：`[("2026Q2","A","9000"), ("2026Q2","B","18000"), ("2026Q3","A","8000"), ("2026Q3","B","12000"), ("2026Q3","C","5000")]`（Q3 = `25000`，即 `benchmarks["q3_v2_net_s0_minor"]`）。
+  - `bq_job_J8`（最后一个，`seq=4`）：`state="DONE", errorResult=None`，对应快照 `S1` 的 5 行：`[("2026Q2","A","9000"), ("2026Q2","B","18000"), ("2026Q3","A","8000"), ("2026Q3","B","10000"), ("2026Q3","C","5000")]`（Q2 = `27000`、Q3 = `23000`，即 `qoq_s1`）。
+- **期望输出与理由**：
+  - 关联边状态：**`link_status == "AMBIGUOUS"`**（因流中同文本 SQL 先后触发两个独立作业 `bq_job_J7` 与 `bq_job_J8`，仅靠 SQL 哈希无法确定流内预览归属哪一个）。
+  - 派生结果选择：**`selected_job_id == "bq_job_J8"`**，行集为上述 `J8` 5 行（`Q2=27000, Q3=23000, delta=-4000`）。
+  - **为什么不是 `bq_job_J7`**：尽管 `J7` 同样满足 `state == "DONE"` 且 `errorResult is None`，但在按 `receive_seq` 排序的同一调用流内，`J8` 是**最后一个**满足 `state == "DONE" and errorResult is None` 的作业（若另行构造 `J8` 失败或未完成，才会回退到 `J7`；本场景按最新完结作业采信 `J8` 并与 `S1` 口径对齐）。
+
+#### 6. 边界（Looker / 数据库连接器无 `bigQueryJob` & `PERMISSION_DENIED` 不改写）
+- **边界 A（Looker / 数据库连接器流，无 `bigQueryJob`）**：
+  - **合成流事件序列**：`seq=1 matchedQuery` → `seq=2 generatedSql` → `seq=3 DataResult(5 rows)` → `seq=4 FINAL_RESPONSE`（全程无 `bigQueryJob` 事件）。
+  - **期望**：回查状态 **`job_metadata_unobserved`**、`jobs_get_calls == 0`、核验等级 **`verification_level == "STREAM_VISIBLE_ONLY"`**（等级分值 `1 < 2`，严格低于持 `bigQueryJob` 且 `jobs.get` 回查成功的正式报送等级 `"JOB_VERIFIED_FORMAL"`）。
+- **边界 B（权限错误 `PERMISSION_DENIED` 不进入下一次改写）**：
+  - **合成流事件序列**：`seq=1 generatedSql(sql_a)` → `seq=2 systemMessage.error(code="PERMISSION_DENIED", httpStatus=403)`。
+  - **期望**：立即中止、`rewrite_attempts_count == 1`、`next_rewrite_triggered == False`、终态 `status == "REJECTED_BY_AUTH"`、`reason_code == "PERMISSION_DENIED"`。
+
+---
+
+### 二、动手练习 CLI 参数预期（`run()` 始终跑完六段，参数仅控 `interactive_cli_run`）
+
+| CLI 参数 | 默认值 | 参数取值与 `interactive_cli_run` 期望输出 |
+| :--- | :--- | :--- |
+| `--truncate-at <int>` | `3` | 控制第 2 段流内 `DataResult` 可见行前缀截断条数：默认 `3` 时可见行求和 **`35000`**（完整拉齐为 **`50000`**，`35000 < 50000`）；传入 `2` 得 **`27000`**，`1` 得 **`9000`**，`4` 得 **`45000`**。 |
+| `--inject-trailer-error`（`BooleanOptionalAction`） | `False` | `True`：注入 HTTP `200` 后 `transport.trailerError`，`transport_status = "TRANSPORT_FAILED"`（非成功）、**`published = False`**、`deliverable_count = 0`；默认 `False`：流正常结束，`transport_status = "OK"`、`published = True`、`deliverable_count = 1`。 |
+| `--attempts <int>` | `3` | 控制多尝试流中的 `generatedSql` 最大段数：`3`（默认）在正常可恢复路径下先后生成第 1、2 废稿与第 3 段合法 `sql_b` 并于**第 3 段**绑定 `bq_job_J7`（`sql_segments_observed = 3`、`bound_on_attempt = 3`）；同参数注入 `PERMISSION_DENIED` 路径在**第 1 段**即熔断停止（`auth_stop_attempt = 1`、`next_rewrite_triggered = False`）。 |
+
+---
+
+### 三、本地作业回查桩、`required_capabilities` 与规格卡评估
+
+1. **计划使用的本地作业回查桩（全部标 `[STUB]`，零 Google Cloud 调用）**：
+   - `LocalBigQueryJobStub`：本地内存/确定性字典桩，模拟 `jobs.get(projectId, location, jobId)`（返回 `state`、`errorResult`、`configuration.query.query`）及 `jobs.getQueryResults(jobId, pageToken=...)`（返回分页 `rows`、`totalRows`、`pageToken`、`jobComplete`）。不是真实 BigQuery API。
+2. **建议的 `required_capabilities`**：
+   - **`("sqlglot",)`**。第 1 段 AST 规范化等价与写集/连接差异比较依赖 `sqlglot`；其余观察账本与幂等发布事务可使用本地 SQLite（或通过 `open_db` 兼容原生 DuckDB 与降级 SQLite），因此原生层与 `compat` 降级层均可全量跑通 `LAB-09`，无需整项 `SKIP`。
+3. **规格卡里做不到的地方与结构差异说明**：
+   - **3,000,000 字节上限**：不实际分配 3 MB 字符串/缓冲区，按规划要求用 `rows[:truncate_at]` 行前缀与 `mark_simulated("data_result_byte_size", 3_000_000, unit="bytes")` 做本地近似。
+   - **流式协议与连接器差异**：不调用 Google Conversational Analytics API `:chat` / BigQuery / Looker；所有消息事件均为确定性合成 JSON 序列（`[SYNTHETIC_STREAM]`）。
+   - **已有 `fixtures/stream_events.jsonl` 现状**：现有 `fixtures/stream_events.jsonl` 仅含 `att_stream_01`（前 3 行缺失 `is_test_account = FALSE`、`C=0/5000` 等部分细节且为 `Q2`/`Q3` 字面）与 `att_stream_02`（尚未包含 `J7`/`J8` 的 `state`/`errorResult`、Looker 无句柄流与 `PERMISSION_DENIED` 流）。本轮遵守要求**不改 `fixtures/stream_events.jsonl`**，实现阶段建议将 `LAB-09` 完整六段合成流保留在实验模块内（若规划方要求同步扩展共享 `stream_events.jsonl`，请在确认节指示）。
+- 你的建议：以上六段事件序列、关键断言值、手算核对与 CLI 预期均不违背现有 `benchmarks.compute_qoq_breakdown` 与第 12.4 节，待规划方确认后开展 `WI-24` 第二步实现。
+- 当前状态：规划方已确认（2026-11-28），按下面的修正实现。不改第 12.4 节，不改 `benchmarks.py`，不改 `fixtures/stream_events.jsonl`。
+
+### 规划方确认（2026-11-28）
+
+`qoq_s1` 复核通过：Q2 **27000**、Q3 **23000**、差额 **-4000**、环比 **-14.81%**。产品 A **-1000 / -11.11%**，B **-8000 / -44.44%**，C 基期 **0**、差额 **5000**、**N/A_ZERO_BASE**。三项差额之和是 **-4000**。`"9000" > "18000"` 为真。截断前缀求和：**1** 行 **9000**、**2** 行 **27000**、**3** 行 **35000**、**4** 行 **45000**、拉齐 **5** 行 **50000**。`J7` 的 S0 五行里 Q3 的 B 是 **12000**，Q3 合计 **25000**，等于 `q3_v2_net_s0_minor`。本场景采信最后一个完结作业 **J8**。
+
+实现时守住这五处，其余照提案：
+
+1. 金额来自桩返回的行和 `qoq_s1`，不要靠执行 `sql_b` 得到。`DATE '...'` 不必在 SQLite 上跑通。`required_capabilities = ("sqlglot",)`，降级层跑整个实验，不整项 `SKIP`。
+2. 六段合成流放在实验模块里。不改 `fixtures/stream_events.jsonl`。季度标签用提案里的 `2026Q2` / `2026Q3`。
+3. 截断是行前缀近似，不分配 3,000,000 字节。可见行求和必须小于 **50000**。拉齐后行数等于 `totalRows`，末页 `pageToken` 为空。
+4. 本场景只断言选中 `bq_job_J8`。`J8` 失败时回退 `J7` 不在必测范围。
+5. 无作业句柄时状态是 `job_metadata_unobserved`，`jobs_get_calls` 为 **0**，核验标签是 `STREAM_VISIBLE_ONLY`，低于 `JOB_VERIFIED_FORMAL`。`1 < 2` 只是本地次序，不是书里的等级分。`PERMISSION_DENIED` 停在第 **1** 段。尾部错误不发布；同一 `(task_id, revision_no)` 的交付物条数是 **1**。观察节点保持 **5** 条，原节点摘要不变。

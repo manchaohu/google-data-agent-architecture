@@ -692,4 +692,36 @@
 
 ---
 
-> **当前状态**：**`WI-23`（`LAB-13` 工具粒度、渐进披露与协作边界）已完成并通过四象限全量验证（原生 `10/10 PASS`、`128/128` 通过；降级 `8 PASS (含 LAB-13) + 2 SKIP (LAB-11, LAB-12)`、`128 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `LAB-09`、`LAB-10` 或 `DEMO-02`。**
+### WI-24：`LAB-09` 流式执行证据与结果完整性（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-09`（`lab09_streaming_evidence_completeness`，章节 `Ch07`，`required_capabilities=("sqlglot",)`）。
+  - `labs/lab09_streaming_evidence_completeness/run_lab09.py` 与 `README.md`：实现 `LAB-09` 全部六段与 3 个交互 CLI 参数（`--truncate-at`、`--inject-trailer-error`、`--attempts`）：
+    1. 按位置配对 vs `sqlglot` 规范化 AST：六段合成流内置于实验模块并标 `[SYNTHETIC_STREAM]`，季度用 `2026Q2`/`2026Q3`。基线将作废候选 `sql_a` 误绑到 `bq_job_J7`；机制用 `sqlglot` 规范化 AST 确认 `sql_b` 与 `LocalBigQueryJobStub.jobs_get("bq_job_J7")` 一致并升级为 `VERIFIED`（`JOB_QUERY_MATCH`），`sql_a` 保持 `DISCARDED_CANDIDATE`；同步验证仅差空白/注释时字节比较为 `False` 而 AST 为 `True`，漏连接 `sales_refunds` 时 AST 为 `False`。
+    2. 截断求和 vs `pageToken` 分页拉齐：用 `rows[:truncate_at]` 近似 3,000,000 字节上限（`[SIMULATED]`，不分配 3 MB 缓冲区）。基线前 3 行可见求和 `35000`；按 `tok_page_2` 拉取第 2 页（`Q3 B=10000, C=5000`）后末页 `pageToken` 为空、累计 `5` 行等于 `totalRows`、`jobComplete = True`，完整总额 `50000`（`Q2=27000`、`Q3=23000`），且 `35000 < 50000`。
+    3. 尾部错误、幂等发布与只追加账本：HTTP `200` + `FINAL_RESPONSE` 后触发 `transport.trailerError(INTERNAL)` 时，基线直接发布，机制标 `TRANSPORT_FAILED`、`published = False`、`deliverable_count = 0`；无报错流按 `(T_LAB09_PUB, 1)` 发布两次保持 `deliverable_count = 1`；关联边升级/改为 `SUPERSEDED`（`link_versions: 1 -> 2`）后 `observation_nodes` 保持 `5` 条且原节点 SHA-256 不变。
+    4. 字符串比较与零基数保护：基线判定 `"9000" > "18000"` 为 `True` 且产品 C 基期为 `0` 触发 `ZeroDivisionError`；机制以整数分与 `Decimal` 纯函数从桩行求得 `9000 > 18000` 为 `False`，并核算与 `qoq_s1` 一致的总差额 `-4000`（`-14.81%`）、`A: -1000 / -11.11%`、`B: -8000 / -44.44%`、`C: 5000 / N/A_ZERO_BASE`（`zero_division_raised = False`），三项差额之和等于 `-4000`。
+    5. 同一 SQL 两个作业：先后对应 `bq_job_J7`（`S0`：Q3 `B=12000`、Q3=`25000` == `q3_v2_net_s0_minor`）与 `bq_job_J8`（`S1`：5 行，Q2 `27000`、Q3 `23000`），两者均为 `DONE` 且 `errorResult` 为空；关联标 `AMBIGUOUS`，按最后一个完结无错作业采信 `bq_job_J8`。
+    6. 边界：无 `bigQueryJob` 时记 `job_metadata_unobserved`、`jobs_get_calls = 0`、标签 `STREAM_VISIBLE_ONLY` 低于 `JOB_VERIFIED_FORMAL`（README 写明 `1 < 2` 只是本地次序）；`PERMISSION_DENIED` 在第 1 段中止（`rewrite_attempts_count = 1`、`next_rewrite_triggered = False`、`REJECTED_BY_AUTH`）。
+  - `tests/test_lab09_streaming_evidence_completeness.py`（`test_01`–`test_04`）与 `tests/test_cli_subprocess_e2e.py`（`test_12_lab09_subprocess_cli_params`）：覆盖全部六段断言、5 组反事实、降级 `compat` 不 `SKIP`、README 首段免责声明、无裸 `assert` 及 3 个 CLI 练习子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-09` 注册项及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_12_lab09_subprocess_cli_params`；未修改 `LAB_PLAN.md`、`benchmarks.py`、`fixtures/`（含 `stream_events.jsonl`）与 `book/`。既有全部实验与单测继续通过。
+- **验收与四象限测试结果**：
+  - Windows 原生（`demos/labs/.venv/Scripts/python.exe`，`Python 3.12.10` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=11, PASS=11, FAIL=0, SKIP=0`**（`8538.79 ms`；`LAB-09` `58/58 assertions, 75.3 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 133 tests in 71.620s`（`OK`，133 通过 / 0 跳过）**。
+  - Windows 降级兼容层（`demos/labs/.venv/Scripts/python.exe` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.49.1`）：
+    - `run_all.py --clean --engine compat`：**`total=11, PASS=9, FAIL=0, SKIP=2`**（`3171.03 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`，`LAB-09` 正常运行 **`[PASS] 58/58 assertions, 73.53 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 133 tests in 44.061s`（`OK (skipped=25)`，108 通过 / 25 跳过）**。
+  - WSL 原生（`~/.venvs/data-agent-labs/bin/python`，`Python 3.12.16` / `duckdb==1.1.3` / `sqlglot==30.35.0`）：
+    - `run_all.py --clean --engine native`：**`total=11, PASS=11, FAIL=0, SKIP=0`**（`14602.69 ms`；`LAB-09` `58/58 assertions, 16.83 ms`）。
+    - `unittest discover -s tests -v`：**`Ran 133 tests in 160.134s`（`OK`，133 通过 / 0 跳过）**。
+  - WSL 降级兼容层（`~/.venvs/data-agent-labs/bin/python` `DATA_AGENT_ENGINE=compat` / `sqlite3-3.54.1`）：
+    - `run_all.py --clean --engine compat`：**`total=11, PASS=9, FAIL=0, SKIP=2`**（`1460.33 ms`；`LAB-11` 与 `LAB-12` 明确 `[SKIP]`，`LAB-09` 正常运行 **`[PASS] 58/58 assertions, 15.83 ms`**）。
+    - `unittest discover -s tests -v`：**`Ran 133 tests in 45.020s`（`OK (skipped=25)`，108 通过 / 25 跳过）**。
+- **GitHub CI 状态**：已配置，未运行（未在 GitHub Actions 上执行）。
+- **与规划的偏差**：无需求偏差；`WI-24` 全部合成流、关键值、规则桩与能力标签已提前经 `PLAN_FEEDBACK.md` `FB-13` 提交并获规划方确认（2026-11-28），实现严格按确认落实。
+
+---
+
+> **当前状态**：**`WI-24`（`LAB-09` 流式执行证据与结果完整性）已完成并通过四象限全量验证（原生 `11/11 PASS`、`133/133` 通过；降级 `9 PASS (含 LAB-09) + 2 SKIP (LAB-11, LAB-12)`、`133 tests (skipped=25)`）；按协作约定在此停下，暂不开始 `LAB-10` 或 `DEMO-02`。**

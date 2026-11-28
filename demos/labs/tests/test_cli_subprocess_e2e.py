@@ -434,6 +434,57 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertEqual(ic_param["retry_result"]["unified_trace_count"], 3)
             self.assertEqual(ic_param["delegation_result"]["in_process_write_count"], 1)
 
+    def test_12_lab09_subprocess_cli_params(self) -> None:
+        self._require_sqlglot()
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Default (--truncate-at 3, no trailer error, --attempts 3)
+            out_def = Path(tmp) / "out_lab09_def"
+            proc_def = _run_cli_subprocess(
+                "labs/lab09_streaming_evidence_completeness/run_lab09.py",
+                ["--output-dir", str(out_def), "--json"],
+            )
+            self.assertEqual(proc_def.returncode, 0, proc_def.stderr)
+            self.assertEqual(json.loads(proc_def.stdout)["lab_id"], "LAB-09")
+            ic_def = json.loads((out_def / "lab09_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_def["truncation_result"]["visible_sum_minor"], 35000)
+            self.assertEqual(ic_def["truncation_result"]["complete_sum_minor"], 50000)
+            self.assertTrue(ic_def["trailer_result"]["published"])
+            self.assertEqual(ic_def["trailer_result"]["deliverable_count"], 1)
+            self.assertEqual(ic_def["attempts_result"]["sql_segments_observed"], 3)
+            self.assertEqual(ic_def["attempts_result"]["bound_on_attempt"], 3)
+            self.assertEqual(ic_def["attempts_result"]["auth_stop_attempt"], 1)
+
+            # 2. --truncate-at 1, 2, 4 -> 9000, 27000, 45000 + --inject-trailer-error
+            expected_prefix = [(1, 9000), (2, 27000), (4, 45000)]
+            for trunc_n, exp_sum in expected_prefix:
+                out_t = Path(tmp) / f"out_lab09_t{trunc_n}"
+                proc_t = _run_cli_subprocess(
+                    "labs/lab09_streaming_evidence_completeness/run_lab09.py",
+                    [
+                        "--output-dir",
+                        str(out_t),
+                        "--truncate-at",
+                        str(trunc_n),
+                        "--inject-trailer-error",
+                        "--attempts",
+                        "3",
+                        "--json",
+                    ],
+                )
+                self.assertEqual(proc_t.returncode, 0, proc_t.stderr)
+                ic_t = json.loads((out_t / "lab09_evidence.json").read_text(encoding="utf-8"))[
+                    "mechanism"
+                ]["interactive_cli_run"]
+                self.assertEqual(ic_t["truncation_result"]["visible_sum_minor"], exp_sum)
+                self.assertEqual(ic_t["truncation_result"]["complete_sum_minor"], 50000)
+                self.assertFalse(ic_t["trailer_result"]["published"])
+                self.assertEqual(ic_t["trailer_result"]["deliverable_count"], 0)
+                self.assertEqual(ic_t["attempts_result"]["sql_segments_observed"], 3)
+                self.assertEqual(ic_t["attempts_result"]["bound_on_attempt"], 3)
+                self.assertEqual(ic_t["attempts_result"]["auth_stop_attempt"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
