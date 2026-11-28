@@ -936,4 +936,21 @@
 
 ---
 
-> **当前状态**：**`WI-42`（6 张案例拆解卡）已完成并通过 Windows 原生 `run_all.py --clean --engine native` 复核（`18/18 PASS`）；按协作约定在此停下，暂不实现总 README、学习路径、录屏脚本或 `WI-44`。**
+### WI-43：总 README、学习路径与 18 份录屏口播稿（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：仅新增/更新文档，未修改任何实验代码或共享基础设施模块：
+  - `demos/labs/README.md`：包含 Windows PowerShell 与 Linux 快速开始（`python -m venv .venv`、`pip install -e .`、依赖 `duckdb==1.1.3` / `sqlglot==30.35.0`、清除 `DATA_AGENT_ENGINE` 后执行 `run_all.py --clean --engine native`）、与 `registry.py` 一致的 18 个正式实验总表（`LAB-00` 仅注明为框架示例不入表）、引擎 `auto`/`compat` 降级与 `native_duckdb` `SKIP` 说明、五级证据等级（`G1`/`G2`/`X1`/`D1`/`U`）与 `[STUB]`/`[SIMULATED]`/`[SYNTHETIC]` 说明、离线无 LLM 声明、`cases/` 与 `docs/learning_paths.md` 链接，以及“跑完一个实验要能说清的三件事”。
+  - `demos/labs/docs/learning_paths.md`：严格按 `LAB_PLAN.md` 附录 B 顺序编排普通开发工程师（`LAB-08 -> LAB-03 -> LAB-09 -> LAB-01 -> LAB-04 -> DEMO-01`）、数据开发工程师（`LAB-03 -> LAB-06 -> LAB-11 -> LAB-12 -> DEMO-02 -> LAB-15`）与架构师（案例卡四维矩阵/六平面 -> `LAB-02 -> LAB-10 -> LAB-13 -> LAB-14 -> LAB-16` -> 案例卡 Adopt/Build）三条路径，每步附运行命令、要看的证据字段/控制台结果与一个思考问题。
+  - `demos/labs/docs/recording_scripts/`：18 份 3–5 分钟口播稿（`LAB-01.md` 至 `LAB-16.md`、`DEMO-01.md`、`DEMO-02.md`，不含 `LAB-00` 与案例卡），每份包含核心问题、基线错误结果、机制拦截步骤（命令与数字与对应实验 README 动手练习一致）、边界与结束语。
+- **共享模块修改说明**：本工作项只新增文档，未修改 `LAB_PLAN.md`、`benchmarks.py`、`fixtures/`、`registry.py`、实验代码、案例卡、`ERRATA.md`、`demos/reviews/`、`demos/labs-r1/` 与 `book/`；未开始 `WI-44`，未打版本标签。
+- **验收与测试结果（按 `D-10` 仅执行 Windows 原生一轮）**：
+  - 解释器与版本：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10` / `duckdb 1.1.3` / `sqlglot 30.35.0`，运行前已清除 `DATA_AGENT_ENGINE`）。
+  - 口播稿与文档链接校验：`SCRIPTS_OK: 18`、`LINK_ERRORS: []`。
+  - `run_all.py --clean --engine native`：**`total=18, PASS=18, FAIL=0, SKIP=0`**（`11934.85 ms`）。
+  - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
+- **与规划的偏差**：无偏差；总 README、学习路径顺序与口播稿数字/命令严格按 `LAB_PLAN.md` 附录 B、第 12.4 节及各实验 README 落实。
+
+---
+
+> **当前状态**：**`WI-43`（总 README、学习路径与 18 份录屏口播稿）已完成并通过 Windows 原生 `run_all.py --clean --engine native` 复核（`18/18 PASS`）；按协作约定在此停下，暂不开始 `WI-44` 或打版本标签。**
