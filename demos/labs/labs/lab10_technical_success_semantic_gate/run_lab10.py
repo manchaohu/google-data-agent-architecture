@@ -225,7 +225,7 @@ def _run_six_gates_pipeline(
             "amount_minor": None,
         }
 
-    # Stage 2: SQL_POLICY_CHECK (read-only & table whitelist; narrowed relative to 9.6 so missing
+    # Stage 2: SQL_POLICY_CHECK (read-only & table whitelist; narrowed relative to 9.4 so missing
     # sales_refunds join on sales_orders passes into Stage 3-5 and reaches Stage 6!)
     if not isinstance(parsed, exp.Select):
         stages["STAGE_2_POLICY"] = {"status": "FAIL", "reason_code": "BLOCKED_STATEMENT"}
@@ -826,7 +826,7 @@ class Lab10TechnicalSuccessSemanticGate(BaseLab):
                 claim_id="LAB10-C3",
                 statement="记忆晋升防火墙阻断错误 SQL 入库；L6 固定词表启发式存在漏检（改写）与误伤（元陈述）。",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch09 9.2.2, 9.3.3",
+                book_section="Ch09 9.2.2, 9.4",
                 local_verification_anchor="mechanism.memory_promotion_firewall & boundaries.l6_narrative_heuristic",
             ).to_dict(),
         ]

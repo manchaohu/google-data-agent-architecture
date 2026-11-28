@@ -57,6 +57,23 @@ class TestLab16PilotAcceptanceFramework(unittest.TestCase):
         self.assertEqual(full["pass_rates"]["baseline_ratio"], "15/15")
         self.assertEqual(full["pass_rates"]["mechanism_ratio"], "15/15")
 
+        # Seven-level evaluation funnel (Ch13 13.2.3): happy path L0..L6 all 15.
+        funnel = full["seven_level_funnel"]
+        self.assertEqual(
+            funnel["levels"],
+            {
+                "L0_received": 15,
+                "L1_authz_admitted": 15,
+                "L2_clarification_converged": 15,
+                "L3_upstream_ready": 15,
+                "L4_executed_no_error": 15,
+                "L5_verification_passed": 15,
+                "L6_business_accepted": 15,
+            },
+        )
+        self.assertEqual(funnel["N_not_ready"], 0)
+        self.assertEqual(funnel["unit_cost_denominator"], "L6_business_accepted")
+
         tasks = full["tasks_by_id"]
         for tid in TASK_IDS:
             self.assertEqual(tasks[tid]["verdict"], "PASS", msg=f"{tid} should PASS")
@@ -234,8 +251,9 @@ class TestLab16PilotAcceptanceFramework(unittest.TestCase):
         self.assertEqual(bnd["unknown_gate_override"]["t04_verdict"], "PASS")
 
         non_demo = bnd["non_demonstrated_items"]
+        # The seven-level funnel is now implemented (Ch13 13.2.3), so it is NOT listed here.
+        self.assertNotIn("seven_level_denominator_funnel", non_demo)
         for key in (
-            "seven_level_denominator_funnel",
             "scale_out_gate",
             "degrade_and_exit_gate",
             "human_time_baseline_minutes",
@@ -247,10 +265,8 @@ class TestLab16PilotAcceptanceFramework(unittest.TestCase):
         errata_path = LABS_ROOT / "ERRATA.md"
         self.assertTrue(errata_path.exists())
         errata_text = errata_path.read_text(encoding="utf-8")
-        self.assertIn("七级", errata_text)
-        self.assertIn("ch15", errata_text.lower())
-        self.assertIn("ch13", errata_text.lower())
-        self.assertIn("N_assigned", errata_text)
+        # ERR-01 is now resolved against the current book (13.2.3 defines the funnel).
+        self.assertIn("13.2.3", errata_text)
 
         script_path = LABS_ROOT / "labs" / "lab16_pilot_acceptance_framework" / "run_lab16.py"
         tree = ast.parse(script_path.read_text(encoding="utf-8"))
@@ -267,7 +283,8 @@ class TestLab16PilotAcceptanceFramework(unittest.TestCase):
             "URL",
             "网络请求",
             "四个分母计数",
-            "七级漏斗",
+            "七级分母漏斗",
+            "13.2.3",
             "扩大范围",
             "退出门禁",
             "人工耗时",

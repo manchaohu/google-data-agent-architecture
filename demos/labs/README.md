@@ -59,11 +59,11 @@ unset DATA_AGENT_ENGINE
 | 编号 | 名称 | 对应章节 | 必需能力 | 实验说明入口 |
 | :--- | :--- | :--- | :--- | :--- |
 | `LAB-01` | 任务状态与断流恢复 | Ch02, Ch06 (6.2), Ch08 (8.1.2, 8.3.1–8.3.3), Ch09 (9.3.1) | `()` | [README](labs/lab01_task_recovery/README.md) |
-| `LAB-02` | 目录知识与动态上下文 | Ch03 (3.2–3.7), Ch04 (4.1–4.7, 表 4-4) | `()` | [README](labs/lab02_catalog_context/README.md) |
-| `LAB-03` | 指标口径、Verified Queries 与缓存隔离 | Ch03 (3.4.2), Ch05 (5.1–5.6, 表 5-4/5-5, 图 5-1) | `()` | [README](labs/lab03_metrics_verified_queries/README.md) |
-| `LAB-04` | 执行权限的三层边界 | Ch07 (7.4, 7.5), Ch12 (12.1–12.6, 表 12-6) | `sqlglot` | [README](labs/lab04_authz_boundary/README.md) |
-| `LAB-05` | 运行观测与成本防重账 | Ch09 (9.1–9.3, 9.6), Ch13 (13.1–13.5, 表 13-4, 图 13-2) | `()` | [README](labs/lab05_evidence_observability/README.md) |
-| `LAB-06` | 迟到数据、口径升级与重述账本 | Ch05 (5.5.2), Ch14 (14.1–14.5, 表 14-3/14-4/14-6) | `()` | [README](labs/lab06_late_data_revision/README.md) |
+| `LAB-02` | 目录知识与动态上下文 | Ch03 (3.2–3.7), Ch04 (4.1–4.7, 表 4-2) | `()` | [README](labs/lab02_catalog_context/README.md) |
+| `LAB-03` | 指标口径、Verified Queries 与缓存隔离 | Ch03 (3.4.2), Ch05 (5.1–5.5, 表 5-1, 第 5.3.2 节, 图 5-1) | `()` | [README](labs/lab03_metrics_verified_queries/README.md) |
+| `LAB-04` | 执行权限的三层边界 | Ch07 (7.4, 7.5), Ch12 (12.1–12.6, 表 12-1, SEC-GATE-01–04) | `sqlglot` | [README](labs/lab04_authz_boundary/README.md) |
+| `LAB-05` | 运行观测与成本防重账 | Ch09 (9.1–9.4), Ch13 (13.1–13.5, 第 13.2.2 节, 图 13-2) | `()` | [README](labs/lab05_evidence_observability/README.md) |
+| `LAB-06` | 迟到数据、口径升级与重述账本 | Ch05 (5.5.2), Ch14 (14.1–14.5, 表 14-1/14-2, 第 14.2.3 节) | `()` | [README](labs/lab06_late_data_revision/README.md) |
 | `DEMO-01` | 从业务问题到可追溯交付 | Ch01, Ch06–Ch09, Ch12, Ch13 | `sqlglot` | [README](labs/demo01_end_to_end/README.md) |
 | `LAB-07` | 目录元数据写入的陷阱 | Ch03 | `()` | [README](labs/lab07_catalog_metadata_write/README.md) |
 | `LAB-08` | 任务契约与澄清路由 | Ch01, Ch02, Ch06 | `sqlglot` | [README](labs/lab08_task_contract_clarification_routing/README.md) |
@@ -84,12 +84,12 @@ unset DATA_AGENT_ENGINE
 - **学习路径**：[docs/learning_paths.md](docs/learning_paths.md)（按普通开发工程师、数据开发工程师、架构师三类角色编排）
 - **录屏口播稿**：`docs/recording_scripts/`（`LAB-01.md` 至 `LAB-16.md`、`DEMO-01.md`、`DEMO-02.md`）
 - **案例拆解卡（[cases/](cases/)）**：
-  1. [01_four_dimension_matrix.md](cases/01_four_dimension_matrix.md) — 第 1 章 表 1-2 四维裁决矩阵
-  2. [02_six_planes_three_paths.md](cases/02_six_planes_three_paths.md) — 第 2 章 表 2-3 六平面与三条产品路径
-  3. [03_three_homonymous_skills.md](cases/03_three_homonymous_skills.md) — 第 11 章 表 11-3 三类同名 Skill 辨析
-  4. [04_tool_integration_choice.md](cases/04_tool_integration_choice.md) — 第 11 章 表 11-5 工具集成选型
-  5. [05_iam_least_privilege.md](cases/05_iam_least_privilege.md) — 第 12 章 表 12-2 / 表 12-5 / 表 12-6 IAM 最小权限与 SEC-GATE 清单
-  6. [06_adopt_build_four_forms.md](cases/06_adopt_build_four_forms.md) — 第 15 章 表 15-1 / 表 15-2 Adopt / Build 与四种落地形态
+  1. [01_four_dimension_matrix.md](cases/01_four_dimension_matrix.md) — 第 1 章 表 1-2（1.3.1/1.4.1）四维裁决矩阵
+  2. [02_six_planes_three_paths.md](cases/02_six_planes_three_paths.md) — 第 2 章 表 2-1 / 表 2-3 六平面与三条产品路径
+  3. [03_three_homonymous_skills.md](cases/03_three_homonymous_skills.md) — 第 11 章 表 11-2（11.4.1）三类同名 Skill 辨析
+  4. [04_tool_integration_choice.md](cases/04_tool_integration_choice.md) — 第 11 章 表 11-1 / 表 11-3 工具集成选型
+  5. [05_iam_least_privilege.md](cases/05_iam_least_privilege.md) — 第 12 章 表 12-1 与 SEC-GATE-01–04 IAM 最小权限清单
+  6. [06_adopt_build_four_forms.md](cases/06_adopt_build_four_forms.md) — 第 15 章 表 15-1（15.2）Adopt / Build 与四种落地形态
 
 ---
 

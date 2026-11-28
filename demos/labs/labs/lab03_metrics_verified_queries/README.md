@@ -1,8 +1,8 @@
 # LAB-03：指标口径、Verified Queries 与缓存隔离
 
 > **核心问题**：模板为什么会被错用？口径升级后旧模板、旧缓存怎么混进来？  
-> **对应章节**：Ch03 (3.4.2)、Ch05 (5.1–5.6，表 5-4、表 5-5、图 5-1)、Ch09 (9.1.1、9.2.1)、Ch14 (14.2.2)  
-> **证据等级**：`[G1]` Verified Queries / `exampleQueries` 公开字段契约；`[X1]` 1:N 预聚合实证与 DA-008 半更新对照数值；`[D1]` 独立清单 SHA-256 门禁、五元组缓存键隔离、参数契约预检与表 5-4 适用域裁决；`[U]` Google 托管服务内部语义匹配阈值与相似度算法未公开
+> **对应章节**：Ch03 (3.4.2)、Ch05 (5.1–5.5，表 5-1、第 5.3.2 节模板拒用边界、图 5-1)、Ch09 (9.1.1、9.2.1)、Ch14 (14.2.2)  
+> **证据等级**：`[G1]` Verified Queries / `exampleQueries` 公开字段契约；`[X1]` 1:N 预聚合实证与 DA-008 半更新对照数值；`[D1]` 独立清单 SHA-256 门禁、五元组缓存键隔离、参数契约预检与第 5.3.2 节模板拒用适用域裁决；`[U]` Google 托管服务内部语义匹配阈值与相似度算法未公开
 
 ---
 
@@ -43,9 +43,9 @@ python labs/lab03_metrics_verified_queries/run_lab03.py
 ### 2.2 机制（引入控制面与门禁）
 
 - **做了什么**：
-  1. `VerifiedQueryGateway` 按顺序执行版本门禁、**独立静态发布清单（[release_manifest.json](../../fixtures/release_manifest.json)）SHA-256 门禁**、表 5-4 适用域与意图门禁，以及从 `TaskContract` 提取全部期间的参数绑定编译（禁止硬编码日期，禁止字符串拼接条件）。
+  1. `VerifiedQueryGateway` 按顺序执行版本门禁、**独立静态发布清单（[release_manifest.json](../../fixtures/release_manifest.json)）SHA-256 门禁**、第 5.3.2 节适用域与意图门禁，以及从 `TaskContract` 提取全部期间的参数绑定编译（禁止硬编码日期，禁止字符串拼接条件）。
   2. `IsolatedQueryCache` 使用五元组缓存键 `Hash(canonical_sql, params, release_id, snapshot_watermark, principal_scope)` 隔离结果缓存。
-  3. 补全表 5-4 各类意图的正反裁决：T04（仅看产品 B）、T05（毛额）、T08（折后未扣退）、T06（行数）。
+  3. 补全第 5.3.2 节模板拒用门禁各类意图的正反裁决：T04（仅看产品 B）、T05（毛额）、T08（折后未扣退）、T06（行数）。
 - **关键拦截点 / 生效步骤**：
   - `validate_and_compile()` 从独立 manifest 读取期望哈希校验 `sql_template`，并通过 `?` 占位符与白名单字段注入 `s.product_id = ?` / `s.region = ?`。
   - T05/T08 遇到净额模板时返回 `REJECT_TEMPLATE_METRIC_MISMATCH`，分别路由至 `vq_gross_sales_total_v0` 与 `vq_discounted_sales_total_v1`；T06 遇到金额模板时返回 `REJECT_TEMPLATE_UNIT_MISMATCH` 并明确底表粒度为 `line_id`。
@@ -53,7 +53,7 @@ python labs/lab03_metrics_verified_queries/run_lab03.py
   - 第 3 章预聚合 = **`10000`** 分；Q3 `vq_net_sales_total_v2` = **`23000`** 分（`matched_row_count = 3`）。
   - Q2→Q3 环比（`vq_net_sales_qoq_v2`，期间来自契约）：Q2=`27000`、Q3=`23000`、差额=`-4000`、`-14.81%`，产品 A `9000→8000`、产品 B `18000→10000`、产品 C `0→5000`（`N/A_ZERO_BASE`）。
   - 五元组缓存键在 `v2` 上线后未命中旧缓存并返回 **`23000`** 分；切换为 `role:east_regional_manager` 后未命中全局缓存并返回 **`18000`** 分；切换 `S0` 水位返回 **`25000`** 分。
-  - 表 5-4：T04 产品 B = **`10000`** 分；T05 毛额 = **`26000`** 分；T08 折后未扣退 = **`25000`** 分；T06 行数 = **`3`**。
+  - 第 5.3.2 节模板拒用裁决：T04 产品 B = **`10000`** 分；T05 毛额 = **`26000`** 分；T08 折后未扣退 = **`25000`** 分；T06 行数 = **`3`**。
 
 ### 2.3 边界（防不住或会误判的情况）
 
@@ -98,7 +98,7 @@ python labs/lab03_metrics_verified_queries/run_lab03.py
 
 - **规则桩（`[STUB]`）**：
   - `NaiveFanoutQueryStub`：固定生成未预聚合的直接 1:N `LEFT JOIN` SQL，用于基线反例。
-  - `NaiveTemplateRouterStub`：模拟只看表面关键词而不检查版本与表 5-4 适用域边界的路由器。
+  - `NaiveTemplateRouterStub`：模拟只看表面关键词而不检查版本与第 5.3.2 节适用域边界的路由器。
   - 以上规则桩位于 [metric_router.py](../../src/data_agent_labs/stubs/metric_router.py)，输出统一带 `[STUB]` 标记；机制段用显式 `template_id` 与契约门禁替代黑盒语义匹配 `[U]`。
 - **模拟量（`[SIMULATED]`）**：
   - `boundaries.simulated_api_shape` 中带 `[SIMULATED]` 的 `ca_api_matched_query_receipt` 用于示意 CA API `DataMessage.matchedQuery` 回执载荷形状，不访问真实云端 API。

@@ -49,8 +49,9 @@
 | 目录 / 文件 | 内容与定位 | 当前状态 |
 | :--- | :--- | :---: |
 | [`book/`](book/README.md) | 全书 5 篇 15 章正文（`front-matter.md`、`parts/`、`ch01`–`ch15`、25 张 SVG 图、`AUDIT_REPORT.md` 与 `planning/`） | **已合入最新完整版**（五篇解耦 + WP1/WP2 + DDIA 工程叙事体） |
-| [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 纯离线可复跑实验（Python + DuckDB 兼容层/SQLite，0 云端 API 调用，含 6 个机制实验 + 1 个串联演示） | **已交付并验收通过** |
-| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 与 `DAK-01..09` 在专题分支推进 |
+| [`demos/labs/`](demos/labs/README.md) | **配套离线实验主线**（Python + 原生 DuckDB / SQLite 降级兼容层，0 云端 API 调用，含 16 个机制实验 `LAB-01`–`LAB-16` + 2 个串联演示 `DEMO-01`/`DEMO-02`，另含 6 张案例拆解卡与学习路径） | **已交付**（原生/降级双引擎 + Windows/Linux CI 矩阵通过）|
+| [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 v0.1 初始基线（6 个机制实验 + 1 个串联演示，已被 `demos/labs/` 取代，保留作历史基线）| 历史归档 |
+| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | 早期 R2 规划文档（已由 [`demos/LAB_PLAN.md`](demos/LAB_PLAN.md) 取代，保留作历史记录）；[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)与 [DAK 离线实验计划](experiments/DAK_OFFLINE_EXPERIMENT_PLAN.md)仍在用 | 规划入库；`S01` 与 `DAK-01..09` 在专题分支推进 |
 | [`book/planning/`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK & IR 增补总规划、DDIA 风格改写计划与黄金语态基准 | 已随 PR #3 / PR #6 合入 `main` |
 
 ### 专题分支说明
@@ -64,25 +65,39 @@
 
 ---
 
-## 三、快速上手：运行已交付的 R1 离线实验（`demos/labs-r1`）
+## 三、快速上手：运行已交付的离线实验（`demos/labs`）
 
-R1 实验全部在本地离线运行，不依赖 GCP 账号和大模型 API，可直接复现 6 类高频生产事故与控制面防御效果：
+全部实验在本地离线运行，不依赖 GCP 账号和大模型 API（所有「模型规划/审批」行为由确定性规则桩 `[STUB]` 代替）。默认使用原生 DuckDB，缺少 `duckdb` / `sqlglot` 时自动降级到标准库 `sqlite3` 并对需要原生能力的实验标 `SKIP`：
 
 ```bash
-cd demos/labs-r1
-python3 run_all.py --clean
-python3 -m unittest discover -s tests -v
+cd demos/labs
+python -m venv .venv && .venv/bin/python -m pip install -e .   # Windows 用 .venv\Scripts\python.exe
+.venv/bin/python run_all.py --clean --engine native            # 全部 18 项
+.venv/bin/python -m unittest discover -s tests                 # 169 项回归测试
 ```
 
-| 实验 | 主题 | 状态 | 核心对比（基线 → 受控机制） | 对应生产痛点 |
-| :--- | :--- | :---: | :--- | :--- |
-| **LAB-01** | 任务状态与断流恢复 | ✅ 已交付 | 重发 2 次（嵌套重试最坏 9 次）→ WAL + `jobs.get` 对账后 **1 次执行 / 1 次发布** | 超时重发、进程 `os._exit(42)` 硬崩溃后的重复计算与重复交付 |
-| **LAB-02** | 目录知识与动态上下文 | ✅ 已交付 | 裸 Schema 扇出误算 `40000` 分 → 四锚点完备性门禁 + 预聚合 CTE **`23000` 分** | 只给表结构不给口径/状态过滤/1:N 规则导致算错数 |
-| **LAB-03** | 指标口径与缓存隔离 | ✅ 已交付 | 旧缓存命中 v1 `25000` 分 → 清单 SHA-256 + 5 元组缓存键隔离 **`23000` 分** | 口径换版半更新陷阱与跨版本/跨水位脏缓存 |
-| **LAB-04** | 执行权限三层纵深防御 | ✅ 已交付 | 正则白名单被绕过泄露 14 行 → AST（`sqlglot`）+ 引擎只读隔离 + 403 零重试 **0 行泄露** | 多租户下应用层 SQL 白名单被注释/引号/逗号轻易击穿 |
-| **LAB-05** | 运行观测与成本防重账 | ✅ 已交付 | `INFORMATION_SCHEMA.JOBS` 全表求和 `65` → 剔除 SCRIPT 父子重复后 **`35`** | 无法按 `task_id` 追责，且 SCRIPT 父子作业双倍计费 |
-| **LAB-06** | 迟到数据与可重述账本 | ✅ 已交付 | 原地 `UPDATE` 永久丢失历史 `25000` → 五态就绪门禁 + 只追加账本可重播 | 上周 25000 这周 23000，区分迟到补数、口径升级与混合归因 |
-| **DEMO-01** | 端到端可追溯分析交付 | ✅ 已交付 | 串联 L1–L6 六层核验 + 硬崩溃恢复 + 数据集动态重算，全程 **1 次物理执行** | 验证从业务提问到可追溯正式发布的完整闭环 |
+| 实验 | 主题 | 必需能力 | 核心对比（基线 → 受控机制） |
+| :--- | :--- | :---: | :--- |
+| **LAB-01** | 任务状态与断流恢复 | `()` | 重发 2 次（嵌套重试最坏 9 次）→ WAL + `jobs.get` 对账后 **1 次执行 / 1 次发布** |
+| **LAB-02** | 目录知识与动态上下文 | `()` | 裸 Schema 扇出误算 `40000` 分 → 四锚点完备性门禁 + 预聚合 CTE **`23000` 分** |
+| **LAB-03** | 指标口径、Verified Queries 与缓存隔离 | `()` | 旧缓存命中 v1 `25000` 分 → 清单 SHA-256 + 5 元组缓存键隔离 **`23000` 分** |
+| **LAB-04** | 执行权限的三层边界 | `sqlglot` | 正则白名单被绕过泄露 14 行 → AST（`sqlglot`）+ 引擎只读隔离 + 403 零重试 **0 行泄露** |
+| **LAB-05** | 运行观测与成本防重账 | `()` | `INFORMATION_SCHEMA.JOBS` 全表求和 `65` → 剔除 SCRIPT 父子重复后 **`35`** |
+| **LAB-06** | 迟到数据、口径升级与重述账本 | `()` | 原地 `UPDATE` 永久丢失历史 `25000` → 五态就绪门禁 + 只追加账本可重播 |
+| **LAB-07** | 目录元数据写入的陷阱 | `()` | 半字段覆盖写丢失既有口径 → 读-合并-写保全使用契约与单位谱系 |
+| **LAB-08** | 任务契约与澄清路由 | `sqlglot` | 歧义问法直接生成 SQL → 缺周期零执行澄清，固定范围与版本后再执行 |
+| **LAB-09** | 流式执行证据与结果完整性 | `sqlglot` | 见到首屏文本即当完成 → 对账终态 + 分页补齐，缺证据返回待核验 |
+| **LAB-10** | 技术全绿不等于业务正确 | `sqlglot`, `native_duckdb` | 漏扣退款通过前五关 `25000` → 第六关 L5 独立基准对账拦下并拒发 |
+| **LAB-11** | Dataform 隔离编译与写集审查 | `sqlglot`, `native_duckdb` | 目标偏离隔离命名空间 → 写集审查在编译期拦截 |
+| **LAB-12** | 断言门禁、部分失败与恢复 | `native_duckdb` | 上游断言失败下游照跑 → WAP 原子切换 + `SKIPPED` 三分治恢复 |
+| **LAB-13** | 工具粒度、渐进披露与协作边界 | `sqlglot` | 自由 SQL 工具 + 全量常驻 → 参数化工具 + L1/L2/L3 渐进加载 + 跨信任域委托 |
+| **LAB-14** | 间接提示注入与出口门禁 | `sqlglot` | 脏文本诱导越权外发 → 污点标记 + 只读 AST 出口门禁 0 泄露 |
+| **LAB-15** | 评测口径与漂移哨兵 | `()` | 按会话粒度虚报高通过率 → 正确分母 + 枚举基数漂移哨兵触发重跑 |
+| **LAB-16** | 试点验收框架 T01–T15 | `()` | 按 `N_run` 剔除失败样本虚报 → `N_assigned` 分母 + 七级漏斗（`L0–L6`）|
+| **DEMO-01** | 从业务问题到可追溯交付 | `sqlglot` | 串联 L1–L6 六层核验 + 硬崩溃恢复 + 数据集动态重算，全程 **1 次物理执行** |
+| **DEMO-02** | 跨轨交接：从分析发现到管道修复与重述 | `sqlglot`, `native_duckdb` | 串联分析发现 → A2A 工程委托 → SQLX 编译审查 → 断言阻断 → 修复重述全链路 |
+
+> `demos/labs-r1/` 为被取代的 R1 v0.1 初始基线（6 实验 + 1 演示），仅作历史归档保留。
 
 ---
 
@@ -100,24 +115,21 @@ python3 -m unittest discover -s tests -v
 
 | 你当前在做的形态 | 最快踩到的坑 | 优先阅读章节 | 对应实验 / 场景 |
 | :--- | :--- | :--- | :--- |
-| **只读分析 / Text-to-SQL Agent** | 口径歧义、1:N 扇出算错、脏缓存、数字变了说不清 | Ch03、Ch05、Ch06、Ch08、Ch09、Ch14 | `LAB-01`–`03`、`LAB-06`、`DEMO-01`、`S01`、`S04` |
-| **多租户 / 治理问答 Agent** | SQL 白名单被绕过、跨部门同名异义、账单不可追责 | Ch03、Ch05、Ch12、Ch13 | `LAB-04`、`LAB-05`、`S02`、`S07` |
-| **会改表 / 写管道的工程 Agent** | 沙箱写穿生产表、半途取消无法回滚、多 Agent 重试风暴 | Ch10、Ch11、Ch12 | `LAB-10`–`16`、`DEMO-02`、`S05`、`S09` |
+| **只读分析 / Text-to-SQL Agent** | 口径歧义、1:N 扇出算错、脏缓存、数字变了说不清 | Ch03、Ch05、Ch06、Ch08、Ch09、Ch14 | `LAB-01`–`03`、`LAB-06`–`10`、`DEMO-01`、`S01`、`S04` |
+| **多租户 / 治理问答 Agent** | SQL 白名单被绕过、跨部门同名异义、账单不可追责 | Ch03、Ch05、Ch12、Ch13 | `LAB-04`、`LAB-05`、`LAB-14`、`LAB-15`、`S02`、`S07` |
+| **会改表 / 写管道的工程 Agent** | 沙箱写穿生产表、半途取消无法回滚、多 Agent 重试风暴 | Ch10、Ch11、Ch12 | `LAB-11`–`13`、`LAB-16`、`DEMO-02`、`S05`、`S09` |
 
 ---
 
-## 五、R2 演进蓝图：20 项机制实验与 14 个端到端场景
+## 五、演进蓝图：端到端场景与 DAK 离线实验
 
-在 R1 基础上，`experiments/` 目录规划了两层增量验证（严格区分**已交付**、**进行中**与**计划中**）：
+`demos/labs/` 的 16 个机制实验与 2 个串联演示已交付（见上表与 [`demos/LAB_PLAN.md`](demos/LAB_PLAN.md)）。在其之上，仓库另规划两条增量验证线：
 
-### 1. R2 新增机制实验与串联演示（详见 [`experiments/EXPERIMENT_PLAN.md`](experiments/EXPERIMENT_PLAN.md)）
+> **编号说明**：早期 [`experiments/EXPERIMENT_PLAN.md`](experiments/EXPERIMENT_PLAN.md) 的 `LAB-07`–`LAB-20` 旧编号已被 [`demos/LAB_PLAN.md`](demos/LAB_PLAN.md) 取代，与 `demos/labs/` 中的同名编号含义不同；该规划文档仅作历史记录保留。
 
-| 分组 | 编号与主题 | 状态 | 验证重点 |
-| :--- | :--- | :---: | :--- |
-| **A. 本地分析与运行时** | `LAB-07` 意图澄清与任务契约 · `LAB-08` 流式完成与分页 · `LAB-09` SQL/Python 分工与守恒 | 计划中 | 补齐只读分析主线中澄清零执行、缺页拦截与派生计算守恒 |
-| **B. 工具协议与工程管道** | `LAB-10` Skill 渐进加载 · `LAB-11` MCP 工具契约 · `LAB-12` ADK 状态分离 · `LAB-13` A2A 异步委托 · `LAB-14`–`16` Dataform 编译/断言/取消与补数 | 计划中 | 引入真实本地 MCP/ADK/A2A SDK 与 Dataform CLI，验证工程变更主线 |
-| **C. 云端实测与服务化** | `LAB-17` CA API 原生运行时 · `LAB-18` BigQuery 身份与 RLS · `LAB-19` 黄金集回归 · `LAB-20` 服务化与适配器降级 | 计划中 | 在隔离 GCP 沙箱与多后端适配器下验证云端契约与降级策略 |
-| **串联演示** | `DEMO-02` 从迟到退款到受控管道修复 | 计划中 | 串联 `LAB-06` + `LAB-13`–`16` 的工程变更全链路 |
+### 1. DAK 离线实验（详见 [`experiments/DAK_OFFLINE_EXPERIMENT_PLAN.md`](experiments/DAK_OFFLINE_EXPERIMENT_PLAN.md)）
+
+以钉住的 Data Agent Kit v1.3.0 真实工件与 13 个远程 MCP `tools/list` 冻结快照为输入，规划 `DAK-01`–`DAK-09` 九个纯离线实验（工件对账、发现面与注解审计、Skill 加载预算、软硬护栏、断流恢复、成本闸门、分页与上下文上限、遥测钩子、六平面覆盖矩阵）。规划与快照已入库 `plan/dak-offline-labs` 分支，实现待派发。
 
 ### 2. 14 个端到端工程场景（详见 [`experiments/SCENARIO_PORTFOLIO.md`](experiments/SCENARIO_PORTFOLIO.md)）
 

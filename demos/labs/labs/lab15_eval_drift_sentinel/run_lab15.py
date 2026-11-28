@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAB-15: 评测口径与漂移哨兵 (Evaluation Metrics & Drift Sentinel).
 
-Aligned with《Google Data Agent 架构解析》Ch13 (13.1.1, 13.3.1, 13.3.2, Table 13-3).
+Aligned with《Google Data Agent 架构解析》Ch13 (13.1.1, 13.1.2 drift, 13.2.3 seven-level funnel & canary sentinel).
 - Does NOT call any LLM, Google API, Dataplex, Cloud Scheduler, Looker, or network endpoint.
 - Synthetic 5-row conversation export log is self-contained and marked [SYNTHETIC] (not BigQuery export).
 - Does NOT repeat LAB-05's 65 vs 35 SCRIPT parent-child double-counting demo.
@@ -570,14 +570,14 @@ class Lab15EvalDriftSentinel(BaseLab):
                 claim_id="LAB15-C2",
                 statement="行序无关加 ε=1e-6 结果集比较可判等价反连接为 EQUIVALENT，并将扇出 20000 与预聚合 10000 判为 RESULT_SET_DIVERGED。",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch13 13.3.1",
+                book_section="Ch13 13.2.3",
                 local_verification_anchor="mechanism.sql_equivalence_and_fanout",
             ).to_dict(),
             ClaimAnnotation(
                 claim_id="LAB15-C3",
                 statement="注入 PARTIAL_REFUNDED 后 settled 过滤无报错少算 500，枚举哨兵以 ENUM_CARDINALITY_CHANGED 触发重跑并挂起 HUMAN_ADJUDICATION_REQUIRED；不演示另外三个离线维度及 Dataplex/Cloud Scheduler/Looker。",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch13 13.3.2, 表 13-3",
+                book_section="Ch13 13.1.2 三类漂移, 13.2.3 金丝雀哨兵",
                 local_verification_anchor="mechanism.enum_cardinality_sentinel & boundaries",
             ).to_dict(),
         ]

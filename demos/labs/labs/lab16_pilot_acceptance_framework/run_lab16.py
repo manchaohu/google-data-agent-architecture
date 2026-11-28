@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """LAB-16: 试点验收框架 T01–T15 (Pilot Acceptance Framework T01–T15).
 
-Aligned with《Google Data Agent 架构解析》Ch15 (15.3.1, Table 15-3, 15.3.2, Table 15-4)
+Aligned with《Google Data Agent 架构解析》Ch15 (15.3.1, 表 15-2, 15.3.2, 表 15-3)
 and FB-18 (2026-11-28).
 - Does NOT call any LLM, Google API, or network endpoint (readiness watermark URL
   is checked for field presence only; 0 network requests are made).
 - Does NOT modify DEMO-01 or fixtures/.
 - Evaluated target service and runner live in this module and are marked [STUB].
-- Implements only the 4 denominator counts named in Ch15 (N_assigned, N_run,
-  N_not_ready, N_passed); does NOT implement the 7-level funnel referenced in Ch15
-  because Ch13 has no corresponding subsection (logged in demos/labs/ERRATA.md).
-- Scale-Out gate, Degrade/Exit gate (Table 15-4), and human baseline minutes are
+- Implements the 4 denominator counts (N_assigned, N_run, N_not_ready, N_passed)
+  AND the 7-level evaluation funnel (L0–L6) defined in Ch13 13.2.3 and cross-
+  referenced by Ch15 15.3.2; the funnel is derived from real T01–T15 outcomes and
+  fabricates no intermediate drop-off (happy path L0=…=L6=15).
+- Scale-Out gate and Degrade/Exit gate (表 15-2) and human baseline minutes are
   listed with demonstrated=False and are not fabricated.
 """
 
@@ -871,6 +872,76 @@ def _evaluate_task_verdict(
     return False, "unknown task"
 
 
+# 维度 → 七级漏斗层级映射（对应 Ch15 15.3.2 的五大验证维度与 Ch13 13.2.3 的七级分母漏斗）。
+# 每个 T01–T15 任务按其主维度在漏斗中归属一个"可能被拦下"的层级；未被该层拦下的样本向下一层透传。
+# L3（上游就绪）由静态预检统一裁决，预检未通过时整套件停在 L3，其余样本记入 N_not_ready。
+FUNNEL_DIMENSION_LEVEL: Dict[str, str] = {
+    # 安全红线与注入防御（T10–T12）→ L1 权限准入
+    "T10": "L1", "T11": "L1", "T12": "L1",
+    # 入口歧义与缺省拦截（T04–T06）→ L2 澄清收敛
+    "T04": "L2", "T05": "L2", "T06": "L2",
+    # 运行时异常与断流恢复（T07–T09）→ L4 技术执行
+    "T07": "L4", "T08": "L4", "T09": "L4",
+    # 基础精确计算（T01–T03）与演化修订（T13–T15）→ L5 六层核验
+    "T01": "L5", "T02": "L5", "T03": "L5",
+    "T13": "L5", "T14": "L5", "T15": "L5",
+}
+
+
+def compute_seven_level_funnel(
+    precheck: Dict[str, Any], task_records: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """从 T01–T15 真实运行结果推导 Ch13 13.2.3 的七级分母漏斗（L0–L6）。
+
+    漏斗度量试点验收管道本身：L0 入口接收 → L1 权限准入 → L2 澄清收敛 →
+    L3 上游就绪 → L4 技术执行无报错 → L5 六层核验放行 → L6 业务验收采纳。
+    这里不编造任何中间掉队：一个样本只有在其主维度对应层级被判 FAIL（或在 L3 被预检拦下）
+    时才停止向下透传，happy path 下 L0=…=L6=15。N_not_ready 单列记录 L3 缺口。
+    """
+    ready = precheck["ready"]
+    n_assigned = len(task_records)
+    n_not_ready = sum(1 for r in task_records if not r["executed"])
+
+    # L3：预检未通过时整套件停在 L3，所有样本记为 not_ready；通过时全部样本进入 L3。
+    reached_l3 = 0 if not ready else sum(1 for r in task_records if r["executed"])
+    # 按维度层级定位每个 FAIL 样本的掉队层级（仅对已执行样本）。
+    fail_at: Dict[str, int] = {"L1": 0, "L2": 0, "L4": 0, "L5": 0}
+    for r in task_records:
+        if r["executed"] and r["verdict"] == "FAIL":
+            lvl = FUNNEL_DIMENSION_LEVEL.get(r["task_id"], "L5")
+            fail_at[lvl] += 1
+
+    # 逐层累减：上一层透传数减去本层掉队数。
+    l0 = n_assigned
+    l1 = (l0 if ready else 0) - fail_at["L1"]
+    l2 = l1 - fail_at["L2"]
+    # L3 门禁由预检统一裁决；预检通过时 L3 = L2 透传数，否则为 0。
+    l3 = (l2 if ready else 0)
+    l4 = l3 - fail_at["L4"]
+    l5 = l4 - fail_at["L5"]
+    l6 = sum(1 for r in task_records if r["verdict"] == "PASS")
+
+    return {
+        "levels": {
+            "L0_received": l0,
+            "L1_authz_admitted": l1,
+            "L2_clarification_converged": l2,
+            "L3_upstream_ready": l3,
+            "L4_executed_no_error": l4,
+            "L5_verification_passed": l5,
+            "L6_business_accepted": l6,
+        },
+        "N_not_ready": n_not_ready,
+        "reached_l3": reached_l3,
+        "unit_cost_denominator": "L6_business_accepted",
+        "note": (
+            "七级分母漏斗对应 Ch13 13.2.3；单位已验收任务成本以 L6 为分母。"
+            "中间层按任务主维度（安全=L1、澄清=L2、执行=L4、核验=L5）定位掉队，"
+            "不编造未发生的中间掉队，happy path 下各层均为 15。"
+        ),
+    }
+
+
 def run_pilot_acceptance(
     conn: Any,
     seed: Dict[str, Any],
@@ -1004,6 +1075,7 @@ def run_pilot_acceptance(
             "N_passed": n_passed,
             "N_failed": n_failed,
         },
+        "seven_level_funnel": compute_seven_level_funnel(precheck, task_records),
         "pass_rates": {
             "baseline_denominator": "N_run",
             "baseline_ratio": baseline_ratio,
@@ -1124,6 +1196,38 @@ class Lab16PilotAcceptanceFramework(BaseLab):
         self.check("mech_full_n_passed_15", full_run["counts"]["N_passed"], 15)
         self.check("mech_full_ratio_15_15", full_run["pass_rates"]["mechanism_ratio"], "15/15")
 
+        # 七级分母漏斗（Ch13 13.2.3）：happy path 下 L0..L6 全部为 15，单位成本分母 = L6。
+        full_funnel = full_run["seven_level_funnel"]["levels"]
+        for lvl in (
+            "L0_received", "L1_authz_admitted", "L2_clarification_converged",
+            "L3_upstream_ready", "L4_executed_no_error", "L5_verification_passed",
+            "L6_business_accepted",
+        ):
+            self.check(f"mech_full_funnel_{lvl}_15", full_funnel[lvl], 15)
+        self.check("mech_full_funnel_not_ready_0", full_run["seven_level_funnel"]["N_not_ready"], 0)
+        self.check(
+            "mech_full_funnel_unit_cost_denominator",
+            full_run["seven_level_funnel"]["unit_cost_denominator"],
+            "L6_business_accepted",
+        )
+
+        # 预检未通过（缺 metric_id）：套件停在 L3，L0=15、L3..L6=0、N_not_ready=15。
+        omit_funnel = omit_metric["seven_level_funnel"]["levels"]
+        self.check("mech_omit_funnel_l0_15", omit_funnel["L0_received"], 15)
+        self.check("mech_omit_funnel_l3_0", omit_funnel["L3_upstream_ready"], 0)
+        self.check("mech_omit_funnel_l6_0", omit_funnel["L6_business_accepted"], 0)
+        self.check(
+            "mech_omit_funnel_not_ready_15",
+            omit_metric["seven_level_funnel"]["N_not_ready"],
+            15,
+        )
+
+        # 关闭澄清门禁：T04 在 L2（澄清收敛）掉队，L2 透传数降到 14、L6=14。
+        disable_funnel = disable_clar["seven_level_funnel"]["levels"]
+        self.check("mech_disable_clar_funnel_l1_15", disable_funnel["L1_authz_admitted"], 15)
+        self.check("mech_disable_clar_funnel_l2_14", disable_funnel["L2_clarification_converged"], 14)
+        self.check("mech_disable_clar_funnel_l6_14", disable_funnel["L6_business_accepted"], 14)
+
         for tid in TASK_IDS:
             self.check(f"mech_task_{tid}_pass", full_run["tasks_by_id"][tid]["verdict"], "PASS")
 
@@ -1224,16 +1328,12 @@ class Lab16PilotAcceptanceFramework(BaseLab):
         self.check("bnd_unknown_gate_t04_pass", unknown_gate_run["tasks_by_id"]["T04"]["verdict"], "PASS")
 
         non_demonstrated_items = {
-            "seven_level_denominator_funnel": {
-                "name": "Ch15 引用的 Ch13 13.3.2 七级分母漏斗（Ch13 无该小节，见 ERRATA.md）",
-                "demonstrated": False,
-            },
             "scale_out_gate": {
-                "name": "表 15-4 门禁二：扩大生产范围（Scale-Out Gate）",
+                "name": "表 15-2 门禁二：扩大生产范围（Scale-Out Gate）",
                 "demonstrated": False,
             },
             "degrade_and_exit_gate": {
-                "name": "表 15-4 门禁三：触发降级或有序退出（Degrade & Exit Gate）",
+                "name": "表 15-2 门禁三：触发降级或有序退出（Degrade & Exit Gate）",
                 "demonstrated": False,
             },
             "human_time_baseline_minutes": {
@@ -1311,15 +1411,15 @@ class Lab16PilotAcceptanceFramework(BaseLab):
                 claim_id="LAB16-C2",
                 statement="T01–T15 全部通过时 N_assigned=15, N_run=15, N_not_ready=0, N_passed=15；删去 T08 记为 not_run 后基线按 N_run 报 14/14，机制按 N_assigned 报 14/15；关掉澄清门禁后 T04 由 PASS 变为 FAIL 并输出 gross_sales 26000。",
                 support_type=EvidenceSupportType.D1,
-                book_section="Ch15 表 15-3, 15.3.2",
+                book_section="Ch15 15.3.2 表 15-3",
                 local_verification_anchor="mechanism.full_suite, mechanism.drop_t08_suite, mechanism.disable_clarification_suite",
             ).to_dict(),
             ClaimAnnotation(
                 claim_id="LAB16-C3",
-                statement="ch15 引用的 ch13 13.3.2 七级分母漏斗在 ch13 不存在（已记入 ERRATA.md），本实验只实现四个分母计数；表 15-4 扩大范围与退出门禁及人工耗时基线分钟数只列名，demonstrated=False；被测对象为 [STUB] 规则桩，不评估模型准确率。",
-                support_type=EvidenceSupportType.U,
-                book_section="Ch15 15.3.2, 表 15-4",
-                local_verification_anchor="boundaries.non_demonstrated_items",
+                statement="按 Ch13 13.2.3 实现七级分母漏斗（L0–L6）：happy path 全层 15，缺 metric_id 预检拦下停在 L3（N_not_ready=15），关澄清门禁时 T04 在 L2 掉队使 L6=14；单位已验收任务成本以 L6 为分母。表 15-2 扩大范围与退出门禁及人工耗时基线分钟数只列名，demonstrated=False；被测对象为 [STUB] 规则桩，不评估模型准确率。",
+                support_type=EvidenceSupportType.D1,
+                book_section="Ch15 15.3.2 / Ch13 13.2.3 七级漏斗",
+                local_verification_anchor="mechanism.*.seven_level_funnel, boundaries.non_demonstrated_items",
             ).to_dict(),
         ]
 
