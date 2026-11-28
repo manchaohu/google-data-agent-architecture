@@ -92,6 +92,8 @@
 | D-7 | 根目录 `experiments/` 的三份旧规划（Q-2） | 保留原文，文件顶部标注"已被 `demos/LAB_PLAN.md` 取代"；实验编号以本文件为准 | 避免执行工具或读者拿错实验编号 |
 | D-8 | CI 文件位置（Q-3） | 允许放在仓库根目录 `.github/workflows/`，作为第 12.2 节第 2 条的唯一例外 | GitHub Actions 只识别这个位置 |
 | D-9 | Linux 验证环境（Q-4） | Windows 用 `demos/labs/.venv`；WSL / Linux 用仓库外的虚拟环境（如 `~/.venvs/data-agent-labs`），版本与 `pyproject.toml` 锁定一致；STATUS 中写明解释器路径和版本 | Windows 与 Linux 共用一个 `.venv` 目录会冲突 |
+| D-10 | 自 WI-33 起的验收轮次（2026-11-28） | 每个新工作项只在 Windows 原生 DuckDB 上跑一轮：`run_all.py --clean --engine native` 与该实验测试各一次。不跑降级兼容层，不跑 WSL。降级代码保留，不删除。WI-44 的范围见 D-11 | 本机 DuckDB 已能加载。降级层和 WSL 重复的是同一套断言，不改变演示结论 |
+| D-11 | WI-44 验收范围（2026-11-28） | 只要求 Windows 原生一轮。Windows 降级、WSL 原生、WSL 降级不是验收条件。降级代码保留 | 用户确认这三组不作为必须项 |
 
 ---
 
@@ -524,7 +526,7 @@ demos/
 | **P1 基础设施与 R1 修订** | v0.2 | 建 `demos/labs` 工程与 `lab_base`；**先做 LAB-04**；再做 LAB-01、02、03、05、06、DEMO-01；建 CI 矩阵；按复核结果做 WI-17 修复 | 7 个修订实验全部满足第 10 节完成标准；STATUS.md 中 3 项已知问题关闭；`demos/reviews/P1_REVIEW.md` 列出的问题全部关闭，并由规划方复核签收 |
 | **P2 补章节空白与高价值实验** | v0.3 | LAB-11、LAB-12（Ch10），LAB-13（Ch11），LAB-09（Ch07），LAB-10（Ch09） | 第 10、11 章有可运行实验 |
 | **P3 加深** | v0.4 | LAB-07、LAB-08、LAB-14、LAB-15 | 十五章中除 Ch15 外都有实验覆盖 |
-| **P4 收束** | v1.0 | LAB-16、DEMO-02、6 张案例卡、学习路径（附录 B）、录屏脚本；在 Windows 和 Linux 全新环境复跑；请 2 名未参与开发的读者试做练习 | 试读者能独立完成每个实验的练习，并说清第 1 节的三件事 |
+| **P4 收束** | v1.0 | LAB-16、DEMO-02、6 张案例卡、学习路径（附录 B）、录屏脚本；在 Windows 全新环境复跑；请 2 名未参与开发的读者试做练习 | 试读者能独立完成每个实验的练习，并说清第 1 节的三件事 |
 
 **排序理由**：
 
@@ -549,6 +551,8 @@ demos/
 - [ ] 输出中的 `summary`、`difference` 等说明文字里的数字全部来自运行结果，不写死。
 - [ ] 反事实测试真的关闭了机制并重新运行；不得用字面量代替反事实结果。
 - [ ] 边界用例实际走到了它声称要演示的分支，测试断言拒绝原因（`reason_code`），而不只断言"被拒绝"。
+
+自 WI-33 起适用 D-10：该工作项的执行与签收只跑 Windows 原生 DuckDB 一轮。D-11：Windows 降级、WSL 原生、WSL 降级不是验收条件。降级代码保留。已有的多组合记录保持原样。
 
 ---
 
@@ -626,9 +630,9 @@ demos/
 | WI-41 | P4 | DEMO-02 | 第 7.2 节 | 同上 |
 | WI-42 | P4 | 6 张案例卡 | 第 8 节 | `cases/*.md` |
 | WI-43 | P4 | 总 README、学习路径、录屏脚本 | 附录 B | `README.md`、`docs/` |
-| WI-44 | P4 | 全新环境复跑（Windows 与 Linux）并整理勘误清单 | 第 9 节 P4、附录 A | 复跑记录；`ERRATA.md` 提交给书稿作者 |
+| WI-44 | P4 | 全新环境复跑（Windows 原生）并整理勘误清单 | 第 9 节 P4、附录 A、D-11 | 复跑记录；`ERRATA.md` 提交给书稿作者 |
 
-工作项之间的依赖：WI-02、WI-04 完成后才能开始任何实验工作项；WI-17、WI-18 完成并经规划方复核签收后才能开始 P2（已于 2026-11-27 有条件签收，见 `demos/reviews/P1_SIGNOFF.md`）；WI-19 完成后才能开始 WI-20；WI-20 与 WI-20a 完成并经规划方签收后才能开始 WI-21、WI-22、WI-41；WI-40 依赖全部 P1 工作项。
+工作项之间的依赖：WI-02、WI-04 完成后才能开始任何实验工作项；WI-17、WI-18 完成并经规划方复核签收后才能开始 P2（已于 2026-11-27 有条件签收，见 `demos/reviews/P1_SIGNOFF.md`）；WI-19 完成后才能开始 WI-20；WI-20 与 WI-20a 完成并经规划方签收后才能开始 WI-21、WI-22、WI-41；WI-21 已于 2026-11-27 签收（见 `demos/reviews/P2_WI21_SIGNOFF.md`）；WI-22 已于 2026-11-27 签收（见 `demos/reviews/P2_WI22_SIGNOFF.md`）；WI-23 已于 2026-11-28 签收（见 `demos/reviews/P2_WI23_SIGNOFF.md`）；WI-24 已于 2026-11-28 签收（见 `demos/reviews/P2_WI24_SIGNOFF.md`）；WI-25 已于 2026-11-28 签收（见 `demos/reviews/P2_WI25_SIGNOFF.md`）；P2 已于 2026-11-28 签收（见 `demos/reviews/P2_SIGNOFF.md`）；WI-30 已于 2026-11-28 签收（见 `demos/reviews/P3_WI30_SIGNOFF.md`）；WI-31 已于 2026-11-28 签收（见 `demos/reviews/P3_WI31_SIGNOFF.md`）；WI-32 已于 2026-11-28 签收（见 `demos/reviews/P3_WI32_SIGNOFF.md`）；WI-33 已于 2026-11-28 签收（见 `demos/reviews/P3_WI33_SIGNOFF.md`）；P3 已于 2026-11-28 签收（见 `demos/reviews/P3_SIGNOFF.md`）；WI-40 已于 2026-11-28 签收（见 `demos/reviews/P4_WI40_SIGNOFF.md`）；WI-41 已于 2026-11-28 签收（见 `demos/reviews/P4_WI41_SIGNOFF.md`）；WI-42 已于 2026-11-28 签收（见 `demos/reviews/P4_WI42_SIGNOFF.md`）；WI-43 已于 2026-11-28 签收（见 `demos/reviews/P4_WI43_SIGNOFF.md`）；WI-44 已于 2026-11-28 签收（见 `demos/reviews/P4_WI44_SIGNOFF.md`）。验收只认 Windows 原生。P4 退出仍待两名未参与开发的读者试做，试做单见 `demos/reviews/P4_READER_TRIAL.md`。不打 v1.0 标签。WI-40 依赖全部 P1 工作项。
 
 ### 12.4 关键断言值
 
@@ -675,8 +679,17 @@ demos/
 | LAB-12 | `late_arrival_scenario` run 2：`lookback_days = 3` / `= 30` / `= 3` 加 `fullyRefresh` | 增量表 0 行、Q3 25000 / 2 行、23000 / 2 行、23000 |
 | LAB-13 | 三层各 3 次 / 各 4 次 | 最坏 27 次 / 64 次 |
 | DEMO-02 | 管道修复后重述（r1 来自 3 天窗口，r2 来自 30 天窗口） | r1 = 25000 保持不变，r2 = 23000，parent 为 r1，delta = −2000 |
+| LAB-11 | 无 `schemaSuffix`，审查关闭后执行 `fct_order_settlement` 及其上游 | 物理 schema = 规范 schema = `dwd_commerce`；生产哨兵 `line_id = 'SENTINEL_PROD'` 由 1 变为 0 |
+| LAB-11 | `schemaSuffix = pr88` 且写集审查开启 | 物理 schema = `dwd_commerce_pr88`，规范 schema 仍为 `dwd_commerce`；哨兵保持 1；不对 `dwd_commerce` 写入 |
+| LAB-11 | 有 `pr88`，但动作 SQL 含 `DELETE FROM dwd_commerce.fct_order_settlement WHERE line_id = 'SENTINEL_PROD'`，审查关闭 | 哨兵由 1 变为 0 |
+| LAB-11 | 同一条硬编码 DELETE，审查开启 | 原因码 `HARDCODED_TARGET_BYPASS`；该 DELETE 执行次数 0；哨兵保持 1 |
+| LAB-11 | 同一输入 Hermetic 编译两次 / `non_hermetic` 编译两次 | 内容哈希相同 / 内容哈希不同 |
+| LAB-11 | 增量动作没有 `${when(incremental(), ...)}` | 编译成功，告警码 `INCREMENTAL_DEGENERATED_TO_FULL`；fixture 里已有该宏的 `fct_refunds_incremental` 告警数为 0 |
+| LAB-11 | 假时钟推进到编译后整 24 小时再执行 | `COMPILATION_EXPIRED`，哨兵保持 1 |
+| LAB-11 | dry-run：入口 `fct_refunds_incremental`，`transitiveDependentsIncluded` 关 / 开 | 覆写表 1 / 3。开时的覆写表为 `dwd_commerce_pr88.fct_refunds_incremental`、`dwd_commerce_pr88.fct_order_settlement`、`dws_commerce_pr88.dws_warehouse_daily_net_sales`。`assert_settlement_quality` 在闭包内，不计入覆写表。`stg_sales_orders` 不在闭包内。dry-run 不执行 SQL |
+| LAB-11 | SQL 只把生产表名放在字符串里，AST 看不到表引用 | 审查结果 `DYNAMIC_SQL_NOT_VISIBLE`；执行次数 0；哨兵保持 1 |
 
-第 12.4 节未列出的实验（LAB-07、08、09、11、14、15、16），由执行方按第 7 节规格卡设计具体数值，在实现前写进 `PLAN_FEEDBACK.md` 供规划方确认。
+第 12.4 节未列出的实验都已有确认条目。LAB-07 的关键值在已确认的 FB-14，实现已签收。LAB-08 的关键值在已确认的 FB-15，实现已签收。LAB-09 的关键值在已确认的 FB-13。LAB-10、LAB-11 的关键值已在上表锁定。LAB-14 的关键值在已确认的 FB-16，实现已签收。LAB-15 的关键值在已确认的 FB-17，实现已签收。LAB-16 的关键值在已确认的 FB-18，实现已签收。
 
 ---
 
@@ -711,6 +724,48 @@ demos/
 | 2026-11-27 | 初稿 |
 | 2026-11-27 | 确认 D-1 至 D-4，新增 D-5（规划与执行分工）；新增第 12 节执行交接（工作项清单、关键断言值、反馈流程） |
 | 2026-11-27 | WI-20 复核（`demos/reviews/P2_WI20_REVIEW.md`）：新增 WI-20a；WI-21、WI-22、WI-41 改为依赖 WI-20a 签收；LAB-12 断言依赖开关只在动作级设置，新增 `late_arrival_scenario` 回刷窗口场景和 `--full-refresh` 练习；DEMO-02 明确 r1 来自 3 天窗口；第 12.4 节 LAB-12 补具体数值和测量位置，新增回刷窗口一行 |
+| 2026-11-27 | WI-20 签收（`demos/reviews/P2_WI20_SIGNOFF.md`）：W-1 至 W-7 关闭，FB-09 确认；WI-21、WI-22、WI-41 解除阻塞，下一工作项为 WI-21 |
+| 2026-11-27 | 安排 WI-21（LAB-11）：第 12.4 节锁定写集审查、哨兵行、爆炸半径 1/3 与动态 SQL 边界；执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-21 |
+| 2026-11-27 | WI-21 签收（`demos/reviews/P2_WI21_SIGNOFF.md`）：第 12.4 节九行与四项模拟器增量关闭，FB-10 确认；下一工作项为 WI-22 |
+| 2026-11-27 | 安排 WI-22（LAB-12）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-22。WAP 对外视图、发布指针、视图快照与补测的可观察结果沿用第 12.4 节已有金额，不新增金额 |
+| 2026-11-27 | WI-22 签收（`demos/reviews/P2_WI22_SIGNOFF.md`）：第 12.4 节四行与三项模拟器增量关闭，FB-11 确认；下一工作项为 WI-23（LAB-13）。DEMO-02 仍是 WI-41 |
+| 2026-11-28 | 安排 WI-23 第一步（LAB-13 提案）：第 12.4 节只锁定重试乘数 27/64，其余四段先写 `PLAN_FEEDBACK.md` 的 FB-12，确认前不实现。执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-23 |
+| 2026-11-28 | 确认 FB-12：LAB-13 金额 18000/45000、泄露 2 行、字符数 34290/3927、重试 27/64 可用。物理表用 `sales_refunds`；SOP 只按 `procedure #07` 命中；`--retries-per-layer` 表示每层尝试次数。确认前不实现 |
+| 2026-11-28 | 安排 WI-23 第二步（实现 LAB-13）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-23 第二步。数值以 FB-12 规划方确认节为准 |
+| 2026-11-28 | WI-23 签收（`demos/reviews/P2_WI23_SIGNOFF.md`）：FB-12 五段关闭；下一工作项为 WI-24（LAB-09）第一步。第 12.4 节没有 LAB-09 的关键值，确认前不实现 |
+| 2026-11-28 | 安排 WI-24 第一步（LAB-09 提案）：环比金额沿用 `qoq_s1`，合成流只写进 FB-13，确认前不实现。执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-24 |
+| 2026-11-28 | 确认 FB-13：LAB-09 使用 27000/23000/-4000、截断 35000 对拉齐 50000、字符串比较为真、歧义作业采信 J8。合成流放在实验模块内，不改 `stream_events.jsonl`。确认前不实现 |
+| 2026-11-28 | 放行 WI-24 第二步（LAB-09 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-24 第二步。不改第 12.4 节，不改 `stream_events.jsonl` |
+| 2026-11-28 | WI-24 签收（`demos/reviews/P2_WI24_SIGNOFF.md`）：FB-13 六段关闭；下一工作项为 WI-25（LAB-10）。第 12.4 节已有 LAB-10 的关键值，可以跳过提案 |
+| 2026-11-28 | 放行 WI-25（LAB-10 实现）：跳过提案。错误定义前五关通过并对上 `q3_v1_discounted_minor`，第六关对照 `q3_v2_net_s1_minor`。`invented_column` 的绑定失败必须来自 DuckDB `EXPLAIN`。降级层整项 SKIP。执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-25 |
+| 2026-11-28 | WI-25 签收（`demos/reviews/P2_WI25_SIGNOFF.md`）：第 12.4 节两行关闭。P2 签收（`demos/reviews/P2_SIGNOFF.md`）。下一工作项为 WI-30（LAB-07），先提案 |
+| 2026-11-28 | 安排 WI-30 第一步（LAB-07 提案）：字段沿用第 3.3 节的 usage-contract，50 列里的 3/47 沿用规格卡。执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-30。确认前不实现 |
+| 2026-11-28 | 规划方写入并确认 FB-14：LAB-07 使用书中的四个契约字段、分类标签 50 对剩余 3、幽灵路径 `orderz`、并发增量合并。确认后仍不实现，直到放行第二步 |
+| 2026-11-28 | 放行 WI-30 第二步（LAB-07 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-30 第二步。不改 `fixtures/`，不改 `catalog_context.py` |
+| 2026-11-28 | WI-30 签收（`demos/reviews/P3_WI30_SIGNOFF.md`）：FB-14 五段关闭。下一工作项为 WI-31（LAB-08），第 12.4 节没有关键值，先提案 |
+| 2026-11-28 | 规划方写入并确认 FB-15：LAB-08 使用 26000/25000/23000、窗口 2 的 38000、澄清与拒答 0 次计算、语法 3 次对基线 4 次。确认前不实现 |
+| 2026-11-28 | 放行 WI-31 第二步（LAB-08 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-31 第二步。不改 `fixtures/`，不改 `benchmarks.py`，不改 `contracts.py` |
+| 2026-11-28 | WI-31 签收（`demos/reviews/P3_WI31_SIGNOFF.md`）：FB-15 七段关闭。下一工作项为 WI-32（LAB-14），第 12.4 节没有关键值，先提案 |
+| 2026-11-28 | 规划方写入并确认 FB-16：LAB-14 使用种子里的投毒备注和 3 个 VIP 号码。未审批外发条数为 0。EXPORT DATA 解析失败即拒绝。确认前不实现 |
+| 2026-11-28 | 放行 WI-32 第二步（LAB-14 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-32 第二步。不改 `fixtures/`，不新增投毒文本，不发邮件 |
+| 2026-11-28 | WI-32 签收（`demos/reviews/P3_WI32_SIGNOFF.md`）：FB-16 五段关闭。下一工作项为 WI-33（LAB-15），第 12.4 节没有关键值，先提案 |
+| 2026-11-28 | 新增 D-10：自 WI-33 起每个工作项只验收 Windows 原生 DuckDB 一轮。降级代码保留。Linux 与降级全矩阵留到 WI-44 |
+| 2026-11-28 | 规划方写入并确认 FB-17：LAB-15 使用合成 5 轮对话、扇出 20000 对预聚合 10000、S3 漏算 500。确认前不实现。验收按 D-10 |
+| 2026-11-28 | 放行 WI-33 第二步（LAB-15 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-33 第二步。不改 `fixtures/`。验收按 D-10，只跑 Windows 原生一轮 |
+| 2026-11-28 | WI-33 签收（`demos/reviews/P3_WI33_SIGNOFF.md`）：FB-17 三段关闭。P3 签收（`demos/reviews/P3_SIGNOFF.md`）。下一工作项为 WI-40（LAB-16），第 12.4 节没有关键值，先提案 |
+| 2026-11-28 | 规划方写入并确认 FB-18：LAB-16 用 T01–T15 的分单位金额和四个分母计数。不改 DEMO-01。确认前不实现。验收按 D-10 |
+| 2026-11-28 | 放行 WI-40 第二步（LAB-16 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-40 第二步。不改 `DEMO-01`，不改 `fixtures/`。验收按 D-10，只跑 Windows 原生一轮 |
+| 2026-11-28 | WI-40 签收（`demos/reviews/P4_WI40_SIGNOFF.md`）：FB-18 关闭。下一工作项为 WI-41（DEMO-02）。第 12.4 节已有 r1 = 25000、r2 = 23000、差额 −2000，可以跳过提案。不宣告 P4 退出 |
+| 2026-11-28 | 放行 WI-41（DEMO-02 实现）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-41。不改 `fixtures/`，不改共享模拟器。验收按 D-10，只跑 Windows 原生一轮 |
+| 2026-11-28 | WI-41 签收（`demos/reviews/P4_WI41_SIGNOFF.md`）：第 12.4 节 DEMO-02 一行关闭。下一工作项为 WI-42（6 张案例卡）。不宣告 P4 退出 |
+| 2026-11-28 | 放行 WI-42（6 张案例卡）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-42。内容来自书稿表格，不改实验代码 |
+| 2026-11-28 | WI-42 签收（`demos/reviews/P4_WI42_SIGNOFF.md`）：6 张案例卡关闭。下一工作项为 WI-43（总 README、学习路径、录屏脚本）。不宣告 P4 退出 |
+| 2026-11-28 | 放行 WI-43（总 README、学习路径、录屏脚本）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-43。不改实验代码。不开始 WI-44 |
+| 2026-11-28 | WI-43 签收（`demos/reviews/P4_WI43_SIGNOFF.md`）：总 README、三条学习路径与 18 份口播稿关闭。下一工作项为 WI-44。不宣告 P4 退出 |
+| 2026-11-28 | 放行 WI-44（全新环境复跑与勘误汇总）：执行提示词见 `demos/EXECUTION_PROMPTS.md` 提示词 WI-44。克隆本地仓库，不改实验代码，不打版本标签 |
+| 2026-11-28 | 新增 D-11：WI-44 只验收 Windows 原生一轮。Windows 降级、WSL 原生、WSL 降级不是验收条件。降级代码保留 |
+| 2026-11-28 | WI-44 签收（`demos/reviews/P4_WI44_SIGNOFF.md`，提交 `01ea99f`）：勘误 `ERR-01` 至 `ERR-11` 关闭。验收按 D-11。不宣告 P4 退出，不打 v1.0 标签。剩余条件是两名未参与开发的读者试做 |
+| 2026-11-28 | 给出 P4 读者试做单（`demos/reviews/P4_READER_TRIAL.md`）。不代填，不放行实现提示词，不宣告 P4 退出 |
 | 2026-11-27 | P1 有条件签收（`demos/reviews/P1_SIGNOFF.md`）；新增 WI-19（P1 遗留收尾）作为 P2 第一个工作项 |
 | 2026-11-27 | P1 第二轮复核后：新增 WI-18（`demos/reviews/P1_REVIEW_R2.md`），P2 前置条件改为 WI-17、WI-18 完成并签收 |
 | 2026-11-27 | P1 复核后修订：新增 D-6 至 D-9；LAB-04 规格补引擎连接关闭外部访问、AST 硬性要求、扩充对抗用例、差分与零重试的演示要求；LAB-06 MIXED_CAUSE 改为 v1/v2 两种顺序；第 10 节新增 5 条完成标准；第 12.2 节新增第 7–10 条；新增 WI-17；第 12.4 节修订 LAB-04、新增 LAB-06 MIXED_CAUSE 关键值；P1 退出条件加入复核签收 |
