@@ -48,10 +48,10 @@
 
 | 目录 / 文件 | 内容与定位 | 当前状态 |
 | :--- | :--- | :---: |
-| [`book/`](book/README.md) | 全书 15 章正文（`front-matter.md`、5 篇、`ch01`–`ch15`、SVG 图表）与增补总规划 | R1.1 已入库；最新解耦版在专题分支 |
+| [`book/`](book/README.md) | 全书 15 章正文（`front-matter.md`、5 篇、`ch01`–`ch15`、SVG 图表）与增补总规划 | R1.1 已入库；最新解耦版与 WP1/WP2 增量在专题分支 |
 | [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 纯离线可复跑实验（Python + DuckDB 兼容层/SQLite，0 云端 API 调用，含 6 个机制实验 + 1 个串联演示） | **已交付并验收通过** |
 | [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 在专题分支推进 |
-| [`book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK 深度拆解、企业自建 Remote MCP Gateway 蓝图与 `NL → IR → SQL` 增补总规划 | 位于规划分支（PR #3 跟踪） |
+| [`book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK 深度拆解、企业自建 Remote MCP Gateway 蓝图与 `NL → IR → SQL` 增补总规划 | 随 PR #3 交付 |
 
 ### 核心专题分支说明
 
@@ -59,6 +59,7 @@
 | :--- | :--- |
 | `main` | 稳定基线（R1.1 书稿 + R1 实验源码 + R2 规划文档） |
 | `rewrite/decoupled-google-impl` | **当前唯一书稿上游基线**（commit `59d49dd`，与 `backup/v1.3-decoupled-google-impl` / `dev_01` 同步）：已完成全书 5 篇「通用架构原则 / Google Cloud 实现 / 开源竞品对照（Wren AI、dbt Core、OpenMetadata、Iceberg）」解耦 |
+| `feat/wp1-wp2-dak-and-ir-gaps` | 基于 `rewrite/decoupled-google-impl` 的 **WP1 / WP2 正文增量分支**（PR #4）：已完成 DAK v1.3.0 深度拆解、Remote MCP Gateway 蓝图、软硬护栏、非 GCP 落地路径与 `NL → IR → SQL` 选型补强，待同步 `book/front-matter.md` 索引后合入 |
 | `rewrite/book-r2` | 全书事实台账（`ledger/`）与自动化文风/事实核验脚本 `check_r2.py` |
 | `labs/r2-s01-acceptance-v3` / `labs/r2-s01-blind-batch1` / `labs/r2-s01-batch2-preflight` | 端到端场景 **S01 · 陌生数据源接入探查** 的双合成数仓、冻结评分器、Batch 1 盲测揭盲与 Batch 2 派发准备 |
 | `plan/dak-ir-content-gap-plan` | 缺失内容补齐总规划与零冲突文档交付（PR #3） |
