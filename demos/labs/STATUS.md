@@ -872,4 +872,27 @@
 
 ---
 
-> **当前状态**：**`WI-33`（`LAB-15` 评测口径与漂移哨兵）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `16/16 PASS`、`test_lab15` `3/3 OK`、`test_17_lab15` `1/1 OK`）；按协作约定在此停下，暂不开始 `LAB-16` 或后续工作项。**
+### WI-40（第二步）：`LAB-16` 试点验收框架 T01–T15（已完成）
+
+- **完成日期**：2026-11-28
+- **提交范围**：
+  - `src/data_agent_labs/registry.py`：注册 `LAB-16`（`lab16_pilot_acceptance_framework`，章节 `Ch15`，`required_capabilities=()`）。
+  - `demos/labs/ERRATA.md`：写入一行记录 `ch15` 第 15.3.2 节引用的“七级分母漏斗”在 `ch13` 中无对应小节的差异，声明 `LAB-16` 仅实现 `ch15` 点名的四个分母计数。
+  - `labs/lab16_pilot_acceptance_framework/run_lab16.py` 与 `README.md`：在实验模块内实现静态契约预检、规则桩服务 `PilotAcceptanceServiceStub`（`[STUB]`）、验收运行器 `run_pilot_acceptance` 与 3 个默认空值的内存 CLI 参数（`--omit-contract-field`、`--drop-task`、`--disable-gate`），不修改 `DEMO-01`、`benchmarks.py`、`fixtures/` 与 `book/`：
+    1. 静态预检：`pilot_contract`（`metric_id = net_sales_v2` 等 13 个必填字段）与 `adapter_contract`（6 个必填字段，`readiness_watermark_endpoint` 仅检查字段存在，`network_calls = 0`）。字段齐全时 `READY`；省略 `metric_id` 时 `NOT_READY`，套件不启动（`N_assigned=15`、`N_run=0`、`N_not_ready=15`、`N_passed=0`）。
+    2. T01–T15 行为验收：金额以分为单位对照 `benchmarks.py`，全通过时四个计数为 `15, 15, 0, 15`。
+    3. 分母与门禁对照：`--drop-task T08` 将 `T08` 标为 `not_run`（`15, 14, 1, 14`），基线通过率 `14/14`、机制通过率 `14/15`；`--disable-gate clarification` 仅让 `T04` 从 `PASS` 变为 `FAIL` 并直出 `gross_sales = 26000`（`15, 15, 0, 14`）。
+    4. 边界：未知任务编号报 `UNKNOWN_TASK`（计数保持 `15, 15, 0, 15`），未知门禁报 `UNKNOWN_GATE`（`T04` 仍 `PASS`）；`seven_level_denominator_funnel`、`scale_out_gate`、`degrade_and_exit_gate`、`human_time_baseline_minutes`、`real_llm_accuracy` 与 `watermark_url_http_call` 的 `demonstrated` 均为 `False`。
+  - `tests/test_lab16_pilot_acceptance_framework.py`（`test_01`–`test_03`）与 `tests/test_cli_subprocess_e2e.py`（`test_18_lab16_subprocess_cli_params`）：覆盖静态预检、T01–T15 全部行为与 `benchmarks` 对照、五组反事实、未知参数与 `demonstrated=False` 边界、`ERRATA.md`、README 要求、无裸 `assert` 及 3 次 CLI 子进程实测。
+- **共享模块修改说明**：仅在 `src/data_agent_labs/registry.py` 新增 `LAB-16` 注册项、新增 `demos/labs/ERRATA.md` 及在 `tests/test_cli_subprocess_e2e.py` 追加 `test_18_lab16_subprocess_cli_params`；未修改 `DEMO-01`、`benchmarks.py`、`fixtures/`、`LAB_PLAN.md`、`demos/reviews/` 与 `book/`。
+- **验收与测试结果（按 `D-10` 仅执行 Windows 原生一轮）**：
+  - 解释器与版本：`D:\humanchao\AI实验\google-data-agent-architecture\demos\labs\.venv\Scripts\python.exe`（`Python 3.12.10` / `duckdb 1.1.3` / `sqlglot 30.35.0`，运行前已清除 `DATA_AGENT_ENGINE`）。
+  - `unittest tests/test_lab16_pilot_acceptance_framework.py -v`：**`Ran 3 tests in 0.607s`（`OK`）**。
+  - `unittest tests/test_cli_subprocess_e2e.py -k test_18_lab16 -v`：**`Ran 1 test in 2.256s`（`OK`）**。
+  - `run_all.py --clean --engine native`：**`total=17, PASS=17, FAIL=0, SKIP=0`**（`11432.01 ms`；`LAB-16` `69/69 assertions, 1094.75 ms`）。
+  - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
+- **与规划的偏差**：无偏差；全部关键值、分母计数、门禁行为、`ERRATA.md` 记录与边界声明严格按 `PLAN_FEEDBACK.md` `FB-18`（2026-11-28 确认）与 `D-10` 落实。
+
+---
+
+> **当前状态**：**`WI-40` 第二步（`LAB-16` 试点验收框架 T01–T15）已完成并通过按 `D-10` 约定的 Windows 原生 DuckDB 单轮验收（`run_all.py` `17/17 PASS`、`test_lab16` `3/3 OK`、`test_18_lab16` `1/1 OK`）；按协作约定在此停下，暂不实现 `DEMO-02` 或后续工作项。**

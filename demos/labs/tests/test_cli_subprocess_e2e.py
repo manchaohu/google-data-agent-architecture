@@ -888,6 +888,99 @@ class TestCLISubprocessE2E(unittest.TestCase):
                 "EQUIVALENT",
             )
 
+    def test_18_lab16_subprocess_cli_params(self) -> None:
+        script = (
+            _LABS_ROOT
+            / "labs"
+            / "lab16_pilot_acceptance_framework"
+            / "run_lab16.py"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. --omit-contract-field metric_id -> NOT_READY, N_run=0, N_not_ready=15
+            out_omit = tmp_path / "omit_metric_id"
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_omit),
+                    "--omit-contract-field",
+                    "metric_id",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            ic_1 = json.loads((out_omit / "lab16_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_1["precheck"]["status"], "NOT_READY")
+            self.assertEqual(ic_1["counts"]["N_assigned"], 15)
+            self.assertEqual(ic_1["counts"]["N_run"], 0)
+            self.assertEqual(ic_1["counts"]["N_not_ready"], 15)
+            self.assertEqual(ic_1["counts"]["N_passed"], 0)
+
+            # 2. --drop-task T08 -> N_not_ready=1, baseline=14/14, mechanism=14/15
+            out_drop = tmp_path / "drop_t08"
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_drop),
+                    "--drop-task",
+                    "T08",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            ic_2 = json.loads((out_drop / "lab16_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_2["counts"]["N_assigned"], 15)
+            self.assertEqual(ic_2["counts"]["N_run"], 14)
+            self.assertEqual(ic_2["counts"]["N_not_ready"], 1)
+            self.assertEqual(ic_2["counts"]["N_passed"], 14)
+            self.assertEqual(ic_2["pass_rates"]["baseline_ratio"], "14/14")
+            self.assertEqual(ic_2["pass_rates"]["mechanism_ratio"], "14/15")
+
+            # 3. --disable-gate clarification -> T04 FAIL, observed 26000, N_passed=14
+            out_dis = tmp_path / "disable_clarification"
+            proc3 = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--output-dir",
+                    str(out_dis),
+                    "--disable-gate",
+                    "clarification",
+                    "--json",
+                ],
+                cwd=str(_LABS_ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc3.returncode, 0, msg=proc3.stderr)
+            ic_3 = json.loads((out_dis / "lab16_evidence.json").read_text(encoding="utf-8"))[
+                "mechanism"
+            ]["interactive_cli_run"]
+            self.assertEqual(ic_3["tasks_by_id"]["T04"]["verdict"], "FAIL")
+            self.assertEqual(ic_3["tasks_by_id"]["T04"]["observed"]["amount_minor"], 26000)
+            self.assertEqual(ic_3["counts"]["N_passed"], 14)
+            self.assertEqual(ic_3["counts"]["N_assigned"], 15)
+            self.assertEqual(ic_3["counts"]["N_run"], 15)
+            self.assertEqual(ic_3["counts"]["N_not_ready"], 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

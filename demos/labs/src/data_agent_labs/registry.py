@@ -197,6 +197,16 @@ OFFICIAL_LABS: Tuple[LabSpec, ...] = (
         required_capabilities=(),
         is_official=True,
     ),
+    LabSpec(
+        lab_id="LAB-16",
+        title="试点验收框架 T01–T15 (Pilot Acceptance Framework T01–T15)",
+        folder_name="lab16_pilot_acceptance_framework",
+        module_path="labs.lab16_pilot_acceptance_framework.run_lab16",
+        class_name="Lab16PilotAcceptanceFramework",
+        book_chapters=("Ch15",),
+        required_capabilities=(),
+        is_official=True,
+    ),
 )
 
 
