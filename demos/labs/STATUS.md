@@ -951,6 +951,40 @@
   - 未运行组合说明：按 `D-10`，本轮未运行降级兼容层（`compat`）与 WSL，也未运行 GitHub Actions CI。
 - **与规划的偏差**：无偏差；总 README、学习路径顺序与口播稿数字/命令严格按 `LAB_PLAN.md` 附录 B、第 12.4 节及各实验 README 落实。
 
+### 2026-11-28（WI-44 全新环境复跑与勘误汇总）
+
+- **范围**：按 `WI-44` 要求，基于本地仓库提交 `787f07e`（`WI-43: 总 README、学习路径与录屏口播稿`）分别克隆两份全新临时目录（不克隆 `origin`），按 `demos/labs/README.md` 从零创建 `.venv` 并执行 `pip install -e .`（依赖 `duckdb==1.1.3`、`sqlglot==30.35.0`），串行运行 4 组 `run_all.py --clean` 与 `unittest discover -s tests -v`，并将 `LAB_PLAN.md` 附录 A 剩余条目汇总至 `demos/labs/ERRATA.md`（保留已有 `ERR-01`，补齐 `ERR-02`–`ERR-11`）。
+- **克隆与祖先校验**：
+  - Windows 临时克隆：`C:\Users\manchaohu\AppData\Local\Temp\data-agent-labs-wi44-win`（`787f07e` 祖先校验返回 `0`）
+  - WSL 临时克隆：`/tmp/data-agent-labs-wi44-wsl`（`787f07e` 祖先校验返回 `0`）
+- **四组合全新环境复跑结果**：
+  1. **Windows 原生**（清除 `DATA_AGENT_ENGINE`，`--engine native`）
+     - 解释器：`C:\Users\manchaohu\AppData\Local\Temp\data-agent-labs-wi44-win\demos\labs\.venv\Scripts\python.exe`
+     - 版本：`Python 3.12.10` | `duckdb 1.1.3` | `sqlglot 30.35.0` | `sqlite 3.49.1`
+     - `run_all.py --clean --engine native`：`total=18, PASS=18, FAIL=0, SKIP=0`（耗时 `16997.92 ms`；`LAB-04` 为 `186/186 assertions`）
+     - `python -m unittest discover -s tests -v`：`Ran 169 tests in 161.608s` -> `OK`（0 failed，0 skipped）
+  2. **Windows 降级**（`DATA_AGENT_ENGINE=compat`，`--engine compat`）
+     - 解释器：`C:\Users\manchaohu\AppData\Local\Temp\data-agent-labs-wi44-win\demos\labs\.venv\Scripts\python.exe`
+     - 版本：`Python 3.12.10` | `duckdb 1.1.3`（已安装但降级模式禁用） | `sqlglot 30.35.0` | `sqlite 3.49.1`（引擎标识 `compat-sqlite3-3.49.1`）
+     - `run_all.py --clean --engine compat`：`total=18, PASS=14, FAIL=0, SKIP=4`（耗时 `3887.62 ms`）
+     - 跳过项及原因：`LAB-10`、`LAB-11`、`LAB-12`、`DEMO-02`，均为 `Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.49.1`
+     - 断言条数差异：`LAB-04` 在降级模式下为 `185/185 assertions`（原生模式为 `186/186 assertions`，因 `compat` 引擎不支持 schema 能力少 1 条断言；按要求仅记录不改测试）
+     - `python -m unittest discover -s tests -v`：`Ran 169 tests in 76.586s` -> `OK (skipped=29)`
+  3. **WSL 原生**（清除 `DATA_AGENT_ENGINE`，`--engine native`）
+     - 解释器：`/tmp/data-agent-labs-wi44-wsl/demos/labs/.venv/bin/python`
+     - 版本：`Python 3.12.16` | `duckdb 1.1.3` | `sqlglot 30.35.0` | `sqlite 3.54.1`
+     - `run_all.py --clean --engine native`：`total=18, PASS=18, FAIL=0, SKIP=0`（耗时 `7773.9 ms`；`LAB-04` 为 `186/186 assertions`）
+     - `python -m unittest discover -s tests -v`：`Ran 169 tests in 39.910s` -> `OK`（0 failed，0 skipped）
+  4. **WSL 降级**（`DATA_AGENT_ENGINE=compat`，`--engine compat`）
+     - 解释器：`/tmp/data-agent-labs-wi44-wsl/demos/labs/.venv/bin/python`
+     - 版本：`Python 3.12.16` | `duckdb 1.1.3`（已安装但降级模式禁用） | `sqlglot 30.35.0` | `sqlite 3.54.1`（引擎标识 `compat-sqlite3-3.54.1`）
+     - `run_all.py --clean --engine compat`：`total=18, PASS=14, FAIL=0, SKIP=4`（耗时 `670.16 ms`）
+     - 跳过项及原因：`LAB-10`、`LAB-11`、`LAB-12`、`DEMO-02`，均为 `Missing required engine capabilities ['native_duckdb'] in compat-sqlite3-3.54.1`
+     - 断言条数差异：`LAB-04` 在降级模式下为 `185/185 assertions`（原生模式为 `186/186 assertions`；按要求仅记录不改测试）
+     - `python -m unittest discover -s tests -v`：`Ran 169 tests in 20.738s` -> `OK (skipped=29)`
+- **勘误汇总**：仅更新 `demos/labs/ERRATA.md`，保留 `ERR-01` 并补齐 `LAB_PLAN.md` 附录 A 全部条目（`ERR-02`–`ERR-11`）；本轮复跑未发现新的实验运行失败或额外勘误。
+- **里程碑核对**：**代码与文档已齐、版本标签未打、读者试做未做**（不打 `v1.0` 标签，不宣告 P4 退出）。
+
 ---
 
-> **当前状态**：**`WI-43`（总 README、学习路径与 18 份录屏口播稿）已完成并通过 Windows 原生 `run_all.py --clean --engine native` 复核（`18/18 PASS`）；按协作约定在此停下，暂不开始 `WI-44` 或打版本标签。**
+> **当前状态**：**`WI-44`（Windows/WSL 原生与降级 4 组合全新环境复跑及 `ERRATA.md` 汇总）已完成并全部通过；代码与文档已齐、版本标签未打、读者试做未做。**
