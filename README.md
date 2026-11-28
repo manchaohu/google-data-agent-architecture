@@ -44,25 +44,23 @@
 
 ## 二、仓库结构与活跃分支地图
 
-### 目录导航（`main` 分支）
+### 目录导航（`main` 分支 — 唯一权威基线）
 
 | 目录 / 文件 | 内容与定位 | 当前状态 |
 | :--- | :--- | :---: |
-| [`book/`](book/README.md) | 全书 15 章正文（`front-matter.md`、5 篇、`ch01`–`ch15`、SVG 图表）与增补总规划 | R1.1 已入库；最新解耦版与 WP1/WP2 增量在专题分支 |
+| [`book/`](book/README.md) | 全书 5 篇 15 章正文（`front-matter.md`、`parts/`、`ch01`–`ch15`、25 张 SVG 图、`AUDIT_REPORT.md` 与 `planning/`） | **已合入最新完整版**（五篇解耦 + WP1/WP2 + DDIA 工程叙事体） |
 | [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 纯离线可复跑实验（Python + DuckDB 兼容层/SQLite，0 云端 API 调用，含 6 个机制实验 + 1 个串联演示） | **已交付并验收通过** |
-| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 在专题分支推进 |
-| [`book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK 深度拆解、企业自建 Remote MCP Gateway 蓝图与 `NL → IR → SQL` 增补总规划 | 随 PR #3 交付 |
+| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 与 `DAK-01..09` 在专题分支推进 |
+| [`book/planning/`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK & IR 增补总规划、DDIA 风格改写计划与黄金语态基准 | 已随 PR #3 / PR #6 合入 `main` |
 
-### 核心专题分支说明
+### 专题分支说明
 
 | 分支 | 职责与最新进展 |
 | :--- | :--- |
-| `main` | 稳定基线（R1.1 书稿 + R1 实验源码 + R2 规划文档） |
-| `rewrite/decoupled-google-impl` | **当前唯一书稿上游基线**（commit `59d49dd`，与 `backup/v1.3-decoupled-google-impl` / `dev_01` 同步）：已完成全书 5 篇「通用架构原则 / Google Cloud 实现 / 开源竞品对照（Wren AI、dbt Core、OpenMetadata、Iceberg）」解耦 |
-| `feat/wp1-wp2-dak-and-ir-gaps` | 基于 `rewrite/decoupled-google-impl` 的 **WP1 / WP2 正文增量分支**（PR #4）：已完成 DAK v1.3.0 深度拆解、Remote MCP Gateway 蓝图、软硬护栏、非 GCP 落地路径与 `NL → IR → SQL` 选型补强，待同步 `book/front-matter.md` 索引后合入 |
-| `rewrite/book-r2` | 全书事实台账（`ledger/`）与自动化文风/事实核验脚本 `check_r2.py` |
+| **`main`** | **唯一最新书稿与仓库主干**（已合并 PR #3、PR #4、PR #5、PR #6：包含五篇解耦重构、DAK v1.3.0 与自建 Remote MCP Gateway 蓝图、`NL → IR → SQL` 选型闭环及全书 15 章 DDIA 风格升级；后续修订直接从 `main` 切分支） |
 | `labs/r2-s01-acceptance-v3` / `labs/r2-s01-blind-batch1` / `labs/r2-s01-batch2-preflight` | 端到端场景 **S01 · 陌生数据源接入探查** 的双合成数仓、冻结评分器、Batch 1 盲测揭盲与 Batch 2 派发准备 |
-| `plan/dak-ir-content-gap-plan` | 缺失内容补齐总规划与零冲突文档交付（PR #3） |
+| `plan/dak-offline-labs` | DAK 离线实验规划（`DAK-01..09`）与冻结的 13 个远程 MCP `tools/list` 快照 |
+| `rewrite/book-r2` | 历史事实台账（`ledger/`）与自动化校验脚本 `check_r2.py`（留作辅助核验参考） |
 
 ---
 
@@ -90,13 +88,13 @@ python3 -m unittest discover -s tests -v
 
 ## 四、全书 15 章与按需阅读地图
 
-全书围绕**六平面参考架构**（任务契约、上下文供给、受控执行、状态与证据、核验与交付、横切治理）与**双业务主线**（只读分析 vs. 数据工程变更）展开：
+全书围绕**六平面参考架构**（任务契约、上下文供给、受控执行、状态与证据、核验与交付、横切治理）与**双业务主线**（只读分析 vs. 数据工程变更）展开，每章按「通用工程原理 → Google Cloud 设计与实现剖析 → 开源竞品对照 → 统一实战演练」递进组织：
 
-* **第一篇 · 定位与蓝图（Ch01–Ch02）**：区分只读分析与写表变更责任边界；拆解 Google 九大组件定位与三条落地路径（托管分析 / Dataform 工程工作区 / DAK + Skills + MCP + ADK + A2A 自建）。
-* **第二篇 · 目录、上下文与语义层（Ch03–Ch05）**：Knowledge Catalog（`Entry` / `Aspect` / `EntryLink` / `Context set`）、`lookupContext` 10 资源硬上限与预算截断门禁、Verified Queries 与五元组缓存隔离，以及 `NL → IR → SQL` 语义层选型取舍。
+* **第一篇 · 定位与蓝图（Ch01–Ch02）**：区分只读分析与写表变更责任边界；拆解 Google 九大组件定位（含 DAK v1.3.0 生态位）与三条落地路径（托管分析 / Dataform 工程工作区 / DAK + Skills + MCP + ADK + A2A 自建）。
+* **第二篇 · 目录、上下文与语义层（Ch03–Ch05）**：Knowledge Catalog（`Entry` / `Aspect` / `EntryLink` / `Context set`）、`lookupContext` 10 资源硬上限与预算截断门禁、Verified Queries 与五元组缓存隔离，以及 `NL → IR → SQL` 语义层选型取舍与控制面治理闭环。
 * **第三篇 · 受控运行时与结果验收（Ch06–Ch09）**：四态入口路由与显式 `TaskContract`、`:chat` 流式解码与 3 MB 分页补齐、SQL/Python 两段式计算、`Session / Task / Attempt / Job` 四层状态恢复、L1–L6 六层结果核验漏斗。
-* **第四篇 · 工程管道、工具生态与治理（Ch10–Ch13）**：Dataform 隔离编译与 WAP 原子切换、DAK（Skills 可移植规程 + 托管 Remote MCP 网关蓝图 + 软硬双层护栏）、权限纵深与防间接提示词注入、全链路观测与成本核算。
-* **第五篇 · 历史重述与企业落地（Ch14–Ch15）**：迟到数据与口径升级的只追加 `RevisionLedger`、试点验收门禁与严格分母纪律。
+* **第四篇 · 工程管道、工具生态与治理（Ch10–Ch13）**：Dataform 隔离编译与 WAP 原子切换、DAK v1.3.0 可移植分层与企业自建无状态 Remote MCP Gateway 蓝图、软硬双层护栏与防间接提示词注入、全链路观测与防重账成本核算。
+* **第五篇 · 历史重述与企业落地（Ch14–Ch15）**：迟到数据与口径升级的只追加 `RevisionLedger`、试点验收门禁、非 GCP / 多云团队四步最小渐进切入路径与严格分母纪律。
 
 ### 数据工程师按需切入表
 
