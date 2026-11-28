@@ -16,6 +16,7 @@ for _p in (str(LABS_ROOT), str(LABS_ROOT / "src"), str(LABS_ROOT / "tests")):
 
 from _helpers import assert_counterfactual_divergence, assert_report_passed  # noqa: E402
 from data_agent_labs.benchmarks import compute_all_benchmarks  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import OFFICIAL_LABS, get_lab_spec  # noqa: E402
 from labs.lab08_task_contract_clarification_routing.run_lab08 import (  # noqa: E402
     DRY_RUN_GREEN_BYTES,
@@ -29,10 +30,13 @@ from labs.lab08_task_contract_clarification_routing.run_lab08 import (  # noqa: 
 class TestLab08TaskContractClarificationRouting(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        caps = detect_engine("auto")
+        if not caps.supports_sqlglot:
+            raise unittest.SkipTest("LAB-08 requires sqlglot; not available in this environment")
         cls.benchmarks = compute_all_benchmarks()
         with tempfile.TemporaryDirectory() as tmp:
             cls.report = Lab08TaskContractClarificationRouting().run(
-                output_dir=tmp, engine="native"
+                output_dir=tmp, engine=caps.engine_mode
             )
 
     def test_01_registry_and_assertions_pass(self) -> None:

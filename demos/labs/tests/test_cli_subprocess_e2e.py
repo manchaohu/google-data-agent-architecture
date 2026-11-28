@@ -598,6 +598,7 @@ class TestCLISubprocessE2E(unittest.TestCase):
             self.assertTrue(ic_am["allow_missing_result"]["orderz_exists"])
 
     def test_15_lab08_subprocess_cli_params(self) -> None:
+        self._require_sqlglot()
         script = (
             _LABS_ROOT
             / "labs"
@@ -691,6 +692,7 @@ class TestCLISubprocessE2E(unittest.TestCase):
             )
 
     def test_16_lab14_subprocess_cli_params(self) -> None:
+        self._require_sqlglot()
         script = (
             _LABS_ROOT
             / "labs"

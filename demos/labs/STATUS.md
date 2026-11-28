@@ -988,3 +988,24 @@
 ---
 
 > **当前状态**：**`WI-44`（Windows/WSL 原生与降级 4 组合全新环境复跑及 `ERRATA.md` 汇总）已完成并全部通过；代码与文档已齐、版本标签未打、读者试做未做。**
+
+---
+
+## WI-45：修复 GitHub Actions `compat` 矩阵在无依赖环境下的失败
+- **完成日期**：2026-11-28
+- **背景**：`main` 合并后首次真正运行的 CI（run `46129060476`，提交 `4b73281`）中，`ubuntu-latest / native` 与 `windows-latest / native` 通过，`ubuntu-latest / compat` 与 `windows-latest / compat` 在「Run companion unit tests」步骤失败。`labs-ci.yml` 的 `compat` 矩阵不安装 `duckdb` / `sqlglot`（安装步骤由 `if: matrix.engine == 'native'` 守卫），因此 CI 的 `compat` 腿在**无原生依赖**环境下运行；而此前 `WI-44` 的四组复跑均在已安装 `duckdb`/`sqlglot` 的虚拟环境内进行，`compat` 组只是禁用原生引擎，并未复现「依赖缺失」这一真实 CI 条件，故未暴露该问题。
+- **根因（两类）**：
+  1. **导入期崩溃**：`run_lab08/09/10/13/14.py` 在模块顶层 `import sqlglot`（部分含 `from sqlglot import exp`）。对应测试模块在顶层从这些 `run_*` 模块导入，缺少 `sqlglot` 时在**收集阶段**即抛 `ModuleNotFoundError`，表现为 `unittest.loader._FailedTest`，`skipTest` 来不及执行。`test_cli_subprocess_e2e.py` 的 `test_15`（LAB-08 子进程）与 `test_16`（LAB-14 子进程）同样受影响。
+  2. **`setUpClass` 硬编码 `engine="native"`**：`test_lab07/08/14/15/16` 与 `test_demo02` 在 `setUpClass` 固定以 `engine="native"` 运行。其中 `LAB-07/15/16` 的 `required_capabilities=()`、`LAB-08/14` 仅需 `sqlglot`，本应在降级引擎下运行或按能力跳过；无 `duckdb` 时 `detect_engine("native")` 抛 `RuntimeError`，导致整类错误。`DEMO-02` 确需 `native_duckdb`，但其 `skip_if_native_unavailable` 只在测试方法内调用，`setUpClass` 已先行崩溃。
+- **改动（仅测试与可选依赖的导入守卫，不改实验逻辑与断言）**：
+  - 五个 `run_lab*.py`：将顶层 `import sqlglot` / `from sqlglot import exp` 改为 `try/except ImportError` 守卫（缺失时置 `None`），模块恒可导入；实验在注册表 `required_capabilities` 门禁下仍只在具备 `sqlglot` 时执行，运行路径不变。
+  - `test_lab07`：`native` 分支改为仅在 `detect_engine("auto")` 为 `native` 时加入循环，`compat` 恒跑。
+  - `test_lab15` / `test_lab16`：`setUpClass` 改用 `detect_engine("auto").engine_mode`（二者无必需能力）。
+  - `test_lab08` / `test_lab14`：`setUpClass` 先 `detect_engine("auto")`，`supports_sqlglot` 为假时 `SkipTest`，否则按检测到的引擎运行（二者仅需 `sqlglot`，不需原生 DuckDB）。
+  - `test_demo02`：`setUpClass` 在非 `native` 时 `SkipTest`（DEMO-02 确需 `native_duckdb` + `sqlglot`）。
+  - `test_cli_subprocess_e2e`：`test_15` / `test_16` 开头补 `self._require_sqlglot()`。
+- **测试结果（模式 × 平台）**：
+  - Linux + 无 `duckdb`/`sqlglot` 宿主 Python（复现 CI `compat` 腿，`Python 3.11`、`sqlite3-3.40.0`）：`run_all.py --clean`（`compat`）`total=18, PASS=8, FAIL=0, SKIP=10`；`unittest` `Ran 153 tests -> OK (skipped=63)`（修复前为 2 failures + 9 errors）。
+  - Linux + 原生 DuckDB（`.venv`，`duckdb==1.1.3` + `sqlglot==30.35.0`）：`run_all.py --clean --engine native` `total=18, PASS=18, FAIL=0, SKIP=0`；`unittest` `Ran 169 tests -> OK`。
+  - Linux + 降级兼容层（已装依赖，`DATA_AGENT_ENGINE=compat`）：`unittest` `Ran 169 tests -> OK (skipped=29)`。
+- **与规划的偏差**：无。本修复不改变任何实验的基线/机制/边界结论与断言条数；仅恢复「缺能力时干净跳过而非崩溃」的既定约定（见 README 第 2 节与第 5.4 节）。

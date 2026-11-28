@@ -10,8 +10,11 @@ outputs/
 *.db
 *.log
 
-# Python caches
+# Python caches & build artifacts
 **/__pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+*.egg-info/
+build/
+dist/

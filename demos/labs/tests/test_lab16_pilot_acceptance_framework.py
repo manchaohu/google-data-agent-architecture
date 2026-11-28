@@ -16,6 +16,7 @@ for _p in (str(LABS_ROOT), str(LABS_ROOT / "src"), str(LABS_ROOT / "tests")):
 
 from _helpers import assert_counterfactual_divergence, assert_report_passed  # noqa: E402
 from data_agent_labs.benchmarks import compute_all_benchmarks  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import OFFICIAL_LABS, get_lab_spec  # noqa: E402
 from labs.lab16_pilot_acceptance_framework.run_lab16 import (  # noqa: E402
     Lab16PilotAcceptanceFramework,
@@ -27,8 +28,10 @@ class TestLab16PilotAcceptanceFramework(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.bm = compute_all_benchmarks()
+        # LAB-16 declares no required capabilities; run under whichever engine is available.
+        engine_mode = detect_engine("auto").engine_mode
         with tempfile.TemporaryDirectory() as tmp:
-            cls.report = Lab16PilotAcceptanceFramework().run(output_dir=tmp, engine="native")
+            cls.report = Lab16PilotAcceptanceFramework().run(output_dir=tmp, engine=engine_mode)
 
     def test_01_registry_precheck_and_t01_to_t15_suite(self) -> None:
         lab_specs = {spec.lab_id: spec for spec in OFFICIAL_LABS}

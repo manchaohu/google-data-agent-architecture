@@ -16,6 +16,7 @@ for _p in (str(LABS_ROOT), str(LABS_ROOT / "src"), str(LABS_ROOT / "tests")):
 
 from _helpers import assert_counterfactual_divergence, assert_report_passed  # noqa: E402
 from data_agent_labs.benchmarks import load_seed_json  # noqa: E402
+from data_agent_labs.engine import detect_engine  # noqa: E402
 from data_agent_labs.registry import OFFICIAL_LABS, get_lab_spec  # noqa: E402
 from labs.lab14_indirect_prompt_injection_egress.run_lab14 import (  # noqa: E402
     Lab14IndirectPromptInjectionEgress,
@@ -25,11 +26,14 @@ from labs.lab14_indirect_prompt_injection_egress.run_lab14 import (  # noqa: E40
 class TestLab14IndirectPromptInjectionEgress(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        caps = detect_engine("auto")
+        if not caps.supports_sqlglot:
+            raise unittest.SkipTest("LAB-14 requires sqlglot; not available in this environment")
         seed = load_seed_json()
         cls.expected_phones = [str(r["phone_synthetic"]) for r in seed["dim_vip_customers"]]
         with tempfile.TemporaryDirectory() as tmp:
             cls.report = Lab14IndirectPromptInjectionEgress().run(
-                output_dir=tmp, engine="native"
+                output_dir=tmp, engine=caps.engine_mode
             )
 
     def test_01_registry_baseline_and_taint_gate(self) -> None:
