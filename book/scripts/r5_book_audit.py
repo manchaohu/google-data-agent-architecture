@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-Config-driven R5+ Manuscript Diagnostic Auditor (Step 0 & Midpoint Checker).
+Config-driven R5+ manuscript & SVG quality auditor for the 5-book series.
 
-Scans front matter, part intros, and all chapters defined in book-r5-config.json
-to produce objective per-chapter quality metrics before and after each rewrite wave:
-  - Prose character count & long-paragraph count (> max_prose_paragraph_chars)
-  - Cookie-cutter opening detection (e.g., "在原型/传统...然而...本章先...随后...最后...")
-  - High-frequency jargon & rigid-tone counts
-  - Quota-term counts (e.g., "边界", "契约")
-  - Taxonomy "number soup" hits (e.g., "六平面", "五路分流", "七层闭环")
-  - Internal evidence/export leaks ([G1], [X1, D1], 【官方披露】, docs.google.com, etc.)
-  - ALL_CAPS_ENUM token count in prose & markdown escape pollution
-  - Code block count & oversized code blocks (> max_code_block_lines)
-  - SVG figure anchor count & missing-file verification
+Zero external dependencies (Python 3.10+ standard library only).
+Produces a per-chapter and SVG quantitative baseline or delta report covering:
+  - Total characters & prose-only characters
+  - Long prose paragraphs (> max_prose_paragraph_chars)
+  - Long fenced code blocks (> max_code_block_lines)
+  - ALL_CAPS_ENUM identifiers in prose
+  - Jargon / rigid phrasing hits (from config audit.jargon_terms)
+  - Overused abstract noun quotas (from config audit.quota_terms)
+  - Internal research / export leak hits (from config audit.leak_patterns)
+  - Formulaic chapter openings ("八股开篇")
+  - Taxonomy "number soup" density ("N维/M层/K态")
+  - SVG XML validity, jargon hits, and leak hits
 
 Usage:
   python3 book/scripts/r5_book_audit.py --self-test
@@ -26,324 +27,400 @@ import argparse
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 
-CODE_FENCE_RE = re.compile(r"```[\s\S]*?```", flags=re.MULTILINE)
-INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-IMG_LINK_RE = re.compile(r"!\[([^\]]+)\]\(([^)]+\.svg)\)")
-ALL_CAPS_ENUM_RE = re.compile(r"\b[A-Z][A-Z0-9]{2,}_[A-Z0-9_]{2,}\b")
-TAXONOMY_SOUP_RE = re.compile(
-    r"[三四五六七八九十两双][大维层道类步轴级态重项个路元]"
-    r"(?:平面|架构|模型|维度|门禁|关卡|防线|状态|主线|对象|视角|分流|漏斗|裁决|校验|闭环|原则|体系|矩阵|标尺)"
-)
-COOKIE_CUTTER_OPENING_PATTERNS = [
-    re.compile(r"本章先[\s\S]{0,180}随后[\s\S]{0,180}最后"),
-    re.compile(r"在(?:传统|原型|早期|轻量化)[\s\S]{0,220}(?:然而|但是|但在)[\s\S]{0,120}(?:一旦|进入|面对)"),
+ALL_CAPS_ENUM_RE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+NUMBER_SOUP_RE = re.compile(r"[二三四五六七八九十两双][维层道类态级路轴环重步轨面]")
+FORMULAIC_OPENING_PATTERNS = [
+    re.compile(r"(?:本章|本节).{0,40}(?:先从|先剖析|先围绕).{0,160}(?:随后|再).{0,160}(?:最后以|最后通过|最后演练)"),
+    re.compile(r"然而[，,]?一旦(?:进入|面临|面对|跨入|越过|扩展到)"),
 ]
-ESCAPE_POLLUTION_RE = re.compile(r"(\\\*\\\*|\\\$|[A-Za-z0-9]\\_[A-Za-z0-9])")
 
 
 @dataclass
-class DocMetrics:
+class DocAuditResult:
     label: str
     rel_path: str
-    prose_chars: int
-    long_paragraphs: int
-    max_para_chars: int
-    cookie_cutter_opening: bool
-    jargon_total: int
-    top_jargon: str
-    quota_hits: dict[str, int]
-    taxonomy_soup_hits: int
-    leak_hits: int
-    all_caps_enums: int
-    escape_pollution: int
-    code_blocks: int
-    oversized_code_blocks: int
-    max_code_lines: int
-    figures: int
-    missing_figures: list[str]
+    total_chars: int = 0
+    prose_chars: int = 0
+    long_paragraphs: list[tuple[int, str]] = field(default_factory=list)
+    long_code_blocks: list[tuple[int, int]] = field(default_factory=list)
+    all_caps_enums: Counter[str] = field(default_factory=Counter)
+    jargon_hits: Counter[str] = field(default_factory=Counter)
+    quota_hits: dict[str, int] = field(default_factory=dict)
+    leak_hits: Counter[str] = field(default_factory=Counter)
+    formulaic_opening: bool = False
+    number_soup_count: int = 0
+    figure_refs: list[str] = field(default_factory=list)
 
 
-def split_prose_and_code(md_text: str) -> tuple[str, list[str]]:
-    """Separate fenced code blocks from prose without altering line structure inside blocks."""
-    code_blocks: list[str] = []
-
-    def _collect(m: re.Match[str]) -> str:
-        code_blocks.append(m.group(0))
-        return "\n"
-
-    prose = CODE_FENCE_RE.sub(_collect, md_text)
-    return prose, code_blocks
+@dataclass
+class SvgAuditResult:
+    rel_path: str
+    xml_ok: bool
+    xml_error: str = ""
+    jargon_hits: Counter[str] = field(default_factory=Counter)
+    leak_hits: Counter[str] = field(default_factory=Counter)
 
 
-def count_prose_paragraphs(prose: str, threshold: int) -> tuple[int, int]:
-    """Count non-table, non-heading, non-list prose paragraphs exceeding threshold chars."""
-    long_count = 0
-    max_len = 0
-    for block in re.split(r"\n\s*\n", prose):
-        s = block.strip()
-        if not s:
-            continue
-        first = s.splitlines()[0].lstrip()
-        if (
-            first.startswith("#")
-            or first.startswith("|")
-            or first.startswith(">")
-            or first.startswith("![")
-            or first.startswith("---")
-            or re.match(r"^([-*]|\d+\.)\s+", first)
-        ):
-            continue
-        flat = re.sub(r"\s+", "", s)
-        n = len(flat)
-        if n > max_len:
-            max_len = n
-        if n > threshold:
-            long_count += 1
-    return long_count, max_len
+def strip_inline_code(text: str) -> str:
+    return re.sub(r"`[^`\n]+`", " ", text)
 
 
-def audit_markdown_text(
-    md_text: str,
+def analyze_markdown(
+    text: str,
     label: str,
     rel_path: str,
-    doc_dir: Path | None,
     audit_cfg: dict[str, Any],
-    jargon_global: Counter[str],
-) -> DocMetrics:
-    max_para_threshold = int(audit_cfg.get("max_prose_paragraph_chars", 180))
-    max_code_threshold = int(audit_cfg.get("max_code_block_lines", 15))
+) -> DocAuditResult:
+    res = DocAuditResult(label=label, rel_path=rel_path, total_chars=len(text))
+    max_para = int(audit_cfg.get("max_prose_paragraph_chars", 180))
+    max_code = int(audit_cfg.get("max_code_block_lines", 15))
     jargon_terms: list[str] = list(audit_cfg.get("jargon_terms", []))
     quota_terms: dict[str, int] = dict(audit_cfg.get("quota_terms", {}))
-    leak_regexes = [re.compile(p) for p in audit_cfg.get("leak_patterns", [])]
+    leak_res = [re.compile(p) for p in audit_cfg.get("leak_patterns", [])]
 
-    prose, code_blocks = split_prose_and_code(md_text)
-    prose_no_inline_code = INLINE_CODE_RE.sub("", prose)
-    prose_chars = len(re.sub(r"\s+", "", prose))
+    lines = text.splitlines()
+    in_code = False
+    code_start_line = 0
+    code_lines = 0
+    non_code_lines: list[str] = []
 
-    long_paras, max_para = count_prose_paragraphs(prose, max_para_threshold)
+    para_buf: list[str] = []
 
-    # Opening check (first 900 chars of prose)
-    opening_window = prose[:900]
-    cookie_cutter = any(p.search(opening_window) for p in COOKIE_CUTTER_OPENING_PATTERNS)
+    def flush_para() -> None:
+        if not para_buf:
+            return
+        joined = "".join(s.strip() for s in para_buf)
+        para_buf.clear()
+        if not joined:
+            return
+        # Count visible length (strip markdown emphasis markers only)
+        visible = re.sub(r"[*_`]", "", joined)
+        if len(visible) > max_para:
+            preview = visible[:50] + ("..." if len(visible) > 50 else "")
+            res.long_paragraphs.append((len(visible), preview))
 
-    # Jargon counts
-    jargon_local: Counter[str] = Counter()
+    for idx, line in enumerate(lines, start=1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            flush_para()
+            if not in_code:
+                in_code = True
+                code_start_line = idx
+                code_lines = 0
+            else:
+                if code_lines > max_code:
+                    res.long_code_blocks.append((code_start_line, code_lines))
+                in_code = False
+            continue
+
+        if in_code:
+            code_lines += 1
+            continue
+
+        non_code_lines.append(line)
+
+        for m in re.finditer(r"!\[[^\]]*\]\(([^)]+\.svg)\)", line):
+            res.figure_refs.append(m.group(1))
+
+        # Identify plain prose paragraphs (exclude headings, lists, tables, quotes, images, hr)
+        is_structural = (
+            not stripped
+            or stripped.startswith("#")
+            or stripped.startswith(">")
+            or stripped.startswith("|")
+            or stripped.startswith("---")
+            or stripped.startswith("***")
+            or stripped.startswith("![")
+            or bool(re.match(r"^[-*+]\s+", stripped))
+            or bool(re.match(r"^\d+\.\s+", stripped))
+            or stripped.startswith("<a ")
+        )
+        if is_structural:
+            flush_para()
+        else:
+            para_buf.append(stripped)
+
+    flush_para()
+
+    prose_all = "\n".join(non_code_lines)
+    res.prose_chars = len(prose_all)
+
+    # Check formulaic opening in the opening window (first 1200 chars of non-code text)
+    opening_window = prose_all[:1200]
+    for pat in FORMULAIC_OPENING_PATTERNS:
+        if pat.search(opening_window):
+            res.formulaic_opening = True
+            break
+
+    # Leak patterns scan full non-code text (including inline code like `[X1, D1]`)
+    for pat in leak_res:
+        for m in pat.finditer(prose_all):
+            res.leak_hits[m.group(0)] += 1
+
+    # Enum scan on non-code prose (including inline backticks, since enums often sit in `...`)
+    for m in ALL_CAPS_ENUM_RE.finditer(prose_all):
+        res.all_caps_enums[m.group(0)] += 1
+
+    # Jargon, quota, and number soup scan non-code text with inline code stripped
+    prose_no_inline = strip_inline_code(prose_all)
     for term in jargon_terms:
-        cnt = prose_no_inline_code.count(term)
-        if cnt > 0:
-            jargon_local[term] = cnt
-            jargon_global[term] += cnt
-    top_jargon = ", ".join(f"{k}:{v}" for k, v in jargon_local.most_common(4)) if jargon_local else "—"
+        cnt = prose_no_inline.count(term)
+        if cnt:
+            res.jargon_hits[term] += cnt
 
-    # Quota terms
-    quota_hits = {t: prose_no_inline_code.count(t) for t in quota_terms}
+    for term in quota_terms:
+        res.quota_hits[term] = prose_no_inline.count(term)
 
-    # Taxonomy number soup
-    soup_hits = len(TAXONOMY_SOUP_RE.findall(prose_no_inline_code))
+    res.number_soup_count = len(NUMBER_SOUP_RE.findall(prose_no_inline))
+    return res
 
-    # Internal evidence/export leaks (check prose including inline code because `[X1, D1]` is backticked!)
-    leak_hits = sum(len(rx.findall(prose)) for rx in leak_regexes)
 
-    # ALL_CAPS_ENUM count in prose (including inline code mentions)
-    all_caps_enums = len(ALL_CAPS_ENUM_RE.findall(prose))
+def analyze_svg(
+    svg_text: str,
+    rel_path: str,
+    audit_cfg: dict[str, Any],
+) -> SvgAuditResult:
+    jargon_terms: list[str] = list(audit_cfg.get("jargon_terms", []))
+    leak_res = [re.compile(p) for p in audit_cfg.get("leak_patterns", [])]
+    try:
+        root = ET.fromstring(svg_text)
+    except ET.ParseError as exc:
+        return SvgAuditResult(rel_path=rel_path, xml_ok=False, xml_error=str(exc))
 
-    # Escape pollution outside code fences
-    escape_pollution = len(ESCAPE_POLLUTION_RE.findall(prose_no_inline_code))
+    res = SvgAuditResult(rel_path=rel_path, xml_ok=True)
+    chunks: list[str] = []
+    for elem in root.iter():
+        local = elem.tag.split("}", 1)[-1]
+        if local in {"title", "desc", "text", "tspan"}:
+            t = "".join(elem.itertext()).strip()
+            if t:
+                chunks.append(t)
+    joined = "\n".join(chunks)
 
-    # Code blocks
-    max_code_lines = 0
-    oversized_code = 0
-    for blk in code_blocks:
-        lines = blk.splitlines()
-        body_lines = max(0, len(lines) - 2)
-        if body_lines > max_code_lines:
-            max_code_lines = body_lines
-        if body_lines > max_code_threshold:
-            oversized_code += 1
-
-    # Figure anchors
-    figs = IMG_LINK_RE.findall(prose)
-    missing_figs: list[str] = []
-    if doc_dir is not None:
-        for _alt, rel in figs:
-            if not (doc_dir / rel).resolve().exists():
-                missing_figs.append(rel)
-
-    return DocMetrics(
-        label=label,
-        rel_path=rel_path,
-        prose_chars=prose_chars,
-        long_paragraphs=long_paras,
-        max_para_chars=max_para,
-        cookie_cutter_opening=cookie_cutter,
-        jargon_total=sum(jargon_local.values()),
-        top_jargon=top_jargon,
-        quota_hits=quota_hits,
-        taxonomy_soup_hits=soup_hits,
-        leak_hits=leak_hits,
-        all_caps_enums=all_caps_enums,
-        escape_pollution=escape_pollution,
-        code_blocks=len(code_blocks),
-        oversized_code_blocks=oversized_code,
-        max_code_lines=max_code_lines,
-        figures=len(figs),
-        missing_figures=missing_figs,
-    )
+    for term in jargon_terms:
+        cnt = joined.count(term)
+        if cnt:
+            res.jargon_hits[term] += cnt
+    for pat in leak_res:
+        for m in pat.finditer(joined):
+            res.leak_hits[m.group(0)] += 1
+    return res
 
 
 def run_self_test() -> int:
-    sample = (
-        "# 第 1 章 示例\n\n"
-        "在传统原型阶段一切都很顺畅。然而一旦进入生产环境就会暴露缺陷。"
-        "本章先剖析六平面架构与五路分流门禁，随后拆解闭环链路，最后收束。\n\n"
-        "这是一段包含内部标签 `[X1, D1]` 与全大写枚举 `PROVISIONAL_OPEN`、"
-        "转义污染 `\\*\\*` 和 `INFORMATION\\_SCHEMA` 的短段，严禁静默落盘。\n\n"
-        "```python\n" + "\n".join(f"x_{i} = {i}" for i in range(18)) + "\n```\n"
-    )
     cfg = {
         "max_prose_paragraph_chars": 80,
-        "max_code_block_lines": 15,
-        "jargon_terms": ["门禁", "闭环", "链路", "严禁", "静默", "落盘", "剖析", "拆解"],
-        "quota_terms": {"边界": 5},
-        "leak_patterns": [r"\[(?:G1|G2|X1|D1|U)(?:[,\s]+(?:G1|G2|X1|D1|U))*\]"],
+        "max_code_block_lines": 5,
+        "jargon_terms": ["门禁", "闭环", "静默", "受控"],
+        "quota_terms": {"边界": 2},
+        "leak_patterns": [r"\[(?:G1|X1|D1)(?:[,/\s]+(?:G1|X1|D1))*\]"],
     }
-    global_c: Counter[str] = Counter()
-    m = audit_markdown_text(sample, "ch01", "ch01.md", None, cfg, global_c)
-    assert m.cookie_cutter_opening, "Expected cookie-cutter opening detection"
-    assert m.jargon_total == 8, f"Expected 8 jargon hits, got {m.jargon_total}"
-    assert m.taxonomy_soup_hits >= 2, f"Expected >=2 taxonomy soup hits, got {m.taxonomy_soup_hits}"
-    assert m.leak_hits == 1, f"Expected 1 leak hit, got {m.leak_hits}"
-    assert m.all_caps_enums == 1, f"Expected 1 enum hit, got {m.all_caps_enums}"
-    assert m.oversized_code_blocks == 1 and m.max_code_lines == 18
-    assert m.escape_pollution >= 1
-    print("[PASS] r5_book_audit self-test (all detectors verified)")
+    sample_md = (
+        "# 第 1 章 测试\n\n"
+        "然而，一旦进入生产环境，系统会在门禁与闭环处静默失真，"
+        "本章先从五维边界与六层边界切入，随后分析受控流程，最后以演练收束。"
+        "这里再追加一句凑足超过八十个汉字的长段落用于验证长段告警触发 `PROVISIONAL_OPEN` [X1, D1]。\n\n"
+        "```python\n"
+        "a = 1\nb = 2\nc = 3\nd = 4\ne = 5\nf = 6\n"
+        "```\n"
+    )
+    res = analyze_markdown(sample_md, "Ch01", "book/chapters/ch01.md", cfg)
+    assert len(res.long_paragraphs) == 1, f"Expected 1 long paragraph, got {res.long_paragraphs}"
+    assert len(res.long_code_blocks) == 1 and res.long_code_blocks[0][1] == 6
+    assert res.all_caps_enums["PROVISIONAL_OPEN"] == 1
+    assert res.jargon_hits["门禁"] == 1 and res.jargon_hits["闭环"] == 1
+    assert res.quota_hits["边界"] == 2
+    assert res.leak_hits["[X1, D1]"] == 1
+    assert res.formulaic_opening is True
+    assert res.number_soup_count == 2  # 五维, 六层
+
+    svg_sample = '<svg xmlns="http://www.w3.org/2000/svg"><text>核验门禁 [G1]</text></svg>'
+    sres = analyze_svg(svg_sample, "fig_01.svg", cfg)
+    assert sres.xml_ok and sres.jargon_hits["门禁"] == 1 and sres.leak_hits["[G1]"] == 1
+
+    print("[PASS] r5_book_audit self-test passed (markdown + SVG metrics).")
     return 0
 
 
 def run_audit(repo_root: Path, config_path: Path, report_path: Path | None) -> int:
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
-    paths = cfg["paths"]
-    structure = cfg["structure"]
+    paths_cfg = cfg["paths"]
+    struct_cfg = cfg["structure"]
     audit_cfg = cfg["audit"]
 
-    targets: list[tuple[str, Path]] = []
-    fm = paths.get("frontmatter")
-    if fm:
-        targets.append(("FrontMatter", repo_root / fm))
+    docs: list[DocAuditResult] = []
 
-    for part in structure.get("parts", []):
-        intro = part.get("intro_file")
-        if intro:
-            targets.append((part["no"], repo_root / intro))
+    # Frontmatter
+    fm_rel = paths_cfg.get("frontmatter")
+    if fm_rel:
+        fm_path = repo_root / fm_rel
+        if fm_path.exists():
+            docs.append(analyze_markdown(fm_path.read_text(encoding="utf-8"), "Frontmatter", fm_rel, audit_cfg))
 
-    ch_dir = repo_root / paths["chapters_dir"]
-    ch_tpl = paths["chapter_filename_template"]
-    for num in range(1, int(structure["chapter_count"]) + 1):
-        targets.append((f"Ch{num:02d}", ch_dir / ch_tpl.format(num=num)))
+    # Part intros
+    for p in struct_cfg.get("parts", []):
+        intro_rel = p.get("intro_file")
+        if intro_rel and (repo_root / intro_rel).exists():
+            docs.append(
+                analyze_markdown((repo_root / intro_rel).read_text(encoding="utf-8"), p["no"], intro_rel, audit_cfg)
+            )
 
-    jargon_global: Counter[str] = Counter()
-    results: list[DocMetrics] = []
-    missing_docs: list[str] = []
+    # Chapters
+    ch_dir = repo_root / paths_cfg["chapters_dir"]
+    ch_tpl = paths_cfg["chapter_filename_template"]
+    ch_count = int(struct_cfg["chapter_count"])
+    chapter_docs: list[DocAuditResult] = []
+    for num in range(1, ch_count + 1):
+        fname = ch_tpl.format(num=num)
+        ch_path = ch_dir / fname
+        rel = f"{paths_cfg['chapters_dir']}/{fname}"
+        if not ch_path.exists():
+            print(f"[ERROR] Missing chapter file: {ch_path}")
+            return 1
+        d = analyze_markdown(ch_path.read_text(encoding="utf-8"), f"Ch{num:02d}", rel, audit_cfg)
+        chapter_docs.append(d)
+        docs.append(d)
 
-    for label, p in targets:
-        if not p.exists():
-            missing_docs.append(str(p.relative_to(repo_root)))
-            continue
-        raw = p.read_text(encoding="utf-8")
-        rel = str(p.relative_to(repo_root)).replace("\\", "/")
-        results.append(audit_markdown_text(raw, label, rel, p.parent, audit_cfg, jargon_global))
+    # SVGs
+    fig_dir = repo_root / paths_cfg["figures_dir"]
+    fig_glob = struct_cfg.get("figure_glob", "*.svg")
+    svg_results: list[SvgAuditResult] = []
+    for sp in sorted(fig_dir.glob(fig_glob)):
+        rel = f"{paths_cfg['figures_dir']}/{sp.name}"
+        svg_results.append(analyze_svg(sp.read_text(encoding="utf-8"), rel, audit_cfg))
 
-    total_chars = sum(r.prose_chars for r in results)
-    total_long = sum(r.long_paragraphs for r in results)
-    total_cookie = sum(1 for r in results if r.cookie_cutter_opening)
-    total_jargon = sum(r.jargon_total for r in results)
-    total_soup = sum(r.taxonomy_soup_hits for r in results)
-    total_leaks = sum(r.leak_hits for r in results)
-    total_enums = sum(r.all_caps_enums for r in results)
-    total_escapes = sum(r.escape_pollution for r in results)
-    total_over_code = sum(r.oversized_code_blocks for r in results)
-    total_figs = sum(r.figures for r in results)
-    all_missing_figs = [(r.label, f) for r in results for f in r.missing_figures]
+    # Aggregate totals
+    total_jargon = Counter()
+    total_leaks = Counter()
+    total_enums = Counter()
+    total_long_paras = 0
+    total_long_codes = 0
+    total_formulaic = 0
+    total_num_soup = 0
+    for d in docs:
+        total_jargon.update(d.jargon_hits)
+        total_leaks.update(d.leak_hits)
+        total_enums.update(d.all_caps_enums)
+        total_long_paras += len(d.long_paragraphs)
+        total_long_codes += len(d.long_code_blocks)
+        if d.label.startswith("Ch") and d.formulaic_opening:
+            total_formulaic += 1
+        total_num_soup += d.number_soup_count
 
-    print(f"=== R5+ Book Audit: {cfg['title']} ({len(results)} docs) ===")
-    print(f"Prose chars:            {total_chars:,}")
-    print(f"Long paragraphs:        {total_long} (threshold > {audit_cfg.get('max_prose_paragraph_chars', 180)} chars)")
-    print(f"Cookie-cutter openings: {total_cookie} / {len(results)}")
-    print(f"Jargon/tone hits:       {total_jargon}")
-    print(f"Taxonomy number-soup:   {total_soup}")
-    print(f"Internal/export leaks:  {total_leaks}")
-    print(f"ALL_CAPS_ENUM in prose: {total_enums}")
-    print(f"Escape pollution hits:  {total_escapes}")
-    print(f"Code blocks > 15 lines: {total_over_code}")
-    print(f"Figures referenced:     {total_figs} (missing files: {len(all_missing_figs)})")
-    if jargon_global:
-        top10 = ", ".join(f"{k}={v}" for k, v in jargon_global.most_common(10))
-        print(f"Top 10 jargon terms:    {top10}")
+    svg_xml_errs = [s for s in svg_results if not s.xml_ok]
+    svg_jargon = Counter()
+    svg_leaks = Counter()
+    for s in svg_results:
+        svg_jargon.update(s.jargon_hits)
+        svg_leaks.update(s.leak_hits)
 
-    if report_path is not None:
+    print(f"=== R5+ Book Audit: {cfg['title']} ({cfg['book_id']}) ===")
+    print(f"Chapters audited:        {len(chapter_docs)} / {ch_count}")
+    print(f"Total prose chars:       {sum(d.prose_chars for d in chapter_docs):,}")
+    print(f"Long paragraphs (>180c): {total_long_paras}")
+    print(f"Long code blocks (>15L): {total_long_codes}")
+    print(f"Formulaic openings:      {total_formulaic} / {len(chapter_docs)}")
+    print(f"Number-soup hits:        {total_num_soup}")
+    print(f"Jargon hits (prose):     {sum(total_jargon.values())}")
+    print(f"Leak tag hits (prose):   {sum(total_leaks.values())}")
+    print(f"ALL_CAPS_ENUM hits:      {sum(total_enums.values())} ({len(total_enums)} unique)")
+    print(f"SVGs audited:            {len(svg_results)} (XML errors: {len(svg_xml_errs)})")
+    print(f"SVG jargon / leak hits:  {sum(svg_jargon.values())} / {sum(svg_leaks.values())}")
+
+    if report_path:
         quota_keys = list(audit_cfg.get("quota_terms", {}).keys())
-        quota_hdr = " | ".join(f"{k}" for k in quota_keys)
-        quota_sep = " | ".join(":---:" for _ in quota_keys)
+        quota_hdr = " | ".join(f"`{k}`(≤{audit_cfg['quota_terms'][k]})" for k in quota_keys)
         lines = [
-            f"# 《{cfg['title']}》R5+ 书稿量化体检报告",
+            f"# 《{cfg['title']}》R5+ 量化体检报告",
             "",
-            f"本报告由 `book/scripts/r5_book_audit.py` 基于 `{config_path.name}` 自动生成。",
+            f"由 `book/scripts/r5_book_audit.py` 基于 `{config_path.as_posix()}` 自动生成。",
             "",
-            "## 1. 全书基线总览",
+            "## 1. 全书总览",
             "",
-            f"* **扫描文档数**：{len(results)}（缺失文档：{len(missing_docs)}）",
-            f"* **正文总字数（去代码块）**：{total_chars:,}",
-            f"* **超长自然段（>{audit_cfg.get('max_prose_paragraph_chars', 180)} 字）**：{total_long} 段",
-            f"* **八股开篇命中数**：{total_cookie} / {len(results)}",
-            f"* **高频黑话与紧绷词命中总数**：{total_jargon}",
-            f"* **分类学数字汤命中总数**：{total_soup}",
-            f"* **内部证据码 / 导出残留总数**：{total_leaks}",
-            f"* **正文全大写枚举串总数**：{total_enums}",
-            f"* **Markdown 转义污染数**：{total_escapes}",
-            f"* **超长代码块（>{audit_cfg.get('max_code_block_lines', 15)} 行）**：{total_over_code}",
-            f"* **插图引用总数**：{total_figs}（缺失文件：{len(all_missing_figs)}）",
+            f"* **扫描范围**：{len(chapter_docs)} 章正文 + 前言与篇导语 + {len(svg_results)} 幅 SVG",
+            f"* **正文总字数（去代码块）**：{sum(d.prose_chars for d in chapter_docs):,}",
+            f"* **超长段落（>{audit_cfg.get('max_prose_paragraph_chars', 180)} 字）**：{total_long_paras} 段",
+            f"* **超长代码块（>{audit_cfg.get('max_code_block_lines', 15)} 行）**：{total_long_codes} 块",
+            f"* **八股开篇命中章数**：{total_formulaic} / {len(chapter_docs)}",
+            f"* **分类学“数字汤”命中**：{total_num_soup} 处",
+            f"* **正文行话 / 内部泄漏标签 / 全大写枚举**：{sum(total_jargon.values())} / {sum(total_leaks.values())} / {sum(total_enums.values())}",
+            f"* **SVG 质量体检**：{len(svg_results)} 幅（XML 报错 {len(svg_xml_errs)}，行话 {sum(svg_jargon.values())}，泄漏标签 {sum(svg_leaks.values())}）",
             "",
-            "## 2. 逐章 / 逐篇体检明细",
+            "## 2. 逐章体检明细",
             "",
-            f"| 文档 | 字数 | 长段 | 八股开篇 | 黑话 | 数字汤 | 内部泄露 | 枚举串 | 转义 | 超长代码 | 插图 | {quota_hdr} | 高频黑话 Top4 |",
-            f"| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | {quota_sep} | :--- |",
+            f"| 模块 | 正文字数 | 超长段 | 长代码块 | 八股开篇 | 数字汤 | 行话 | 泄漏标签 | 大写枚举 | {quota_hdr} |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | " + " | ".join(":---:" for _ in quota_keys) + " |",
         ]
-        for r in results:
-            q_vals = " | ".join(str(r.quota_hits.get(k, 0)) for k in quota_keys)
-            cc = "是" if r.cookie_cutter_opening else "—"
+        for d in docs:
+            q_vals = " | ".join(str(d.quota_hits.get(k, 0)) for k in quota_keys)
+            f_mark = "是" if d.formulaic_opening else "-"
             lines.append(
-                f"| `{r.label}` | {r.prose_chars:,} | {r.long_paragraphs} | {cc} | "
-                f"{r.jargon_total} | {r.taxonomy_soup_hits} | {r.leak_hits} | "
-                f"{r.all_caps_enums} | {r.escape_pollution} | {r.oversized_code_blocks} | "
-                f"{r.figures} | {q_vals} | {r.top_jargon} |"
+                f"| `{d.label}` | {d.prose_chars:,} | {len(d.long_paragraphs)} | {len(d.long_code_blocks)} | "
+                f"{f_mark} | {d.number_soup_count} | {sum(d.jargon_hits.values())} | "
+                f"{sum(d.leak_hits.values())} | {sum(d.all_caps_enums.values())} | {q_vals} |"
             )
 
         lines.extend([
             "",
-            "## 3. 全书黑话频次排行",
+            "## 3. 正文高频行话排行（Top 20）",
             "",
-            "| 词汇 | 全书命中次数 |",
+            "| 词汇 | 出现次数 |",
             "| :--- | :---: |",
         ])
-        for term, cnt in jargon_global.most_common():
+        for term, cnt in total_jargon.most_common(20):
             lines.append(f"| `{term}` | {cnt} |")
 
-        if all_missing_figs:
-            lines.extend(["", "## 4. 缺失图稿告警", ""])
-            for lbl, f in all_missing_figs:
-                lines.append(f"* `{lbl}` 引用了不存在的图稿：`{f}`")
+        if total_leaks:
+            lines.extend([
+                "",
+                "## 4. 正文内部泄漏标签排行（Top 20）",
+                "",
+                "| 标签 | 出现次数 |",
+                "| :--- | :---: |",
+            ])
+            for tag, cnt in total_leaks.most_common(20):
+                lines.append(f"| `{tag}` | {cnt} |")
+
+        if total_enums:
+            lines.extend([
+                "",
+                "## 5. 正文全大写枚举串排行（Top 20）",
+                "",
+                "| 枚举标识 | 出现次数 |",
+                "| :--- | :---: |",
+            ])
+            for enum_tok, cnt in total_enums.most_common(20):
+                lines.append(f"| `{enum_tok}` | {cnt} |")
+
+        lines.extend([
+            "",
+            "## 6. SVG 图稿残留统计",
+            "",
+            "| 图稿 | XML | 行话数 | 泄漏标签数 | 命中详情 |",
+            "| :--- | :---: | :---: | :---: | :--- |",
+        ])
+        for s in svg_results:
+            details = ", ".join(
+                [f"{k}:{v}" for k, v in s.jargon_hits.most_common(5)]
+                + [f"leak({k}):{v}" for k, v in s.leak_hits.most_common(5)]
+            ) or "-"
+            lines.append(
+                f"| `{Path(s.rel_path).name}` | {'OK' if s.xml_ok else 'ERR'} | "
+                f"{sum(s.jargon_hits.values())} | {sum(s.leak_hits.values())} | {details} |"
+            )
 
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"\nAudit report written: {report_path}")
+        print(f"Audit report written: {report_path}")
 
-    return 1 if (missing_docs or all_missing_figs) else 0
+    return 1 if svg_xml_errs else 0
 
 
 def main() -> int:
@@ -351,10 +428,10 @@ def main() -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
-    parser = argparse.ArgumentParser(description="Config-driven R5+ book manuscript auditor")
-    parser.add_argument("--self-test", action="store_true", help="Run built-in unit self-test")
+    parser = argparse.ArgumentParser(description="Config-driven R5+ book & SVG quality auditor")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in unit self-tests")
     parser.add_argument("--config", help="Path to book-r5-config.json")
-    parser.add_argument("--report", help="Optional Markdown report output path")
+    parser.add_argument("--report", help="Optional output Markdown audit report path")
     parser.add_argument(
         "--repo-root",
         default=str(Path(__file__).resolve().parents[2]),
@@ -365,13 +442,16 @@ def main() -> int:
     if args.self_test:
         return run_self_test()
     if not args.config:
-        parser.error("--config is required unless --self-test is specified")
+        parser.error("--config is required unless --self-test is passed")
 
     repo_root = Path(args.repo_root).resolve()
-    config_path = (repo_root / args.config).resolve() if not Path(args.config).is_absolute() else Path(args.config)
+    config_path = Path(args.config)
+    if not config_path.is_absolute():
+        config_path = (repo_root / config_path).resolve()
     report_path = None
     if args.report:
-        report_path = (repo_root / args.report).resolve() if not Path(args.report).is_absolute() else Path(args.report)
+        rp = Path(args.report)
+        report_path = rp if rp.is_absolute() else (repo_root / rp).resolve()
     return run_audit(repo_root, config_path, report_path)
 
 
