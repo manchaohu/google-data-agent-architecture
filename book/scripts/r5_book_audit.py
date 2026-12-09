@@ -337,10 +337,14 @@ def run_audit(repo_root: Path, config_path: Path, report_path: Path | None) -> i
     if report_path:
         quota_keys = list(audit_cfg.get("quota_terms", {}).keys())
         quota_hdr = " | ".join(f"`{k}`(≤{audit_cfg['quota_terms'][k]})" for k in quota_keys)
+        try:
+            config_display = config_path.relative_to(repo_root).as_posix()
+        except ValueError:
+            config_display = config_path.name
         lines = [
             f"# 《{cfg['title']}》R5+ 量化体检报告",
             "",
-            f"由 `book/scripts/r5_book_audit.py` 基于 `{config_path.as_posix()}` 自动生成。",
+            f"由 `book/scripts/r5_book_audit.py` 基于 `{config_display}` 自动生成。",
             "",
             "## 1. 全书总览",
             "",
