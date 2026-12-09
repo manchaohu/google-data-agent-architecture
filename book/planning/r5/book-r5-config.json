@@ -1,0 +1,183 @@
+{
+  "book_id": "google-data-agent-architecture",
+  "title": "Google Data Agent 架构解析",
+  "subtitle": "面向企业数仓的分析智能体、声明式管道与开源对照实践",
+  "kicker": "R5+ 出版阅读候选 · 正度 16 开（185 × 260 mm）",
+  "edition_label": "R5+ 读者友好化修订（全书 5 篇 15 章 · 25 幅正文图稿）",
+  "running_header": "Google Data Agent 架构解析",
+  "paths": {
+    "frontmatter": "book/front-matter.md",
+    "frontmatter_toc_label": "前　言与阅读指南",
+    "chapters_dir": "book/chapters",
+    "chapter_filename_template": "ch{num:02d}.md",
+    "parts_dir": "book/parts",
+    "figures_dir": "book/figures",
+    "color_figures_dir": null,
+    "figure_registry": null,
+    "visual_sync_report": "book/planning/r5/WAVE4-VISUAL-SYNC-REPORT.md"
+  },
+  "structure": {
+    "chapter_count": 15,
+    "expected_figure_count": 25,
+    "figure_glob": "fig_*.svg",
+    "parts": [
+      {
+        "no": "第一篇",
+        "title": "Data Agent 的业务内涵、参考架构与 Google 实现",
+        "intro_file": "book/parts/part-01.md",
+        "chapters": [1, 2]
+      },
+      {
+        "no": "第二篇",
+        "title": "企业数据上下文",
+        "intro_file": "book/parts/part-02.md",
+        "chapters": [3, 4, 5]
+      },
+      {
+        "no": "第三篇",
+        "title": "数据 Agent 的任务与运行时",
+        "intro_file": "book/parts/part-03.md",
+        "chapters": [6, 7, 8, 9]
+      },
+      {
+        "no": "第四篇",
+        "title": "工程生产、协作与治理",
+        "intro_file": "book/parts/part-04.md",
+        "chapters": [10, 11, 12, 13]
+      },
+      {
+        "no": "第五篇",
+        "title": "演化、结果修订与企业采用",
+        "intro_file": "book/parts/part-05.md",
+        "chapters": [14, 15]
+      }
+    ]
+  },
+  "pdf": {
+    "default_mode": "single",
+    "include_part_intro_prose": true,
+    "color_selected_files": [],
+    "strip_trailing_header_patterns": []
+  },
+  "audit": {
+    "max_prose_paragraph_chars": 180,
+    "max_code_block_lines": 15,
+    "jargon_terms": [
+      "门禁",
+      "闭环",
+      "链路",
+      "底座",
+      "受控",
+      "静默",
+      "落盘",
+      "扇出",
+      "透传",
+      "收口",
+      "严禁",
+      "严守",
+      "绝不",
+      "硬性",
+      "极易",
+      "剖析",
+      "拆解",
+      "厘清",
+      "务实",
+      "审慎",
+      "强基线"
+    ],
+    "quota_terms": {
+      "边界": 5,
+      "契约": 6
+    },
+    "leak_patterns": [
+      "\\[(?:G1|G2|X1|D1|U)(?:[,/\\s]+(?:G1|G2|X1|D1|U))*\\]",
+      "［(?:G1|G2|X1|D1|U)(?:[,/\\s]+(?:G1|G2|X1|D1|U))*］",
+      "落实\\s*R\\d+-\\d+",
+      "【官方披露】",
+      "docs\\.google\\.com/document",
+      "<a\\s+id=\"section-"
+    ]
+  },
+  "visual_sync": {
+    "layout": "single",
+    "caption_files": [
+      "book/front-matter.md"
+    ],
+    "svg_regex_rules": [
+      {
+        "pattern": "\\s*·\\s*证据等级\\s*[\\[［][^\\]］]+[\\]］]",
+        "replacement": "",
+        "label": "strip SVG subtitle evidence grade"
+      },
+      {
+        "pattern": "\\s*\\(Build\\s*-\\s*\\[D1\\]\\)",
+        "replacement": " (Build)",
+        "label": "strip Build [D1] tag"
+      },
+      {
+        "pattern": "\\s*\\(落实\\s*R\\d+-\\d+\\)",
+        "replacement": "",
+        "label": "strip internal R1-XX review tag"
+      },
+      {
+        "pattern": "\\s*\\[(?:G1|G2|X1|D1|U)(?:[,/\\s]+(?:G1|G2|X1|D1|U))*\\]",
+        "replacement": "",
+        "label": "strip inline [G1/X1/D1] tag"
+      },
+      {
+        "pattern": "\\s*［(?:G1|G2|X1|D1|U)(?:[,/\\s]+(?:G1|G2|X1|D1|U))*］",
+        "replacement": "",
+        "label": "strip fullwidth ［G1/X1/D1］ tag"
+      }
+    ],
+    "file_specific_svg_rules": {},
+    "global_svg_literal_rules": [
+      ["琥珀八角框 = 门禁/裁决节点", "琥珀八角框 = 关卡/裁决节点"],
+      ["安全红队验收门禁", "安全红队验收关卡"],
+      ["人工裁决门禁", "人工裁决关卡"],
+      ["权限校验门禁", "权限校验关卡"],
+      ["完备性门禁", "完备性关卡"],
+      ["发布包哈希门禁", "发布包哈希关卡"],
+      ["去重门禁", "去重关卡"],
+      ["剥离门禁", "剥离关卡"],
+      ["对齐门禁", "对齐关卡"],
+      ["对账门禁", "对账关卡"],
+      ["水位门禁", "进度关卡"],
+      ["审批门禁", "审批关卡"],
+      ["核验门禁", "核验关卡"],
+      ["质量门禁", "质量关卡"],
+      ["确认门禁", "确认关卡"],
+      ["门禁", "关卡"],
+      ["攻击链路", "攻击路径"],
+      ["全链路", "全流程"],
+      ["主链路", "主流程"],
+      ["链路", "路径"],
+      ["治理闭环", "治理流程"],
+      ["完整闭环", "完整流程"],
+      ["闭环", "流程"],
+      ["静默截断", "无提示截断"],
+      ["静默覆写", "暗中覆写"],
+      ["静默", "暗中"],
+      ["严禁", "禁止"],
+      ["受控消费入口", "受限消费入口"],
+      ["受控工程工具", "经审批工程工具"],
+      ["受控工程域", "工程变更域"],
+      ["受控", "受限"],
+      ["底座", "基础"],
+      ["落盘", "持久化"],
+      ["扇出", "重复计算"]
+    ],
+    "convert_standalone_agent": false,
+    "caption_rules": [
+      ["INFORMATION\\_SCHEMA.JOBS", "INFORMATION_SCHEMA.JOBS"],
+      ["四道人工裁决门禁", "四道人工裁决关卡"],
+      ["不可变发布包哈希门禁", "不可变发布包哈希关卡"],
+      ["严格 actAs 权限校验门禁", "严格 actAs 权限校验关卡"],
+      ["攻击链路", "攻击路径"],
+      ["受控消费入口", "受限消费入口"],
+      ["受控工程域", "工程变更域"],
+      ["门禁", "关卡"],
+      ["闭环", "流程"]
+    ]
+  }
+}
