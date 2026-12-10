@@ -112,7 +112,7 @@
   <!-- ================= CROSS-TRACK HANDOFF RULE ================= -->
   <rect x="24" y="432" width="752" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5,3"/>
   <text x="400" y="453" text-anchor="middle" class="t-sub" fill="#334155">
-    <tspan font-weight="700" fill="#1E293B">跨轨交接原则：</tspan>在轨道 A 发现口径缺口或需固化汇总表时，不原位提权，而是派生独立的轨道 B 工程变更任务
+    <tspan font-weight="700" fill="#1E293B">跨轨交接原则：</tspan>在轨道 A 发现口径缺口或需固化汇总表时，保持只读隔离，派生独立的轨道 B 工程变更任务
   </text>
 
   <!-- ================= COMPACT LEGEND ================= -->
