@@ -1,133 +1,170 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1915pt" height="1548pt" viewBox="0 0 1915.0 1548.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1915.0" height="1548.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1891.0" height="1524.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1895.0 12 Q 1903.0 12 1903.0 20 L 1903.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 5-1｜五层计算契约映射、不可变发布包哈希门禁（Release Package Gate）与五元组缓存隔离架构图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 5 章｜指标、语义模型与 Verified Queries · 节 5.5.2 · 证据等级 ［G1, X1, D1］</text>
-<g class="cluster" id="cluster_FiveLayer">
-  <rect x="48.0" y="102.0" width="1819.0" height="552.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1859.0 102.0 Q 1867.0 102.0 1867.0 110.0 L 1867.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. 自然语言术语到可执行计算定义的五层映射 (Five-Layer Contract)</text>
-</g>
-<g class="cluster" id="cluster_ReleaseGate">
-  <rect x="48.0" y="696.0" width="1819.0" height="360.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 704.0 Q 48.0 696.0 56.0 696.0 L 1859.0 696.0 Q 1867.0 696.0 1867.0 704.0 L 1867.0 730.0 L 48.0 730.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="719.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. 不可变发布包哈希门禁 (Release Package Gate - 阻断 DA-008 半更新陷阱)</text>
-</g>
-<g class="cluster" id="cluster_CacheIso">
-  <rect x="48.0" y="1098.0" width="1819.0" height="344.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 1106.0 Q 48.0 1098.0 56.0 1098.0 L 1859.0 1098.0 Q 1867.0 1098.0 1867.0 1106.0 L 1867.0 1132.0 L 48.0 1132.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="1121.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. 多维五元组缓存隔离层 (Five-Tuple Cache Isolation)</text>
-</g>
-<path d="M 957.5 222.0 C 957.5 236.0, 957.5 236.0, 957.5 250.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 322.0 C 957.5 336.0, 957.5 336.0, 957.5 350.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 422.0 C 957.5 436.0, 957.5 436.0, 957.5 450.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 522.0 C 957.5 536.0, 957.5 536.0, 957.5 550.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 816.0 C 957.5 830.0, 957.5 830.0, 957.5 844.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 787.2 924.0 C 727.6 924.0, 727.6 952.0, 668.0 952.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1127.8 924.0 C 1187.4 924.0, 1187.4 952.0, 1247.0 952.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 1218.0 C 957.5 1232.0, 957.5 1232.0, 957.5 1246.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 809.9 1310.0 C 736.1 1310.0, 736.1 1342.0, 662.3 1342.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1105.1 1310.0 C 1169.7 1310.0, 1169.7 1338.0, 1234.2 1338.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 957.5 622.0 C 957.5 683.0, 957.5 683.0, 957.5 744.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1318.1 1024.0 C 1178.9 1024.0, 1178.9 1146.0, 1039.7 1146.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_L1" filter="url(#shadow)">
-  <rect x="86.0" y="154.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">L1 业务概念与术语层</text>
-  <text x="957.5" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(如：净销售额 Net Sales)</text>
-</g>
-<g class="node" id="node_L2" filter="url(#shadow)">
-  <rect x="86.0" y="254.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="254.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="281.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">L2 指标版本与数学公式契约</text>
-  <text x="957.5" y="300.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(v1 折后额 250元 vs v2 扣退净额 230元)</text>
-</g>
-<g class="node" id="node_L3" filter="url(#shadow)">
-  <rect x="86.0" y="354.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="354.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="381.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">L3 关系代数与粒度安全约束</text>
-  <text x="957.5" y="400.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(主表 order_id 粒度 + 退款子查询预聚合)</text>
-</g>
-<g class="node" id="node_L4" filter="url(#shadow)">
-  <rect x="86.0" y="454.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="454.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="481.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">L4 语义计算载体实现</text>
-  <text x="957.5" y="500.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(受治理视图 / Wren MDL 语义模型 / 内联上下文)</text>
-</g>
-<g class="node" id="node_L5" filter="url(#shadow)">
-  <rect x="86.0" y="554.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="554.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="581.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">L5 参数化已验证模板 (Verified Queries)</text>
-  <text x="957.5" y="600.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(VQ-total / VQ-compare 固化 AST 骨架)</text>
-</g>
-<g class="node" id="node_MANIFEST" filter="url(#shadow)">
-  <rect x="86.0" y="748.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="748.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="775.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">SemanticReleaseManifest (release_id = rel_2026q3_v2)</text>
-  <text x="957.5" y="794.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">原子绑定：指标定义 + 语义视图 + Verified Queries + 上下文说明 [D1]</text>
-</g>
-<g class="node" id="node_HASH_CHK" filter="url(#shadow)">
-  <polygon points="100.0,848.0 1815.0,848.0 1829.0,862.0 1829.0,906.0 1815.0,920.0 100.0,920.0 86.0,906.0 86.0,862.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="957.5" y="879.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">normalized_sha256 全资产一致性校验 [X1/D1]</text>
-  <text x="957.5" y="898.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">模板 SQL、视图 AST 与指标版本 v2 指纹是否全部匹配?</text>
-</g>
-<g class="node" id="node_HALF_ERR" filter="url(#shadow)">
-  <rect x="86.0" y="956.0" width="857.5" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-  <rect x="86.0" y="956.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
-  <text x="514.8" y="983.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">阻断发布与运行：HALF_UPDATED_STATE_BLOCKED</text>
-  <text x="514.8" y="1002.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">(拦截仅升版本号标签但残留 v1 未扣退模板/旧示例的混装状态)</text>
-</g>
-<g class="node" id="node_PASS_REL" filter="url(#shadow)">
-  <rect x="971.5" y="956.0" width="857.5" height="64.0" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-  <rect x="971.5" y="956.0" width="5" height="64.0" rx="2" fill="#059669"/>
-  <text x="1400.2" y="983.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#065F46">准入生产激活态 (ACTIVE Release)</text>
-  <text x="1400.2" y="1002.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">签发不可变 release_id 并淘汰隔离 v1 历史少样本示例</text>
-</g>
-<g class="node" id="node_KEY_GEN" filter="url(#shadow)">
-  <rect x="86.0" y="1150.0" width="1743.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="1150.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="957.5" y="1177.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">构造五元组缓存键 K_cache [D1]</text>
-  <text x="957.5" y="1196.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Hash(canonical_sql, params, release_id, snapshot_watermark, principal_scope)</text>
-</g>
-<g class="node" id="node_CACHE_HIT" filter="url(#shadow)">
-  <polygon points="100.0,1250.0 1815.0,1250.0 1829.0,1264.0 1829.0,1292.0 1815.0,1306.0 100.0,1306.0 86.0,1292.0 86.0,1264.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="957.5" y="1282.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">缓存查找与跨版本/跨租户隔离裁决</text>
-</g>
-<g class="node" id="node_HIT_RET" filter="url(#shadow)">
-  <rect x="86.0" y="1346.0" width="857.5" height="56.0" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-  <rect x="86.0" y="1346.0" width="5" height="56.0" rx="2" fill="#059669"/>
-  <text x="514.8" y="1378.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#065F46">安全复用同版本、同水位、同权限域缓存结果</text>
-</g>
-<g class="node" id="node_MISS_EXEC" filter="url(#shadow)">
-  <rect x="971.5" y="1342.0" width="857.5" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="971.5" y="1342.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1400.2" y="1369.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">强制穿透缓存提交新查询作业</text>
-  <text x="1400.2" y="1388.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(杜绝 v2 任务误命中 v1 的 250 元旧缓存或跨 RLS 串租户)</text>
-</g>
-<rect x="622.8" y="932.5" width="180.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="712.8" y="947.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">任一资产哈希失配 (v1/v2 混装)</text>
-<rect x="1128.2" y="932.5" width="148.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="1202.2" y="947.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">五类关联资产 100% 匹配</text>
-<rect x="667.8" y="1321.4" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="717.8" y="1336.4" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">五元组完全一致</text>
-<rect x="1090.7" y="1318.5" width="190.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="1185.7" y="1333.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">release_id / 水位 / 权限任一变化</text>
-<line x1="24" y1="1508.0" x2="1891.0" y2="1508.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="1526.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="472" viewBox="0 0 800 472">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-zone { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; }
+      .t-head { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #334155; }
+      .t-cell { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #1E293B; }
+      .t-sub  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #64748B; }
+      .t-mono { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 11.5px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="472" fill="#FFFFFF"/>
+
+  <!-- ================= TOP: TWO SOURCE TABLES ================= -->
+  <!-- Left Source Table: Order Lines -->
+  <text x="58" y="22" class="t-zone" fill="#1E293B">销售订单明细（主表：1 行 = 1 条明细）</text>
+  <rect x="58" y="30" width="290" height="84" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="58" y="30" width="290" height="26" rx="5" fill="#F1F5F9"/>
+  <line x1="58" y1="56" x2="348" y2="56" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="59" y="57" width="288" height="27" fill="#EFF6FF"/>
+  <line x1="58" y1="84" x2="348" y2="84" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="142" y1="30" x2="142" y2="114" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="252" y1="30" x2="252" y2="114" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="100" y="47" text-anchor="middle" class="t-head">明细号</text>
+  <text x="197" y="47" text-anchor="middle" class="t-head">折后金额</text>
+  <text x="300" y="47" text-anchor="middle" class="t-head">订单状态</text>
+
+  <text x="100" y="75" text-anchor="middle" class="t-cell" font-weight="700" fill="#1E40AF">L-01</text>
+  <text x="197" y="75" text-anchor="middle" class="t-cell" font-weight="700" fill="#1E40AF">100 元</text>
+  <text x="300" y="75" text-anchor="middle" class="t-cell">已支付</text>
+
+  <text x="100" y="103" text-anchor="middle" class="t-cell">L-02</text>
+  <text x="197" y="103" text-anchor="middle" class="t-cell">150 元</text>
+  <text x="300" y="103" text-anchor="middle" class="t-cell">已支付</text>
+
+  <text x="203" y="131" text-anchor="middle" class="t-sub">真实折后总额 = 250 元</text>
+
+  <!-- 1 : N Relationship Connector -->
+  <line x1="348" y1="71" x2="452" y2="71" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <circle cx="354" cy="71" r="3" fill="#2563EB"/>
+  <polygon points="452,71 444,66 444,76" fill="#D97706"/>
+  <rect x="372" y="57" width="56" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="400" y="72" text-anchor="middle" class="t-head" fill="#475569">1 : N</text>
+  <text x="400" y="95" text-anchor="middle" class="t-sub">按明细号</text>
+
+  <!-- Right Source Table: Order Refunds -->
+  <text x="452" y="22" class="t-zone" fill="#1E293B">售后退款流水（从表：一单可多退）</text>
+  <rect x="452" y="30" width="290" height="84" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="452" y="30" width="290" height="26" rx="5" fill="#F1F5F9"/>
+  <line x1="452" y1="56" x2="742" y2="56" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="453" y="57" width="288" height="56" fill="#FFFBEB"/>
+  <line x1="452" y1="84" x2="742" y2="84" stroke="#FDE68A" stroke-width="1"/>
+  <line x1="544" y1="30" x2="544" y2="114" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="646" y1="30" x2="646" y2="114" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="498" y="47" text-anchor="middle" class="t-head">退款号</text>
+  <text x="595" y="47" text-anchor="middle" class="t-head">关联明细</text>
+  <text x="694" y="47" text-anchor="middle" class="t-head">退款额</text>
+
+  <text x="498" y="75" text-anchor="middle" class="t-cell">R-01</text>
+  <text x="595" y="75" text-anchor="middle" class="t-cell" font-weight="700" fill="#92400E">L-01</text>
+  <text x="694" y="75" text-anchor="middle" class="t-cell" font-weight="700" fill="#92400E">10 元</text>
+
+  <text x="498" y="103" text-anchor="middle" class="t-cell">R-02</text>
+  <text x="595" y="103" text-anchor="middle" class="t-cell" font-weight="700" fill="#92400E">L-01</text>
+  <text x="694" y="103" text-anchor="middle" class="t-cell" font-weight="700" fill="#92400E">10 元</text>
+
+  <text x="597" y="131" text-anchor="middle" class="t-sub">有效退款总额 = 20 元（均属 L-01）</text>
+
+  <!-- Branch Divider & Arrows -->
+  <path d="M 300 138 L 300 152 L 204 152 L 204 166" fill="none" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <path d="M 500 138 L 500 152 L 596 152 L 596 166" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- ================= BOTTOM LEFT: NAIVE LEFT JOIN (ERROR) ================= -->
+  <rect x="24" y="172" width="362" height="282" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="172" width="362" height="32" rx="8" fill="#FEE2E2"/>
+  <text x="40" y="193" class="t-zone" fill="#991B1B">✗ 直接左连接（未预聚合）：主表行被复制</text>
+
+  <!-- Joined table (expanded to 3 rows) -->
+  <rect x="40" y="218" width="330" height="114" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <rect x="40" y="218" width="330" height="26" rx="5" fill="#F8FAFC"/>
+  <rect x="41" y="245" width="328" height="28" fill="#FEF2F2"/>
+  <rect x="41" y="274" width="328" height="28" fill="#FEE2E2"/>
+  <line x1="40" y1="244" x2="370" y2="244" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="40" y1="273" x2="370" y2="273" stroke="#FECACA" stroke-width="1"/>
+  <line x1="40" y1="302" x2="370" y2="302" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="112" y1="218" x2="112" y2="332" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="202" y1="218" x2="202" y2="332" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="286" y1="218" x2="286" y2="332" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="76" y="235" text-anchor="middle" class="t-head">明细号</text>
+  <text x="157" y="235" text-anchor="middle" class="t-head">折后金额</text>
+  <text x="244" y="235" text-anchor="middle" class="t-head">退款号</text>
+  <text x="328" y="235" text-anchor="middle" class="t-head">退款额</text>
+
+  <text x="76" y="263" text-anchor="middle" class="t-cell" fill="#991B1B">L-01</text>
+  <text x="157" y="263" text-anchor="middle" class="t-cell" font-weight="700" fill="#991B1B">100 元</text>
+  <text x="244" y="263" text-anchor="middle" class="t-cell">R-01</text>
+  <text x="328" y="263" text-anchor="middle" class="t-cell">10 元</text>
+
+  <text x="76" y="292" text-anchor="middle" class="t-cell" font-weight="700" fill="#DC2626">L-01</text>
+  <text x="157" y="292" text-anchor="middle" class="t-cell" font-weight="700" fill="#DC2626">100 元 ↺</text>
+  <text x="244" y="292" text-anchor="middle" class="t-cell">R-02</text>
+  <text x="328" y="292" text-anchor="middle" class="t-cell">10 元</text>
+
+  <text x="76" y="321" text-anchor="middle" class="t-cell">L-02</text>
+  <text x="157" y="321" text-anchor="middle" class="t-cell">150 元</text>
+  <text x="244" y="321" text-anchor="middle" class="t-sub">NULL</text>
+  <text x="328" y="321" text-anchor="middle" class="t-sub">0 元</text>
+
+  <!-- Verdict Card (Error) -->
+  <rect x="40" y="348" width="330" height="90" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <rect x="40" y="348" width="4.5" height="90" rx="2" fill="#DC2626"/>
+  <text x="56" y="370" class="t-mono" fill="#475569">SUM(折后 - 退款) = 90 + 90 + 150</text>
+  <text x="56" y="397" class="t-zone" fill="#DC2626">算出 330 元（L-01 本金多算 100 元）</text>
+  <text x="56" y="422" class="t-sub">SQL 语法完全合法，关系引擎与干跑预检均零报错</text>
+
+  <!-- ================= BOTTOM RIGHT: PRE-AGGREGATED CTE (SAFE) ================= -->
+  <rect x="414" y="172" width="362" height="282" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
+  <rect x="414" y="172" width="362" height="32" rx="8" fill="#D1FAE5"/>
+  <text x="430" y="193" class="t-zone" fill="#065F46">✓ 先按明细号预聚合退款，再左连接</text>
+
+  <!-- Step 1: Pre-aggregation badge -->
+  <rect x="430" y="216" width="330" height="34" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="595" y="237" text-anchor="middle" class="t-cell" fill="#065F46" font-weight="700">CTE 预聚合：L-01 → 汇总退款 20 元（压成 1 : 1）</text>
+  <line x1="595" y1="250" x2="595" y2="265" stroke="#059669" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Joined table (preserved 2 rows) -->
+  <rect x="430" y="269" width="330" height="84" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <rect x="430" y="269" width="330" height="26" rx="5" fill="#F8FAFC"/>
+  <rect x="431" y="296" width="328" height="28" fill="#ECFDF5"/>
+  <line x1="430" y1="295" x2="760" y2="295" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="430" y1="324" x2="760" y2="324" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="502" y1="269" x2="502" y2="353" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="592" y1="269" x2="592" y2="353" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="680" y1="269" x2="680" y2="353" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="466" y="286" text-anchor="middle" class="t-head">明细号</text>
+  <text x="547" y="286" text-anchor="middle" class="t-head">折后金额</text>
+  <text x="636" y="286" text-anchor="middle" class="t-head">汇总退款</text>
+  <text x="720" y="286" text-anchor="middle" class="t-head">行净额</text>
+
+  <text x="466" y="314" text-anchor="middle" class="t-cell" font-weight="700" fill="#065F46">L-01</text>
+  <text x="547" y="314" text-anchor="middle" class="t-cell">100 元</text>
+  <text x="636" y="314" text-anchor="middle" class="t-cell" font-weight="700" fill="#065F46">20 元</text>
+  <text x="720" y="314" text-anchor="middle" class="t-cell" font-weight="700" fill="#065F46">80 元</text>
+
+  <text x="466" y="343" text-anchor="middle" class="t-cell">L-02</text>
+  <text x="547" y="343" text-anchor="middle" class="t-cell">150 元</text>
+  <text x="636" y="343" text-anchor="middle" class="t-sub">0 元</text>
+  <text x="720" y="343" text-anchor="middle" class="t-cell">150 元</text>
+
+  <!-- Verdict Card (Safe) -->
+  <rect x="430" y="366" width="330" height="72" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <rect x="430" y="366" width="4.5" height="72" rx="2" fill="#059669"/>
+  <text x="446" y="390" class="t-mono" fill="#475569">SUM(折后 - 汇总退款) = 80 + 150</text>
+  <text x="446" y="418" class="t-zone" fill="#059669">准确算出 230 元（主表粒度完好无损）</text>
 </svg>
