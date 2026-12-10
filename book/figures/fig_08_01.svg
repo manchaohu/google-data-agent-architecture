@@ -27,20 +27,20 @@
   <rect x="0" y="0" width="800" height="552" fill="#FFFFFF"/>
 
   <!-- ================= PHASE BACKGROUND BANDS ================= -->
-  <!-- Phase 1: WAL Pre-write & Submit -->
-  <rect x="18" y="68" width="764" height="114" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <rect x="26" y="75" width="196" height="20" rx="10" fill="#DBEAFE"/>
-  <text x="124" y="89" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段一：WAL 预写作业句柄与提交</text>
+  <!-- Phase 1: WAL & Job Submission -->
+  <rect x="18" y="68" width="764" height="126" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="26" y="75" width="212" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="132" y="89" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段一：预写日志 (WAL) 与作业提交</text>
 
-  <!-- Phase 2: Stream Drop & Zero-Rescan Reconcile -->
-  <rect x="18" y="192" width="764" height="204" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
-  <rect x="26" y="199" width="212" height="20" rx="10" fill="#FEF3C7"/>
-  <text x="132" y="213" text-anchor="middle" class="t-phase" fill="#92400E">阶段二：流式断连与零重算对账接管</text>
+  <!-- Phase 2: Stream Drop & Reconcile-Before-Retry -->
+  <rect x="18" y="204" width="764" height="184" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
+  <rect x="26" y="211" width="234" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="143" y="225" text-anchor="middle" class="t-phase" fill="#92400E">阶段二：12s 断连后的先对账零重算接管</text>
 
-  <!-- Phase 3: Stale Callback Interception -->
-  <rect x="18" y="406" width="764" height="130" rx="6" fill="#FEF2F2" fill-opacity="0.55" stroke="#FECACA" stroke-width="1"/>
-  <rect x="26" y="413" width="248" height="20" rx="10" fill="#FEE2E2"/>
-  <text x="150" y="427" text-anchor="middle" class="t-phase" fill="#991B1B">阶段三：并发切换与迟到旧回执拦截</text>
+  <!-- Phase 3: New Attempt & Stale Receipt Fencing -->
+  <rect x="18" y="398" width="764" height="138" rx="6" fill="#FEF2F2" fill-opacity="0.45" stroke="#FECACA" stroke-width="1"/>
+  <rect x="26" y="405" width="256" height="20" rx="10" fill="#FEE2E2"/>
+  <text x="154" y="419" text-anchor="middle" class="t-phase" fill="#991B1B">阶段三：超时派生 attempt_2 与迟到回执拦截</text>
 
   <!-- ================= 4 LIFELINES (x=114, 304, 504, 694) ================= -->
   <line x1="114" y1="54" x2="114" y2="528" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
@@ -50,70 +50,71 @@
 
   <!-- ================= 4 ACTOR HEADERS (y=14..54) ================= -->
   <rect x="34" y="14" width="160" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
-  <text x="114" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">恢复协调器</text>
+  <text x="114" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">应用恢复协调器</text>
 
-  <rect x="224" y="14" width="160" height="40" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
-  <text x="304" y="39" text-anchor="middle" class="t-actor" fill="#1E293B">状态库（WAL/租约）</text>
+  <rect x="224" y="14" width="160" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="304" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">强一致状态库 (WAL)</text>
 
   <rect x="424" y="14" width="160" height="40" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
-  <text x="504" y="39" text-anchor="middle" class="t-actor" fill="#1E293B">流式对话网关</text>
+  <text x="504" y="39" text-anchor="middle" class="t-actor" fill="#1E293B">CA API 流式层</text>
 
   <rect x="614" y="14" width="160" height="40" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
   <text x="694" y="39" text-anchor="middle" class="t-actor" fill="#065F46">BigQuery 控制面</text>
 
   <!-- ================= PHASE 1 MESSAGES ================= -->
-  <!-- 1. Coordinator -> StateDB (WAL write) -->
+  <!-- 1. Coord -> WAL -->
   <line x1="114" y1="118" x2="300" y2="118" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
   <rect x="118" y="99" width="182" height="16" rx="3" fill="#F8FAFC"/>
-  <text x="209" y="111" text-anchor="middle" class="t-msg" font-weight="700" fill="#1E40AF">1. WAL 预写 attempt_1 与 jobId</text>
+  <text x="209" y="111" text-anchor="middle" class="t-msg" fill="#1E40AF">1. 预写 attempt_1 与作业 ID</text>
 
-  <!-- 2a. Coordinator -> Stream Gateway -> BigQuery -->
+  <!-- 2a. Coord -> CA API -->
   <line x1="114" y1="150" x2="500" y2="150" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
-  <rect x="210" y="131" width="194" height="16" rx="3" fill="#F8FAFC"/>
-  <text x="307" y="143" text-anchor="middle" class="t-msg">2a. 提交 620 GB 留存查询（带 jobId）</text>
+  <rect x="202" y="131" width="212" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="308" y="143" text-anchor="middle" class="t-msg">2a. 携带确定性句柄发起 240 GB 查询</text>
 
-  <line x1="504" y1="168" x2="690" y2="168" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
-  <rect x="514" y="150" width="170" height="16" rx="3" fill="#F8FAFC"/>
-  <text x="599" y="162" text-anchor="middle" class="t-msg">2b. 集群受理并异步扫描</text>
+  <!-- 2b. CA API -> BigQuery -->
+  <line x1="504" y1="180" x2="690" y2="180" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <rect x="514" y="161" width="170" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="599" y="173" text-anchor="middle" class="t-msg" fill="#065F46">2b. 受理并在后台异步扫描</text>
 
   <!-- ================= PHASE 2 MESSAGES ================= -->
-  <!-- 3. Stream drop -->
-  <line x1="504" y1="242" x2="118" y2="242" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
-  <rect x="180" y="223" width="262" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="311" y="235" text-anchor="middle" class="t-msg" fill="#991B1B" font-weight="700">3. 第 18 秒网关闪断（HTTP/2 超时，不重发提问）</text>
+  <!-- 3. Stream drop between CA API and Coordinator -->
+  <line x1="504" y1="252" x2="118" y2="252" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <rect x="176" y="233" width="268" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="310" y="245" text-anchor="middle" class="t-msg" fill="#991B1B" font-weight="700">3. 第 12s 网络抖动 HTTP/2 断连（严控不重发）</text>
 
-  <!-- 4. Coordinator -> StateDB read handle & mark RECONCILING -->
-  <line x1="114" y1="274" x2="300" y2="274" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
-  <rect x="122" y="255" width="174" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="209" y="267" text-anchor="middle" class="t-msg" fill="#92400E">4. 切对账态，读取 WAL jobId</text>
+  <!-- 4. Coord <-> WAL (Read handle & switch to RECONCILING) -->
+  <line x1="114" y1="286" x2="300" y2="286" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="118" y="267" width="182" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="209" y="279" text-anchor="middle" class="t-msg" fill="#92400E">4. 读 WAL 句柄，切入对账态</text>
 
-  <!-- 5. Coordinator -> BigQuery (bypass stream gateway) -->
-  <line x1="114" y1="306" x2="690" y2="306" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
-  <rect x="234" y="288" width="336" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="402" y="300" text-anchor="middle" class="t-msg" fill="#92400E">5. 绕开对话网关，直调 jobs.get(jobId) 对账</text>
+  <!-- 5. Coord -> BigQuery (jobs.get bypass CA API) -->
+  <line x1="114" y1="320" x2="690" y2="320" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="248" y="301" width="312" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="404" y="313" text-anchor="middle" class="t-msg" fill="#92400E">5. 绕开对话层，凭句柄调 jobs.get 探测真实终态</text>
 
-  <!-- 6. BigQuery -> Coordinator (RUNNING -> poll -> DONE) -->
-  <line x1="694" y1="338" x2="118" y2="338" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
-  <rect x="224" y="320" width="356" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="402" y="332" text-anchor="middle" class="t-msg" fill="#065F46">6. 返回 RUNNING → 抖动退避轮询至 DONE（无错）</text>
+  <!-- 6a. BigQuery -> Coord (RUNNING -> 46s DONE) -->
+  <line x1="694" y1="350" x2="118" y2="350" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+  <rect x="228" y="331" width="352" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="404" y="343" text-anchor="middle" class="t-msg" fill="#065F46">6a. 13s 返回 RUNNING 退避轮询 → 46s 确认 DONE（240 GB）</text>
 
-  <!-- 7. Coordinator <-> BigQuery pagination -->
-  <line x1="118" y1="374" x2="690" y2="374" stroke="#059669" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
-  <rect x="202" y="356" width="400" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="402" y="368" text-anchor="middle" class="t-msg" fill="#065F46" font-weight="700">7. 凭句柄调用 jobs.getQueryResults 拉齐结果（额外扫描 0 GB）</text>
+  <!-- 6b. Coord <-> BigQuery (Pagination zero rescan) -->
+  <line x1="118" y1="378" x2="690" y2="378" stroke="#059669" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="234" y="359" width="340" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="404" y="371" text-anchor="middle" class="t-msg" fill="#065F46" font-weight="700">6b. 调 jobs.getQueryResults 分页拉齐（额外扫描 = 0）</text>
 
-  <!-- ================= PHASE 3 MESSAGES (STALE CALLBACK GUARD) ================= -->
-  <!-- 8. Coordinator -> StateDB (CAS advance to attempt_2) -->
-  <line x1="114" y1="460" x2="300" y2="460" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
-  <rect x="116" y="441" width="186" height="16" rx="3" fill="#FEF2F2"/>
-  <text x="209" y="453" text-anchor="middle" class="t-msg" fill="#1E40AF">8. 超时切 attempt_2 并交付</text>
+  <!-- ================= PHASE 3 MESSAGES ================= -->
+  <!-- 7. Coord -> WAL (Timeout -> attempt_2) -->
+  <line x1="114" y1="450" x2="300" y2="450" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="116" y="431" width="186" height="16" rx="3" fill="#FEF2F2"/>
+  <text x="209" y="443" text-anchor="middle" class="t-msg" fill="#1E40AF">7. 高峰超时 → 切 active = 2</text>
 
-  <!-- 9. Late callback from attempt_1 arrives -->
-  <line x1="504" y1="494" x2="118" y2="494" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
-  <rect x="184" y="476" width="256" height="16" rx="3" fill="#FEF2F2"/>
-  <text x="312" y="488" text-anchor="middle" class="t-msg" fill="#991B1B">9. 滞留网络的 attempt_1 旧回调迟到抵达</text>
+  <!-- 8. CA API/BigQuery -> Coord (Stale attempt_1 callback) -->
+  <line x1="504" y1="484" x2="118" y2="484" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <rect x="180" y="465" width="260" height="16" rx="3" fill="#FEF2F2"/>
+  <text x="310" y="477" text-anchor="middle" class="t-msg" fill="#991B1B">8. 滞留网络的 attempt_1 过期失败回调抵达</text>
 
-  <!-- 10. Guard Badge -->
-  <rect x="34" y="504" width="382" height="24" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.2"/>
-  <text x="225" y="520" text-anchor="middle" class="t-phase" fill="#991B1B">10. 比对序号 1 &lt; 活跃序号 2（CAS 拒绝）→ 直接丢弃，防覆盖</text>
+  <!-- 9. Fencing Verdict Box -->
+  <rect x="34" y="498" width="424" height="28" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="246" y="516" text-anchor="middle" class="t-phase" fill="#991B1B">9. 校验 attempt_no (1) &lt; active (2) + CAS → 丢弃旧回执，已交付状态无损</text>
 </svg>
