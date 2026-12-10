@@ -1,107 +1,103 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1433pt" height="540pt" viewBox="0 0 1433.0 540.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1433.0" height="540.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1409.0" height="516.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1413.0 12 Q 1421.0 12 1421.0 20 L 1421.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 11-2｜只读分析域与受控工程域之间通过 A2A 协议、ADK、Skills 与 MCP 协同的端到端拓扑</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 11 章｜MCP、Skills、ADK、A2A 与协作 · 节 11.5.2 · 证据等级 ［G1, G2, D1］</text>
-<g class="cluster" id="cluster_ReadOnlyDomain">
-  <rect x="48.0" y="102.0" width="380.0" height="358.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 420.0 102.0 Q 428.0 102.0 428.0 110.0 L 428.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">安全域 A：面向业务方的只读分析运行时 (ADK 进程)</text>
-</g>
-<g class="cluster" id="cluster_A2ABoundary">
-  <rect x="512.0" y="102.0" width="363.0" height="366.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 512.0 110.0 Q 512.0 102.0 520.0 102.0 L 867.0 102.0 Q 875.0 102.0 875.0 110.0 L 875.0 136.0 L 512.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="528.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">跨信任域 A2A 协议边界 (HTTPS + 独立 IAM 鉴权)</text>
-</g>
-<g class="cluster" id="cluster_EngDomain">
-  <rect x="959.0" y="102.0" width="426.0" height="358.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 959.0 110.0 Q 959.0 102.0 967.0 102.0 L 1377.0 102.0 Q 1385.0 102.0 1385.0 110.0 L 1385.0 136.0 L 959.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="975.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">安全域 B：受控数据工程运行时 (Data Engineering Agent)</text>
-</g>
-<path d="M 238.0 218.0 C 238.0 231.0, 238.0 231.0, 238.0 244.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 238.0 218.0 C 238.0 280.0, 238.0 280.0, 238.0 342.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1172.0 218.0 C 1172.0 231.0, 1172.0 231.0, 1172.0 244.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1172.0 218.0 C 1172.0 280.0, 1172.0 280.0, 1172.0 342.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 357.0 354.5 C 450.0 354.5, 450.0 317.7, 543.0 317.7" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 844.0 255.9 C 948.5 255.9, 948.5 211.4, 1053.0 211.4" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1095.4 218.0 C 937.5 218.0, 937.5 350.0, 779.6 350.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 611.5 350.0 C 461.2 350.0, 461.2 218.0, 310.9 218.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_Orchestrator" filter="url(#shadow)">
-  <rect x="119.0" y="158.0" width="238.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="119.0" y="158.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
-  <text x="238.0" y="190.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">分析编排器 (SequentialAgent)</text>
-</g>
-<g class="node" id="node_BQRead" filter="url(#shadow)">
-  <rect x="123.0" y="248.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="123.0" y="248.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="238.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">MCP Toolbox</text>
-  <text x="238.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(只读查询工具)</text>
-</g>
-<g class="node" id="node_VerifyGate" filter="url(#shadow)">
-  <rect x="123.0" y="346.0" width="230.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="123.0" y="346.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="238.0" y="373.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">第9章核验网关</text>
-  <text x="238.0" y="392.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(检出上游脏数据异常)</text>
-</g>
-<g class="node" id="node_AgentCard" filter="url(#shadow)">
-  <rect x="578.0" y="158.0" width="231.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="578.0" y="158.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="693.5" y="185.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">/.well-known/agent.json</text>
-  <text x="693.5" y="204.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(AgentCard &amp; AgentSkill 契约)</text>
-</g>
-<g class="node" id="node_A2ATask" filter="url(#shadow)">
-  <rect x="547.0" y="256.0" width="293.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="547.0" y="256.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="693.5" y="283.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">A2A 远端任务 (message:send / stream)</text>
-  <text x="693.5" y="302.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">+ 结构化异常证据输入</text>
-</g>
-<g class="node" id="node_A2AArtifact" filter="url(#shadow)">
-  <rect x="556.0" y="354.0" width="275.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="556.0" y="354.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="693.5" y="381.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">A2A Artifact</text>
-  <text x="693.5" y="400.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(CompilationResult + Diff + 验收回执)</text>
-</g>
-<g class="node" id="node_EngRunner" filter="url(#shadow)">
-  <rect x="1057.0" y="158.0" width="230.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1057.0" y="158.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
-  <text x="1172.0" y="190.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">工程编排器 (LoopAgent)</text>
-</g>
-<g class="node" id="node_SkillLoader" filter="url(#shadow)">
-  <rect x="1057.0" y="248.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1057.0" y="248.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1172.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">加载本地 SKILL.md</text>
-  <text x="1172.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(SQLX 幂等修复规范)</text>
-</g>
-<g class="node" id="node_DfMCP" filter="url(#shadow)">
-  <rect x="1057.0" y="346.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1057.0" y="346.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1172.0" y="373.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Dataform Remote MCP</text>
-  <text x="1172.0" y="392.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(工作区写 + 隔离编译 + 断言)</text>
-</g>
-<rect x="381.5" y="324.1" width="137.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="450.0" y="339.1" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">1. 发现需修复上游管道</text>
-<rect x="878.0" y="221.6" width="141.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="948.5" y="236.6" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">2. 跨进程/跨身份域委托</text>
-<rect x="829.8" y="302.6" width="137.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="898.3" y="317.6" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">3. 交付不可变工程产物</text>
-<rect x="380.7" y="272.0" width="161.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="461.2" y="287.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">4. 汇总呈现并申请发布审批</text>
-<line x1="24" y1="500.0" x2="1409.0" y2="500.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="518.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="528" viewBox="0 0 800 528">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-actor { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; }
+      .t-phase { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
+      .t-msg   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #1E293B; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="528" fill="#FFFFFF"/>
+
+  <!-- ================= PHASE BACKGROUND BANDS ================= -->
+  <!-- Phase 1: Cross-Domain A2A Delegation -->
+  <rect x="18" y="68" width="764" height="142" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
+  <rect x="26" y="75" width="236" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="144" y="89" text-anchor="middle" class="t-phase" fill="#92400E">阶段一：只读域拦截越权与 A2A 异步委托</text>
+
+  <!-- Phase 2: Progressive Skill Loading -->
+  <rect x="18" y="220" width="764" height="114" rx="6" fill="#EFF6FF" fill-opacity="0.55" stroke="#BFDBFE" stroke-width="1"/>
+  <rect x="26" y="227" width="236" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="144" y="241" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段二：Agent Skills 三层按需披露加载</text>
+
+  <!-- Phase 3: Remote MCP Gateway & Immutable Artifact -->
+  <rect x="18" y="344" width="764" height="168" rx="6" fill="#ECFDF5" fill-opacity="0.55" stroke="#A7F3D0" stroke-width="1"/>
+  <rect x="26" y="351" width="268" height="20" rx="10" fill="#D1FAE5"/>
+  <text x="160" y="365" text-anchor="middle" class="t-phase" fill="#065F46">阶段三：Remote MCP 隔离编译与回传产物</text>
+
+  <!-- ================= 4 LIFELINES (x=114, 304, 504, 694) ================= -->
+  <line x1="114" y1="54" x2="114" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="304" y1="54" x2="304" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="504" y1="54" x2="504" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="694" y1="54" x2="694" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- ================= 4 ACTOR HEADERS (y=14..54) ================= -->
+  <rect x="30" y="14" width="168" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="114" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">只读分析代理 (ADK)</text>
+
+  <rect x="220" y="14" width="168" height="40" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="304" y="39" text-anchor="middle" class="t-actor" fill="#92400E">A2A 协议端点</text>
+
+  <rect x="420" y="14" width="168" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="504" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">工程变更代理 (DEA)</text>
+
+  <rect x="610" y="14" width="168" height="40" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="694" y="39" text-anchor="middle" class="t-actor" fill="#065F46">MCP 网关 &amp; Dataform</text>
+
+  <!-- ================= PHASE 1 MESSAGES ================= -->
+  <!-- 1. Read-Only -> A2A (Discover AgentCard) -->
+  <line x1="114" y1="118" x2="300" y2="118" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="118" y="99" width="182" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="209" y="111" text-anchor="middle" class="t-msg" fill="#92400E">1. 读 AgentCard 确认写表能力</text>
+
+  <!-- 2. Read-Only -> A2A (Submit async Task) -->
+  <line x1="114" y1="154" x2="300" y2="154" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="116" y="135" width="186" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="209" y="147" text-anchor="middle" class="t-msg" fill="#92400E">2. 提交 Task（锁总重试预算 = 3）</text>
+
+  <!-- 3. A2A -> Eng Agent (Dispatch in isolated IAM) -->
+  <line x1="304" y1="190" x2="500" y2="190" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="308" y="171" width="192" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="404" y="183" text-anchor="middle" class="t-msg" fill="#1E40AF">3. 独立服务账号启动工作态</text>
+
+  <!-- ================= PHASE 2: SELF-CONTAINED SKILL DISCLOSURE ON ENG AGENT ================= -->
+  <rect x="348" y="256" width="312" height="66" rx="6" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.3"/>
+  <text x="504" y="276" text-anchor="middle" class="t-phase" fill="#1E40AF">4. 加载 Git 版本锁定的 Agent Skills（SKILL.md）</text>
+  <text x="504" y="294" text-anchor="middle" class="t-msg">L1 索引匹配 (75 Tokens) → L2 注入 30 天回刷与主键去重规程</text>
+  <text x="504" y="311" text-anchor="middle" class="t-msg">L3 按需读取标准增量断言 .sqlx 模板骨架</text>
+
+  <!-- ================= PHASE 3 MESSAGES ================= -->
+  <!-- 5. Eng Agent <-> MCP Gateway (tools/list role pruning & workspace edit) -->
+  <line x1="508" y1="398" x2="690" y2="398" stroke="#059669" stroke-width="1.5" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="508" y="379" width="182" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="599" y="391" text-anchor="middle" class="t-msg" fill="#065F46">5. 带上下文头裁剪 tools/list</text>
+
+  <!-- 6. Eng Agent -> MCP Gateway & Dataform (Hermetic compile) -->
+  <line x1="504" y1="432" x2="690" y2="432" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <rect x="508" y="413" width="182" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="599" y="425" text-anchor="middle" class="t-msg" fill="#065F46">6. 写隔离 Workspace 并无外网编译</text>
+
+  <!-- 7. MCP Gateway -> Eng Agent (Frozen CompilationResult) -->
+  <line x1="694" y1="464" x2="508" y2="464" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+  <rect x="508" y="445" width="182" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="599" y="457" text-anchor="middle" class="t-msg" fill="#065F46">7. 返回 CompilationResult 与写集</text>
+
+  <!-- 8. Eng Agent -> A2A -> Read-Only (Immutable Artifact) -->
+  <line x1="504" y1="496" x2="118" y2="496" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+  <rect x="172" y="478" width="276" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="310" y="490" text-anchor="middle" class="t-msg" fill="#1E40AF" font-weight="700">8. 回传不可变 Artifact（代码差异 + 编译哈希 → 移交第 10 章审批）</text>
 </svg>
