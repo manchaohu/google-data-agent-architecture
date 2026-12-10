@@ -1,106 +1,107 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1608pt" height="1146pt" viewBox="0 0 1608.0 1146.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1608.0" height="1146.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1584.0" height="1122.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1588.0 12 Q 1596.0 12 1596.0 20 L 1596.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 10-1｜Dataform 五大工程核心对象的生命周期解耦与生产执行关系图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 10 章｜Data Engineering Agent 与 Dataform · 节 10.3.1 · 证据等级 ［G1, D1］</text>
-<g class="cluster" id="cluster_EditPlane">
-  <rect x="48.0" y="102.0" width="1512.0" height="138.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1552.0 102.0 Q 1560.0 102.0 1560.0 110.0 L 1560.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. 代码草拟与版本基线层 (Edit &amp; Source Plane)</text>
-</g>
-<g class="cluster" id="cluster_CompilePlane">
-  <rect x="48.0" y="282.0" width="1512.0" height="272.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 290.0 Q 48.0 282.0 56.0 282.0 L 1552.0 282.0 Q 1560.0 282.0 1560.0 290.0 L 1560.0 316.0 L 48.0 316.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="305.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. 隔离编译与环境发布层 (Hermetic Compile &amp; Release Plane)</text>
-</g>
-<g class="cluster" id="cluster_ExecPlane">
-  <rect x="48.0" y="596.0" width="1512.0" height="352.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 604.0 Q 48.0 596.0 56.0 596.0 L 1552.0 596.0 Q 1560.0 596.0 1560.0 604.0 L 1560.0 630.0 L 48.0 630.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="619.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. 工作流调度与运行时调用层 (Workflow Schedule &amp; Invocation Plane)</text>
-</g>
-<path d="M 483.4 222.0 C 614.7 222.0, 614.7 430.0, 745.9 430.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1096.8 222.0 C 987.0 222.0, 987.0 330.0, 877.2 330.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 402.0 C 804.0 416.0, 804.0 416.0, 804.0 430.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 402.0 C 804.0 523.0, 804.0 523.0, 804.0 644.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 716.0 C 804.0 730.0, 804.0 730.0, 804.0 744.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 522.0 C 804.0 633.0, 804.0 633.0, 804.0 744.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 816.0 C 804.0 830.0, 804.0 830.0, 804.0 844.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 804.0 916.0 C 804.0 951.0, 804.0 951.0, 804.0 986.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_WS" filter="url(#shadow)">
-  <rect x="86.0" y="154.0" width="704.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="438.0" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Workspace (可变开发工作区)</text>
-  <text x="438.0" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Agent 或工程师草拟修改 .sqlx / .js</text>
-</g>
-<g class="node" id="node_Git" filter="url(#shadow)">
-  <rect x="818.0" y="154.0" width="704.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="818.0" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1170.0" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Git Commitish (不可变提交哈希 / 分支)</text>
-  <text x="1170.0" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">经 Code Review 合并的权威源码基线</text>
-</g>
-<g class="node" id="node_ReleaseCfg" filter="url(#shadow)">
-  <rect x="86.0" y="334.0" width="1436.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="334.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="804.0" y="361.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">ReleaseConfig (环境发布配置: 如 prod / staging)</text>
-  <text x="804.0" y="380.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">绑定 gitCommitish + codeCompilationConfig + cronSchedule</text>
-</g>
-<g class="node" id="node_CompRes" filter="url(#shadow)">
-  <rect x="86.0" y="434.0" width="1436.0" height="84.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="434.0" width="5" height="84.0" rx="2" fill="#1E3A8A"/>
-  <text x="804.0" y="461.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">CompilationResult (不可变编译产物快照)</text>
-  <text x="804.0" y="480.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">固化 resolvedGitCommitSha + Action DAG (canonicalTarget &amp; target)</text>
-  <text x="804.0" y="500.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">工作区实时编译结果 24h 过期；被替换的旧发布编译结果最多保留 24h</text>
-</g>
-<g class="node" id="node_WfCfg" filter="url(#shadow)">
-  <rect x="86.0" y="648.0" width="1436.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="648.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="804.0" y="675.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">WorkflowConfig (定时工作流调度配置)</text>
-  <text x="804.0" y="694.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">绑定 releaseConfig + InvocationConfig + Custom ServiceAccount</text>
-</g>
-<g class="node" id="node_WfInv" filter="url(#shadow)">
-  <rect x="86.0" y="748.0" width="1436.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="748.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="804.0" y="775.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">WorkflowInvocation (单次具体运行实例)</text>
-  <text x="804.0" y="794.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">锁定 resolvedCompilationResult 唯一快照 + 执行状态机</text>
-</g>
-<g class="node" id="node_Actions" filter="url(#shadow)">
-  <rect x="86.0" y="848.0" width="1436.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="848.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="804.0" y="875.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">WorkflowInvocationAction[] (动作级执行节点)</text>
-  <text x="804.0" y="894.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">STATE: PENDING -&gt; RUNNING -&gt; SUCCEEDED / FAILED / CANCELLED / SKIPPED</text>
-</g>
-<g class="node" id="node_BQJobs" filter="url(#shadow)">
-  <rect x="688.5" y="996.0" width="231.0" height="58.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
-  <ellipse cx="804.0" cy="998.0" rx="115.5" ry="7" fill="#E0E7FF" stroke="#4338CA" stroke-width="1.4"/>
-  <text x="804.0" y="1017.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">BigQuery 物理作业</text>
-  <text x="804.0" y="1036.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">(DDL / DML / Assertion Views)</text>
-</g>
-<rect x="597.3" y="362.2" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="647.3" y="377.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">开发态即时编译</text>
-<rect x="653.0" y="404.0" width="302.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="804.0" y="419.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">自动/手动编译并更新 releaseCompilationResult 指针</text>
-<rect x="742.0" y="718.0" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="804.0" y="733.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">定时触发或手动触发</text>
-<rect x="706.0" y="621.0" width="196.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="804.0" y="636.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">直接指定 compilationResult 触发</text>
-<rect x="679.5" y="939.0" width="249.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="804.0" y="954.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">以严格 actAs 裁决后的 Custom SA 身份调用</text>
-<line x1="24" y1="1106.0" x2="1584.0" y2="1106.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="1124.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-axis  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= AXIS 1: WORKSPACE EDIT & EPHEMERAL COMPILE (y=16..152) ================= -->
+  <rect x="24" y="16" width="752" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="24" y="16" width="5" height="136" rx="2" fill="#475569"/>
+  <text x="42" y="40" class="t-axis" fill="#1E293B">时间轴一：隔离工作区编辑与临时试编译（开发与审查期）</text>
+
+  <!-- Node 1: Repository -->
+  <rect x="42" y="54" width="168" height="82" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="126" y="76" text-anchor="middle" class="t-title">Repository（仓库）</text>
+  <text x="126" y="96" text-anchor="middle" class="t-sub">托管主干 .sqlx 源码</text>
+  <text x="126" y="114" text-anchor="middle" class="t-mini">绑定专用最小权限 SA</text>
+
+  <line x1="210" y1="95" x2="238" y2="95" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- Node 2: Workspace -->
+  <rect x="242" y="54" width="224" height="82" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+  <text x="354" y="76" text-anchor="middle" class="t-title">Workspace（隔离工作区）</text>
+  <text x="354" y="96" text-anchor="middle" class="t-sub">DEA 在未合并分支草拟脚本</text>
+  <text x="354" y="114" text-anchor="middle" class="t-mini">与生产主干物理隔离，安全试运行</text>
+
+  <line x1="466" y1="95" x2="494" y2="95" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+
+  <!-- Node 3: Ephemeral CompilationResult (Amber Warning) -->
+  <rect x="498" y="54" width="262" height="82" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="629" y="75" text-anchor="middle" class="t-title" fill="#92400E">临时 CompilationResult</text>
+  <text x="629" y="95" text-anchor="middle" class="t-sub" fill="#78350F">无外网编译展开动作依赖图</text>
+  <rect x="524" y="106" width="210" height="20" rx="10" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1"/>
+  <text x="629" y="120" text-anchor="middle" class="t-pill" fill="#B45309">⚠ 24 小时自动过期，不可用于生产调度</text>
+
+  <!-- Vertical Hand-off: Human PR Review & Merge to Main -->
+  <path d="M 354 136 L 354 176 L 166 176 L 166 192" fill="none" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="192" y="164" width="228" height="22" rx="11" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="306" y="179" text-anchor="middle" class="t-pill" fill="#92400E">人工审查代码差异与写集 → 批准合并主干</text>
+
+  <!-- ================= AXIS 2: RELEASE CONFIG & PERSISTENT COMPILATION (y=196..322) ================= -->
+  <rect x="24" y="196" width="752" height="126" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="24" y="196" width="5" height="126" rx="2" fill="#2563EB"/>
+  <text x="42" y="220" class="t-axis" fill="#1E40AF">时间轴二：发布配置绑定与持久化编译（版本冻结期）</text>
+
+  <!-- Node 4: ReleaseConfig -->
+  <rect x="42" y="234" width="320" height="74" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="202" y="256" text-anchor="middle" class="t-title" fill="#1E40AF">ReleaseConfig（环境发布配置）</text>
+  <text x="202" y="276" text-anchor="middle" class="t-sub">锁定主干 gitCommitish 提交哈希 + 编译变量</text>
+  <text x="202" y="295" text-anchor="middle" class="t-mini">充当生产环境事实来源，支持按指定提交一键回滚</text>
+
+  <line x1="362" y1="271" x2="414" y2="271" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <text x="388" y="263" text-anchor="middle" class="t-mini" fill="#1E40AF">编译</text>
+
+  <!-- Node 5: Persistent CompilationResult -->
+  <rect x="418" y="234" width="342" height="74" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="589" y="256" text-anchor="middle" class="t-title" fill="#1E40AF">持久化 CompilationResult（长期保留）</text>
+  <text x="589" y="276" text-anchor="middle" class="t-sub">冻结完整 Action DAG、物理写集清单与断言依赖</text>
+  <text x="589" y="295" text-anchor="middle" class="t-mini" fill="#1E40AF">不触发 24 小时清理 · 供日常调度与故障局部重算复用</text>
+
+  <!-- Vertical Arrow to Axis 3 -->
+  <line x1="589" y1="322" x2="589" y2="344" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- ================= AXIS 3: SCHEDULED EXECUTION & BIGQUERY (y=348..460) ================= -->
+  <rect x="24" y="348" width="752" height="112" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="348" width="5" height="112" rx="2" fill="#059669"/>
+  <text x="42" y="372" class="t-axis" fill="#065F46">时间轴三：生产调度执行与物理引擎落表（运行时期）</text>
+
+  <!-- Node 6: WorkflowConfig / Scheduler -->
+  <rect x="42" y="384" width="212" height="62" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="148" y="406" text-anchor="middle" class="t-title">WorkflowConfig（调度）</text>
+  <text x="148" y="426" text-anchor="middle" class="t-sub">按 Cron 周期触发执行</text>
+
+  <line x1="254" y1="415" x2="282" y2="415" stroke="#059669" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Node 7: WorkflowInvocation -->
+  <rect x="286" y="384" width="234" height="62" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="403" y="406" text-anchor="middle" class="t-title" fill="#065F46">WorkflowInvocation（调用实例）</text>
+  <text x="403" y="426" text-anchor="middle" class="t-sub">经 actAs 校验以专用 SA 推进 DAG</text>
+
+  <line x1="520" y1="415" x2="548" y2="415" stroke="#059669" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Node 8: BigQuery Physical Execution -->
+  <rect x="552" y="384" width="208" height="62" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="656" y="406" text-anchor="middle" class="t-title" fill="#065F46">BigQuery 物理执行</text>
+  <text x="656" y="426" text-anchor="middle" class="t-sub">暂存合并 + 断言校验 + 切视图</text>
 </svg>
