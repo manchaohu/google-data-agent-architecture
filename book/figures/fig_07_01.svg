@@ -20,7 +20,6 @@
       .t-actor { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; }
       .t-phase { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
       .t-msg   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #1E293B; }
-      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
     </style>
   </defs>
 
@@ -65,39 +64,44 @@
   <!-- ================= PHASE 1 MESSAGES ================= -->
   <!-- 1. Adapter -> CA API -->
   <line x1="114" y1="118" x2="300" y2="118" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
-  <text x="207" y="111" text-anchor="middle" class="t-msg">1. 干跑通过后发起 :chat（关云端 Python）</text>
+  <rect x="118" y="99" width="182" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="209" y="111" text-anchor="middle" class="t-msg">1. dryRun 通过后发起 :chat</text>
 
   <!-- 2. CA API -> Adapter (SQL_a failed) -->
   <line x1="304" y1="150" x2="118" y2="150" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
-  <text x="211" y="143" text-anchor="middle" class="t-msg" fill="#991B1B">2. 候选 SQL 1 报列名错 → 标为重试废弃</text>
+  <rect x="120" y="131" width="180" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="210" y="143" text-anchor="middle" class="t-msg" fill="#991B1B">2. SQL 1 报列名错 → 标废弃</text>
 
   <!-- 3a. CA API -> BigQuery (Corrected SQL 2) -->
   <line x1="304" y1="182" x2="500" y2="182" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
-  <text x="402" y="175" text-anchor="middle" class="t-msg">3a. 自动修正为 SQL 2 并提交只读作业</text>
+  <rect x="312" y="163" width="184" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="404" y="175" text-anchor="middle" class="t-msg">3a. 修正 SQL 2 提交只读作业</text>
 
   <!-- 3b. CA API -> Adapter (bigQueryJob handle) -->
   <line x1="304" y1="204" x2="118" y2="204" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
-  <text x="211" y="198" text-anchor="middle" class="t-msg" fill="#1E40AF">3b. 下发 SQL 2 与 bigQueryJob 句柄</text>
+  <rect x="118" y="186" width="182" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="209" y="198" text-anchor="middle" class="t-msg" fill="#1E40AF">3b. 下发 SQL 2 与作业句柄</text>
 
   <!-- ================= PHASE 2 MESSAGES ================= -->
   <!-- 4. CA API -> Adapter (Truncated preview) -->
   <line x1="304" y1="274" x2="118" y2="274" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
-  <text x="211" y="267" text-anchor="middle" class="t-msg" fill="#92400E">4. DataResult 触 3 MB 上限（仅 4,820 行）</text>
+  <rect x="116" y="255" width="186" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="209" y="267" text-anchor="middle" class="t-msg" fill="#92400E">4. 预览触 3 MB（截断 4,820 行）</text>
 
   <!-- 5. Adapter -> BigQuery (jobs.get) -->
   <line x1="114" y1="308" x2="500" y2="308" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
-  <rect x="200" y="291" width="214" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="307" y="303" text-anchor="middle" class="t-msg" fill="#92400E">5. 凭句柄调 jobs.get 核对 SQL 与总行数</text>
+  <rect x="196" y="291" width="224" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="303" text-anchor="middle" class="t-msg" fill="#92400E">5. 凭句柄调 jobs.get 核对 SQL 与行数</text>
 
   <!-- 6a. BigQuery -> Adapter (totalRows=12,400) -->
   <line x1="504" y1="336" x2="118" y2="336" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
-  <rect x="190" y="319" width="234" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="307" y="331" text-anchor="middle" class="t-msg" fill="#065F46">6a. 确认物理 SQL 一致，totalRows = 12,400</text>
+  <rect x="190" y="319" width="236" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="331" text-anchor="middle" class="t-msg" fill="#065F46">6a. 确认物理 SQL 一致，totalRows = 12,400</text>
 
   <!-- 6b. Adapter <-> BigQuery (jobs.getQueryResults pagination) -->
-  <line x1="114" y1="370" x2="500" y2="370" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
-  <rect x="174" y="352" width="268" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="308" y="364" text-anchor="middle" class="t-msg" fill="#065F46" font-weight="700">6b. 丢弃残缺预览，循环 jobs.getQueryResults 拉齐</text>
+  <line x1="118" y1="370" x2="500" y2="370" stroke="#059669" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="166" y="352" width="284" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="364" text-anchor="middle" class="t-msg" fill="#065F46" font-weight="700">6b. 丢弃预览，循环 jobs.getQueryResults 拉齐全量</text>
 
   <!-- ================= PHASE 3 MESSAGES ================= -->
   <!-- 7. Adapter -> Pure Function -->
