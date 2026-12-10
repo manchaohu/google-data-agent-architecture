@@ -104,7 +104,7 @@
 
   <!-- 7. Hermetic compile & immutable CompilationResult -->
   <line x1="695" y1="452" x2="309" y2="452" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
-  <rect x="348" y="434" width="302" height="16" rx="3" fill="#ECFDF5"/>
+  <rect x="335" y="434" width="328" height="16" rx="3" fill="#ECFDF5"/>
   <text x="499" y="446" text-anchor="middle" class="t-msg" fill="#065F46">7. 无外网编译通过，返回冻结 CompilationResult 与写集</text>
 
   <!-- 8. A2A completed artifact back across trust boundary -->

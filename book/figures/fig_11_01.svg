@@ -4,6 +4,9 @@
     <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
     </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
     <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
     </marker>
@@ -51,13 +54,13 @@
   <text x="119" y="251" text-anchor="middle" class="t-pill" fill="#1E40AF">L1 索引常驻</text>
   <text x="119" y="265" text-anchor="middle" class="t-mini">50–100 Tokens/项</text>
 
-  <line x1="196" y1="253" x2="214" y2="253" stroke="#2563EB" stroke-width="1.2" marker-end="url(#arr-slate)"/>
+  <line x1="196" y1="253" x2="214" y2="253" stroke="#2563EB" stroke-width="1.3" marker-end="url(#arr-blue)"/>
 
   <rect x="218" y="236" width="160" height="34" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
   <text x="298" y="251" text-anchor="middle" class="t-pill" fill="#1E40AF">L2 命中加载正文</text>
   <text x="298" y="265" text-anchor="middle" class="t-mini">步骤与规范 &lt;5K Tokens</text>
 
-  <line x1="378" y1="253" x2="396" y2="253" stroke="#2563EB" stroke-width="1.2" marker-end="url(#arr-slate)"/>
+  <line x1="378" y1="253" x2="396" y2="253" stroke="#2563EB" stroke-width="1.3" marker-end="url(#arr-blue)"/>
 
   <rect x="400" y="236" width="158" height="34" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
   <text x="479" y="251" text-anchor="middle" class="t-pill" fill="#1E40AF">L3 执行读模板</text>
@@ -83,7 +86,7 @@
 
   <!-- ================= RIGHT: TWO CROSS-LAYER INVARIANT CARDS (x=600..776, w=176) ================= -->
 
-  <!-- Card 1: Retry Budget (Amber) -->
+  <!-- Card 1: Retry Budget -->
   <rect x="600" y="16" width="176" height="230" rx="8" fill="#FEF2F2" fill-opacity="0.55" stroke="#FCA5A5" stroke-width="1.3"/>
   <rect x="600" y="16" width="176" height="30" rx="8" fill="#FEE2E2"/>
   <text x="688" y="36" text-anchor="middle" class="t-title" fill="#991B1B">防乘数重试风暴</text>
@@ -98,7 +101,7 @@
   <text x="624" y="191" class="t-pill" fill="#1E293B">• 常规在途并发 = 1</text>
   <text x="624" y="212" class="t-pill" fill="#991B1B">• 写入与 403 零重试</text>
 
-  <!-- Card 2: Dev/Prod Alignment (Emerald) -->
+  <!-- Card 2: Dev/Prod Alignment -->
   <rect x="600" y="264" width="176" height="216" rx="8" fill="#ECFDF5" fill-opacity="0.65" stroke="#6EE7B7" stroke-width="1.3"/>
   <rect x="600" y="264" width="176" height="30" rx="8" fill="#D1FAE5"/>
   <text x="688" y="284" text-anchor="middle" class="t-title" fill="#065F46">开发与生产传输对齐</text>
@@ -112,7 +115,7 @@
   <rect x="614" y="388" width="148" height="78" rx="5" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
   <text x="688" y="408" text-anchor="middle" class="t-pill" fill="#065F46">生产态（容器服务）</text>
   <text x="688" y="427" text-anchor="middle" class="t-mini">Streamable HTTP 网关</text>
-  <text x="688" y="446" text-anchor="middle" class="t-mini">共享 Git 锁定技能与 Schema</text>
+  <text x="688" y="446" text-anchor="middle" class="t-mini">共享 Git 锁定技能与模式</text>
 
   <!-- Subtle connectors from right cards to stack -->
   <line x1="600" y1="145" x2="578" y2="145" stroke="#D97706" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-amber)"/>
