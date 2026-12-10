@@ -25,10 +25,10 @@
   <!-- Crisp white publication background -->
   <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
 
-  <!-- ================= TOP TRIGGER NODE ================= -->
-  <rect x="120" y="14" width="320" height="40" rx="20" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
-  <text x="280" y="39" text-anchor="middle" class="t-title">触发 WorkflowInvocation（携带调用方 IAM 身份）</text>
-  <line x1="280" y1="54" x2="280" y2="72" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+  <!-- ================= TOP TRIGGER NODE (aligned to main spine x=254) ================= -->
+  <rect x="84" y="14" width="340" height="40" rx="20" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="254" y="39" text-anchor="middle" class="t-title">触发 WorkflowInvocation（携带调用方 IAM 身份）</text>
+  <line x1="254" y1="54" x2="254" y2="72" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
 
   <!-- ================= LEFT: 4-LEVEL CUSTOM SA PRIORITY RESOLUTION (x=24..484, y=76..298) ================= -->
   <rect x="24" y="76" width="460" height="222" rx="8" fill="#EFF6FF" fill-opacity="0.55" stroke="#2563EB" stroke-width="1.3"/>
