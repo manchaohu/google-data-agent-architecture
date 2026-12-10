@@ -81,7 +81,7 @@
   <!-- 3. Stream drop between CA API and Coordinator -->
   <line x1="504" y1="252" x2="118" y2="252" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
   <rect x="176" y="233" width="268" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="310" y="245" text-anchor="middle" class="t-msg" fill="#991B1B" font-weight="700">3. 第 12s 网络抖动 HTTP/2 断连（严控不重发）</text>
+  <text x="310" y="245" text-anchor="middle" class="t-msg" fill="#991B1B" font-weight="700">3. 第 12s 网络抖动 HTTP/2 断连（不重发提问）</text>
 
   <!-- 4. Coord <-> WAL (Read handle & switch to RECONCILING) -->
   <line x1="114" y1="286" x2="300" y2="286" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
