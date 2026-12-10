@@ -26,12 +26,12 @@
   <!-- Crisp white publication background -->
   <rect x="0" y="0" width="800" height="532" fill="#FFFFFF"/>
 
-  <!-- ================= PART A (TOP): DYNAMIC PIPELINE & C1-C5 LATERAL EXITS ================= -->
+  <!-- ================= PART A (TOP): DYNAMIC PIPELINE & 5 LATERAL EXITS ================= -->
   <!-- Stage 1 -->
   <rect x="24" y="16" width="368" height="68" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
   <rect x="24" y="16" width="5" height="68" rx="2" fill="#2563EB"/>
   <text x="42" y="41" class="t-title" fill="#1E40AF">1. 权限感知目录发现（沿用终端 IAM 身份）</text>
-  <text x="42" y="63" class="t-sub">按提问检索资产条目 · 自动剔除废弃表与无权节点</text>
+  <text x="42" y="63" class="t-sub">按提问检索资产条目 (Entry) · 剔除废弃表与无权节点</text>
 
   <line x1="208" y1="84" x2="208" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
 
@@ -49,35 +49,35 @@
   <text x="42" y="225" class="t-title">3. 应用侧完备性五项校验</text>
   <text x="42" y="247" class="t-sub">核对必需表、行粒度、计价单位、必选过滤与长度</text>
 
-  <!-- Right Lateral Exits C1-C5 -->
-  <!-- C1 -->
+  <!-- Right Lateral Exits (No C1-C5 codes) -->
+  <!-- Exit 1: Empty Discovery -->
   <line x1="392" y1="32" x2="438" y2="32" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
   <rect x="444" y="16" width="332" height="31" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="456" y="36" class="t-exit" fill="#991B1B">C1 零匹配空发现 → 阻断猜表，引导补充业务域</text>
+  <text x="456" y="36" class="t-exit" fill="#991B1B">空发现 → 阻断猜表，引导补充业务范围</text>
 
-  <!-- C2 -->
+  <!-- Exit 2: Multi-definition Conflict -->
   <line x1="392" y1="68" x2="438" y2="68" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
   <rect x="444" y="53" width="332" height="31" rx="5" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
-  <text x="456" y="73" class="t-exit" fill="#92400E">C2 多口径冲突 → 退回第 1 平面挂起澄清</text>
+  <text x="456" y="73" class="t-exit" fill="#92400E">多口径冲突 → 退回入口任务层挂起澄清</text>
 
-  <!-- C3 -->
+  <!-- Exit 3: Permission Denied -->
   <line x1="392" y1="142" x2="438" y2="142" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
   <rect x="444" y="126" width="332" height="32" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="456" y="146" class="t-exit" fill="#991B1B">C3 权限拒绝 (403) → 零提权重试，立刻中断</text>
+  <text x="456" y="146" class="t-exit" fill="#991B1B">权限拒绝 (403) → 零提权重试，立刻中断</text>
 
-  <!-- C4 -->
+  <!-- Exit 4: Budget Overflow -->
   <line x1="392" y1="216" x2="438" y2="216" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
   <rect x="444" y="200" width="332" height="31" rx="5" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
-  <text x="456" y="220" class="t-exit" fill="#92400E">C4 预算或上限溢出 → 启动下方四级保底裁剪</text>
+  <text x="456" y="220" class="t-exit" fill="#92400E">超上限或超预算 → 启动下方四级优先级裁剪</text>
 
-  <!-- C5 -->
+  <!-- Exit 5: Missing Critical Rules -->
   <line x1="392" y1="252" x2="438" y2="252" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
   <rect x="444" y="237" width="332" height="31" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="456" y="257" class="t-exit" fill="#991B1B">C5 缺失粒度或单位 → 阻断正式输出，推治理单</text>
+  <text x="456" y="257" class="t-exit" fill="#991B1B">缺关键规则 → 阻断正式输出，推送治理单</text>
 
   <!-- ================= PART B (BOTTOM): 4-TIER PRIORITY BUDGET ASSEMBLY GAUGE ================= -->
   <line x1="24" y1="288" x2="776" y2="288" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text x="24" y="313" class="t-sec">宽表溢出时的四级优先级保底装配 vs. 尾部硬截断（85 列宽表 · 预算 8,000 字符）</text>
+  <text x="24" y="313" class="t-sec">宽表溢出时的四级优先级裁剪装配 vs. 尾部硬截断（85 列宽表 · 预算 8,000 字符）</text>
 
   <!-- Vertical Budget Cutoff Line at x=590 -->
   <line x1="590" y1="336" x2="590" y2="474" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
@@ -99,7 +99,7 @@
   <text x="685" y="387" text-anchor="middle" class="t-mini" fill="#991B1B">1:N 警示 · 单位 · 模板</text>
 
   <!-- Row 2: 4-Tier Priority Assembly (y=414..462) -->
-  <text x="24" y="434" class="t-title" fill="#065F46">✓ 四级保底装配</text>
+  <text x="24" y="434" class="t-title" fill="#065F46">✓ 优先级裁剪</text>
   <text x="24" y="453" class="t-mini">滤除 76 无关列</text>
 
   <!-- P1 Locked -->
@@ -128,5 +128,5 @@
 
   <!-- ================= BOTTOM DELIVERY BANNER ================= -->
   <rect x="24" y="484" width="752" height="34" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
-  <text x="400" y="505" text-anchor="middle" class="t-exit" fill="#065F46">五项机械校验通过 → 绑定语义发布清单指纹，交付至第 3 平面执行</text>
+  <text x="400" y="505" text-anchor="middle" class="t-exit" fill="#065F46">五项机械校验通过 → 绑定语义发布清单指纹，交付至执行层</text>
 </svg>

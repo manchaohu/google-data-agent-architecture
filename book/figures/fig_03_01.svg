@@ -37,15 +37,15 @@
   <line x1="290" y1="46" x2="510" y2="46" stroke="#CBD5E1" stroke-width="1"/>
   <text x="400" y="37" text-anchor="middle" class="t-ent" fill="#1E293B">条目类型（Entry Type）</text>
   <text x="304" y="66" class="t-attr">• 资产类别（表 / 视图 / 指标）</text>
-  <text x="304" y="86" class="t-attr">• 规定必选切面类型清单</text>
+  <text x="304" y="86" class="t-attr">• 规定必选扩展属性模板清单</text>
   <text x="304" y="106" class="t-sub">确保同类资产结构一致</text>
 
-  <!-- 3. Aspect Type -->
+  <!-- 3. AspectType -->
   <rect x="552" y="18" width="220" height="100" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
   <rect x="552" y="18" width="220" height="28" rx="6" fill="#ECFDF5"/>
   <line x1="552" y1="46" x2="772" y2="46" stroke="#A7F3D0" stroke-width="1"/>
-  <text x="662" y="37" text-anchor="middle" class="t-ent" fill="#065F46">切面类型（Aspect Type）</text>
-  <text x="566" y="66" class="t-attr">• 强类型模式模板（必填字段）</text>
+  <text x="662" y="37" text-anchor="middle" class="t-ent" fill="#065F46">扩展属性模板 (AspectType)</text>
+  <text x="566" y="66" class="t-attr">• 强类型模式定义（必填字段）</text>
   <text x="566" y="86" class="t-attr">• 粒度 / 计价单位 / 敏感分级</text>
   <text x="566" y="106" class="t-sub">写入源头拦截规则缺漏</text>
 
@@ -54,8 +54,8 @@
   <rect x="268" y="176" width="264" height="30" rx="7" fill="#DBEAFE"/>
   <line x1="268" y1="206" x2="532" y2="206" stroke="#93C5FD" stroke-width="1"/>
   <text x="400" y="196" text-anchor="middle" class="t-ent" fill="#1E40AF">资产条目（Entry · 核心坐标壳）</text>
-  <text x="284" y="227" class="t-attr">• 全局唯一资源路径（跨平面统一引用）</text>
-  <text x="284" y="247" class="t-attr">• 承载物理表、受治理视图或逻辑指标</text>
+  <text x="284" y="227" class="t-attr">• 全局唯一资源路径（各层统一引用）</text>
+  <text x="284" y="247" class="t-attr">• 承载物理表、标准业务视图或指标</text>
   <text x="284" y="267" class="t-attr">• 生命周期状态（生产 / 废弃替代指向）</text>
 
   <!-- ================= ROW 3: ATTACHED INSTANCES & LINKS (y=340..440) ================= -->
@@ -72,9 +72,9 @@
   <rect x="434" y="340" width="338" height="100" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
   <rect x="434" y="340" width="338" height="28" rx="6" fill="#D1FAE5"/>
   <line x1="434" y1="368" x2="772" y2="368" stroke="#6EE7B7" stroke-width="1"/>
-  <text x="603" y="359" text-anchor="middle" class="t-ent" fill="#065F46">切面实例（Aspect · 独立寻址载荷）</text>
-  <text x="450" y="388" class="t-attr">• 联合键：(切面类型, 挂载路径) 正交无锁并发</text>
-  <text x="450" y="408" class="t-attr">• 根路径承载表级规则，列路径承载列级单位/密级</text>
+  <text x="603" y="359" text-anchor="middle" class="t-ent" fill="#065F46">扩展属性集（Aspect · 独立寻址）</text>
+  <text x="450" y="388" class="t-attr">• 按“属性类型 + 挂载路径”独立寻址，无锁并发</text>
+  <text x="450" y="408" class="t-attr">• 根路径存表级规则，列路径存列级单位与密级</text>
   <text x="450" y="428" class="t-sub" fill="#047857">支持 aspectKeys 白名单局部更新，独立维护时间戳</text>
 
   <!-- ================= ER CONNECTORS & CARDINALITY BADGES ================= -->

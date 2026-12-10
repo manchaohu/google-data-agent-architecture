@@ -18,63 +18,63 @@
   <!-- Crisp white publication background -->
   <rect x="0" y="0" width="800" height="522" fill="#FFFFFF"/>
 
-  <!-- ================= LEFT: 5 VERTICAL EXECUTION PLANES (x=24..572, w=548) ================= -->
+  <!-- ================= LEFT: 5 VERTICAL EXECUTION LAYERS (x=24..572, w=548) ================= -->
 
-  <!-- Plane 1: Task & Interaction -->
+  <!-- Layer 1: Task & Interaction -->
   <rect x="24" y="18" width="548" height="74" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
   <rect x="24" y="18" width="5" height="74" rx="2" fill="#2563EB"/>
-  <text x="42" y="42" class="t-plane" fill="#1E40AF">第 1 平面：任务与交互层</text>
+  <text x="42" y="42" class="t-plane" fill="#1E40AF">入口任务层（第 1 平面）</text>
   <text x="42" y="64" class="t-sub">意图识别与读写分流 · 零计算多口径澄清 · 冻结只读任务单与扫描预算</text>
   <text x="42" y="81" class="t-mini">状态归属：会话草稿（可裁剪）与任务单快照（强一致持久化）</text>
 
   <line x1="298" y1="92" x2="298" y2="108" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
-  <!-- Plane 2: Semantics & Context -->
+  <!-- Layer 2: Semantics & Context -->
   <rect x="24" y="112" width="548" height="74" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
   <rect x="24" y="112" width="5" height="74" rx="2" fill="#2563EB"/>
-  <text x="42" y="136" class="t-plane" fill="#1E40AF">第 2 平面：语义与上下文层</text>
-  <text x="42" y="158" class="t-sub">权限感知目录检索 · 部门覆盖层隔离 · 预算保底装配与参数化可信模板</text>
-  <text x="42" y="175" class="t-mini">核心产出：最小完备上下文包、行粒度/单位切面与不可变语义发布清单</text>
+  <text x="42" y="136" class="t-plane" fill="#1E40AF">上下文层（第 2 平面）</text>
+  <text x="42" y="158" class="t-sub">权限感知目录检索 · 业务上下文集 (Context set) · 优先级裁剪与模板</text>
+  <text x="42" y="175" class="t-mini">核心产出：最小完备上下文、行粒度/单位扩展属性集 (Aspect) 与发布清单</text>
 
   <line x1="298" y1="186" x2="298" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
-  <!-- Plane 3: Execution & Tooling (Dual-Track Split) -->
+  <!-- Layer 3: Execution & Tooling (Dual-Track Split) -->
   <rect x="24" y="206" width="548" height="106" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
   <rect x="24" y="206" width="5" height="106" rx="2" fill="#475569"/>
-  <text x="42" y="229" class="t-plane" fill="#1E293B">第 3 平面：执行与工具层（双轨隔离）</text>
+  <text x="42" y="229" class="t-plane" fill="#1E293B">执行层（第 3 平面 · 双轨隔离）</text>
 
-  <!-- Track A box inside Plane 3 -->
+  <!-- Track A box inside Layer 3 -->
   <rect x="42" y="240" width="252" height="58" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
   <text x="54" y="261" class="t-title" fill="#1E40AF">轨道 A · 只读分析执行</text>
   <text x="54" y="281" class="t-sub">干跑预检 · 数仓聚合 · 纯函数派生</text>
 
-  <!-- Track B box inside Plane 3 -->
+  <!-- Track B box inside Layer 3 -->
   <rect x="306" y="240" width="252" height="58" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
   <text x="318" y="261" class="t-title" fill="#334155">轨道 B · 数据工程变更</text>
   <text x="318" y="281" class="t-sub">隔离工作区 · 无外网编译 · 专用调度</text>
 
   <line x1="298" y1="312" x2="298" y2="328" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
-  <!-- Plane 4: Runtime State & Evidence -->
+  <!-- Layer 4: Runtime State & Evidence -->
   <rect x="24" y="332" width="548" height="74" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
   <rect x="24" y="332" width="5" height="74" rx="2" fill="#475569"/>
-  <text x="42" y="356" class="t-plane" fill="#1E293B">第 4 平面：运行状态与证据层</text>
+  <text x="42" y="356" class="t-plane" fill="#1E293B">状态层（第 4 平面）</text>
   <text x="42" y="378" class="t-sub">前端传输与后台作业解耦 · 预写作业句柄对账 · 拦截迟到旧尝试回执</text>
   <text x="42" y="395" class="t-mini">状态归属：执行尝试记录（递增序号）与不可篡改运行证据包</text>
 
   <line x1="298" y1="406" x2="298" y2="422" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
-  <!-- Plane 5: Verification & Delivery -->
+  <!-- Layer 5: Verification & Delivery -->
   <rect x="24" y="426" width="548" height="78" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
   <rect x="24" y="426" width="5" height="78" rx="2" fill="#059669"/>
-  <text x="42" y="450" class="t-plane" fill="#065F46">第 5 平面：核验与交付层</text>
-  <text x="42" y="472" class="t-sub" fill="#065F46">L1–L6 逐层核验 · 五态数据就绪分级 · 写集审查与消费视图原子切换</text>
-  <text x="42" y="490" class="t-mini" fill="#047857">状态归属：只追加交付版本谱系（初版 / 正式版 / 迟到补数修订版）</text>
+  <text x="42" y="450" class="t-plane" fill="#065F46">核验层（第 5 平面）</text>
+  <text x="42" y="472" class="t-sub" fill="#065F46">L1–L6 逐层核验 · 五种数据就绪状态 · 写集审查与消费视图原子切换</text>
+  <text x="42" y="490" class="t-mini" fill="#047857">状态归属：只追加结果版本链（初版 / 正式版 / 迟到补数修订版）</text>
 
-  <!-- ================= RIGHT: PLANE 6 CROSS-CUTTING GOVERNANCE (x=602..776, w=174) ================= -->
+  <!-- ================= RIGHT: LAYER 6 CROSS-CUTTING GOVERNANCE (x=602..776, w=174) ================= -->
   <rect x="602" y="18" width="174" height="486" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="6,3"/>
-  <text x="689" y="46" text-anchor="middle" class="t-plane" fill="#92400E">第 6 平面：横切治理层</text>
-  <text x="689" y="65" text-anchor="middle" class="t-mini" fill="#B45309">贯穿第 1 至第 5 平面</text>
+  <text x="689" y="46" text-anchor="middle" class="t-plane" fill="#92400E">治理层（第 6 平面）</text>
+  <text x="689" y="65" text-anchor="middle" class="t-mini" fill="#B45309">横切贯穿前五层</text>
 
   <!-- Governance Card 1 -->
   <rect x="616" y="84" width="146" height="114" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.1"/>
@@ -102,7 +102,7 @@
 
   <text x="689" y="488" text-anchor="middle" class="t-mini" fill="#92400E">顶层统一管控重试预算</text>
 
-  <!-- Subtle cross-cutting dashed connectors touching Planes 1–5 -->
+  <!-- Subtle cross-cutting dashed connectors touching Layers 1–5 -->
   <line x1="602" y1="55"  x2="576" y2="55"  stroke="#D97706" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-amber)"/>
   <line x1="602" y1="149" x2="576" y2="149" stroke="#D97706" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-amber)"/>
   <line x1="602" y1="259" x2="576" y2="259" stroke="#D97706" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#arr-amber)"/>
