@@ -98,6 +98,6 @@
 
   <!-- 8. Eng Agent -> A2A -> Read-Only (Immutable Artifact) -->
   <line x1="504" y1="496" x2="118" y2="496" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
-  <rect x="172" y="478" width="276" height="16" rx="3" fill="#ECFDF5"/>
+  <rect x="136" y="478" width="348" height="16" rx="3" fill="#ECFDF5"/>
   <text x="310" y="490" text-anchor="middle" class="t-msg" fill="#1E40AF" font-weight="700">8. 回传不可变 Artifact（代码差异 + 编译哈希 → 移交第 10 章审批）</text>
 </svg>
