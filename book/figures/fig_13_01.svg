@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="544" viewBox="0 0 800 544">
   <defs>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
-    </marker>
     <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
     </marker>
     <style>
       .t-sec   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
@@ -122,12 +116,12 @@
   <rect x="38" y="408" width="416" height="46" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
   <rect x="38" y="408" width="4.5" height="46" rx="2" fill="#DC2626"/>
   <text x="54" y="427" class="t-title" fill="#991B1B">✗ 直接整表求和：180 + 75 + 105 + 20 = 380 槽位秒</text>
-  <text x="54" y="445" class="t-sub" fill="#7F1D1D">父脚本汇总的 180 槽位秒被重复累加两遍；误用 parent IS NULL 会丢子明细</text>
+  <text x="54" y="445" class="t-sub" fill="#7F1D1D">父脚本汇总的 180 槽位秒被重复累加；误用 parent IS NULL 会丢子明细</text>
 
   <rect x="38" y="464" width="416" height="50" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
   <rect x="38" y="464" width="4.5" height="50" rx="2" fill="#059669"/>
-  <text x="54" y="484" class="t-title" fill="#065F46">✓ WHERE statement_type != 'SCRIPT'：75 + 105 + 20 = 200 槽位秒</text>
-  <text x="54" y="503" class="t-sub" fill="#047857">精准剔除父汇总壳，同时保留脚本子作业与独立单语句查询的无偏用量</text>
+  <text x="54" y="484" class="t-title" fill="#065F46">✓ statement_type != 'SCRIPT'：75 + 105 + 20 = 200 槽位秒</text>
+  <text x="54" y="503" class="t-sub" fill="#047857">剔除父汇总壳，同时保留脚本子作业与独立单语句查询的无偏用量</text>
 
   <!-- ================= BOTTOM RIGHT: 3-COLUMN COST LEDGER & L6 UNIT COST (x=486..776, y=214..528) ================= -->
   <rect x="486" y="214" width="290" height="314" rx="8" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.3"/>
@@ -161,6 +155,6 @@
 
   <!-- Unit Cost Verdict Card -->
   <rect x="502" y="464" width="258" height="50" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
-  <text x="631" y="484" text-anchor="middle" class="t-title" fill="#065F46">468.00 元 ÷ 780 次(L6 采纳) = 0.60 元/次</text>
+  <text x="631" y="484" text-anchor="middle" class="t-title" fill="#065F46">468 元 ÷ 780 次 (L6) = 0.60 元/次</text>
   <text x="631" y="503" text-anchor="middle" class="t-sub" fill="#047857">全分母核算（防只算直接栏误估为 0.38 元）</text>
 </svg>
