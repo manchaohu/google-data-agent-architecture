@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="528" viewBox="0 0 800 528">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="548" viewBox="0 0 800 548">
   <defs>
     <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
-    </marker>
-    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
     </marker>
     <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
@@ -13,91 +10,109 @@
     <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
     </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
     <style>
-      .t-actor { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; }
+      .t-dom   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
+      .t-actor { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; }
       .t-phase { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
       .t-msg   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #1E293B; }
     </style>
   </defs>
 
   <!-- Crisp white publication background -->
-  <rect x="0" y="0" width="800" height="528" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="800" height="548" fill="#FFFFFF"/>
+
+  <!-- ================= TRUST DOMAIN TOP HEADER BAR ================= -->
+  <rect x="18" y="10" width="174" height="22" rx="4" fill="#DBEAFE"/>
+  <text x="105" y="25" text-anchor="middle" class="t-dom" fill="#1E40AF">只读分析安全域（无写表工具）</text>
+
+  <rect x="218" y="10" width="564" height="22" rx="4" fill="#D1FAE5"/>
+  <text x="500" y="25" text-anchor="middle" class="t-dom" fill="#065F46">工程变更安全域（独立微服务 · 最小权限服务账号）</text>
 
   <!-- ================= PHASE BACKGROUND BANDS ================= -->
-  <!-- Phase 1: Cross-Domain A2A Delegation -->
-  <rect x="18" y="68" width="764" height="142" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
-  <rect x="26" y="75" width="236" height="20" rx="10" fill="#FEF3C7"/>
-  <text x="144" y="89" text-anchor="middle" class="t-phase" fill="#92400E">阶段一：只读域拦截越权与 A2A 异步委托</text>
+  <!-- Phase 1 -->
+  <rect x="18" y="88" width="764" height="122" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
+  <rect x="26" y="95" width="184" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="118" y="109" text-anchor="middle" class="t-phase" fill="#92400E">阶段一：只读拦截与 A2A 委托</text>
 
-  <!-- Phase 2: Progressive Skill Loading -->
-  <rect x="18" y="220" width="764" height="114" rx="6" fill="#EFF6FF" fill-opacity="0.55" stroke="#BFDBFE" stroke-width="1"/>
-  <rect x="26" y="227" width="236" height="20" rx="10" fill="#DBEAFE"/>
-  <text x="144" y="241" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段二：Agent Skills 三层按需披露加载</text>
+  <!-- Phase 2 -->
+  <rect x="18" y="220" width="764" height="134" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="26" y="227" width="214" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="133" y="241" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段二：Agent Skills 三层按需披露</text>
 
-  <!-- Phase 3: Remote MCP Gateway & Immutable Artifact -->
-  <rect x="18" y="344" width="764" height="168" rx="6" fill="#ECFDF5" fill-opacity="0.55" stroke="#A7F3D0" stroke-width="1"/>
-  <rect x="26" y="351" width="268" height="20" rx="10" fill="#D1FAE5"/>
-  <text x="160" y="365" text-anchor="middle" class="t-phase" fill="#065F46">阶段三：Remote MCP 隔离编译与回传产物</text>
+  <!-- Phase 3 -->
+  <rect x="18" y="364" width="764" height="168" rx="6" fill="#ECFDF5" fill-opacity="0.55" stroke="#A7F3D0" stroke-width="1"/>
+  <rect x="26" y="371" width="234" height="20" rx="10" fill="#D1FAE5"/>
+  <text x="143" y="385" text-anchor="middle" class="t-phase" fill="#065F46">阶段三：Dataform MCP 编译与回传</text>
 
-  <!-- ================= 4 LIFELINES (x=114, 304, 504, 694) ================= -->
-  <line x1="114" y1="54" x2="114" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <line x1="304" y1="54" x2="304" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <line x1="504" y1="54" x2="504" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <line x1="694" y1="54" x2="694" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <!-- ================= VERTICAL TRUST-DOMAIN BOUNDARY (x=205) ================= -->
+  <line x1="205" y1="10" x2="205" y2="538" stroke="#D97706" stroke-width="1.6" stroke-dasharray="6,4"/>
 
-  <!-- ================= 4 ACTOR HEADERS (y=14..54) ================= -->
-  <rect x="30" y="14" width="168" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
-  <text x="114" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">只读分析代理 (ADK)</text>
+  <!-- ================= 4 LIFELINES (x=105, 305, 505, 695) ================= -->
+  <line x1="105" y1="78" x2="105" y2="532" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="305" y1="78" x2="305" y2="532" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="505" y1="78" x2="505" y2="532" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="695" y1="78" x2="695" y2="532" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
 
-  <rect x="220" y="14" width="168" height="40" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
-  <text x="304" y="39" text-anchor="middle" class="t-actor" fill="#92400E">A2A 协议端点</text>
+  <!-- ================= 4 ACTOR HEADERS (y=38..78) ================= -->
+  <rect x="24" y="38" width="162" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="105" y="63" text-anchor="middle" class="t-actor" fill="#1E40AF">只读分析代理 (ADK)</text>
 
-  <rect x="420" y="14" width="168" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
-  <text x="504" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">工程变更代理 (DEA)</text>
+  <rect x="224" y="38" width="162" height="40" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <text x="305" y="63" text-anchor="middle" class="t-actor" fill="#065F46">工程变更代理 (A2A)</text>
 
-  <rect x="610" y="14" width="168" height="40" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
-  <text x="694" y="39" text-anchor="middle" class="t-actor" fill="#065F46">MCP 网关 &amp; Dataform</text>
+  <rect x="424" y="38" width="162" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="505" y="63" text-anchor="middle" class="t-actor" fill="#1E40AF">Agent Skills 仓库</text>
+
+  <rect x="614" y="38" width="162" height="40" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
+  <text x="695" y="63" text-anchor="middle" class="t-actor" fill="#1E293B">Dataform MCP 网关</text>
 
   <!-- ================= PHASE 1 MESSAGES ================= -->
-  <!-- 1. Read-Only -> A2A (Discover AgentCard) -->
-  <line x1="114" y1="118" x2="300" y2="118" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
-  <rect x="118" y="99" width="182" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="209" y="111" text-anchor="middle" class="t-msg" fill="#92400E">1. 读 AgentCard 确认写表能力</text>
+  <!-- 1. AgentCard discovery -->
+  <line x1="105" y1="142" x2="301" y2="142" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="116" y="124" width="178" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="205" y="136" text-anchor="middle" class="t-msg" fill="#92400E">1. 读取远端 AgentCard 鉴权</text>
 
-  <!-- 2. Read-Only -> A2A (Submit async Task) -->
-  <line x1="114" y1="154" x2="300" y2="154" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
-  <rect x="116" y="135" width="186" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="209" y="147" text-anchor="middle" class="t-msg" fill="#92400E">2. 提交 Task（锁总重试预算 = 3）</text>
+  <!-- 2. A2A async delegation -->
+  <line x1="105" y1="186" x2="301" y2="186" stroke="#D97706" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <rect x="110" y="162" width="190" height="22" rx="3" fill="#FFFBEB"/>
+  <text x="205" y="177" text-anchor="middle" class="t-msg" fill="#92400E" font-weight="700">2. A2A 异步委托（重试上限=3）</text>
 
-  <!-- 3. A2A -> Eng Agent (Dispatch in isolated IAM) -->
-  <line x1="304" y1="190" x2="500" y2="190" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
-  <rect x="308" y="171" width="192" height="16" rx="3" fill="#FFFBEB"/>
-  <text x="404" y="183" text-anchor="middle" class="t-msg" fill="#1E40AF">3. 独立服务账号启动工作态</text>
+  <!-- ================= PHASE 2 MESSAGES ================= -->
+  <!-- 3. L1 index match -->
+  <line x1="305" y1="270" x2="501" y2="270" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <rect x="316" y="252" width="178" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="405" y="264" text-anchor="middle" class="t-msg" fill="#1E40AF">3. L1 索引 (~80 Tokens) 命中技能</text>
 
-  <!-- ================= PHASE 2: SELF-CONTAINED SKILL DISCLOSURE ON ENG AGENT ================= -->
-  <rect x="348" y="256" width="312" height="66" rx="6" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.3"/>
-  <text x="504" y="276" text-anchor="middle" class="t-phase" fill="#1E40AF">4. 加载 Git 版本锁定的 Agent Skills（SKILL.md）</text>
-  <text x="504" y="294" text-anchor="middle" class="t-msg">L1 索引匹配 (75 Tokens) → L2 注入 30 天回刷与主键去重规程</text>
-  <text x="504" y="311" text-anchor="middle" class="t-msg">L3 按需读取标准增量断言 .sqlx 模板骨架</text>
+  <!-- 4. L2 SKILL.md body -->
+  <line x1="505" y1="304" x2="309" y2="304" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+  <rect x="310" y="286" width="190" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="405" y="298" text-anchor="middle" class="t-msg" fill="#1E40AF">4. 加载 L2 正文（预聚合与断言规程）</text>
+
+  <!-- 5. L3 template skeleton -->
+  <line x1="505" y1="338" x2="309" y2="338" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-slate)"/>
+  <rect x="314" y="320" width="182" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="405" y="332" text-anchor="middle" class="t-msg">5. 执行期按需读取 L3 增量模板骨架</text>
 
   <!-- ================= PHASE 3 MESSAGES ================= -->
-  <!-- 5. Eng Agent <-> MCP Gateway (tools/list role pruning & workspace edit) -->
-  <line x1="508" y1="398" x2="690" y2="398" stroke="#059669" stroke-width="1.5" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
-  <rect x="508" y="379" width="182" height="16" rx="3" fill="#ECFDF5"/>
-  <text x="599" y="391" text-anchor="middle" class="t-msg" fill="#065F46">5. 带上下文头裁剪 tools/list</text>
+  <!-- 6. MCP read/write isolated workspace -->
+  <line x1="305" y1="416" x2="691" y2="416" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <rect x="356" y="398" width="286" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="499" y="410" text-anchor="middle" class="t-msg" fill="#065F46">6. 经 MCP 读写隔离工作区（30 天回刷 + 断言脚本）</text>
 
-  <!-- 6. Eng Agent -> MCP Gateway & Dataform (Hermetic compile) -->
-  <line x1="504" y1="432" x2="690" y2="432" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
-  <rect x="508" y="413" width="182" height="16" rx="3" fill="#ECFDF5"/>
-  <text x="599" y="425" text-anchor="middle" class="t-msg" fill="#065F46">6. 写隔离 Workspace 并无外网编译</text>
+  <!-- 7. Hermetic compile & immutable CompilationResult -->
+  <line x1="695" y1="452" x2="309" y2="452" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+  <rect x="348" y="434" width="302" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="499" y="446" text-anchor="middle" class="t-msg" fill="#065F46">7. 无外网编译通过，返回冻结 CompilationResult 与写集</text>
 
-  <!-- 7. MCP Gateway -> Eng Agent (Frozen CompilationResult) -->
-  <line x1="694" y1="464" x2="508" y2="464" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
-  <rect x="508" y="445" width="182" height="16" rx="3" fill="#ECFDF5"/>
-  <text x="599" y="457" text-anchor="middle" class="t-msg" fill="#065F46">7. 返回 CompilationResult 与写集</text>
+  <!-- 8. A2A completed artifact back across trust boundary -->
+  <line x1="305" y1="488" x2="109" y2="488" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
+  <rect x="112" y="470" width="186" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="205" y="482" text-anchor="middle" class="t-msg" fill="#92400E" font-weight="700">8. 回传代码差异与审查链接</text>
 
-  <!-- 8. Eng Agent -> A2A -> Read-Only (Immutable Artifact) -->
-  <line x1="504" y1="496" x2="118" y2="496" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
-  <rect x="136" y="478" width="348" height="16" rx="3" fill="#ECFDF5"/>
-  <text x="310" y="490" text-anchor="middle" class="t-msg" fill="#1E40AF" font-weight="700">8. 回传不可变 Artifact（代码差异 + 编译哈希 → 移交第 10 章审批）</text>
+  <!-- 9. Bottom Handoff Badge -->
+  <rect x="24" y="500" width="444" height="24" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+  <text x="246" y="516" text-anchor="middle" class="t-phase" fill="#065F46">9. 移交第 10 章人工代码审查与写—审—发（WAP）生产发布</text>
 </svg>
