@@ -33,7 +33,7 @@
   <rect x="24" y="112" width="548" height="74" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
   <rect x="24" y="112" width="5" height="74" rx="2" fill="#2563EB"/>
   <text x="42" y="136" class="t-plane" fill="#1E40AF">第 2 平面：语义与上下文层</text>
-  <text x="42" y="158" class="t-sub">权限感知目录检索 · 领域覆盖层隔离 · 预算保底装配与参数化可信模板</text>
+  <text x="42" y="158" class="t-sub">权限感知目录检索 · 部门覆盖层隔离 · 预算保底装配与参数化可信模板</text>
   <text x="42" y="175" class="t-mini">核心产出：最小完备上下文包、行粒度/单位切面与不可变语义发布清单</text>
 
   <line x1="298" y1="186" x2="298" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>

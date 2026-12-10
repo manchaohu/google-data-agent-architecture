@@ -84,7 +84,7 @@
   <rect x="428" y="178" width="332" height="72" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
   <rect x="428" y="178" width="4.5" height="72" rx="2" fill="#2563EB"/>
   <text x="444" y="200" class="t-title" fill="#1E40AF">标准化协议与工具层（Skills + MCP）</text>
-  <text x="444" y="220" class="t-sub">Agent Skills 渐进披露领域规程与防误删确认</text>
+  <text x="444" y="220" class="t-sub">Agent Skills 渐进披露专项规程与防误删确认</text>
   <text x="444" y="239" class="t-sub">托管远程 MCP / 数据库工具箱收敛参数化接口</text>
 
   <line x1="594" y1="250" x2="594" y2="266" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
