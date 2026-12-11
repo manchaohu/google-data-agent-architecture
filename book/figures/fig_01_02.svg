@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-head  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #334155; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: SINGLE-STEP OVERLOAD ANTI-PATTERN (y=14..166) ================= -->
+  <rect x="24" y="14" width="752" height="152" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">反例：单步直出把五项性质迥异的职责全压进一次无状态推理（加长提示词无法根治）</text>
+
+  <!-- Box 1: Input -->
+  <rect x="38" y="54" width="156" height="98" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="116" y="77" text-anchor="middle" class="t-title">粗放提示词输入</text>
+  <text x="116" y="99" text-anchor="middle" class="t-sub">裸表建表语句 (DDL)</text>
+  <text x="116" y="118" text-anchor="middle" class="t-sub">长篇文字禁令与备注</text>
+  <text x="116" y="138" text-anchor="middle" class="t-mini">省略前提的自然语言</text>
+
+  <line x1="194" y1="103" x2="218" y2="103" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+  <!-- Box 2: Overloaded Single Inference -->
+  <rect x="222" y="54" width="344" height="98" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="394" y="73" text-anchor="middle" class="t-title" fill="#92400E">单次前向推理同时承担五项过载职责</text>
+
+  <rect x="232" y="84" width="102" height="24" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="283" y="100" text-anchor="middle" class="t-pill" fill="#92400E">① 临场猜口径</text>
+
+  <rect x="342" y="84" width="102" height="24" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="393" y="100" text-anchor="middle" class="t-pill" fill="#92400E">② 裸挑物理表</text>
+
+  <rect x="452" y="84" width="104" height="24" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="504" y="100" text-anchor="middle" class="t-pill" fill="#92400E">③ 硬拼多表 JOIN</text>
+
+  <rect x="232" y="116" width="156" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="310" y="132" text-anchor="middle" class="t-pill" fill="#991B1B">④ 靠文字禁令管权限</text>
+
+  <rect x="396" y="116" width="160" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="476" y="132" text-anchor="middle" class="t-pill" fill="#991B1B">⑤ 现场心算并编原因</text>
+
+  <line x1="566" y1="103" x2="590" y2="103" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+  <!-- Box 3: Production Failure -->
+  <rect x="594" y="54" width="168" height="98" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="678" y="76" text-anchor="middle" class="t-title" fill="#991B1B">✗ 生产三类失控</text>
+  <text x="678" y="99" text-anchor="middle" class="t-sub" fill="#7F1D1D">一对多零报错算翻倍</text>
+  <text x="678" y="118" text-anchor="middle" class="t-sub" fill="#7F1D1D">越权查表或误改主表</text>
+  <text x="678" y="138" text-anchor="middle" class="t-mini" fill="#991B1B">出错后难以定位根因</text>
+
+  <!-- ================= BOTTOM PANEL: 4-DIMENSION x 3-OWNER MATRIX (y=182..482) ================= -->
+  <rect x="24" y="182" width="752" height="300" rx="8" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="24" y="182" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="210" x2="776" y2="210" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="201" class="t-band" fill="#1E40AF">正例：按四个直白维度切分大模型、确定性代码与人工裁决的工程边界</text>
+
+  <!-- Matrix Frame (x=38..762, y=222..434) -->
+  <rect x="38" y="222" width="724" height="212" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+
+  <!-- Column Header Fills -->
+  <rect x="38" y="222" width="140" height="28" rx="5" fill="#F1F5F9"/>
+  <rect x="178" y="222" width="188" height="28" fill="#EFF6FF"/>
+  <rect x="366" y="222" width="206" height="28" fill="#ECFDF5"/>
+  <rect x="572" y="222" width="190" height="28" rx="5" fill="#FFFBEB"/>
+
+  <!-- Column Header Labels -->
+  <text x="108" y="240" text-anchor="middle" class="t-head" fill="#1E293B">四个判断维度</text>
+  <text x="272" y="240" text-anchor="middle" class="t-head" fill="#1E40AF">大模型（语义泛化）</text>
+  <text x="469" y="240" text-anchor="middle" class="t-head" fill="#065F46">确定性代码与数仓内核</text>
+  <text x="667" y="240" text-anchor="middle" class="t-head" fill="#92400E">人工裁决（节点 ①–④）</text>
+
+  <!-- Horizontal Dividers -->
+  <line x1="38" y1="250" x2="762" y2="250" stroke="#CBD5E1" stroke-width="1.1"/>
+  <line x1="38" y1="296" x2="762" y2="296" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="38" y1="342" x2="762" y2="342" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="38" y1="388" x2="762" y2="388" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Vertical Dividers -->
+  <line x1="178" y1="222" x2="178" y2="434" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="366" y1="222" x2="366" y2="434" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="572" y1="222" x2="572" y2="434" stroke="#CBD5E1" stroke-width="1"/>
+
+  <!-- Row 1: Ambiguity (y=250..296) -->
+  <text x="108" y="269" text-anchor="middle" class="t-title">① 歧义度</text>
+  <text x="108" y="286" text-anchor="middle" class="t-mini">需求清不清楚</text>
+
+  <text x="272" y="269" text-anchor="middle" class="t-sub">理解自然语言提问</text>
+  <text x="272" y="286" text-anchor="middle" class="t-mini">提取候选指标与时间槽位</text>
+
+  <text x="469" y="269" text-anchor="middle" class="t-sub" fill="#065F46">零扫描拦截多义与缺参</text>
+  <text x="469" y="286" text-anchor="middle" class="t-mini">确认后写入任务表冻结锁死</text>
+
+  <text x="667" y="269" text-anchor="middle" class="t-sub" fill="#92400E" font-weight="700">① 口径与范围确认</text>
+  <text x="667" y="286" text-anchor="middle" class="t-mini">多定义冲突由发起人拍板</text>
+
+  <!-- Row 2: Change Frequency (y=296..342) -->
+  <text x="108" y="315" text-anchor="middle" class="t-title">② 变化频率</text>
+  <text x="108" y="332" text-anchor="middle" class="t-mini">规则变得快不快</text>
+
+  <text x="272" y="315" text-anchor="middle" class="t-sub">动态绑定单次切片维度</text>
+  <text x="272" y="332" text-anchor="middle" class="t-mini">处理每次提问不同的筛选值</text>
+
+  <text x="469" y="315" text-anchor="middle" class="t-sub" fill="#065F46">固化行列权限与存储策略</text>
+  <text x="469" y="332" text-anchor="middle" class="t-mini">视图与参数模板沉淀季度口径</text>
+
+  <text x="667" y="315" text-anchor="middle" class="t-sub" fill="#92400E">审定指标口径正式升级</text>
+  <text x="667" y="332" text-anchor="middle" class="t-mini">签发新版不可变语义清单</text>
+
+  <!-- Row 3: Verifiability (y=342..388) -->
+  <text x="108" y="361" text-anchor="middle" class="t-title">③ 可核验性</text>
+  <text x="108" y="378" text-anchor="middle" class="t-mini">能不能代码验对错</text>
+
+  <text x="272" y="361" text-anchor="middle" class="t-sub">组织清晰的结果文字表达</text>
+  <text x="272" y="378" text-anchor="middle" class="t-mini">不臆造数据外的经营归因</text>
+
+  <text x="469" y="361" text-anchor="middle" class="t-sub" fill="#065F46">AST 白名单、预聚合与分页</text>
+  <text x="469" y="378" text-anchor="middle" class="t-mini">Decimal 纯函数复算恒等式</text>
+
+  <text x="667" y="361" text-anchor="middle" class="t-sub" fill="#92400E" font-weight="700">② 数据就绪裁决</text>
+  <text x="667" y="378" text-anchor="middle" class="t-mini">未关账期定带水印看或等待</text>
+
+  <!-- Row 4: Side Effects & Reversibility (y=388..434) -->
+  <text x="108" y="407" text-anchor="middle" class="t-title">④ 副作用与可逆性</text>
+  <text x="108" y="424" text-anchor="middle" class="t-mini">改错能不能一键撤</text>
+
+  <text x="272" y="407" text-anchor="middle" class="t-sub">隔离分支草拟转换脚本</text>
+  <text x="272" y="424" text-anchor="middle" class="t-mini">辅助生成单测与排障建议</text>
+
+  <text x="469" y="407" text-anchor="middle" class="t-sub" fill="#065F46">无外网编译与前置断言阻断</text>
+  <text x="469" y="424" text-anchor="middle" class="t-mini">断连查单与按故障分类恢复</text>
+
+  <text x="667" y="407" text-anchor="middle" class="t-sub" fill="#92400E" font-weight="700">③ 写集审查 · ④ 失败恢复</text>
+  <text x="667" y="424" text-anchor="middle" class="t-mini">批准合并或按主键局部修复</text>
+
+  <!-- Bottom Positioning Banner -->
+  <rect x="38" y="444" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="400" y="462" text-anchor="middle" class="t-sub" fill="#1E3A8A">
+    <tspan font-weight="700" fill="#1E40AF">核心定位：</tspan>Data Agent 是架在自然语言与既有数据基础设施之间的编排与校验后端，不替代数据库、权限引擎或调度器
+  </text>
+</svg>

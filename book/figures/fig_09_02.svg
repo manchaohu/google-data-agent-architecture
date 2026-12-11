@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="494" viewBox="0 0 800 494">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="494" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: QUERY MEMORY SELF-POISONING ANTI-PATTERN (y=14..176) ================= -->
+  <rect x="24" y="14" width="752" height="162" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">反例：以“引擎零报错”自动回流记忆库，引发错误自我复制（自我毒化闭环）</text>
+
+  <!-- Step 1 -->
+  <rect x="38" y="54" width="156" height="78" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="116" y="74" text-anchor="middle" class="t-title">① 漏扣佣金 SQL</text>
+  <text x="116" y="94" text-anchor="middle" class="t-sub">零报错 · 返回 28.4%</text>
+  <text x="116" y="114" text-anchor="middle" class="t-mini" fill="#991B1B">较真实值虚高 6.2%</text>
+
+  <line x1="194" y1="93" x2="220" y2="93" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+
+  <!-- Step 2 -->
+  <rect x="224" y="54" width="156" height="78" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="302" y="74" text-anchor="middle" class="t-title" fill="#92400E">② 自动写入记忆库</text>
+  <text x="302" y="94" text-anchor="middle" class="t-mono" fill="#78350F">error == None</text>
+  <text x="302" y="114" text-anchor="middle" class="t-mini" fill="#B45309">缺少 L1–L6 语义校验</text>
+
+  <line x1="380" y1="93" x2="406" y2="93" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <!-- Step 3 -->
+  <rect x="410" y="54" width="156" height="78" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="488" y="74" text-anchor="middle" class="t-title" fill="#991B1B">③ 后续高频召回</text>
+  <text x="488" y="94" text-anchor="middle" class="t-sub" fill="#7F1D1D">少样本检索命中错例</text>
+  <text x="488" y="114" text-anchor="middle" class="t-mini" fill="#991B1B">或错位带入品类过滤</text>
+
+  <line x1="566" y1="93" x2="592" y2="93" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+  <!-- Step 4 -->
+  <rect x="596" y="54" width="166" height="78" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="679" y="74" text-anchor="middle" class="t-title" fill="#991B1B">✗ ④ 稳定复现偏差</text>
+  <text x="679" y="94" text-anchor="middle" class="t-sub" fill="#7F1D1D">错误公式自我复制</text>
+  <text x="679" y="114" text-anchor="middle" class="t-mini" fill="#991B1B">污染全团队同类报表</text>
+
+  <!-- Bottom note inside Top Panel -->
+  <rect x="38" y="142" width="724" height="24" rx="5" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="400" y="158" text-anchor="middle" class="t-mini" fill="#7F1D1D">
+    <tspan font-weight="700" fill="#991B1B">失控根源：</tspan>把“数据库没报错”当成入库条件，等于把带隐蔽业务漏洞的 SQL 固化为全员标准范本
+  </text>
+
+  <!-- ================= BOTTOM PANEL: 5-GATE MEMORY ADMISSION + 3-LAYER EVIDENCE PACK (y=192..480) ================= -->
+  <rect x="24" y="192" width="752" height="288" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="192" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="220" x2="776" y2="220" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="211" class="t-band" fill="#065F46">正例：先过 L1–L6 出口中间件，再用五项硬准入守住记忆库并封存三层只追加证据包</text>
+
+  <!-- LEFT CARD: 5-Gate Admission to Query Memory (x=38..412, y=232..434) -->
+  <rect x="38" y="232" width="374" height="202" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="38" y="232" width="374" height="26" rx="7" fill="#DBEAFE"/>
+  <text x="225" y="249" text-anchor="middle" class="t-pill" fill="#1E40AF">① 历史查询记忆库（Query Memory）五项硬准入</text>
+
+  <!-- 5 compact rows -->
+  <rect x="48" y="266" width="354" height="21" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="280" class="t-mini" fill="#1E293B"><tspan font-weight="700" fill="#1E40AF">1. 全绿无豁免：</tspan>L1–L6 全部通过（overall_status == PASSED）</text>
+
+  <rect x="48" y="291" width="354" height="21" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="305" class="t-mini" fill="#1E293B"><tspan font-weight="700" fill="#1E40AF">2. 正式交付级：</tspan>FORMAL 放行，隔离探索预览与未关账暂估</text>
+
+  <rect x="48" y="316" width="354" height="21" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="330" class="t-mini" fill="#1E293B"><tspan font-weight="700" fill="#1E40AF">3. 当前发布版：</tspan>manifest_sha256 对齐线上，升版自动失效</text>
+
+  <rect x="48" y="341" width="354" height="21" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="355" class="t-mini" fill="#1E293B"><tspan font-weight="700" fill="#1E40AF">4. 参数化泛化：</tspan>常量替换为 @参数，附带适用维度标签</text>
+
+  <rect x="48" y="366" width="354" height="21" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="380" class="t-mini" fill="#1E293B"><tspan font-weight="700" fill="#1E40AF">5. 脱敏合规：</tspan>查询与说明不含明文 PII 或机密过滤常量</text>
+
+  <!-- Pass vs Reject outcomes -->
+  <rect x="48" y="395" width="172" height="30" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+  <text x="134" y="414" text-anchor="middle" class="t-pill" fill="#065F46">✓ 五项全过 → 写入记忆库</text>
+
+  <rect x="230" y="395" width="172" height="30" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="316" y="414" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 任一未过 → 拒绝回流</text>
+
+  <!-- RIGHT CARD: 3-Layer Append-Only EvidencePack (x=428..762, y=232..434) -->
+  <rect x="428" y="232" width="334" height="202" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <rect x="428" y="232" width="334" height="26" rx="7" fill="#059669"/>
+  <text x="595" y="249" text-anchor="middle" class="t-pill" fill="#FFFFFF">② 三层只追加证据包（放行与拦截均封存）</text>
+
+  <!-- Layer 1 -->
+  <rect x="440" y="266" width="310" height="48" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="452" y="285" class="t-title" fill="#1E40AF">层 1：任务与执行（Task &amp; Attempt）</text>
+  <text x="452" y="303" class="t-mini" fill="#1E3A8A">task_id · 清单摘要 · 物理 SQL · jobId · 纯函数摘要</text>
+
+  <!-- Layer 2 -->
+  <rect x="440" y="322" width="310" height="48" rx="5" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1"/>
+  <text x="452" y="341" class="t-title" fill="#92400E">层 2：核验报告（VerificationReport）</text>
+  <text x="452" y="359" class="t-mini" fill="#78350F">verify_id · L1–L6 逐层明细 · PASSED/BLOCKED · 原因码</text>
+
+  <!-- Layer 3 -->
+  <rect x="440" y="378" width="310" height="48" rx="5" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="452" y="397" class="t-title" fill="#065F46">层 3：结果版本链（ReleaseLineage）</text>
+  <text x="452" y="415" class="t-mini" fill="#047857">release_id · 初步/正式等级 · 前置版本指针与修订原因</text>
+
+  <!-- Bottom summary strip inside Bottom Panel -->
+  <rect x="38" y="444" width="724" height="26" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="400" y="461" text-anchor="middle" class="t-mini" fill="#065F46">
+    <tspan font-weight="700">职责分离：</tspan>记忆库只收“过审正式参数模板”防毒化，证据包全量留存“成功与拦截现场”供长期审计复盘
+  </text>
+</svg>

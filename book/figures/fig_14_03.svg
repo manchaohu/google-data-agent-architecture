@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: 3 ORTHOGONAL CAUSES OF 250 -> 230 (y=14..260) ================= -->
+  <rect x="24" y="14" width="752" height="246" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#E2E8F0"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E293B">一、同样是“250.00 元 → 230.00 元”，三类机理完全不同的变化成因</text>
+
+  <!-- Card 1: Code Implementation Defect (Red) -->
+  <rect x="38" y="54" width="228" height="192" rx="7" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="38" y="54" width="228" height="26" rx="7" fill="#FEE2E2"/>
+  <text x="152" y="71" text-anchor="middle" class="t-title" fill="#991B1B">成因一：代码实现漏项（Bug）</text>
+
+  <rect x="52" y="90" width="200" height="20" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="152" y="104" text-anchor="middle" class="t-pill" fill="#991B1B">语义 v2 不变 · 快照 S1 不变</text>
+
+  <text x="152" y="130" text-anchor="middle" class="t-sub" fill="#1E293B">错 SQL 漏扣退款 → 250.00 元</text>
+  <text x="152" y="149" text-anchor="middle" class="t-sub" fill="#065F46">修好 SQL 扣减后 → 230.00 元</text>
+
+  <line x1="52" y1="164" x2="252" y2="164" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="152" y="185" text-anchor="middle" class="t-mini" fill="#475569">处置：交付前由 L2/L5 拦下修复</text>
+
+  <rect x="50" y="202" width="204" height="30" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.1"/>
+  <text x="152" y="221" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 严禁追认为“历史旧口径”</text>
+
+  <!-- Card 2: Metric Definition Upgrade (Blue) -->
+  <rect x="286" y="54" width="228" height="192" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="286" y="54" width="228" height="26" rx="7" fill="#DBEAFE"/>
+  <text x="400" y="71" text-anchor="middle" class="t-title" fill="#1E40AF">成因二：指标口径升级</text>
+
+  <rect x="300" y="90" width="200" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="400" y="104" text-anchor="middle" class="t-pill" fill="#1E40AF">语义 v1 → v2 · 快照 S1 不变</text>
+
+  <text x="400" y="130" text-anchor="middle" class="t-sub" fill="#1E293B">v1 折后未扣退额 → 250.00 元</text>
+  <text x="400" y="149" text-anchor="middle" class="t-sub" fill="#1E40AF">v2 财务批准净额 → 230.00 元</text>
+
+  <line x1="300" y1="164" x2="500" y2="164" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="400" y="185" text-anchor="middle" class="t-mini" fill="#475569">处置：旧原报合法 · 新值为重述</text>
+
+  <rect x="298" y="202" width="204" height="30" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+  <text x="400" y="221" text-anchor="middle" class="t-pill" fill="#1E40AF">✓ 由不可变发布清单控制切换</text>
+
+  <!-- Card 3: Late-Arriving Data Snapshot Evolution (Emerald) -->
+  <rect x="534" y="54" width="228" height="192" rx="7" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.3"/>
+  <rect x="534" y="54" width="228" height="26" rx="7" fill="#D1FAE5"/>
+  <text x="648" y="71" text-anchor="middle" class="t-title" fill="#065F46">成因三：迟到数据补入</text>
+
+  <rect x="548" y="90" width="200" height="20" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="648" y="104" text-anchor="middle" class="t-pill" fill="#065F46">语义 v2 不变 · 快照 S0 → S1</text>
+
+  <text x="648" y="130" text-anchor="middle" class="t-sub" fill="#1E293B">S0 未关账初版 r1 → 250.00 元</text>
+  <text x="648" y="149" text-anchor="middle" class="t-sub" fill="#065F46">S1 关账正式版 r2 → 230.00 元</text>
+
+  <line x1="548" y1="164" x2="748" y2="164" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="648" y="185" text-anchor="middle" class="t-mini" fill="#475569">处置：五态门禁 + 只追加修订表</text>
+
+  <rect x="546" y="202" width="204" height="30" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.1"/>
+  <text x="648" y="221" text-anchor="middle" class="t-pill" fill="#065F46">✓ 按就绪态演进，非模型故障</text>
+
+  <!-- ================= BOTTOM PANEL: MIXED_CAUSE CONTROL-VARIABLE DECOMPOSITION (y=274..462) ================= -->
+  <rect x="24" y="274" width="752" height="188" rx="8" fill="#EFF6FF" fill-opacity="0.45" stroke="#60A5FA" stroke-width="1.3"/>
+  <rect x="24" y="274" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="302" x2="776" y2="302" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="293" class="t-band" fill="#1E40AF">二、混合成因（MIXED_CAUSE）：口径升级与迟到补数同时发生时的两步控制变量分解</text>
+
+  <!-- Node A: Start (v1, S0) -->
+  <rect x="38" y="318" width="176" height="86" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="126" y="340" text-anchor="middle" class="t-title">起点状态 (v1, S0)</text>
+  <text x="126" y="362" text-anchor="middle" class="t-sub">旧语义清单 v1</text>
+  <text x="126" y="382" text-anchor="middle" class="t-sub">未关账旧快照 S0</text>
+
+  <!-- Arrow 1: Fix S0, change v1 -> v2 -->
+  <line x1="214" y1="364" x2="298" y2="364" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <text x="256" y="338" text-anchor="middle" class="t-pill" fill="#1E40AF">① 固定快照 S0</text>
+  <text x="256" y="353" text-anchor="middle" class="t-mono" fill="#1E3A8A">v1 → v2</text>
+  <text x="256" y="382" text-anchor="middle" class="t-pill" fill="#2563EB">测出 Δ₁</text>
+
+  <!-- Node B: Intermediate (v2, S0) -->
+  <rect x="302" y="318" width="196" height="86" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text x="400" y="340" text-anchor="middle" class="t-title" fill="#1E40AF">控制变量中间态 (v2, S0)</text>
+  <text x="400" y="362" text-anchor="middle" class="t-sub" fill="#1E3A8A">新语义清单 v2 + 旧快照 S0</text>
+  <text x="400" y="382" text-anchor="middle" class="t-mini" fill="#2563EB">剥离出纯粹的口径升级贡献</text>
+
+  <!-- Arrow 2: Fix v2, change S0 -> S1 -->
+  <line x1="498" y1="364" x2="582" y2="364" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <text x="540" y="338" text-anchor="middle" class="t-pill" fill="#065F46">② 固定语义 v2</text>
+  <text x="540" y="353" text-anchor="middle" class="t-mono" fill="#047857">S0 → S1</text>
+  <text x="540" y="382" text-anchor="middle" class="t-pill" fill="#059669">测出 Δ₂</text>
+
+  <!-- Node C: End (v2, S1) -->
+  <rect x="586" y="318" width="176" height="86" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <text x="674" y="340" text-anchor="middle" class="t-title" fill="#065F46">终点状态 (v2, S1)</text>
+  <text x="674" y="362" text-anchor="middle" class="t-sub" fill="#047857">新语义清单 v2</text>
+  <text x="674" y="382" text-anchor="middle" class="t-sub" fill="#047857">关账新快照 S1</text>
+
+  <!-- Bottom formula strip -->
+  <rect x="38" y="418" width="724" height="32" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="400" y="438" text-anchor="middle" class="t-sub" fill="#1E3A8A">
+    <tspan font-weight="700" fill="#1E40AF">审计分解恒等式：</tspan>总变化 Δ = Δ₁（口径升级贡献）+ Δ₂（迟到补数贡献），账本分别登记两段依据，杜绝笼统归因
+  </text>
+</svg>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: TWO SILENT WRITE-BOUNDARY TRAPS (y=14..176) ================= -->
+  <rect x="24" y="14" width="752" height="162" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">单靠语法编译拦不住的两类隐蔽写表陷阱（必须由静态门禁在执行前截断）</text>
+
+  <!-- Left Trap Card -->
+  <rect x="38" y="54" width="352" height="108" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="38" y="54" width="4.5" height="108" rx="2" fill="#DC2626"/>
+  <text x="54" y="75" class="t-title" fill="#991B1B">陷阱一：环境后缀漏配，开发试跑写穿生产库</text>
+  <text x="54" y="96" class="t-mono" fill="#334155">canonicalTarget: commerce_dws.dws_net_sales</text>
+  <text x="54" y="114" class="t-mono" fill="#DC2626">schemaSuffix = ""  →  target = 生产主表！</text>
+  <text x="54" y="136" class="t-sub" fill="#7F1D1D">工作区试运行直接覆写正式事实表，波及下游看板</text>
+  <text x="54" y="152" class="t-mini" fill="#991B1B">语法编译全程绿灯 · 需靠双层目标差分拦截</text>
+
+  <!-- Right Trap Card -->
+  <rect x="410" y="54" width="352" height="108" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="410" y="54" width="4.5" height="108" rx="2" fill="#DC2626"/>
+  <text x="426" y="75" class="t-title" fill="#991B1B">陷阱二：绕过 ref() 硬编码写表与填零掩盖负值</text>
+  <text x="426" y="96" class="t-mono" fill="#DC2626">INSERT INTO prod_dw.orders ... / COALESCE(neg, 0)</text>
+  <text x="426" y="114" class="t-sub" fill="#334155">绕开配置后缀直写生产库，或把超额退款负值截断为零</text>
+  <text x="426" y="136" class="t-sub" fill="#7F1D1D">质量断言未触发，脏数据被伪装成合法零值落盘</text>
+  <text x="426" y="152" class="t-mini" fill="#991B1B">单看目标字段易漏网 · 需用 sqlglot 扫展开后 SQL</text>
+
+  <!-- ================= TRANSITION CORRIDOR (y=176..218) ================= -->
+  <line x1="400" y1="176" x2="400" y2="214" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="242" y="185" width="316" height="22" rx="11" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="400" y="200" text-anchor="middle" class="t-pill" fill="#1E40AF">执行前静态审查门禁（零物理写入 · 毫秒级阻断）</text>
+
+  <!-- ================= BOTTOM PANEL: 3-STAGE STATIC WRITE-SET GATE (y=218..462) ================= -->
+  <rect x="24" y="218" width="752" height="244" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="218" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="246" x2="776" y2="246" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="237" class="t-band" fill="#065F46">编译期双层写集与反模式静态审查流水线（对接 Dataform CompilationResult）</text>
+
+  <!-- Stage 1 -->
+  <rect x="38" y="260" width="214" height="134" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="38" y="260" width="214" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="145" y="277" text-anchor="middle" class="t-pill" fill="#1E40AF">① 读取无外网编译产物</text>
+  <text x="145" y="306" text-anchor="middle" class="t-title">展开 CompilationAction[]</text>
+  <text x="145" y="326" text-anchor="middle" class="t-sub">提取每个动作的逻辑坐标、</text>
+  <text x="145" y="344" text-anchor="middle" class="t-sub">物理 target 与展开后 SQL</text>
+  <text x="145" y="368" text-anchor="middle" class="t-mono" fill="#1E3A8A">resolvedGitCommitSha</text>
+  <text x="145" y="384" text-anchor="middle" class="t-mini">同步落盘 DAG 防 24h 过期</text>
+
+  <line x1="252" y1="327" x2="288" y2="327" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Stage 2 -->
+  <rect x="292" y="260" width="216" height="134" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="292" y="260" width="216" height="26" rx="7" fill="#DBEAFE"/>
+  <text x="400" y="277" text-anchor="middle" class="t-pill" fill="#1E40AF">② 双层目标写集白名单校验</text>
+  <text x="400" y="306" text-anchor="middle" class="t-title">canonicalTarget vs. target</text>
+  <text x="400" y="326" text-anchor="middle" class="t-sub">拦截 schemaSuffix 为空</text>
+  <text x="400" y="344" text-anchor="middle" class="t-sub">校验全部物理 target 属于</text>
+  <text x="400" y="368" text-anchor="middle" class="t-mono" fill="#047857">authorized_write_set</text>
+  <text x="400" y="384" text-anchor="middle" class="t-mini">declaration 纳入合法只读源表</text>
+
+  <line x1="508" y1="327" x2="544" y2="327" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 3 -->
+  <rect x="548" y="260" width="214" height="134" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <rect x="548" y="260" width="214" height="26" rx="7" fill="#D1FAE5"/>
+  <text x="655" y="277" text-anchor="middle" class="t-pill" fill="#065F46">③ sqlglot AST 反模式扫描</text>
+  <text x="655" y="306" text-anchor="middle" class="t-title">深度扫展开后物理 SQL</text>
+  <text x="655" y="326" text-anchor="middle" class="t-sub">拦截硬编码跨库写表语句</text>
+  <text x="655" y="344" text-anchor="middle" class="t-sub">拦截填零掩盖异常负值</text>
+  <text x="655" y="368" text-anchor="middle" class="t-sub" fill="#065F46">核对 uniqueKey 与 90 天窗口</text>
+  <text x="655" y="384" text-anchor="middle" class="t-mini">要求异常行分流至拒收隔离表</text>
+
+  <!-- Verdict Strip (Pass vs Block) -->
+  <rect x="38" y="408" width="406" height="38" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="241" y="431" text-anchor="middle" class="t-pill" fill="#065F46">✓ 三项全过 → 附写集清单与 Git Diff 提交人工 PR 审批合并</text>
+
+  <rect x="456" y="408" width="306" height="38" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="609" y="431" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 命中任一红线 → BLOCKED 零写入退回修正</text>
+</svg>

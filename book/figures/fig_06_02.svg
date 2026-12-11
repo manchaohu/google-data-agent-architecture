@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="484" viewBox="0 0 800 484">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 10px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="484" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: ANTI-PATTERN (CHAT HISTORY TRUNCATION) (y=14..186) ================= -->
+  <rect x="24" y="14" width="752" height="172" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">反例：把口径前提留在聊天消息数组（或云端托管会话）里传递</text>
+
+  <!-- Step 1: Turn 1 -->
+  <rect x="38" y="54" width="160" height="82" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="118" y="73" text-anchor="middle" class="t-title">第 1 轮（确认前提）</text>
+  <text x="118" y="93" text-anchor="middle" class="t-sub">选定“成交客户数”</text>
+  <text x="118" y="110" text-anchor="middle" class="t-sub">排除测试账号</text>
+  <text x="118" y="127" text-anchor="middle" class="t-mini">区间：Q3 vs Q2</text>
+
+  <line x1="198" y1="95" x2="224" y2="95" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 2: Turn 2-3 -->
+  <rect x="228" y="54" width="160" height="82" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="308" y="73" text-anchor="middle" class="t-title">第 2–3 轮（连续追问）</text>
+  <text x="308" y="93" text-anchor="middle" class="t-sub">收窄华东大区</text>
+  <text x="308" y="110" text-anchor="middle" class="t-sub">剔除注册未满 30 天</text>
+  <text x="308" y="127" text-anchor="middle" class="t-mini">对话历史不断变长</text>
+
+  <line x1="388" y1="95" x2="414" y2="95" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+
+  <!-- Step 3: Window Truncation -->
+  <rect x="418" y="54" width="160" height="82" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="498" y="73" text-anchor="middle" class="t-title" fill="#92400E">窗口裁剪 / 摘要压缩</text>
+  <text x="498" y="93" text-anchor="middle" class="t-sub" fill="#78350F">头部第 1 轮消息被裁</text>
+  <text x="498" y="110" text-anchor="middle" class="t-sub" fill="#78350F">“排除测试账号”与口径</text>
+  <text x="498" y="127" text-anchor="middle" class="t-mini" fill="#B45309">无提示从上下文丢失</text>
+
+  <line x1="578" y1="95" x2="604" y2="95" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+
+  <!-- Step 4: Silent Drift -->
+  <rect x="608" y="54" width="154" height="82" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="685" y="73" text-anchor="middle" class="t-title" fill="#991B1B">✗ 零报错口径漂移</text>
+  <text x="685" y="93" text-anchor="middle" class="t-sub" fill="#7F1D1D">混入测试账号或</text>
+  <text x="685" y="110" text-anchor="middle" class="t-sub" fill="#7F1D1D">浏览未下单用户</text>
+  <text x="685" y="127" text-anchor="middle" class="t-mini" fill="#991B1B">数字偏高且难追溯</text>
+
+  <!-- Bottom note inside Top Panel -->
+  <rect x="38" y="146" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="400" y="164" text-anchor="middle" class="t-sub" fill="#7F1D1D">
+    <tspan font-weight="700" fill="#991B1B">核心隐患：</tspan>散文聊天历史既易被窗口截断，也无法被下游表白名单校验与五元组缓存键直接读取
+  </text>
+
+  <!-- ================= BOTTOM PANEL: FROZEN TASKS TABLE + INLINECONTEXT REBUILD (y=202..470) ================= -->
+  <rect x="24" y="202" width="752" height="268" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="202" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="230" x2="776" y2="230" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="221" class="t-band" fill="#065F46">正例：后端冻结任务表（r1 → r2 只插不改）+ CA API inlineContext 每轮自包含重建</text>
+
+  <!-- Left Container: Backend tasks Table (x=38..340, y=242..420) -->
+  <rect x="38" y="242" width="302" height="178" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="38" y="242" width="302" height="24" rx="7" fill="#EFF6FF"/>
+  <text x="189" y="258" text-anchor="middle" class="t-pill" fill="#1E40AF">后端强一致数据库：tasks 冻结表</text>
+
+  <!-- Row r1 -->
+  <rect x="48" y="274" width="282" height="48" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="58" y="292" class="t-title" fill="#334155">行 r1（已归档冻结 · 不可原地修改）</text>
+  <text x="58" y="311" class="t-mini">口径: 成交客户数 · 窗: Q3/Q2 · 命中 VQ 模板</text>
+
+  <!-- Arrow r1 -> r2 -->
+  <line x1="112" y1="322" x2="112" y2="344" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <rect x="124" y="324" width="194" height="18" rx="9" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="221" y="337" text-anchor="middle" class="t-pill" fill="#065F46">追问加过滤 → INSERT 新行 r2</text>
+
+  <!-- Row r2 -->
+  <rect x="48" y="348" width="282" height="62" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="58" y="367" class="t-title" fill="#065F46">行 r2（当前生效 · 完整继承 r1 前提）</text>
+  <text x="58" y="386" class="t-mini" fill="#047857">保留成交口径与排除测试账号 + 新增: 注册满 30 天</text>
+  <text x="58" y="402" class="t-mini" fill="#065F46">超模板范围 → 切换至标准业务视图受限生成</text>
+
+  <!-- Middle Connector Arrow (x=340..424, y=348) -->
+  <line x1="340" y1="348" x2="422" y2="348" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <rect x="346" y="320" width="70" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="381" y="334" text-anchor="middle" class="t-pill" fill="#1E40AF">每轮重建</text>
+  <text x="381" y="364" text-anchor="middle" class="t-mini" fill="#1E40AF">自包含载荷</text>
+
+  <!-- Right Container: CA API ChatRequest Wire Shape (x=426..762, y=242..420) -->
+  <rect x="426" y="242" width="336" height="178" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="426" y="242" width="336" height="24" rx="7" fill="#DBEAFE"/>
+  <text x="594" y="258" text-anchor="middle" class="t-pill" fill="#1E40AF">CA API :chat 请求体（三块顶层平级字段）</text>
+
+  <!-- Field 1: messages -->
+  <rect x="438" y="274" width="312" height="34" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="448" y="295" class="t-mono" fill="#1E293B"><tspan font-weight="700">messages:</tspan> [ 本轮清晰提问（不带冗余历史） ]</text>
+
+  <!-- Field 2: inlineContext -->
+  <rect x="438" y="316" width="312" height="50" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="448" y="335" class="t-mono" fill="#1E40AF" font-weight="700">inlineContext: { 指令 / 视图引用 / 模板 }</text>
+  <text x="448" y="354" class="t-mini" fill="#1E3A8A">按 r2 冻结字段 + 第 4 章四级优先级动态装填</text>
+
+  <!-- Field 3: options (Top-level, NOT nested!) -->
+  <rect x="438" y="374" width="312" height="36" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="448" y="396" class="t-mono" fill="#92400E" font-weight="700">options.analysis.python: false</text>
+  <rect x="652" y="382" width="90" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="697" y="396" text-anchor="middle" class="t-pill" fill="#B45309">顶层不嵌套</text>
+
+  <!-- Bottom note inside Bottom Panel -->
+  <rect x="38" y="430" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="400" y="448" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">工程收益：</tspan>彻底绕开云端会话状态黑箱，多轮追问、断连重试与数月后审计均严格锁定同一份冻结前提
+  </text>
+</svg>

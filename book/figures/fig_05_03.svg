@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.6px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: 2 SILENT UPGRADE PITFALLS (y=14..226) ================= -->
+  <rect x="24" y="14" width="752" height="212" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">反例：口径升版过渡期的两类零报错暗坑（半更新兼容列错配 + 纯文本缓存键污染）</text>
+
+  <!-- Left Pitfall Card: Half-Updated Compatibility Column (x=38..354, w=316, y=54..212) -->
+  <rect x="38" y="54" width="316" height="158" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="38" y="54" width="4.5" height="158" rx="2" fill="#DC2626"/>
+  <text x="54" y="75" class="t-title" fill="#991B1B">暗坑一：半更新兼容列错配</text>
+  <text x="54" y="98" class="t-sub">• 语义模型升至 v2，但保留旧兼容列</text>
+  <text x="54" y="118" class="t-sub">• 某条旧查询模板未同步，仍引用兼容列</text>
+  <text x="54" y="138" class="t-sub">• 编译器仅校验“列存在” → 编译执行全绿</text>
+  <rect x="52" y="160" width="288" height="38" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.1"/>
+  <text x="196" y="177" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 零报错输出 250.00 元（旧口径）</text>
+  <text x="196" y="192" text-anchor="middle" class="t-mini" fill="#7F1D1D">漏扣 20.00 元跨期退款，语义编译器无法自检</text>
+
+  <!-- Right Pitfall Card: hash(sql + params) Cache Key Poisoning (x=372..762, w=390, y=54..212) -->
+  <rect x="372" y="54" width="390" height="158" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="372" y="54" width="4.5" height="158" rx="2" fill="#DC2626"/>
+  <text x="388" y="75" class="t-title" fill="#991B1B">暗坑二：纯文本键 hash(sql + params) 三类踩雷</text>
+
+  <rect x="386" y="86" width="364" height="28" rx="4" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="396" y="104" class="t-mini" fill="#92400E"><tspan font-weight="700">1. 口径换版串旧数：</tspan>同逻辑 SQL 在 v1/v2 公式不同，命中旧缓存</text>
+
+  <rect x="386" y="120" width="364" height="28" rx="4" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="396" y="138" class="t-mini" fill="#991B1B"><tspan font-weight="700">2. 多租户越权串话：</tspan>华东与华北问同题 SQL 相同，结果互串</text>
+
+  <rect x="386" y="154" width="364" height="28" rx="4" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="396" y="172" class="t-mini" fill="#92400E"><tspan font-weight="700">3. 迟到补数返过期：</tspan>夜间管道刷新历史分区，纯文本键毫无感知</text>
+
+  <text x="388" y="201" class="t-mini" fill="#991B1B">若早于 L1–L6 核验写入共享缓存池，错数还会被反复命中放大</text>
+
+  <!-- ================= BOTTOM PANEL: RELEASE MANIFEST + 5-TUPLE CACHE KEY (y=244..482) ================= -->
+  <rect x="24" y="244" width="752" height="238" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="244" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="272" x2="776" y2="272" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="263" class="t-band" fill="#065F46">正例：不可变语义发布清单（CI 静态扫旧列）+ 五元组缓存键自动穿透失效</text>
+
+  <!-- Left Defense Box: Immutable Semantic Release Manifest (x=38..326, w=288, y=284..434) -->
+  <rect x="38" y="284" width="288" height="150" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="38" y="284" width="288" height="24" rx="7" fill="#DBEAFE"/>
+  <text x="182" y="300" text-anchor="middle" class="t-pill" fill="#1E40AF">防线一：不可变语义发布清单（沿用第 3 章）</text>
+
+  <rect x="48" y="316" width="268" height="32" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="330" class="t-pill" fill="#1E40AF">1. 全量打包算 SHA-256 摘要</text>
+  <text x="58" y="343" class="t-mini">锁定模型、视图指纹、活跃模板与基准</text>
+
+  <rect x="48" y="354" width="268" height="32" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="368" class="t-pill" fill="#991B1B">2. CI 静态扫活跃模板禁引旧列</text>
+  <text x="58" y="381" class="t-mini">检出引用废弃或兼容列即阻断上线</text>
+
+  <rect x="48" y="392" width="268" height="32" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="58" y="406" class="t-pill" fill="#065F46">3. 运行时核对模板与任务单摘要</text>
+  <text x="58" y="419" class="t-mini">摘要不一致直接拒用，杜绝跨版混用</text>
+
+  <!-- Arrow from Manifest -> Cache Key -->
+  <line x1="326" y1="359" x2="368" y2="359" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <text x="347" y="351" text-anchor="middle" class="t-pill" fill="#065F46">摘要</text>
+  <text x="347" y="373" text-anchor="middle" class="t-mini" fill="#047857">注入</text>
+
+  <!-- Right Defense Box: 5-Tuple Cache Key (x=372..762, w=390, y=284..434) -->
+  <rect x="372" y="284" width="390" height="150" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="372" y="284" width="390" height="24" rx="7" fill="#059669"/>
+  <text x="567" y="300" text-anchor="middle" class="t-pill" fill="#FFFFFF">防线二：五元组缓存键 SHA-256（缺一不可）</text>
+
+  <!-- 5 compact rows (y=314..428, step=23, right column x=546 for generous clearance) -->
+  <rect x="382" y="314" width="370" height="20" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="0.9"/>
+  <text x="392" y="328" class="t-mono" fill="#065F46" font-weight="700">1. principal_scope</text>
+  <text x="546" y="328" class="t-mini" fill="#1E293B">安全组与 RLS 策略摘要（防跨租户串话）</text>
+
+  <rect x="382" y="337" width="370" height="20" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.9"/>
+  <text x="392" y="351" class="t-mono" fill="#1E40AF" font-weight="700">2. manifest_sha256</text>
+  <text x="546" y="351" class="t-mini" fill="#1E293B">语义发布清单摘要（换版自动穿透重算）</text>
+
+  <rect x="382" y="360" width="370" height="20" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>
+  <text x="392" y="374" class="t-mono" fill="#334155" font-weight="700">3. norm_params</text>
+  <text x="546" y="374" class="t-mini" fill="#1E293B">字典序时间窗与维度参数（消格式差异）</text>
+
+  <rect x="382" y="383" width="370" height="20" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="0.9"/>
+  <text x="392" y="397" class="t-mono" fill="#065F46" font-weight="700">4. partition_watermark</text>
+  <text x="546" y="397" class="t-mini" fill="#1E293B">底层分区最新修改时间（补数自动失效）</text>
+
+  <rect x="382" y="406" width="370" height="20" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>
+  <text x="392" y="420" class="t-mono" fill="#334155" font-weight="700">5. template_ver</text>
+  <text x="546" y="420" class="t-mini" fill="#1E293B">查询模板版本号（逻辑变更可追溯）</text>
+
+  <!-- Bottom Write-Order Strip (y=444..472) -->
+  <rect x="38" y="444" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
+  <text x="400" y="462" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">写入顺序铁律：</tspan>任何结果须先通过第 9 章 L1–L6 出口核验，才允许写入共享缓存池与历史查询记忆库
+  </text>
+</svg>

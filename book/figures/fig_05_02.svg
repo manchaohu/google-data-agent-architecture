@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="494" viewBox="0 0 800 494">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="494" fill="#FFFFFF"/>
+
+  <!-- ================= TOP SHARED ENTRY BANNER (y=14..58) ================= -->
+  <rect x="24" y="14" width="752" height="44" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
+  <text x="400" y="34" text-anchor="middle" class="t-title">冻结任务单与自然语言意图 → 三条确定性计算路径选型</text>
+  <text x="400" y="50" text-anchor="middle" class="t-mini">共同关系代数底线：主表连 1:N 从表一律先在 CTE 按主键预聚合，金额保持整型“分”算完再换算</text>
+
+  <!-- Orthogonal Distribution Bus (y=58..78) -->
+  <line x1="400" y1="58" x2="400" y2="68" stroke="#475569" stroke-width="1.4"/>
+  <line x1="141" y1="68" x2="659" y2="68" stroke="#475569" stroke-width="1.4"/>
+  <line x1="141" y1="68" x2="141" y2="78" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+  <line x1="400" y1="68" x2="400" y2="78" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="659" y1="68" x2="659" y2="78" stroke="#059669" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+
+  <!-- ================= 3 PARALLEL ENGINEERING PATHS (y=82..368, h=286) ================= -->
+  <!-- PATH 1: Standard Business Views (x=24..258, w=234, center=141) -->
+  <rect x="24" y="82" width="234" height="286" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="24" y="82" width="234" height="30" rx="8" fill="#E2E8F0"/>
+  <text x="141" y="102" text-anchor="middle" class="t-band" fill="#1E293B">路径一：标准业务视图</text>
+
+  <rect x="44" y="120" width="194" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="141" y="134" text-anchor="middle" class="t-pill" fill="#334155">计算逻辑沉在数仓物理层</text>
+
+  <rect x="36" y="148" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="48" y="168" class="t-title">模型看到什么</text>
+  <text x="48" y="187" class="t-sub">• 行粒度扁平的单表视图</text>
+  <text x="48" y="205" class="t-sub">• 预聚合、状态与单位已封装</text>
+  <text x="48" y="222" class="t-mini">从物理结构消除多表连错</text>
+
+  <rect x="36" y="238" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="48" y="258" class="t-title">工程取舍</text>
+  <text x="48" y="277" class="t-sub" fill="#065F46">✓ BI、后台与智能体共用一份</text>
+  <text x="48" y="295" class="t-sub" fill="#065F46">✓ 零额外编译中间件运维</text>
+  <text x="48" y="312" class="t-mini" fill="#B45309">△ 新增切片受数仓发版约束</text>
+
+  <rect x="36" y="328" width="210" height="28" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="141" y="346" text-anchor="middle" class="t-mono" fill="#334155">BigQuery 视图 / Dataform 表</text>
+
+  <!-- PATH 2: Compilable Semantic Layer (x=283..517, w=234, center=400) -->
+  <rect x="283" y="82" width="234" height="286" rx="8" fill="#EFF6FF" fill-opacity="0.55" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="283" y="82" width="234" height="30" rx="8" fill="#DBEAFE"/>
+  <text x="400" y="102" text-anchor="middle" class="t-band" fill="#1E40AF">路径二：可编译语义层</text>
+
+  <rect x="303" y="120" width="194" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="400" y="134" text-anchor="middle" class="t-pill" fill="#1E40AF">NL → 逻辑 IR → 物理 SQL</text>
+
+  <rect x="295" y="148" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="307" y="168" class="t-title" fill="#1E40AF">编译器怎么展开</text>
+  <text x="307" y="187" class="t-sub">• 模型只写简化逻辑 SQL/DSL</text>
+  <text x="307" y="205" class="t-sub">• 按 MDL 1:N 自动插 CTE</text>
+  <text x="307" y="222" class="t-mini">CI 离线可跑多维展开单测</text>
+
+  <rect x="295" y="238" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="307" y="258" class="t-title" fill="#1E40AF">工程取舍</text>
+  <text x="307" y="277" class="t-sub" fill="#065F46">✓ 自由多维组合确定性防重</text>
+  <text x="307" y="295" class="t-sub" fill="#065F46">✓ 跨多引擎移植、白盒透明</text>
+  <text x="307" y="312" class="t-mini" fill="#B45309">△ 须运维高可用编译中间件</text>
+
+  <rect x="295" y="328" width="210" height="28" rx="5" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="400" y="346" text-anchor="middle" class="t-mono" fill="#1E40AF">Wren Engine / dbt / Cube</text>
+
+  <!-- PATH 3: Verified Queries Templates (x=542..776, w=234, center=659) -->
+  <rect x="542" y="82" width="234" height="286" rx="8" fill="#ECFDF5" fill-opacity="0.55" stroke="#059669" stroke-width="1.3"/>
+  <rect x="542" y="82" width="234" height="30" rx="8" fill="#D1FAE5"/>
+  <text x="659" y="102" text-anchor="middle" class="t-band" fill="#065F46">路径三：参数化查询模板</text>
+
+  <rect x="562" y="120" width="194" height="20" rx="10" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="659" y="134" text-anchor="middle" class="t-pill" fill="#065F46">人工对账静态 IR（直通车道）</text>
+
+  <rect x="554" y="148" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="566" y="168" class="t-title" fill="#065F46">运行时四条底线</text>
+  <text x="566" y="187" class="t-sub">• 只绑标量值，禁拼表名列名</text>
+  <text x="566" y="205" class="t-sub">• 核对左闭右开排他上界</text>
+  <text x="566" y="222" class="t-mini">超范围果断拒用 + 返匹配行数</text>
+
+  <rect x="554" y="238" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="566" y="258" class="t-title" fill="#065F46">工程取舍</text>
+  <text x="566" y="277" class="t-sub" fill="#065F46">✓ 零生成方差，财务表首选</text>
+  <text x="566" y="295" class="t-sub" fill="#065F46">✓ 落地最轻、无编译层开销</text>
+  <text x="566" y="312" class="t-mini" fill="#B45309">△ 须 Git 单一源同步至两端</text>
+
+  <rect x="554" y="328" width="210" height="28" rx="5" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="659" y="346" text-anchor="middle" class="t-mono" fill="#065F46">Verified Queries + Git 权威源</text>
+
+  <!-- ================= 3 STRAIGHT VERTICAL DROPS INTO SHARED PURE FUNCTION LAYER ================= -->
+  <line x1="141" y1="368" x2="141" y2="394" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <line x1="400" y1="368" x2="400" y2="394" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <line x1="659" y1="368" x2="659" y2="394" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- ================= BOTTOM CONVERGENCE: BACKEND DECIMAL PURE FUNCTIONS (y=398..480) ================= -->
+  <rect x="24" y="398" width="752" height="82" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="24" y="398" width="752" height="28" rx="8" fill="#059669"/>
+  <text x="400" y="417" text-anchor="middle" class="t-band" fill="#FFFFFF">共同终点：数仓仅返回紧凑基础分组汇总 → 后端经单元测试的 Decimal 纯函数派生</text>
+
+  <rect x="38" y="436" width="224" height="32" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="150" y="456" text-anchor="middle" class="t-sub" fill="#065F46">两期维度并集补零（新品 / 退市）</text>
+
+  <rect x="276" y="436" width="248" height="32" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="400" y="456" text-anchor="middle" class="t-sub" fill="#065F46">定点十进制差额与舍入（零浮点误差）</text>
+
+  <rect x="538" y="436" width="224" height="32" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="650" y="456" text-anchor="middle" class="t-sub" fill="#065F46">零基期增长率标 N/A + 分项守恒</text>
+</svg>

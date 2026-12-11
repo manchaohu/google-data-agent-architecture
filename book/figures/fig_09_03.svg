@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: 3-TIER VERIFICATION INTENSITY LADDER (y=14..242) ================= -->
+  <rect x="24" y="14" width="752" height="228" rx="8" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E40AF">一、按交付等级自动路由的三档分级核验阶梯（平衡响应延迟与业务容错）</text>
+
+  <!-- Tier 1: Exploratory (x=38..270, w=232, y=54..194) -->
+  <rect x="38" y="54" width="232" height="140" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="38" y="54" width="232" height="26" rx="7" fill="#E2E8F0"/>
+  <text x="154" y="71" text-anchor="middle" class="t-pill" fill="#1E293B">档位一：探索级（EXPLORATORY）</text>
+  <text x="50" y="99" class="t-sub"><tspan font-weight="700" fill="#1E293B">检查：</tspan>L1 表白名单 + L3 截断监测</text>
+  <text x="50" y="119" class="t-sub"><tspan font-weight="700" fill="#1E293B">放行：</tspan>仅会话内预览，禁导正式表</text>
+  <text x="50" y="139" class="t-sub"><tspan font-weight="700" fill="#1E293B">场景：</tspan>个人即席探查与维度摸底</text>
+  <rect x="50" y="156" width="208" height="24" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="154" y="172" text-anchor="middle" class="t-pill" fill="#475569">纯内存校验 · 零额外跨服务往返</text>
+
+  <!-- Tier 2: Standard Business Analysis (x=284..516, w=232, y=54..194) -->
+  <rect x="284" y="54" width="232" height="140" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="284" y="54" width="232" height="26" rx="7" fill="#DBEAFE"/>
+  <text x="400" y="71" text-anchor="middle" class="t-pill" fill="#1E40AF">档位二：标准经营分析（STANDARD）</text>
+  <text x="296" y="99" class="t-sub"><tspan font-weight="700" fill="#1E40AF">检查：</tspan>完整 L1–L6（含关账与复算）</text>
+  <text x="296" y="119" class="t-sub"><tspan font-weight="700" fill="#1E40AF">放行：</tspan>暂估横幅观察 或 正式放行</text>
+  <text x="296" y="139" class="t-sub"><tspan font-weight="700" fill="#1E40AF">场景：</tspan>部门周报月报复盘、环比</text>
+  <rect x="296" y="156" width="208" height="24" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="400" y="172" text-anchor="middle" class="t-pill" fill="#1E40AF">+1~2 次轻量元数据读取与对账</text>
+
+  <!-- Tier 3: High-Sensitivity Formal Reporting (x=530..762, w=232, y=54..194) -->
+  <rect x="530" y="54" width="232" height="140" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="530" y="54" width="232" height="26" rx="7" fill="#059669"/>
+  <text x="646" y="71" text-anchor="middle" class="t-pill" fill="#FFFFFF">档位三：高敏正式报送（FORMAL）</text>
+  <text x="542" y="99" class="t-sub" fill="#065F46"><tspan font-weight="700">检查：</tspan>强制视图/模板 + L4 全关账</text>
+  <text x="542" y="119" class="t-sub" fill="#065F46"><tspan font-weight="700">放行：</tspan>附完整证据包正式签发</text>
+  <text x="542" y="139" class="t-sub" fill="#065F46"><tspan font-weight="700">场景：</tspan>集团披露与财务结账核算</text>
+  <rect x="542" y="156" width="208" height="24" rx="5" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="646" y="172" text-anchor="middle" class="t-pill" fill="#065F46">同步阻塞全验 · 换取零口径事故</text>
+
+  <!-- Bottom note inside Top Panel -->
+  <rect x="38" y="204" width="724" height="26" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="400" y="221" text-anchor="middle" class="t-mini" fill="#1E3A8A">
+    <tspan font-weight="700" fill="#1E40AF">阻断与降级权衡：</tspan>正式决策报告必须同步跑完 L1–L6 才展示；结账期日常观察挂不可移除暂估横幅，不因未关账一刀切停用
+  </text>
+
+  <!-- ================= BOTTOM PANEL: L6 CAUSAL BOUNDARY REWRITE CONTRAST (y=258..482) ================= -->
+  <rect x="24" y="258" width="752" height="224" rx="8" fill="#FFFBEB" fill-opacity="0.4" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="24" y="258" width="752" height="28" rx="8" fill="#FEF3C7"/>
+  <line x1="24" y1="286" x2="776" y2="286" stroke="#FCD34D" stroke-width="1"/>
+  <text x="40" y="277" class="t-band" fill="#92400E">二、L6 忠实与归因边界实战：剥离无数据支撑的外部归因，收敛为客观算术贡献</text>
+
+  <!-- Left Box: Model Draft (Red) (x=38..362, w=324, y=298..434) -->
+  <rect x="38" y="298" width="324" height="136" rx="7" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.3"/>
+  <rect x="38" y="298" width="324" height="24" rx="7" fill="#FEE2E2"/>
+  <text x="200" y="314" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 改写前：模型原稿（超出挂载表范围臆造归因）</text>
+
+  <text x="52" y="340" class="t-sub" fill="#1E293B">“直播渠道净毛利率大幅下滑 4.5 个百分点，</text>
+  <rect x="50" y="348" width="300" height="38" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="58" y="364" class="t-sub" fill="#991B1B" font-weight="700">主要受 9 月头部主播坑位费市场行情上涨</text>
+  <text x="58" y="380" class="t-sub" fill="#991B1B" font-weight="700">及竞品平台低价补贴冲击影响。”</text>
+  <text x="52" y="406" class="t-mini" fill="#991B1B">L6 命中越界：当前仅挂订单、进价与内部佣金表，</text>
+  <text x="52" y="422" class="t-mini" fill="#991B1B">并未接入外部市场行情或竞品价格数据源！</text>
+
+  <!-- Middle Arrow (x=362..438) -->
+  <line x1="362" y1="366" x2="434" y2="366" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <rect x="366" y="338" width="66" height="20" rx="10" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1"/>
+  <text x="399" y="352" text-anchor="middle" class="t-pill" fill="#92400E">L6 剥离</text>
+  <text x="399" y="384" text-anchor="middle" class="t-mini" fill="#065F46">安全改写</text>
+
+  <!-- Right Box: Verified Safe Output (Emerald) (x=438..762, w=324, y=298..434) -->
+  <rect x="438" y="298" width="324" height="136" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="438" y="298" width="324" height="24" rx="7" fill="#059669"/>
+  <text x="600" y="314" text-anchor="middle" class="t-pill" fill="#FFFFFF">✓ 改写后：核验放行文本（数字忠实 + 诚实边界）</text>
+
+  <text x="452" y="340" class="t-sub" fill="#065F46">“9 月全渠道净毛利率 23.6%（降 1.8 个百分点）：</text>
+  <text x="452" y="359" class="t-sub" fill="#065F46">直播拖累 -1.4、自营 App 拖累 -0.5、小程序 +0.1</text>
+  <text x="452" y="378" class="t-sub" fill="#047857">（-1.4 - 0.5 + 0.1 = -1.8，与 L5 恒等式严格吻合）。</text>
+  <rect x="450" y="388" width="300" height="36" rx="4" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="458" y="404" class="t-mini" fill="#065F46"><tspan font-weight="700">数据边界声明：</tspan>未接入外部市场行情与竞品价格数据，</text>
+  <text x="458" y="419" class="t-mini" fill="#065F46">仅呈现内部算术贡献，不作外部业务原因推断。”</text>
+
+  <!-- Bottom Limitation Strip -->
+  <rect x="38" y="444" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="400" y="462" text-anchor="middle" class="t-sub" fill="#78350F">
+    <tspan font-weight="700" fill="#92400E">L6 能力边界：</tspan>组合数字正则对齐与轻量独立语义审查器可拦住超表臆造，但不能替代人类业务专家做真正的因果诊断
+  </text>
+</svg>
