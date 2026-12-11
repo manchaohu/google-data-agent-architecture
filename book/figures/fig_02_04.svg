@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= TOP BAND: EPHEMERAL / PROCESS STATE (y=14..204) ================= -->
+  <rect x="24" y="14" width="752" height="190" rx="8" fill="#FFFBEB" fill-opacity="0.48" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEF3C7"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FCD34D" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#92400E">过程状态表（允许按窗口摘要裁剪，或重试失败后废弃）</text>
+
+  <!-- Table 1: sessions (Top-Left, x=38..348, y=54..192) -->
+  <rect x="38" y="54" width="310" height="138" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="38" y="54" width="310" height="26" rx="7" fill="#F1F5F9"/>
+  <text x="52" y="71" class="t-title" fill="#1E293B">sessions（会话记录）</text>
+  <rect x="248" y="59" width="88" height="16" rx="8" fill="#E2E8F0"/>
+  <text x="292" y="70" text-anchor="middle" class="t-pill" fill="#475569">可压缩 / 裁剪</text>
+
+  <text x="52" y="100" class="t-mono" fill="#1E40AF" font-weight="700">PK session_id</text>
+  <text x="52" y="118" class="t-mono" fill="#334155">user_id · updated_at</text>
+  <text x="52" y="136" class="t-mono" fill="#334155">messages_json（多轮聊天文本与指代）</text>
+  <rect x="50" y="152" width="286" height="28" rx="5" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="193" y="170" text-anchor="middle" class="t-mini" fill="#92400E">窗口截断不丢正式口径 · 不承担审计职责</text>
+
+  <!-- Table 3: task_attempts (Top-Right, x=452..762, y=54..192) -->
+  <rect x="452" y="54" width="310" height="138" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="452" y="54" width="310" height="26" rx="7" fill="#FEF3C7"/>
+  <text x="466" y="71" class="t-title" fill="#92400E">task_attempts（执行尝试）</text>
+  <rect x="658" y="59" width="92" height="16" rx="8" fill="#FDE68A"/>
+  <text x="704" y="70" text-anchor="middle" class="t-pill" fill="#92400E">WAL 句柄追踪</text>
+
+  <text x="466" y="100" class="t-mono" fill="#92400E" font-weight="700">PK (task_id, attempt_no)</text>
+  <text x="466" y="118" class="t-mono" fill="#334155">bq_job_id（提交前预写句柄）</text>
+  <text x="466" y="136" class="t-mono" fill="#334155">status · lease_until（容器重启租约）</text>
+  <rect x="464" y="152" width="286" height="28" rx="5" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <text x="607" y="170" text-anchor="middle" class="t-mini" fill="#92400E">断连直查终态零重扫 · CAS 丢弃迟到旧回执</text>
+
+  <!-- ================= BOTTOM BAND: AUTHORITATIVE RECORDS (y=232..462) ================= -->
+  <rect x="24" y="232" width="752" height="230" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="232" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="260" x2="776" y2="260" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="251" class="t-band" fill="#065F46">权威记录表（确认后冻结不可变 / 只追加版本链，长期负责对账与审计）</text>
+
+  <!-- Table 2: tasks (Bottom-Left, x=38..348, y=272..410) -->
+  <rect x="38" y="272" width="310" height="138" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+  <rect x="38" y="272" width="310" height="26" rx="7" fill="#DBEAFE"/>
+  <text x="52" y="289" class="t-title" fill="#1E40AF">tasks（冻结任务单）</text>
+  <rect x="252" y="277" width="84" height="16" rx="8" fill="#BFDBFE"/>
+  <text x="294" y="288" text-anchor="middle" class="t-pill" fill="#1E40AF">只插不改行</text>
+
+  <text x="52" y="318" class="t-mono" fill="#1E40AF" font-weight="700">PK (task_id, rev_no)</text>
+  <text x="52" y="336" class="t-mono" fill="#334155">metric_ver · window_json（左闭右开）</text>
+  <text x="52" y="354" class="t-mono" fill="#334155">tables_json · max_bytes_billed</text>
+  <rect x="50" y="370" width="286" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="193" y="388" text-anchor="middle" class="t-mini" fill="#1E40AF">排障与算账基准 · 改需求递增 rev_no 插新行</text>
+
+  <!-- Table 4: release_versions (Bottom-Right, x=452..762, y=272..410) -->
+  <rect x="452" y="272" width="310" height="138" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="452" y="272" width="310" height="26" rx="7" fill="#059669"/>
+  <text x="466" y="289" class="t-title" fill="#FFFFFF">release_versions（结果版本链）</text>
+  <rect x="668" y="277" width="82" height="16" rx="8" fill="#A7F3D0"/>
+  <text x="709" y="288" text-anchor="middle" class="t-pill" fill="#065F46">只追加版本</text>
+
+  <text x="466" y="318" class="t-mono" fill="#065F46" font-weight="700">PK release_id</text>
+  <text x="466" y="336" class="t-mono" fill="#334155">FK task_id · FK prior_release_id</text>
+  <text x="466" y="354" class="t-mono" fill="#334155">tier（暂估 / 正式）· payload_hash</text>
+  <rect x="464" y="370" width="286" height="28" rx="5" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="607" y="388" text-anchor="middle" class="t-mini" fill="#065F46">自引用链 r1 → r2 · 禁止原地 UPDATE 历史原报</text>
+
+  <!-- ================= ZERO-CROSSING RELATIONSHIP CONNECTORS ================= -->
+  <!-- 1. sessions -> tasks (vertical drop at x=193) -->
+  <line x1="193" y1="192" x2="193" y2="268" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="116" y="208" width="154" height="20" rx="10" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="193" y="222" text-anchor="middle" class="t-pill" fill="#1E40AF">澄清确认建单 (1:N)</text>
+
+  <!-- 2. tasks -> task_attempts (orthogonal through center corridor x=400) -->
+  <path d="M 348 312 L 400 312 L 400 124 L 448 124" fill="none" stroke="#D97706" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <rect x="352" y="208" width="96" height="20" rx="10" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1"/>
+  <text x="400" y="222" text-anchor="middle" class="t-pill" fill="#92400E">执行尝试 1:N</text>
+
+  <!-- 3. tasks -> release_versions (horizontal across center corridor y=366) -->
+  <line x1="348" y1="366" x2="448" y2="366" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <rect x="354" y="340" width="92" height="20" rx="10" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="400" y="354" text-anchor="middle" class="t-pill" fill="#065F46">验收交付 1:N</text>
+
+  <!-- Bottom Principle Strip -->
+  <rect x="38" y="422" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="400" y="440" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">状态解耦收益：</tspan>聊天窗口裁剪、网络闪断重试与跨月迟到补数各自独立演化，四类数据互不踩踏（详见第 6、8、14 章）
+  </text>
+</svg>

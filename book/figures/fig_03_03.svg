@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band    { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub     { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini    { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill    { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono    { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.5px; }
+      .t-mono-sm { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: 3 CONCURRENCY / PATCH TRAPS (y=14..166) ================= -->
+  <rect x="24" y="14" width="752" height="152" rx="8" fill="#FEF2F2" fill-opacity="0.45" stroke="#FCA5A5" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEE2E2"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FECACA" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#991B1B">反例：整段覆写、漏配防误伤参数与同键 / 关联列表竞态引发的三类目录事故</text>
+
+  <!-- Trap 1 -->
+  <rect x="38" y="54" width="228" height="98" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="38" y="54" width="4.5" height="98" rx="2" fill="#DC2626"/>
+  <text x="54" y="75" class="t-title" fill="#991B1B">① 整段覆写互相抹除</text>
+  <text x="54" y="96" class="t-sub" fill="#7F1D1D">同步器、扫描器与业务管家</text>
+  <text x="54" y="114" class="t-sub" fill="#7F1D1D">同时整段 PUT 更新同一张表</text>
+  <text x="54" y="138" class="t-mini" fill="#991B1B">后写者直接冲掉先写者的修改</text>
+
+  <!-- Trap 2 -->
+  <rect x="286" y="54" width="228" height="98" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="286" y="54" width="4.5" height="98" rx="2" fill="#DC2626"/>
+  <text x="302" y="75" class="t-title" fill="#991B1B">② 漏配防误伤参数</text>
+  <text x="302" y="96" class="t-sub" fill="#7F1D1D">缺失删除为 true 误清 47 列标签</text>
+  <text x="302" y="114" class="t-sub" fill="#7F1D1D">allowMissing=true 拼错一字</text>
+  <text x="302" y="138" class="t-mini" fill="#991B1B">不报 NOT_FOUND 反造幽灵条目</text>
+
+  <!-- Trap 3 -->
+  <rect x="534" y="54" width="228" height="98" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="534" y="54" width="4.5" height="98" rx="2" fill="#DC2626"/>
+  <text x="550" y="75" class="t-title" fill="#991B1B">③ 同键与关联列表竞态</text>
+  <text x="550" y="96" class="t-sub" fill="#7F1D1D">同 Aspect 键传单字段清同级键</text>
+  <text x="550" y="114" class="t-sub" fill="#7F1D1D">Entry Link 语义为全量替换</text>
+  <text x="550" y="138" class="t-mini" fill="#991B1B">且 Entry 无 etag 乐观锁字段</text>
+
+  <!-- ================= BOTTOM PANEL: ISOLATED KEYS + 4-PARAM PATCH + SERIAL GUARD (y=182..482) ================= -->
+  <rect x="24" y="182" width="752" height="300" rx="8" fill="#ECFDF5" fill-opacity="0.42" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="182" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="210" x2="776" y2="210" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="201" class="t-band" fill="#065F46">正例：独立键坐标无锁隔离 + entries.patch 四参数防线 + 无 etag 场景单写者队列</text>
+
+  <!-- COLUMN 1: 3 INDEPENDENT WRITERS ON DIFFERENT COORDINATES (x=38..324, w=286) -->
+  <!-- Writer 1 -->
+  <rect x="38" y="226" width="286" height="58" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+  <rect x="38" y="226" width="4.5" height="58" rx="2" fill="#2563EB"/>
+  <text x="52" y="246" class="t-title" fill="#1E40AF">写入方 A：管道元数据同步器</text>
+  <text x="52" y="264" class="t-mono" fill="#1E3A8A">corp.global.tech_stats（表根部无 @）</text>
+  <text x="52" y="278" class="t-mini">仅写每日分区行数与更新时间</text>
+
+  <!-- Writer 2 -->
+  <rect x="38" y="296" width="286" height="58" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+  <rect x="38" y="296" width="4.5" height="58" rx="2" fill="#2563EB"/>
+  <text x="52" y="316" class="t-title" fill="#1E40AF">写入方 B：隐私与合规扫描器</text>
+  <text x="52" y="334" class="t-mono" fill="#1E3A8A">corp.global.pii@Schema.purchase_price</text>
+  <text x="52" y="348" class="t-mini">仅标注采购底价列敏感密级</text>
+
+  <!-- Writer 3 -->
+  <rect x="38" y="366" width="286" height="58" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+  <rect x="38" y="366" width="4.5" height="58" rx="2" fill="#2563EB"/>
+  <text x="52" y="386" class="t-title" fill="#1E40AF">写入方 C：供应链数据管家</text>
+  <text x="52" y="404" class="t-mono" fill="#1E3A8A">usage_rule + unit_spec@Schema.cost_minor</text>
+  <text x="52" y="418" class="t-mini">写行粒度规则与成本列整型分单位</text>
+
+  <!-- 3 Horizontal Arrows into Middle Gate -->
+  <line x1="324" y1="255" x2="356" y2="255" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="324" y1="325" x2="356" y2="325" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="324" y1="395" x2="356" y2="395" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- COLUMN 2: entries.patch 4-PARAM GUARD (x=360..546, w=186, y=226..424) -->
+  <rect x="360" y="226" width="186" height="198" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <rect x="360" y="226" width="186" height="26" rx="7" fill="#059669"/>
+  <text x="453" y="243" text-anchor="middle" class="t-pill" fill="#FFFFFF">entries.patch 四参数防线</text>
+
+  <rect x="370" y="260" width="166" height="34" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="453" y="274" text-anchor="middle" class="t-mono-sm" fill="#065F46">updateMask=aspects</text>
+  <text x="453" y="288" text-anchor="middle" class="t-mini">仅动扩展属性，不动描述</text>
+
+  <rect x="370" y="300" width="166" height="34" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="453" y="314" text-anchor="middle" class="t-mono-sm" fill="#065F46">aspectKeys=[白名单]</text>
+  <text x="453" y="328" text-anchor="middle" class="t-mini">精确限定允许写入坐标</text>
+
+  <rect x="370" y="340" width="166" height="34" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="453" y="354" text-anchor="middle" class="t-mono-sm" fill="#92400E">deleteMissingAspects=false</text>
+  <text x="453" y="368" text-anchor="middle" class="t-mini">防清空同类型其他列标签</text>
+
+  <rect x="370" y="380" width="166" height="34" rx="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="453" y="394" text-anchor="middle" class="t-mono-sm" fill="#92400E">allowMissing=false</text>
+  <text x="453" y="408" text-anchor="middle" class="t-mini">防拼错路径造出幽灵条目</text>
+
+  <!-- Arrow from Middle to Right -->
+  <line x1="546" y1="325" x2="572" y2="325" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- COLUMN 3: SAME-KEY & ENTRY LINK SERIALIZATION GUARD (x=576..762, w=186, y=226..424) -->
+  <!-- Card A: Same Aspect Key -->
+  <rect x="576" y="226" width="186" height="92" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="576" y="226" width="186" height="24" rx="6" fill="#FEF3C7"/>
+  <text x="669" y="242" text-anchor="middle" class="t-pill" fill="#92400E">同键并发：单写者队列</text>
+  <text x="588" y="267" class="t-sub">1. 先读当前全量 data</text>
+  <text x="588" y="286" class="t-sub">2. 按子字段增量合并</text>
+  <text x="588" y="305" class="t-sub" fill="#065F46">3. 串行写回，零字段丢失</text>
+
+  <!-- Card B: Entry Link Full List -->
+  <rect x="576" y="332" width="186" height="92" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="576" y="332" width="186" height="24" rx="6" fill="#FEF3C7"/>
+  <text x="669" y="348" text-anchor="middle" class="t-pill" fill="#92400E">Entry Link：合并全量写</text>
+  <text x="588" y="373" class="t-sub">1. 拉取当前完整关联边集</text>
+  <text x="588" y="392" class="t-sub">2. 内存合并新旧边并去重</text>
+  <text x="588" y="411" class="t-sub" fill="#065F46">3. 写回完整列表防误删旧边</text>
+
+  <!-- Bottom Principle Strip -->
+  <rect x="38" y="438" width="724" height="32" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
+  <text x="400" y="458" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">并发治理原则：</tspan>跨键靠独立坐标无锁并行，同键与全量关联列表靠应用单写者队列兜底（离线复现见实验 lab07）
+  </text>
+</svg>
