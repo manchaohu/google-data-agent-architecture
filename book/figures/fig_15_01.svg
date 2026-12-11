@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="492" viewBox="0 0 800 492">
   <defs>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
-    </marker>
     <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
     </marker>
     <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
     </marker>
     <style>
       .t-stage { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
@@ -24,9 +18,6 @@
 
   <!-- Crisp white publication background -->
   <rect x="0" y="0" width="800" height="492" fill="#FFFFFF"/>
-
-  <!-- ================= SUBTLE STAIRCASE ELEVATION GUIDE ================= -->
-  <path d="M 24 388 L 260 388 L 260 286 L 516 286" fill="none" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4,3"/>
 
   <!-- ================= STAGE 1 (BOTTOM-LEFT): CONTROLLED PILOT ENTRY (x=24..252, y=194..382) ================= -->
   <rect x="24" y="194" width="228" height="188" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
