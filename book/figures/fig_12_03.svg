@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="492" viewBox="0 0 800 492">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.8px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="492" fill="#FFFFFF"/>
+
+  <!-- ================= TOP ZONE: LOCAL DEVELOPER IDE / CLI HOST (y=14..168) ================= -->
+  <rect x="24" y="14" width="752" height="154" rx="8" fill="#FFFBEB" fill-opacity="0.5" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#FEF3C7"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#FCD34D" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#92400E">开发者本机宿主（IDE / CLI + DAK v1.3.0）：直接使用个人 IAM，无独立代理服务账号</text>
+
+  <!-- Left: Risk Trigger -->
+  <rect x="38" y="54" width="212" height="100" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="38" y="54" width="4.5" height="100" rx="2" fill="#DC2626"/>
+  <text x="54" y="75" class="t-title" fill="#991B1B">高危误操作或注入诱发</text>
+  <text x="54" y="96" class="t-mono" fill="#DC2626">DROP TABLE / TRUNCATE</text>
+  <text x="54" y="115" class="t-sub" fill="#7F1D1D">或无 WHERE 条件 DELETE</text>
+  <text x="54" y="139" class="t-mini" fill="#991B1B">开发者误点确认或被诱导绕过</text>
+
+  <line x1="250" y1="104" x2="282" y2="104" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+  <!-- Middle: Soft Guardrail (Agent Skills) -->
+  <rect x="286" y="54" width="242" height="100" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4,2"/>
+  <rect x="296" y="62" width="108" height="18" rx="9" fill="#FEF3C7"/>
+  <text x="350" y="74" text-anchor="middle" class="t-pill" fill="#92400E">软护栏（概率提示层）</text>
+  <text x="296" y="98" class="t-title">防误删 Agent Skills</text>
+  <text x="296" y="117" class="t-mono" fill="#78350F">accidental-data-loss-prevention</text>
+  <text x="296" y="139" class="t-mini" fill="#B45309">弹窗请人工确认 · 遗忘或注入时可被绕过</text>
+
+  <line x1="528" y1="104" x2="560" y2="104" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+  <!-- Right: Two Execution Paths from Host -->
+  <rect x="564" y="54" width="198" height="44" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="663" y="73" text-anchor="middle" class="t-title" fill="#1E40AF">路径 A：托管远程 MCP</text>
+  <text x="663" y="90" text-anchor="middle" class="t-mini" fill="#1E3A8A">本地 stdio 代理 → tools/call</text>
+
+  <rect x="564" y="110" width="198" height="44" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="663" y="129" text-anchor="middle" class="t-title" fill="#991B1B">路径 B：Shell 逃逸回退</text>
+  <text x="663" y="146" text-anchor="middle" class="t-mini" fill="#7F1D1D">尝试退回本机 bq / gcloud CLI</text>
+
+  <!-- ================= VERTICAL ARROWS TO HARD GUARDRAILS ================= -->
+  <!-- Path A -> Hard Guardrail 1 (x=154) & Model Armor (x=652) -->
+  <path d="M 663 98 L 663 180 L 154 180 L 154 202" fill="none" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <!-- Path B -> Hard Guardrail 2 PAB (x=402) -->
+  <path d="M 663 154 L 663 190 L 402 190 L 402 202" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-red)"/>
+
+  <!-- ================= BOTTOM ZONE: 3 PLATFORM HARD GUARDRAILS (y=206..478) ================= -->
+  <rect x="24" y="206" width="752" height="272" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="206" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="234" x2="776" y2="234" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="225" class="t-band" fill="#065F46">云平台控制面三道硬护栏（确定性不可绕过 · 统一纳入 Terraform / GitOps 管控）</text>
+
+  <!-- Hard Guardrail 1: MCP IAM Conditions (x=38..270, w=232) -->
+  <rect x="38" y="248" width="232" height="162" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="38" y="248" width="232" height="26" rx="7" fill="#059669"/>
+  <text x="154" y="265" text-anchor="middle" class="t-pill" fill="#FFFFFF">硬护栏一：MCP IAM 条件</text>
+  <text x="50" y="294" class="t-title" fill="#065F46">在 tools/call 服务端强制鉴权</text>
+  <text x="50" y="315" class="t-mono" fill="#1E40AF">tool.isReadOnly == true</text>
+  <text x="50" y="334" class="t-mono" fill="#1E40AF">resource.service / tool.name</text>
+  <text x="50" y="358" class="t-sub">拦截任何越权写表与清理工具</text>
+  <rect x="50" y="372" width="208" height="26" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="154" y="389" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 抛 HTTP 403 · 严格零重试终止</text>
+
+  <!-- Hard Guardrail 2: Principal Access Boundary (PAB) (x=284..516, w=232) -->
+  <rect x="284" y="248" width="232" height="162" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="284" y="248" width="232" height="26" rx="7" fill="#059669"/>
+  <text x="400" y="265" text-anchor="middle" class="t-pill" fill="#FFFFFF">硬护栏二：主体访问边界 (PAB)</text>
+  <text x="296" y="294" class="t-title" fill="#065F46">组织级项目与资源围栏</text>
+  <text x="296" y="315" class="t-sub">锁死开发者个人身份可触达的</text>
+  <text x="296" y="334" class="t-sub">GCP 项目清单（非生产沙箱）</text>
+  <text x="296" y="358" class="t-sub">封死 MCP 受限后退回 Shell 绕过</text>
+  <rect x="296" y="372" width="208" height="26" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="400" y="389" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 退回 bq / gcloud 同样越界拒访</text>
+
+  <!-- Hard Guardrail 3: Model Armor (x=530..762, w=232) -->
+  <rect x="530" y="248" width="232" height="162" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="530" y="248" width="232" height="26" rx="7" fill="#2563EB"/>
+  <text x="646" y="265" text-anchor="middle" class="t-pill" fill="#FFFFFF">硬护栏三：Model Armor 扫描</text>
+  <text x="542" y="294" class="t-title" fill="#1E40AF">模型输入前与输出后双向巡检</text>
+  <text x="542" y="315" class="t-sub">拦截直接越狱与脏文本间接注入</text>
+  <text x="542" y="334" class="t-sub">防止敏感明文意外回显外泄</text>
+  <text x="542" y="358" class="t-sub">补足纯权限检查的语义盲区</text>
+  <rect x="542" y="372" width="208" height="26" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="646" y="389" text-anchor="middle" class="t-pill" fill="#1E40AF">✓ 阻断注入并写入安全审计告警</text>
+
+  <!-- Bottom Notice Strip (y=424..466) -->
+  <rect x="38" y="424" width="724" height="42" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+  <text x="52" y="442" class="t-mini" fill="#065F46">
+    <tspan font-weight="700">自建网关迁移提示：</tspan>tool.isReadOnly 等细粒度条件仅对 Google 托管远程 MCP 生效；接入第三方或自建开源 MCP 工具时，
+  </text>
+  <text x="52" y="458" class="t-mini" fill="#334155">
+    按第 11 章 11.3.2 节在企业自建 Remote MCP Gateway 中实现等价 RBAC 校验与 tools/list 发现期裁剪，同样严格执行 HTTP 403 零重试。
+  </text>
+</svg>
