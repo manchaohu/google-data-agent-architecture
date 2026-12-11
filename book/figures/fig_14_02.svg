@@ -32,8 +32,8 @@
   <rect x="54" y="56" width="256" height="84" rx="5" fill="#DBEAFE" fill-opacity="0.45" stroke="#93C5FD" stroke-width="1" stroke-dasharray="4,2"/>
   <text x="182" y="72" text-anchor="middle" class="t-pill" fill="#1E40AF">一级：2–7 天 Time Travel (FOR SYSTEM_TIME AS OF)</text>
 
-  <!-- Main horizontal timeline axis -->
-  <line x1="56" y1="104" x2="752" y2="104" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <!-- Main horizontal timeline axis terminating cleanly into Tier 2 -->
+  <line x1="56" y1="104" x2="378" y2="104" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr-teal)"/>
 
   <!-- 7-Day Cutoff Vertical Red Line (x=310) -->
   <line x1="310" y1="54" x2="310" y2="146" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,3"/>
@@ -50,21 +50,24 @@
   <text x="232" y="91" text-anchor="middle" class="t-title" fill="#065F46">10-05 (S1)</text>
   <text x="232" y="124" text-anchor="middle" class="t-sub">关账 230 元</text>
 
-  <!-- Tier 2: Archive Table Snapshot Box (x=384..566) -->
-  <rect x="384" y="58" width="184" height="78" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
-  <rect x="384" y="58" width="184" height="22" rx="6" fill="#D1FAE5"/>
-  <text x="476" y="73" text-anchor="middle" class="t-pill" fill="#065F46">二级：零拷贝归档表快照</text>
-  <text x="476" y="94" text-anchor="middle" class="t-mono" fill="#065F46">snap_2026q3_s0 / s1</text>
-  <text x="476" y="112" text-anchor="middle" class="t-sub">3 个月后审计精准复算</text>
-  <text x="476" y="128" text-anchor="middle" class="t-sub" fill="#047857">250.00 / 230.00 元</text>
+  <!-- Tier 2: Archive Table Snapshot Box (x=384..564) -->
+  <rect x="384" y="58" width="180" height="78" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <rect x="384" y="58" width="180" height="22" rx="6" fill="#D1FAE5"/>
+  <text x="474" y="73" text-anchor="middle" class="t-pill" fill="#065F46">二级：零拷贝归档表快照</text>
+  <text x="474" y="94" text-anchor="middle" class="t-mono" fill="#065F46">snap_2026q3_s0 / s1</text>
+  <text x="474" y="112" text-anchor="middle" class="t-sub">3 个月后审计精准复算</text>
+  <text x="474" y="128" text-anchor="middle" class="t-sub" fill="#047857">250.00 / 230.00 元</text>
 
-  <!-- Tier 3: EvidencePack Permanent Digest (x=584..756) -->
-  <rect x="584" y="58" width="172" height="78" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
-  <rect x="584" y="58" width="172" height="22" rx="6" fill="#FEF3C7"/>
-  <text x="670" y="73" text-anchor="middle" class="t-pill" fill="#92400E">三级：永久证据摘要</text>
-  <text x="670" y="94" text-anchor="middle" class="t-title" fill="#92400E">EvidencePack SHA-256</text>
-  <text x="670" y="112" text-anchor="middle" class="t-sub">多年重构后仍可验真</text>
-  <text x="670" y="128" text-anchor="middle" class="t-sub" fill="#78350F">诚实标注归档存证</text>
+  <!-- Connector Tier 2 -> Tier 3 -->
+  <line x1="564" y1="97" x2="584" y2="97" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+  <!-- Tier 3: EvidencePack Permanent Digest (x=588..756) -->
+  <rect x="588" y="58" width="168" height="78" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+  <rect x="588" y="58" width="168" height="22" rx="6" fill="#FEF3C7"/>
+  <text x="672" y="73" text-anchor="middle" class="t-pill" fill="#92400E">三级：永久证据摘要</text>
+  <text x="672" y="94" text-anchor="middle" class="t-title" fill="#92400E">EvidencePack SHA-256</text>
+  <text x="672" y="112" text-anchor="middle" class="t-sub">多年重构后仍可验真</text>
+  <text x="672" y="128" text-anchor="middle" class="t-sub" fill="#78350F">诚实标注归档存证</text>
 
   <!-- Bottom note inside Track 1 -->
   <rect x="40" y="180" width="720" height="34" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
@@ -86,7 +89,7 @@
   <path d="M 152 356 L 182 306 L 312 306 L 342 356" fill="none" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5,3"/>
   <rect x="192" y="288" width="112" height="24" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
   <text x="248" y="304" text-anchor="middle" class="t-pill" fill="#92400E">WAP 隔离分支校验</text>
-  <text x="336" y="324" class="t-pill" fill="#059669">零拷贝合并</text>
+  <text x="366" y="324" class="t-pill" fill="#059669">零拷贝合并</text>
 
   <!-- Iceberg Snapshot Node 0 (x=152) -->
   <circle cx="152" cy="356" r="8" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>

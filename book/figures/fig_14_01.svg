@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="516" viewBox="0 0 800 516">
   <defs>
-    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
-    </marker>
     <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
     </marker>
@@ -71,8 +68,8 @@
   <rect x="524" y="192" width="236" height="34" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.1"/>
   <text x="642" y="213" text-anchor="middle" class="t-pill" fill="#991B1B">验收失败 → 挂起复核，原活跃指针不变</text>
 
-  <!-- Pass Arrow from Step 3 down into Part B r2 -->
-  <path d="M 760 107 L 784 107 L 784 316 L 764 316" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <!-- Pass Arrow from Step 3 down into Part B r2 body (y=364, away from ACTIVE pill) -->
+  <path d="M 760 107 L 786 107 L 786 364 L 762 364" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
 
   <!-- ================= PART B (BOTTOM): 3-AXIS APPEND-ONLY LINEAGE CHAIN (y=254..502) ================= -->
   <rect x="24" y="254" width="752" height="248" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
