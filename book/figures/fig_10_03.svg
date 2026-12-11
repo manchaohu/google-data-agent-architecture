@@ -44,7 +44,7 @@
   <!-- Right Trap Card -->
   <rect x="410" y="54" width="352" height="108" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
   <rect x="410" y="54" width="4.5" height="108" rx="2" fill="#DC2626"/>
-  <text x="426" y="75" class="t-title" fill="#991B1B">陷阱二：绕过 ref() 硬编码写表与静默抹零</text>
+  <text x="426" y="75" class="t-title" fill="#991B1B">陷阱二：绕过 ref() 硬编码写表与填零掩盖负值</text>
   <text x="426" y="96" class="t-mono" fill="#DC2626">INSERT INTO prod_dw.orders ... / COALESCE(neg, 0)</text>
   <text x="426" y="114" class="t-sub" fill="#334155">绕开配置后缀直写生产库，或把超额退款负值截断为零</text>
   <text x="426" y="136" class="t-sub" fill="#7F1D1D">质量断言未触发，脏数据被伪装成合法零值落盘</text>
@@ -91,7 +91,7 @@
   <text x="655" y="277" text-anchor="middle" class="t-pill" fill="#065F46">③ sqlglot AST 反模式扫描</text>
   <text x="655" y="306" text-anchor="middle" class="t-title">深度扫展开后物理 SQL</text>
   <text x="655" y="326" text-anchor="middle" class="t-sub">拦截硬编码跨库写表语句</text>
-  <text x="655" y="344" text-anchor="middle" class="t-sub">拦截异常负值静默填零</text>
+  <text x="655" y="344" text-anchor="middle" class="t-sub">拦截填零掩盖异常负值</text>
   <text x="655" y="368" text-anchor="middle" class="t-sub" fill="#065F46">核对 uniqueKey 与 90 天窗口</text>
   <text x="655" y="384" text-anchor="middle" class="t-mini">要求异常行分流至拒收隔离表</text>
 
