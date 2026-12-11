@@ -38,7 +38,7 @@
   <!-- Step 1 -->
   <rect x="38" y="54" width="156" height="78" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
   <text x="116" y="74" text-anchor="middle" class="t-title">① 漏扣佣金 SQL</text>
-  <text x="116" y="94" text-anchor="middle" class="t-sub">引擎零报错 · 返回 28.4%</text>
+  <text x="116" y="94" text-anchor="middle" class="t-sub">零报错 · 返回 28.4%</text>
   <text x="116" y="114" text-anchor="middle" class="t-mini" fill="#991B1B">较真实值虚高 6.2%</text>
 
   <line x1="194" y1="93" x2="220" y2="93" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
