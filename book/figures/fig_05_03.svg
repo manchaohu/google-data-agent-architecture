@@ -83,26 +83,26 @@
   <rect x="372" y="284" width="390" height="24" rx="7" fill="#059669"/>
   <text x="567" y="300" text-anchor="middle" class="t-pill" fill="#FFFFFF">防线二：五元组缓存键 SHA-256（缺一不可）</text>
 
-  <!-- 5 compact rows (y=314..428, step=23) -->
+  <!-- 5 compact rows (y=314..428, step=23, right column x=546 for generous clearance) -->
   <rect x="382" y="314" width="370" height="20" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="0.9"/>
   <text x="392" y="328" class="t-mono" fill="#065F46" font-weight="700">1. principal_scope</text>
-  <text x="528" y="328" class="t-mini" fill="#1E293B">安全组与 RLS 策略摘要（防跨租户串话）</text>
+  <text x="546" y="328" class="t-mini" fill="#1E293B">安全组与 RLS 策略摘要（防跨租户串话）</text>
 
   <rect x="382" y="337" width="370" height="20" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.9"/>
   <text x="392" y="351" class="t-mono" fill="#1E40AF" font-weight="700">2. manifest_sha256</text>
-  <text x="528" y="351" class="t-mini" fill="#1E293B">语义发布清单摘要（换版自动穿透重算）</text>
+  <text x="546" y="351" class="t-mini" fill="#1E293B">语义发布清单摘要（换版自动穿透重算）</text>
 
   <rect x="382" y="360" width="370" height="20" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>
   <text x="392" y="374" class="t-mono" fill="#334155" font-weight="700">3. norm_params</text>
-  <text x="528" y="374" class="t-mini" fill="#1E293B">字典序时间窗与维度参数（消格式差异）</text>
+  <text x="546" y="374" class="t-mini" fill="#1E293B">字典序时间窗与维度参数（消格式差异）</text>
 
   <rect x="382" y="383" width="370" height="20" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="0.9"/>
   <text x="392" y="397" class="t-mono" fill="#065F46" font-weight="700">4. partition_watermark</text>
-  <text x="528" y="397" class="t-mini" fill="#1E293B">底层分区最新修改时间（补数自动失效）</text>
+  <text x="546" y="397" class="t-mini" fill="#1E293B">底层分区最新修改时间（补数自动失效）</text>
 
   <rect x="382" y="406" width="370" height="20" rx="4" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.9"/>
   <text x="392" y="420" class="t-mono" fill="#334155" font-weight="700">5. template_ver</text>
-  <text x="528" y="420" class="t-mini" fill="#1E293B">查询模板版本号（逻辑变更可追溯）</text>
+  <text x="546" y="420" class="t-mini" fill="#1E293B">查询模板版本号（逻辑变更可追溯）</text>
 
   <!-- Bottom Write-Order Strip (y=444..472) -->
   <rect x="38" y="444" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
