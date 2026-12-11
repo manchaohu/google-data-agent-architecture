@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.4px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: NON-GCP 4-STEP INCREMENTAL ADOPTION (y=14..254) ================= -->
+  <rect x="24" y="14" width="752" height="240" rx="8" fill="#EFF6FF" fill-opacity="0.45" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E40AF">一、非 GCP / 多云团队四步渐进切入路线（Spark / StarRocks / Trino / dbt / Iceberg · 每步独立见效）</text>
+
+  <!-- 4 Cards across: w=166, gap=20 => 166*4 + 20*3 = 664 + 60 = 724 (x=38..762) -->
+  <!-- Step 1 (x=38..204) -->
+  <rect x="38" y="54" width="166" height="150" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="38" y="54" width="166" height="24" rx="7" fill="#E2E8F0"/>
+  <text x="121" y="70" text-anchor="middle" class="t-pill" fill="#1E293B">第 1 步：私有 Skills 仓库</text>
+  <rect x="52" y="86" width="138" height="18" rx="9" fill="#F1F5F9"/>
+  <text x="121" y="99" text-anchor="middle" class="t-pill" fill="#475569">零后端投入 · 最快见效</text>
+  <text x="48" y="121" class="t-sub">• SKILL.md 放进 Git</text>
+  <text x="48" y="140" class="t-sub">• 挂 Cursor / VS Code</text>
+  <text x="48" y="159" class="t-sub">• 沉淀方言与防误删规程</text>
+  <rect x="48" y="174" width="146" height="22" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="121" y="189" text-anchor="middle" class="t-mini" fill="#334155">先提效数仓研发团队</text>
+
+  <line x1="204" y1="129" x2="220" y2="129" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 2 (x=224..390) -->
+  <rect x="224" y="54" width="166" height="150" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="224" y="54" width="166" height="24" rx="7" fill="#DBEAFE"/>
+  <text x="307" y="70" text-anchor="middle" class="t-pill" fill="#1E40AF">第 2 步：远程 MCP 网关</text>
+  <rect x="238" y="86" width="138" height="18" rx="9" fill="#EFF6FF"/>
+  <text x="307" y="99" text-anchor="middle" class="t-pill" fill="#1E40AF">收口凭据与统一审计</text>
+  <text x="234" y="121" class="t-sub">• Streamable HTTP 网关</text>
+  <text x="234" y="140" class="t-sub">• tools/list 按角色裁剪</text>
+  <text x="234" y="159" class="t-sub">• 注作业标签 + 403 零重试</text>
+  <rect x="234" y="174" width="146" height="22" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="307" y="189" text-anchor="middle" class="t-mini" fill="#1E40AF">消灭本机散装 stdio</text>
+
+  <line x1="390" y1="129" x2="406" y2="129" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 3 (x=410..576) -->
+  <rect x="410" y="54" width="166" height="150" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="410" y="54" width="166" height="24" rx="7" fill="#DBEAFE"/>
+  <text x="493" y="70" text-anchor="middle" class="t-pill" fill="#1E40AF">第 3 步：语义层或目录</text>
+  <rect x="424" y="86" width="138" height="18" rx="9" fill="#EFF6FF"/>
+  <text x="493" y="99" text-anchor="middle" class="t-pill" fill="#1E40AF">把公式移出提示词</text>
+  <text x="420" y="121" class="t-sub">• &lt;50 指标：Wren / dbt</text>
+  <text x="420" y="140" class="t-sub">• 多口径：OpenMeta+视图</text>
+  <text x="420" y="159" class="t-sub">• Git 单一权威源参数模板</text>
+  <rect x="420" y="174" width="146" height="22" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="493" y="189" text-anchor="middle" class="t-mini" fill="#1E40AF">告别猜表与重复累加</text>
+
+  <line x1="576" y1="129" x2="592" y2="129" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 4 (x=596..762) -->
+  <rect x="596" y="54" width="166" height="150" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="596" y="54" width="166" height="24" rx="7" fill="#059669"/>
+  <text x="679" y="70" text-anchor="middle" class="t-pill" fill="#FFFFFF">第 4 步：正式交付控制层</text>
+  <rect x="610" y="86" width="138" height="18" rx="9" fill="#D1FAE5"/>
+  <text x="679" y="99" text-anchor="middle" class="t-pill" fill="#065F46">面向管理层与财务</text>
+  <text x="606" y="121" class="t-sub" fill="#065F46">• 任务单表 + WAL 查单</text>
+  <text x="606" y="140" class="t-sub" fill="#065F46">• L1–L6 中间件 + 关账态</text>
+  <text x="606" y="159" class="t-sub" fill="#065F46">• 只追加修订 + T01–T15</text>
+  <rect x="606" y="174" width="146" height="22" rx="4" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="679" y="189" text-anchor="middle" class="t-mini" fill="#065F46">可审计全员生产上线</text>
+
+  <!-- Bottom note inside Top Panel -->
+  <rect x="38" y="216" width="724" height="26" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="400" y="233" text-anchor="middle" class="t-mini" fill="#1E3A8A">
+    <tspan font-weight="700" fill="#1E40AF">平滑演进：</tspan>前两步即可建起统一权限与审计底座；业务提出正式对外出数诉求时，第 3、4 步直接叠加，无需推倒重来
+  </text>
+
+  <!-- ================= BOTTOM PANEL: release_guard.yaml LOCK & ONE-CLICK FALLBACK (y=270..482) ================= -->
+  <rect x="24" y="270" width="752" height="212" rx="8" fill="#ECFDF5" fill-opacity="0.42" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="270" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="298" x2="776" y2="298" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="289" class="t-band" fill="#065F46">二、CI 版本锁（release_guard.yaml）与上游漂移一键降级止损闭环（零沉没成本退出）</text>
+
+  <!-- Card 1: Git Version Lock (x=38..270, w=232, y=310..436) -->
+  <rect x="38" y="310" width="232" height="126" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="38" y="310" width="232" height="24" rx="7" fill="#DBEAFE"/>
+  <text x="154" y="326" text-anchor="middle" class="t-pill" fill="#1E40AF">① Git 版本锁（改前必过 T01–T15）</text>
+  <text x="48" y="352" class="t-mono" fill="#1E293B">model_endpoint: gemini-2.5-pro-002</text>
+  <text x="48" y="370" class="t-mono" fill="#1E40AF">semantic_manifest: 3c4d91a8f02b</text>
+  <text x="48" y="388" class="t-mono" fill="#1E40AF">agent_skills_commit: a91f4c2</text>
+  <text x="48" y="406" class="t-mono" fill="#065F46">max_ledger_diff_ratio: 0.005</text>
+  <text x="48" y="425" class="t-mini">锁定三要素，防模型或提示词隐式回退</text>
+
+  <!-- Arrow 1: Canary Drift Alert (x=270..308) -->
+  <line x1="270" y1="373" x2="304" y2="373" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <text x="287" y="354" text-anchor="middle" class="t-pill" fill="#DC2626">凌晨</text>
+  <text x="287" y="366" text-anchor="middle" class="t-pill" fill="#DC2626">偏 3.5%</text>
+
+  <!-- Card 2: One-Click Degradation Switch (x=308..516, w=208, y=310..436) -->
+  <rect x="308" y="310" width="208" height="126" rx="7" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <rect x="308" y="310" width="208" height="24" rx="7" fill="#FEF3C7"/>
+  <text x="412" y="326" text-anchor="middle" class="t-pill" fill="#92400E">② 网关一键切换模板降级</text>
+  <text x="318" y="352" class="t-mono" fill="#991B1B">allow_dynamic_sql: false</text>
+  <text x="318" y="370" class="t-mono" fill="#991B1B">allow_engineering_a2a: false</text>
+  <text x="318" y="388" class="t-mono" fill="#065F46" font-weight="700">verified_queries_only: true</text>
+  <rect x="318" y="400" width="188" height="24" rx="5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1"/>
+  <text x="412" y="416" text-anchor="middle" class="t-pill" fill="#92400E">止损动态生成 · 保核心报表不断</text>
+
+  <!-- Arrow 2: Safe Repair (x=516..554) -->
+  <line x1="516" y1="373" x2="550" y2="373" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <text x="533" y="354" text-anchor="middle" class="t-pill" fill="#065F46">零错数</text>
+  <text x="533" y="366" text-anchor="middle" class="t-pill" fill="#065F46">修管道</text>
+
+  <!-- Card 3: Isolated Fix & Zero Sunk Cost (x=554..762, w=208, y=310..436) -->
+  <rect x="554" y="310" width="208" height="126" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="554" y="310" width="208" height="24" rx="7" fill="#059669"/>
+  <text x="658" y="326" text-anchor="middle" class="t-pill" fill="#FFFFFF">③ 隔离修复与资产保值</text>
+  <text x="564" y="352" class="t-sub">• 隔离分支补新枚举过滤</text>
+  <text x="564" y="371" class="t-sub">• 过单测与 WAP 断言重发</text>
+  <text x="564" y="390" class="t-sub" fill="#065F46">• 视图 / 模板 / Skills 均保值</text>
+  <rect x="564" y="400" width="188" height="24" rx="5" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="658" y="416" text-anchor="middle" class="t-pill" fill="#065F46">✓ 彻底退出亦无沉没成本</text>
+
+  <!-- Bottom Principle Strip -->
+  <rect x="38" y="446" width="724" height="26" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
+  <text x="400" y="463" text-anchor="middle" class="t-mini" fill="#065F46">
+    <tspan font-weight="700">长期韧性来源：</tspan>规则沉在数仓视图、Git 模板与断言里，大模型仅作可随时降级切换的交互入口层，前期治理投入 100% 保值
+  </text>
+</svg>

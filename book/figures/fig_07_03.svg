@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="496" viewBox="0 0 800 496">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 9.6px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="496" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: GOLDEN SPLIT (SQL PUSH-DOWN vs BACKEND DECIMAL) (y=14..226) ================= -->
+  <rect x="24" y="14" width="752" height="212" rx="8" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E40AF">一、SQL 下推聚合与后端 Decimal 纯函数的黄金切分线（零内存溢出 · 零舍入漂移）</text>
+
+  <!-- Left Card: SQL Push-Down (x=38..354, w=316, y=54..212) -->
+  <rect x="38" y="54" width="316" height="158" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="38" y="54" width="316" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="196" y="71" text-anchor="middle" class="t-title" fill="#1E40AF">数仓 SQL 算子（BigQuery 并行集群）</text>
+  <text x="52" y="99" class="t-sub">• 先经零计费 dryRun 校验表白名单与扫描预算</text>
+  <text x="52" y="120" class="t-sub">• 海量分区过滤与按主表主键 CTE 预聚合去重</text>
+  <text x="52" y="141" class="t-sub">• 按目标维度 GROUP BY 完成基础分组降维汇总</text>
+  <text x="52" y="162" class="t-mini" fill="#1E3A8A">不写多层嵌套补零窗口，不拉回百万级原始明细</text>
+  <rect x="52" y="176" width="288" height="24" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="196" y="192" text-anchor="middle" class="t-pill" fill="#1E40AF">✓ 吃透分布式并行算力，彻底免疫单机容器 OOM</text>
+
+  <!-- Middle Transfer Arrow (x=354..446) -->
+  <line x1="354" y1="133" x2="442" y2="133" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <rect x="358" y="106" width="82" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="399" y="120" text-anchor="middle" class="t-pill" fill="#1E40AF">紧凑分组行</text>
+  <text x="399" y="150" text-anchor="middle" class="t-mini">例：12,400 行</text>
+
+  <!-- Right Card: Backend Decimal Pure Functions (x=446..762, w=316, y=54..212) -->
+  <rect x="446" y="54" width="316" height="158" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="446" y="54" width="316" height="26" rx="7" fill="#D1FAE5"/>
+  <text x="604" y="71" text-anchor="middle" class="t-title" fill="#065F46">后端预置 Decimal 纯函数（静态白名单）</text>
+  <text x="460" y="99" class="t-sub">• 两期维度集合并集补零（新品 / 退市商品对齐）</text>
+  <text x="460" y="120" class="t-sub">• 定点 Decimal + ROUND_HALF_UP 精确差额与比率</text>
+  <text x="460" y="141" class="t-sub">• 零基期自动标 N/A 防除零 + 分项算术贡献守恒</text>
+  <text x="460" y="162" class="t-mini" fill="#047857">禁止模型临场现写 Pandas 脚本，零现场执行攻击面</text>
+  <rect x="460" y="176" width="288" height="24" rx="5" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="604" y="192" text-anchor="middle" class="t-pill" fill="#065F46">✓ 绑定函数版本与输入输出 SHA-256，百分百可复现</text>
+
+  <!-- ================= BOTTOM PANEL: 3 CONNECTOR TRUNCATION LIMITS & FALLBACKS (y=242..482) ================= -->
+  <rect x="24" y="242" width="752" height="240" rx="8" fill="#FFFBEB" fill-opacity="0.4" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="24" y="242" width="752" height="28" rx="8" fill="#FEF3C7"/>
+  <line x1="24" y1="270" x2="776" y2="270" stroke="#FCD34D" stroke-width="1"/>
+  <text x="40" y="261" class="t-band" fill="#92400E">二、CA API 三类数据源连接器的流式截断上限与防漏数处置速查</text>
+
+  <!-- Connector 1: BigQuery (x=38..270, w=232, y=282..432) -->
+  <rect x="38" y="282" width="232" height="150" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="38" y="282" width="232" height="26" rx="7" fill="#059669"/>
+  <text x="154" y="299" text-anchor="middle" class="t-pill" fill="#FFFFFF">BigQuery 连接器（双轨接管）</text>
+
+  <rect x="52" y="316" width="204" height="20" rx="10" fill="#D1FAE5"/>
+  <text x="154" y="330" text-anchor="middle" class="t-pill" fill="#065F46">流内上限 3 MB · ✓ 暴露作业句柄</text>
+
+  <text x="50" y="354" class="t-sub">发现预览行 &lt; totalRows 或逼近</text>
+  <text x="50" y="372" class="t-sub">3 MB 时丢弃残缺预览，循环调</text>
+  <text x="50" y="390" class="t-mono" fill="#065F46">jobs.getQueryResults 拉齐</text>
+  <text x="50" y="416" class="t-mini">前提：调用方具备 bigquery.jobs.get</text>
+
+  <!-- Connector 2: Looker (x=284..516, w=232, y=282..432) -->
+  <rect x="284" y="282" width="232" height="150" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="284" y="282" width="232" height="26" rx="7" fill="#FEF3C7"/>
+  <text x="400" y="299" text-anchor="middle" class="t-pill" fill="#92400E">Looker 连接器（语义下推）</text>
+
+  <rect x="298" y="316" width="204" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="400" y="330" text-anchor="middle" class="t-pill" fill="#92400E">单次上限 5,000 行 · ✗ 无作业句柄</text>
+
+  <text x="296" y="354" class="t-sub">无法跨服务补拉分页；必须将</text>
+  <text x="296" y="372" class="t-sub">汇总下推至 Explore 聚合层。</text>
+  <text x="296" y="390" class="t-sub" fill="#92400E">触及 5,000 行即标“可能截断”</text>
+  <text x="296" y="416" class="t-mini">引导用户收窄时间或维度粒度</text>
+
+  <!-- Connector 3: Operational DBs (x=530..762, w=232, y=282..432) -->
+  <rect x="530" y="282" width="232" height="150" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="530" y="282" width="232" height="26" rx="7" fill="#E2E8F0"/>
+  <text x="646" y="299" text-anchor="middle" class="t-pill" fill="#1E293B">AlloyDB / Cloud SQL / Spanner</text>
+
+  <rect x="544" y="316" width="204" height="20" rx="10" fill="#FEE2E2"/>
+  <text x="646" y="330" text-anchor="middle" class="t-pill" fill="#991B1B">单次上限 1,000 行 · ✗ 无异步句柄</text>
+
+  <text x="542" y="354" class="t-sub">依赖 SQL GROUP BY 彻底下推</text>
+  <text x="542" y="372" class="t-sub">或经参数化工具网关控制规模。</text>
+  <text x="542" y="390" class="t-sub" fill="#991B1B">触及 1,000 行禁止拿预览求和</text>
+  <text x="542" y="416" class="t-mini">如实提示截断并要求收窄条件</text>
+
+  <!-- Bottom Version Change Reminder Strip (y=444..472) -->
+  <rect x="38" y="444" width="724" height="28" rx="5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="400" y="462" text-anchor="middle" class="t-sub" fill="#78350F">
+    <tspan font-weight="700" fill="#92400E">2026-02-11 BigQuery 连接器变更：</tspan>响应流移除独立 schema 帧并停用服务端原生 Python，列结构统一从目录或 jobs.get 回查
+  </text>
+</svg>
