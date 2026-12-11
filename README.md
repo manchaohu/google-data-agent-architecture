@@ -4,7 +4,7 @@
 
 ---
 
-## 一、数据工程师视角：为什么「提一句话 → 生成 SQL」在生产环境不够用
+## 一、工程师视角：为什么「提一句话 → 生成 SQL」在生产环境不够用
 
 在原型阶段，Data Agent 的链路看似极简：
 
@@ -18,108 +18,112 @@
      返回数字给用户
 ```
 
-这条链路在 **90% 的演示场景** 下都能跑通；而本仓库的 15 章书稿、R1/R2 机制实验与 14 个端到端工程场景，全部瞄准生产环境里**另外 10% 足以让人掉进深坑的真实失效**：
+这条链路在 **90% 的演示场景** 下都能跑通；而本仓库的 **5 篇 15 章书稿（R7 工程师精修版 · 42 幅 800 pt 出版级矢量图 · 31 张对照表）**、**18 个可离线复跑机制与串联实验**，以及 **14 个端到端工程场景规划**，全部瞄准生产环境里**另外 10% 足以让人掉进深坑的真实失效**：
 
 ```text
 用户说："Q3 净销售额是多少？"
            ↓
-    【Ch06】     这句话到底在问什么？缺周期或有歧义时必须零计算澄清
+    【Ch06】     这句话到底在问什么？缺周期或有歧义时必须零计算澄清并冻结任务单
            ↓
-    【Ch03–04】  去哪找「净销售额」的定义、表关系与 1:N 预聚合规则？
+    【Ch03–04】  去哪找「净销售额」的定义、表关系、多部门视角与 1:N 预聚合规则？
            ↓
-    【Ch05】     口径升级了，旧模板和旧缓存怎么隔离？（含 NL → IR → SQL 取舍）
+    【Ch05】     口径升级了，旧模板和旧缓存怎么隔离？（含 NL → IR → SQL 选型取舍）
            ↓
-    【Ch07】     SQL 执行中流式消息怎么解析？分页截断怎么办？
+    【Ch07】     SQL 执行中流式消息怎么解析？3 MB / 行数截断怎么办？纯函数怎么接管？
            ↓
-    【Ch08】     网断了或进程崩溃怎么办？先凭 Job ID 对账，绝不盲目重试
+    【Ch08】     网断了或容器滚动重启怎么办？先凭 WAL 作业句柄对账，绝不盲目重试
            ↓
-    【Ch09】     SQL 跑完（DONE）不等于业务正确，如何过 L1–L6 六层核验？
+    【Ch09】     SQL 跑完（DONE）不等于业务正确，如何过 L1–L6 六层核验并防记忆库毒化？
            ↓
-    【Ch10–12】  如果诉求从「只读查数」变成「改表/写管道」，如何做沙箱编译与权限纵深防御？
+    【Ch10–12】  诉求从「只读查数」变成「改表/写管道」，如何做隔离编译、WAP 发布与权限纵深防御？
            ↓
-    【Ch13–14】  月底账单翻倍怎么归因？上周 25000 这周 23000 怎么可重述？
+    【Ch13–15】  月底账单翻倍怎么去重归因？上周 250 这周 230 怎么可重述？非 GCP 如何分步落地？
 ```
 
 ---
 
-## 二、仓库结构与活跃分支地图
+## 二、仓库结构与分支地图
 
 ### 目录导航（`main` 分支 — 唯一权威基线）
 
 | 目录 / 文件 | 内容与定位 | 当前状态 |
 | :--- | :--- | :---: |
-| [`book/`](book/README.md) | 全书 5 篇 15 章正文（`front-matter.md`、`parts/`、`ch01`–`ch15`、25 张 SVG 图、`AUDIT_REPORT.md` 与 `planning/`） | **已合入最新完整版**（五篇解耦 + WP1/WP2 + DDIA 工程叙事体） |
-| [`demos/labs-r1/`](demos/labs-r1/README.md) | R1 纯离线可复跑实验（Python + DuckDB 兼容层/SQLite，0 云端 API 调用，含 6 个机制实验 + 1 个串联演示） | **已交付并验收通过** |
-| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 规划文档：[20 项机制实验](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 与 `DAK-01..09` 在专题分支推进 |
-| [`book/planning/`](book/planning/DAK_AND_IR_GAP_MASTER_PLAN.md) | DAK & IR 增补总规划、DDIA 风格改写计划与黄金语态基准 | 已随 PR #3 / PR #6 合入 `main` |
+| [`book/`](book/README.md) | 全书 5 篇 15 章正文（`front-matter.md`、`parts/`、`chapters/ch01`–`ch15`、**42 幅出版级 SVG 图**、**31 张工程对照表**、`scripts/` 与 `AUDIT_REPORT.md`） | **已合入 R7 工程师精修版（PR #14）** |
+| [`demos/labs/`](demos/labs/README.md) | 配套离线实验工程（Python + `duckdb==1.1.3` + `sqlglot==30.35.0`，0 云端 API / 0 LLM 调用，含 **18 个正式实验**、6 张案例拆解卡、3 条角色学习路径与 18 份口播稿） | **已交付并通过原生 DuckDB `18/18 PASS`** |
+| [`demos/labs-r1/`](demos/labs-r1/README.md) | 早期 R1 离线实验基线归档（`LAB-01`–`06` + `DEMO-01`） | 归档保留（日常运行请使用 `demos/labs/`） |
+| [`experiments/`](experiments/EXPERIMENT_PLAN.md) | R2 增量规划文档：[机制实验规划](experiments/EXPERIMENT_PLAN.md)、[14 个端到端工程场景](experiments/SCENARIO_PORTFOLIO.md)、[Cloud Agent 执行工作包](experiments/CLOUD_AGENT_EXECUTION_PLAN.md) | 规划已入库；`S01` 在专题分支推进 |
+| [`book/scripts/`](book/scripts/) | 16K 印刷级 PDF 构建脚本（`build_16k_pdf.py`）与自动化书稿/视觉审校脚本 | 可直接拉取 `main` 后本地构建 |
 
-### 专题分支说明
+### 分支状态说明
 
 | 分支 | 职责与最新进展 |
 | :--- | :--- |
-| **`main`** | **唯一最新书稿与仓库主干**（已合并 PR #3、PR #4、PR #5、PR #6：包含五篇解耦重构、DAK v1.3.0 与自建 Remote MCP Gateway 蓝图、`NL → IR → SQL` 选型闭环及全书 15 章 DDIA 风格升级；后续修订直接从 `main` 切分支） |
-| `labs/r2-s01-acceptance-v3` / `labs/r2-s01-blind-batch1` / `labs/r2-s01-batch2-preflight` | 端到端场景 **S01 · 陌生数据源接入探查** 的双合成数仓、冻结评分器、Batch 1 盲测揭盲与 Batch 2 派发准备 |
+| **`main`** | **唯一权威最新主干**（已合并 PR #14：`book/r7-engineer-readability` 全书 15 章 R7 工程师精修 + 42 幅 SVG 插图 + 书前页/目录全量同步，以及 `demos/labs/` 18 个正式离线实验） |
+| `labs/r2-s01-*` | 端到端场景 **S01 · 陌生数据源接入探查** 的双合成数仓、冻结评分器、Batch 1 盲测揭盲与 Batch 2 预检 |
 | `plan/dak-offline-labs` | DAK 离线实验规划（`DAK-01..09`）与冻结的 13 个远程 MCP `tools/list` 快照 |
-| `rewrite/book-r2` | 历史事实台账（`ledger/`）与自动化校验脚本 `check_r2.py`（留作辅助核验参考） |
+| `book/r7-engineer-readability` / `rewrite/book-r2` | 已合并或历史参考分支（后者保留早期事实台账 `ledger/` 与校验脚本，可按需归档） |
 
 ---
 
-## 三、快速上手：运行已交付的 R1 离线实验（`demos/labs-r1`）
+## 三、快速上手：运行已交付的 18 个离线实验（`demos/labs/`）
 
-R1 实验全部在本地离线运行，不依赖 GCP 账号和大模型 API，可直接复现 6 类高频生产事故与控制面防御效果：
+全部实验均在本地离线运行，不依赖 GCP 账号与大模型 API，直接复现“无机制算错 → 机制拦截 → 机制边界”三步对照（详细环境说明、引擎降级规则与学习路径见 [`demos/labs/README.md`](demos/labs/README.md)）：
 
 ```bash
-cd demos/labs-r1
-python3 run_all.py --clean
-python3 -m unittest discover -s tests -v
+# Linux / macOS (bash)
+cd demos/labs
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+unset DATA_AGENT_ENGINE
+.venv/bin/python run_all.py --clean --engine native
 ```
 
-| 实验 | 主题 | 状态 | 核心对比（基线 → 受控机制） | 对应生产痛点 |
-| :--- | :--- | :---: | :--- | :--- |
-| **LAB-01** | 任务状态与断流恢复 | ✅ 已交付 | 重发 2 次（嵌套重试最坏 9 次）→ WAL + `jobs.get` 对账后 **1 次执行 / 1 次发布** | 超时重发、进程 `os._exit(42)` 硬崩溃后的重复计算与重复交付 |
-| **LAB-02** | 目录知识与动态上下文 | ✅ 已交付 | 裸 Schema 扇出误算 `40000` 分 → 四锚点完备性门禁 + 预聚合 CTE **`23000` 分** | 只给表结构不给口径/状态过滤/1:N 规则导致算错数 |
-| **LAB-03** | 指标口径与缓存隔离 | ✅ 已交付 | 旧缓存命中 v1 `25000` 分 → 清单 SHA-256 + 5 元组缓存键隔离 **`23000` 分** | 口径换版半更新陷阱与跨版本/跨水位脏缓存 |
-| **LAB-04** | 执行权限三层纵深防御 | ✅ 已交付 | 正则白名单被绕过泄露 14 行 → AST（`sqlglot`）+ 引擎只读隔离 + 403 零重试 **0 行泄露** | 多租户下应用层 SQL 白名单被注释/引号/逗号轻易击穿 |
-| **LAB-05** | 运行观测与成本防重账 | ✅ 已交付 | `INFORMATION_SCHEMA.JOBS` 全表求和 `65` → 剔除 SCRIPT 父子重复后 **`35`** | 无法按 `task_id` 追责，且 SCRIPT 父子作业双倍计费 |
-| **LAB-06** | 迟到数据与可重述账本 | ✅ 已交付 | 原地 `UPDATE` 永久丢失历史 `25000` → 五态就绪门禁 + 只追加账本可重播 | 上周 25000 这周 23000，区分迟到补数、口径升级与混合归因 |
-| **DEMO-01** | 端到端可追溯分析交付 | ✅ 已交付 | 串联 L1–L6 六层核验 + 硬崩溃恢复 + 数据集动态重算，全程 **1 次物理执行** | 验证从业务提问到可追溯正式发布的完整闭环 |
+```powershell
+# Windows PowerShell
+cd demos\labs
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+$env:PYTHONIOENCODING = "utf-8"
+Remove-Item Env:DATA_AGENT_ENGINE -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe run_all.py --clean --engine native
+```
+
+### 已交付实验总览（`LAB-01`–`LAB-16` + `DEMO-01` + `DEMO-02`）
+
+| 分组 | 编号与主题 | 对应章节 | 核心验证机制（基线缺陷 → 受控防线） |
+| :--- | :--- | :--- | :--- |
+| **目录与语义** | `LAB-02` 动态上下文 · `LAB-03` 指标与缓存隔离 · `LAB-07` 目录并发局部写入 | Ch03–Ch05 | 裸 Schema 扇出 `40000` → 四级裁剪 `23000`；半更新脏缓存 → 清单摘要 + 五元组键；`entries.patch` 四参数防误删与单写者队列 |
+| **任务与执行** | `LAB-01` 断流恢复 · `LAB-08` 任务契约澄清 · `LAB-09` 流式证据与完整性 | Ch06–Ch08 | 窗口截断丢过滤 → 冻结任务表；3 MB 截断与 HTTP 200 尾错 → `jobs.getQueryResults` 拉齐；进程硬崩溃 → WAL 句柄查单零重扫 |
+| **核验与演进** | `LAB-06` 迟到数据与重述 · `LAB-10` 技术全绿不等于业务正确 · `LAB-15` 漂移哨兵 | Ch09, Ch13–14 | SQL 零报错漏扣退款 → L1–L6 出口拦截；原地覆写丢历史 → 五态就绪 + 只追加账本；新增枚举漏算 → 凌晨哨兵告警 |
+| **管道与协作** | `LAB-11` Dataform 隔离编译写集 · `LAB-12` 断言门禁与恢复 · `LAB-13` 工具粒度与协作 | Ch10–Ch11 | 硬编码写穿生产 → `canonicalTarget`/`target` + AST 拦截；Cancel≠Rollback → WAP 切视图与局部重算；嵌套重试风暴 → 顶层预算 |
+| **安全与验收** | `LAB-04` 三层执行权限 · `LAB-05` 观测与成本防重账 · `LAB-14` 间接注入 · `LAB-16` 试点验收 `T01–T15` | Ch12–13, Ch15 | 正则绕过 → AST + 存储层隔离 + 403 零重试；`SCRIPT` 父子重账 `65` → `35`；脏文本外发 → 污点门禁；全分母 `T01–T15` 验收 |
+| **端到端串联** | `DEMO-01` 只读可追溯交付 · `DEMO-02` 跨轨交接（分析发现 → 管道修复与重述） | 全书贯通 | 串联只读六层核验 + 硬崩溃 1 次物理执行恢复；串联只读发现偏差 → 派生工程任务 → 写集审查 → WAP 切流 → 账本追加 `r2` |
 
 ---
 
 ## 四、全书 15 章与按需阅读地图
 
-全书围绕**六平面参考架构**（任务契约、上下文供给、受控执行、状态与证据、核验与交付、横切治理）与**双业务主线**（只读分析 vs. 数据工程变更）展开，每章按「通用工程原理 → Google Cloud 设计与实现剖析 → 开源竞品对照 → 统一实战演练」递进组织：
+全书围绕**六平面参考架构**（入口任务层、上下文层、执行层、状态层、核验层、治理层）与**双业务主线**（只读分析 vs. 数据工程变更）展开，每章落到具体的数据库表、协议载荷、拦截代码、出版级矢量图与开源选型对照（完整目录与 42 幅图 / 31 张表索引见 [`book/front-matter.md`](book/front-matter.md)）：
 
-* **第一篇 · 定位与蓝图（Ch01–Ch02）**：区分只读分析与写表变更责任边界；拆解 Google 九大组件定位（含 DAK v1.3.0 生态位）与三条落地路径（托管分析 / Dataform 工程工作区 / DAK + Skills + MCP + ADK + A2A 自建）。
-* **第二篇 · 目录、上下文与语义层（Ch03–Ch05）**：Knowledge Catalog（`Entry` / `Aspect` / `EntryLink` / `Context set`）、`lookupContext` 10 资源硬上限与预算截断门禁、Verified Queries 与五元组缓存隔离，以及 `NL → IR → SQL` 语义层选型取舍与控制面治理闭环。
-* **第三篇 · 受控运行时与结果验收（Ch06–Ch09）**：四态入口路由与显式 `TaskContract`、`:chat` 流式解码与 3 MB 分页补齐、SQL/Python 两段式计算、`Session / Task / Attempt / Job` 四层状态恢复、L1–L6 六层结果核验漏斗。
-* **第四篇 · 工程管道、工具生态与治理（Ch10–Ch13）**：Dataform 隔离编译与 WAP 原子切换、DAK v1.3.0 可移植分层与企业自建无状态 Remote MCP Gateway 蓝图、软硬双层护栏与防间接提示词注入、全链路观测与防重账成本核算。
-* **第五篇 · 历史重述与企业落地（Ch14–Ch15）**：迟到数据与口径升级的只追加 `RevisionLedger`、试点验收门禁、非 GCP / 多云团队四步最小渐进切入路径与严格分母纪律。
+* **第一篇 · 业务内涵与参考架构（[Ch01](book/chapters/ch01.md)–[Ch02](book/chapters/ch02.md)）**：分析单步直出为何失效，划清只读分析与写表变更双轨及模型/代码/人工四维分工；落地 4 张后端核心状态表，对比 Google 九大组件、三条落地路径与 `Wren AI + OpenMetadata + dbt Core` 全栈。
+* **第二篇 · 企业数据上下文（[Ch03](book/chapters/ch03.md)–[Ch05](book/chapters/ch05.md)）**：强类型目录（`Entry` / `Aspect` / `Context set`）与 `entries.patch` 并发隔离；`lookupContext` 10 条上限与四级优先级列投影；视图/可编译语义层（`NL → IR → SQL`）/参数模板选型及五元组缓存键隔离。
+* **第三篇 · 任务与运行时（[Ch06](book/chapters/ch06.md)–[Ch09](book/chapters/ch09.md)）**：零扫描四向澄清路由与 `r1 → r2` 冻结任务表、CA API 四种互斥模式选型；SQL 聚合与 `Decimal` 纯函数黄金切分、双层证据图与 3 MB 分页接管；WAL 断连查单与租约 CAS 接管；L1–L6 出口校验中间件、记忆库五项硬准入与 `EvidencePack`。
+* **第四篇 · 工程生产、协作与治理（[Ch10](book/chapters/ch10.md)–[Ch13](book/chapters/ch13.md)）**：Dataform 无外网编译、双层写集 AST 审查、WAP 原子切视图与三步局部修复；MCP / Agent Skills / ADK / A2A 协议栈、DAK v1.3.0 与企业自建无状态 Remote MCP Gateway；五重安全裁决、严格 `actAs`、防间接提示词注入与 DAK 硬护栏；三层联合遥测、`statement_type != 'SCRIPT'` 去重核算、七级全分母漏斗与凌晨金丝雀哨兵。
+* **第五篇 · 演化与企业采用（[Ch14](book/chapters/ch14.md)–[Ch15](book/chapters/ch15.md)）**：三类数值变化成因与 `MIXED_CAUSE` 控制变量分解、五种数据就绪状态、只追加 `revision_ledger` 触发器与 BigQuery/Iceberg 快照回放；三阶段四方签章验收、`T01–T15` 回归集、`release_guard.yaml` 一键降级、非 GCP 四步渐进切入与 §15.5 真实工作场景速查表。
 
-### 数据工程师按需切入表
+### 工程师按需切入表
 
-| 你当前在做的形态 | 最快踩到的坑 | 优先阅读章节 | 对应实验 / 场景 |
+| 你当前在做的形态 | 最快踩到的坑 | 优先阅读章节 | 对应离线实验 / 场景 |
 | :--- | :--- | :--- | :--- |
-| **只读分析 / Text-to-SQL Agent** | 口径歧义、1:N 扇出算错、脏缓存、数字变了说不清 | Ch03、Ch05、Ch06、Ch08、Ch09、Ch14 | `LAB-01`–`03`、`LAB-06`、`DEMO-01`、`S01`、`S04` |
-| **多租户 / 治理问答 Agent** | SQL 白名单被绕过、跨部门同名异义、账单不可追责 | Ch03、Ch05、Ch12、Ch13 | `LAB-04`、`LAB-05`、`S02`、`S07` |
-| **会改表 / 写管道的工程 Agent** | 沙箱写穿生产表、半途取消无法回滚、多 Agent 重试风暴 | Ch10、Ch11、Ch12 | `LAB-10`–`16`、`DEMO-02`、`S05`、`S09` |
+| **只读分析 / Text-to-SQL Agent** | 口径歧义、1:N 扇出算错、3 MB 截断、脏缓存、数字变了说不清 | Ch03–Ch09、Ch14 | `LAB-01`–`03`、`LAB-06`、`LAB-08`–`10`、`DEMO-01` |
+| **多租户 / 治理问答 Agent** | 正则白名单被绕过、跨部门同表异义、自由文本注入、账单翻倍 | Ch03、Ch05、Ch12–Ch13 | `LAB-04`、`LAB-05`、`LAB-07`、`LAB-14`、`LAB-15` |
+| **会改表 / 写管道的工程 Agent** | 沙箱写穿生产表、Cancel 不等于 Rollback、本机 stdio 散落与重试风暴 | Ch10–Ch12、Ch15 | `LAB-11`–`13`、`LAB-16`、`DEMO-02` |
 
 ---
 
-## 五、R2 演进蓝图：20 项机制实验与 14 个端到端场景
+## 五、R2 演进蓝图：云端实测与 14 个端到端工程场景
 
-在 R1 基础上，`experiments/` 目录规划了两层增量验证（严格区分**已交付**、**进行中**与**计划中**）：
-
-### 1. R2 新增机制实验与串联演示（详见 [`experiments/EXPERIMENT_PLAN.md`](experiments/EXPERIMENT_PLAN.md)）
-
-| 分组 | 编号与主题 | 状态 | 验证重点 |
-| :--- | :--- | :---: | :--- |
-| **A. 本地分析与运行时** | `LAB-07` 意图澄清与任务契约 · `LAB-08` 流式完成与分页 · `LAB-09` SQL/Python 分工与守恒 | 计划中 | 补齐只读分析主线中澄清零执行、缺页拦截与派生计算守恒 |
-| **B. 工具协议与工程管道** | `LAB-10` Skill 渐进加载 · `LAB-11` MCP 工具契约 · `LAB-12` ADK 状态分离 · `LAB-13` A2A 异步委托 · `LAB-14`–`16` Dataform 编译/断言/取消与补数 | 计划中 | 引入真实本地 MCP/ADK/A2A SDK 与 Dataform CLI，验证工程变更主线 |
-| **C. 云端实测与服务化** | `LAB-17` CA API 原生运行时 · `LAB-18` BigQuery 身份与 RLS · `LAB-19` 黄金集回归 · `LAB-20` 服务化与适配器降级 | 计划中 | 在隔离 GCP 沙箱与多后端适配器下验证云端契约与降级策略 |
-| **串联演示** | `DEMO-02` 从迟到退款到受控管道修复 | 计划中 | 串联 `LAB-06` + `LAB-13`–`16` 的工程变更全链路 |
-
-### 2. 14 个端到端工程场景（详见 [`experiments/SCENARIO_PORTFOLIO.md`](experiments/SCENARIO_PORTFOLIO.md)）
+本地机制实验（`LAB-01`–`LAB-16`、`DEMO-01`、`DEMO-02`）已全部交付在 [`demos/labs/`](demos/labs/README.md)；后续增量验证聚焦云端隔离沙箱实测与 14 个端到端场景（详见 [`experiments/SCENARIO_PORTFOLIO.md`](experiments/SCENARIO_PORTFOLIO.md)）：
 
 | 阶段 | 场景清单 | 当前进度 |
 | :--- | :--- | :--- |
@@ -133,7 +137,7 @@ python3 -m unittest discover -s tests -v
 
 仓库中所有书稿论述与实验结论均遵循统一证据标签，避免把参考设计或待测行为包装成官方保证：
 
-* **`[G1]` / `[G2]`**：Google Cloud 官方公开契约、API 规范或发布说明。
+* **`[G1]` / `[G2]`**：Google Cloud 官方公开契约、API 规范、发布说明或开放协议规范（MCP / Agent Skills）。
 * **`[X1]`**：本仓库本地离线或独立盲测可复跑实证证据。
 * **`[D1]`**：作者参考架构设计与企业自建控制面规范（例如企业自建无状态 Remote MCP Gateway 与 `tools/list` 按角色动态裁剪）。
 * **`[U]`**：尚未经实测验证或云端未公开承诺的待观察行为。
