@@ -105,8 +105,9 @@
   <text x="453" y="394" text-anchor="middle" class="t-mono-sm" fill="#92400E">allowMissing=false</text>
   <text x="453" y="408" text-anchor="middle" class="t-mini">防拼错路径造出幽灵条目</text>
 
-  <!-- Arrow from Middle to Right -->
-  <line x1="546" y1="325" x2="572" y2="325" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <!-- Orthogonal Fork Arrows from Middle into Both Right Cards -->
+  <path d="M 546 325 L 559 325 L 559 272 L 572 272" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <path d="M 559 325 L 559 378 L 572 378" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
 
   <!-- COLUMN 3: SAME-KEY & ENTRY LINK SERIALIZATION GUARD (x=576..762, w=186, y=226..424) -->
   <!-- Card A: Same Aspect Key -->
