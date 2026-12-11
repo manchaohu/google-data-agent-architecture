@@ -1,141 +1,185 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2140pt" height="608pt" viewBox="0 0 2140.0 608.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="2140.0" height="608.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="2116.0" height="584.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 2120.0 12 Q 2128.0 12 2128.0 20 L 2128.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 0-1｜四类核心读者角色的分层阅读路径与全书五篇十五章导航图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">书前页｜读者导读 · 节 0.3 · 证据等级 ［D1］</text>
-<g class="cluster" id="cluster_Roles">
-  <rect x="48.0" y="102.0" width="460.0" height="434.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 500.0 102.0 Q 508.0 102.0 508.0 110.0 L 508.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">四类核心读者角色 (Reader Personas)</text>
-</g>
-<g class="cluster" id="cluster_P1_2">
-  <rect x="576.0" y="102.0" width="460.0" height="342.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 576.0 110.0 Q 576.0 102.0 584.0 102.0 L 1028.0 102.0 Q 1036.0 102.0 1036.0 110.0 L 1036.0 136.0 L 576.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="592.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">基础与语义供给篇 (第一、二篇)</text>
-</g>
-<g class="cluster" id="cluster_P3">
-  <rect x="1104.0" y="102.0" width="460.0" height="250.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 1104.0 110.0 Q 1104.0 102.0 1112.0 102.0 L 1556.0 102.0 Q 1564.0 102.0 1564.0 110.0 L 1564.0 136.0 L 1104.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="1120.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">运行时与证据核验篇 (第三篇)</text>
-</g>
-<g class="cluster" id="cluster_P4_5">
-  <rect x="1632.0" y="102.0" width="460.0" height="434.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 1632.0 110.0 Q 1632.0 102.0 1640.0 102.0 L 2084.0 102.0 Q 2092.0 102.0 2092.0 110.0 L 2092.0 136.0 L 1632.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="1648.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">工程生产、安全治理与演进落地篇 (第四、五篇)</text>
-</g>
-<path d="M 494.0 188.0 C 542.0 188.0, 542.0 188.0, 590.0 188.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 484.6 244.0 C 542.0 244.0, 542.0 224.0, 599.4 224.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 381.3 336.0 C 542.0 336.0, 542.0 224.0, 702.7 224.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 346.9 428.0 C 542.0 428.0, 542.0 224.0, 737.1 224.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 806.0 224.0 C 806.0 234.0, 806.0 234.0, 806.0 244.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 806.0 316.0 C 806.0 326.0, 806.0 326.0, 806.0 336.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1022.0 188.0 C 1070.0 188.0, 1070.0 188.0, 1118.0 188.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1334.0 224.0 C 1334.0 234.0, 1334.0 234.0, 1334.0 244.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 484.6 224.0 C 1070.0 224.0, 1070.0 428.0, 1655.4 428.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 484.6 316.0 C 542.0 316.0, 542.0 336.0, 599.4 336.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1012.6 336.0 C 1334.0 336.0, 1334.0 224.0, 1655.4 224.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1862.0 224.0 C 1862.0 326.0, 1862.0 326.0, 1862.0 428.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 484.6 336.0 C 542.0 336.0, 542.0 316.0, 599.4 316.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1022.0 280.0 C 1070.0 280.0, 1070.0 280.0, 1118.0 280.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1540.6 316.0 C 1598.0 316.0, 1598.0 336.0, 1655.4 336.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1862.0 408.0 C 1862.0 418.0, 1862.0 418.0, 1862.0 428.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 415.7 428.0 C 806.0 428.0, 806.0 224.0, 1196.3 224.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1540.6 224.0 C 1598.0 224.0, 1598.0 244.0, 1655.4 244.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1862.0 316.0 C 1862.0 326.0, 1862.0 326.0, 1862.0 336.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_R_ARCH" filter="url(#shadow)">
-  <rect x="66.0" y="156.0" width="424.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="66.0" y="156.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="278.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">① 企业数据架构师与 AI 平台负责人</text>
-  <text x="278.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">关注：六平面边界 / 选型矩阵 / 演进门禁</text>
-</g>
-<g class="node" id="node_R_DATA" filter="url(#shadow)">
-  <rect x="66.0" y="248.0" width="424.0" height="64.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
-  <rect x="66.0" y="248.0" width="5" height="64.0" rx="2" fill="#4338CA"/>
-  <text x="278.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">② 数据平台与数仓工程团队 (Dataform / BigQuery)</text>
-  <text x="278.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">关注：语义层 / 隔离编译 / 作业去重 / 重述账本</text>
-</g>
-<g class="node" id="node_R_GOV" filter="url(#shadow)">
-  <rect x="66.0" y="340.0" width="424.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="66.0" y="340.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="278.0" y="367.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">③ 数据治理、合规与安全负责人</text>
-  <text x="278.0" y="386.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">关注：目录契约 / actAs 鉴权 / RLS·CLS / 六层核验</text>
-</g>
-<g class="node" id="node_R_DEV" filter="url(#shadow)">
-  <rect x="66.0" y="432.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="66.0" y="432.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="278.0" y="459.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">④ 企业 AI 应用研发工程师 (ADK / MCP / A2A)</text>
-  <text x="278.0" y="478.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">关注：任务契约 / 流式解码 / 断流恢复 / 多代理协同</text>
-</g>
-<g class="node" id="node_C01_02" filter="url(#shadow)">
-  <rect x="594.0" y="156.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="594.0" y="156.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="806.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第1–2章：双轨交付边界与六平面参考架构</text>
-  <text x="806.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(全员必读基线：TaskContract / 五类状态不变量)</text>
-</g>
-<g class="node" id="node_C03_04" filter="url(#shadow)">
-  <rect x="594.0" y="248.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="594.0" y="248.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="806.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第3–4章：Knowledge Catalog 与 Context Graph</text>
-  <text x="806.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(Entry·Aspect·Context set / lookupContext 10资源上限)</text>
-</g>
-<g class="node" id="node_C05" filter="url(#shadow)">
-  <rect x="594.0" y="340.0" width="424.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="594.0" y="340.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="806.0" y="367.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">第5章：指标契约、语义模型与 Verified Queries</text>
-  <text x="806.0" y="386.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(五层映射 / 发布包哈希门禁 / 五元组缓存 K_cache)</text>
-</g>
-<g class="node" id="node_C06_07" filter="url(#shadow)">
-  <rect x="1122.0" y="156.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1122.0" y="156.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1334.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第6–7章：任务规划、SQL/Python 与流式执行证据图</text>
-  <text x="1334.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(analysis_basis / jobs.get 回查 / pageToken 分页补齐)</text>
-</g>
-<g class="node" id="node_C08_09" filter="url(#shadow)">
-  <rect x="1122.0" y="248.0" width="424.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="1122.0" y="248.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="1334.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">第8–9章：四层状态恢复与 L1–L6 六层递进核验</text>
-  <text x="1334.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(流闪断幂等恢复 / 算术贡献 vs 因果推断剥离)</text>
-</g>
-<g class="node" id="node_C10" filter="url(#shadow)">
-  <rect x="1650.0" y="156.0" width="424.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-  <rect x="1650.0" y="156.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
-  <text x="1862.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">第10章：Data Engineering Agent 与 Dataform</text>
-  <text x="1862.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">(Hermetic 编译 / 24h 过期 / 断言阻断 / 三分治恢复)</text>
-</g>
-<g class="node" id="node_C11" filter="url(#shadow)">
-  <rect x="1650.0" y="248.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1650.0" y="248.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1862.0" y="275.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第11章：MCP、Skills、ADK 与 A2A 跨组件协作</text>
-  <text x="1862.0" y="294.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(五层所有权 / L1–L3 渐进披露 / 3^3=27 重试护栏)</text>
-</g>
-<g class="node" id="node_C12_13" filter="url(#shadow)">
-  <rect x="1650.0" y="340.0" width="424.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1650.0" y="340.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1862.0" y="367.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">第12–13章：身份安全、可观测性与 FinOps 成本归因</text>
-  <text x="1862.0" y="386.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">(严格 actAs / 防间接注入 / SCRIPT 防重账 10+20+5=35)</text>
-</g>
-<g class="node" id="node_C14_15" filter="url(#shadow)">
-  <rect x="1650.0" y="432.0" width="424.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="1650.0" y="432.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="1862.0" y="459.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">第14–15章：语义演化、结果重述账本与企业分阶段落地</text>
-  <text x="1862.0" y="478.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">(250-&gt;230 三因正交解耦 / Adopt vs Build / T01–T15 门禁)</text>
-</g>
-<line x1="24" y1="568.0" x2="2116.0" y2="568.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="586.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="444" viewBox="0 0 800 444">
+  <defs>
+    <style>
+      .t-part  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .t-role  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="444" fill="#FFFFFF"/>
+
+  <!-- ================= HEADER ROW: ROLE CORNER + 5 PARTS (y=16..74) ================= -->
+  <rect x="24" y="16" width="162" height="58" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="105" y="41" text-anchor="middle" class="t-part">读者角色</text>
+  <text x="105" y="60" text-anchor="middle" class="t-mini">按职责选择阅读深浅</text>
+
+  <!-- Part 1 -->
+  <rect x="192" y="16" width="110" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="247" y="37" text-anchor="middle" class="t-part" fill="#1E40AF">第一篇</text>
+  <text x="247" y="53" text-anchor="middle" class="t-mini" fill="#1E3A8A">内涵与参考架构</text>
+  <text x="247" y="67" text-anchor="middle" class="t-mini">第 1–2 章</text>
+
+  <!-- Part 2 -->
+  <rect x="308" y="16" width="110" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="363" y="37" text-anchor="middle" class="t-part" fill="#1E40AF">第二篇</text>
+  <text x="363" y="53" text-anchor="middle" class="t-mini" fill="#1E3A8A">企业数据上下文</text>
+  <text x="363" y="67" text-anchor="middle" class="t-mini">第 3–5 章</text>
+
+  <!-- Part 3 -->
+  <rect x="424" y="16" width="110" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="479" y="37" text-anchor="middle" class="t-part" fill="#1E40AF">第三篇</text>
+  <text x="479" y="53" text-anchor="middle" class="t-mini" fill="#1E3A8A">任务与运行时</text>
+  <text x="479" y="67" text-anchor="middle" class="t-mini">第 6–9 章</text>
+
+  <!-- Part 4 -->
+  <rect x="540" y="16" width="110" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="595" y="37" text-anchor="middle" class="t-part" fill="#1E40AF">第四篇</text>
+  <text x="595" y="53" text-anchor="middle" class="t-mini" fill="#1E3A8A">工程、协作治理</text>
+  <text x="595" y="67" text-anchor="middle" class="t-mini">第 10–13 章</text>
+
+  <!-- Part 5 -->
+  <rect x="656" y="16" width="120" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="716" y="37" text-anchor="middle" class="t-part" fill="#1E40AF">第五篇</text>
+  <text x="716" y="53" text-anchor="middle" class="t-mini" fill="#1E3A8A">演化与企业采用</text>
+  <text x="716" y="67" text-anchor="middle" class="t-mini">第 14–15 章</text>
+
+  <!-- ================= ROW 1: ARCHITECT (y=84..154) ================= -->
+  <rect x="24" y="84" width="162" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="24" y="84" width="4.5" height="70" rx="2" fill="#2563EB"/>
+  <text x="38" y="112" class="t-role">系统 / AI 架构师</text>
+  <text x="38" y="134" class="t-mini">全景选型、分层与演进</text>
+
+  <rect x="192" y="84" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="207" y="96" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="247" y="111" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="247" y="138" text-anchor="middle" class="t-sub">Ch1–2 全章</text>
+
+  <rect x="308" y="84" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="323" y="96" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="363" y="111" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="363" y="138" text-anchor="middle" class="t-sub">Ch3、Ch5 选型</text>
+
+  <rect x="424" y="84" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="439" y="96" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="479" y="111" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="479" y="138" text-anchor="middle" class="t-sub">Ch8–9 状态核验</text>
+
+  <rect x="540" y="84" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="555" y="96" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="595" y="111" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="595" y="138" text-anchor="middle" class="t-sub">Ch11–12 协议安全</text>
+
+  <rect x="656" y="84" width="120" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="676" y="96" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="716" y="111" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="716" y="138" text-anchor="middle" class="t-sub">Ch14–15 路线图</text>
+
+  <!-- ================= ROW 2: AI APP ENGINEER (y=164..234) ================= -->
+  <rect x="24" y="164" width="162" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="24" y="164" width="4.5" height="70" rx="2" fill="#2563EB"/>
+  <text x="38" y="192" class="t-role">AI 应用开发工程师</text>
+  <text x="38" y="214" class="t-mini">运行时编排与协议集成</text>
+
+  <rect x="192" y="164" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="207" y="176" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="247" y="191" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="247" y="218" text-anchor="middle" class="t-sub">Ch2 六层架构</text>
+
+  <rect x="308" y="164" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="323" y="176" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="363" y="191" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="363" y="218" text-anchor="middle" class="t-sub">Ch4–5 装配缓存</text>
+
+  <rect x="424" y="164" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="439" y="176" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="479" y="191" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="479" y="218" text-anchor="middle" class="t-sub">Ch6–9 全篇精读</text>
+
+  <rect x="540" y="164" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="555" y="176" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="595" y="191" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="595" y="218" text-anchor="middle" class="t-sub">Ch11 协作网关</text>
+
+  <rect x="656" y="164" width="120" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="676" y="176" width="80" height="22" rx="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="716" y="191" text-anchor="middle" class="t-pill" fill="#475569">○ 按需速览</text>
+  <text x="716" y="218" text-anchor="middle" class="t-sub">Ch15 验证与速查</text>
+
+  <!-- ================= ROW 3: DATA PLATFORM ENGINEER (y=244..314) ================= -->
+  <rect x="24" y="244" width="162" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="24" y="244" width="4.5" height="70" rx="2" fill="#059669"/>
+  <text x="38" y="272" class="t-role">数据平台与数仓工程师</text>
+  <text x="38" y="294" class="t-mini">目录、语义与管道运维</text>
+
+  <rect x="192" y="244" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="207" y="256" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="247" y="271" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="247" y="298" text-anchor="middle" class="t-sub">Ch1 读写双轨</text>
+
+  <rect x="308" y="244" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="323" y="256" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="363" y="271" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="363" y="298" text-anchor="middle" class="t-sub">Ch3–5 全篇精读</text>
+
+  <rect x="424" y="244" width="110" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="439" y="256" width="80" height="22" rx="11" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="479" y="271" text-anchor="middle" class="t-pill" fill="#475569">○ 按需速览</text>
+  <text x="479" y="298" text-anchor="middle" class="t-sub">Ch7 干跑与分页</text>
+
+  <rect x="540" y="244" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="555" y="256" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="595" y="271" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="595" y="298" text-anchor="middle" class="t-sub">Ch10、Ch13 管道</text>
+
+  <rect x="656" y="244" width="120" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="676" y="256" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="716" y="271" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="716" y="298" text-anchor="middle" class="t-sub">Ch14 快照与修订</text>
+
+  <!-- ================= ROW 4: SECURITY & GOVERNANCE LEAD (y=324..394) ================= -->
+  <rect x="24" y="324" width="162" height="70" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <rect x="24" y="324" width="4.5" height="70" rx="2" fill="#D97706"/>
+  <text x="38" y="352" class="t-role">安全与治理负责人</text>
+  <text x="38" y="374" class="t-mini">合规、权限、审计与验收</text>
+
+  <rect x="192" y="324" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="207" y="336" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="247" y="351" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="247" y="378" text-anchor="middle" class="t-sub">Ch1 人工裁决点</text>
+
+  <rect x="308" y="324" width="110" height="70" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <rect x="323" y="336" width="80" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="363" y="351" text-anchor="middle" class="t-pill" fill="#065F46">◐ 重点掌握</text>
+  <text x="363" y="378" text-anchor="middle" class="t-sub">Ch3 权限与发布</text>
+
+  <rect x="424" y="324" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="439" y="336" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="479" y="351" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="479" y="378" text-anchor="middle" class="t-sub">Ch9 L1–L6 证据</text>
+
+  <rect x="540" y="324" width="110" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="555" y="336" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="595" y="351" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="595" y="378" text-anchor="middle" class="t-sub">Ch12–13 安全审计</text>
+
+  <rect x="656" y="324" width="120" height="70" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="676" y="336" width="80" height="22" rx="11" fill="#2563EB"/>
+  <text x="716" y="351" text-anchor="middle" class="t-pill" fill="#FFFFFF">● 精读核心</text>
+  <text x="716" y="378" text-anchor="middle" class="t-sub">Ch14–15 签章验收</text>
+
+  <!-- ================= BOTTOM LEGEND STRIP (y=406..434) ================= -->
+  <rect x="24" y="406" width="752" height="28" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="116" y="413" width="14" height="14" rx="7" fill="#2563EB"/>
+  <text x="138" y="424" class="t-sub" fill="#1E40AF" font-weight="700">● 精读核心（直接决定本角色架构决策）</text>
+
+  <rect x="380" y="413" width="14" height="14" rx="7" fill="#D1FAE5" stroke="#059669" stroke-width="1"/>
+  <text x="402" y="424" class="t-sub" fill="#065F46" font-weight="700">◐ 重点掌握（跨团队协作接口）</text>
+
+  <rect x="596" y="413" width="14" height="14" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1"/>
+  <text x="618" y="424" class="t-sub">○ 按需速览（了解边界即可）</text>
 </svg>

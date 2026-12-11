@@ -1,116 +1,108 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1371pt" height="1128pt" viewBox="0 0 1371.0 1128.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1371.0" height="1128.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1347.0" height="1104.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1351.0 12 Q 1359.0 12 1359.0 20 L 1359.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 6-1｜任务契约（Task Contract）初始化、多口径澄清路由与修订版本演进状态机</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 6 章｜问题理解、任务建立与执行规划 · 节 6.3 · 证据等级 ［G1, D1］</text>
-<path d="M 685.5 170.0 C 685.5 205.0, 685.5 205.0, 685.5 240.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 685.5 312.0 C 685.5 347.0, 685.5 347.0, 685.5 382.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 594.5 446.0 C 494.9 446.0, 494.9 516.0, 395.4 516.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 668.7 446.0 C 668.7 481.0, 631.9 481.0, 631.9 516.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 747.5 552.0 C 875.5 552.0, 875.5 276.0, 890.5 276.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 759.7 446.0 C 840.9 446.0, 840.9 516.0, 922.0 516.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 924.4 588.0 C 845.5 588.0, 845.5 658.0, 766.6 658.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 685.5 730.0 C 685.5 765.0, 685.5 765.0, 685.5 800.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 580.9 864.0 C 466.5 864.0, 466.5 934.0, 352.2 934.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 300.9 934.0 C 620.0 934.0, 620.0 588.0, 939.1 588.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 679.4 864.0 C 679.4 899.0, 665.9 899.0, 665.9 934.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 688.8 934.0 C 688.8 761.0, 975.7 761.0, 975.7 588.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 783.9 864.0 C 891.6 864.0, 891.6 934.0, 999.3 934.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_INIT" filter="url(#shadow)">
-  <rect x="514.0" y="102.0" width="343.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="514.0" y="102.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="685.5" y="129.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">接收用户提问并初始化任务草稿</text>
-  <text x="685.5" y="148.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">State = DRAFTING (分配 task_id, revision_no = 1)</text>
-</g>
-<g class="node" id="node_PARSE" filter="url(#shadow)">
-  <rect x="484.5" y="244.0" width="402.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="484.5" y="244.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="685.5" y="271.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">意图解析与上下文供给预检</text>
-  <text x="685.5" y="290.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">核对目标指标、时间区间、分组粒度与调用身份权限 [G1/D1]</text>
-</g>
-<g class="node" id="node_GATE" filter="url(#shadow)">
-  <polygon points="584.5,386.0 786.5,386.0 800.5,400.0 800.5,428.0 786.5,442.0 584.5,442.0 570.5,428.0 570.5,400.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="685.5" y="418.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">入口四态路由裁决机 [D1]</text>
-</g>
-<g class="node" id="node_REJ" filter="url(#shadow)">
-  <rect x="155.5" y="520.0" width="275.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-  <rect x="155.5" y="520.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
-  <text x="293.0" y="547.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">State = REJECTED</text>
-  <text x="293.0" y="566.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">按安全披露策略拒绝，不下发任何作业</text>
-</g>
-<g class="node" id="node_WAIT" filter="url(#shadow)">
-  <rect x="482.5" y="520.0" width="261.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="482.5" y="520.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="613.0" y="547.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">State = WAITING_CLARIFICATION</text>
-  <text x="613.0" y="566.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">挂起执行并返回结构化澄清选项</text>
-</g>
-<g class="node" id="node_EXEC" filter="url(#shadow)">
-  <rect x="795.5" y="520.0" width="420.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="795.5" y="520.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1005.5" y="547.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">State = EXECUTING</text>
-  <text x="1005.5" y="566.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">创建 attempt_id = 1，构造 ChatRequest 下发受控执行 [G1/D1]</text>
-</g>
-<g class="node" id="node_VER" filter="url(#shadow)">
-  <rect x="525.0" y="662.0" width="321.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="525.0" y="662.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="685.5" y="689.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">State = VERIFIED</text>
-  <text x="685.5" y="708.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">通过第9章核验门禁，绑定可信执行证据链交付</text>
-</g>
-<g class="node" id="node_FOLLOW" filter="url(#shadow)">
-  <polygon points="579.0,804.0 792.0,804.0 806.0,818.0 806.0,846.0 792.0,860.0 579.0,860.0 565.0,846.0 565.0,818.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="685.5" y="836.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">多轮后续追问意图分类器 [D1]</text>
-</g>
-<g class="node" id="node_BR_ATT" filter="url(#shadow)">
-  <rect x="48.0" y="938.0" width="373.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="48.0" y="938.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="234.5" y="965.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">保持原 task_id 与 revision_no 不变</text>
-  <text x="234.5" y="984.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">复用原 analysis_basis，新增 Attempt (attempt_id + 1)</text>
-</g>
-<g class="node" id="node_BR_REV" filter="url(#shadow)">
-  <rect x="473.0" y="938.0" width="372.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="473.0" y="938.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="659.0" y="965.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">保持 task_id 不变，递增契约修订号 (revision_no + 1)</text>
-  <text x="659.0" y="984.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">重新冻结新 analysis_basis，清空旧口径缓存绑定</text>
-</g>
-<g class="node" id="node_BR_HAND" filter="url(#shadow)">
-  <rect x="897.0" y="938.0" width="426.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="897.0" y="938.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1110.0" y="965.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">State = HANDED_OFF (关闭当前只读任务)</text>
-  <text x="1110.0" y="984.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">强制派生全新工程变更任务 (new task_id)，移交第10章工程轨道</text>
-</g>
-<rect x="408.2" y="485.2" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="470.2" y="500.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">无权访问或越界请求</text>
-<rect x="555.8" y="469.0" width="189.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="650.3" y="484.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">存在多口径冲突或时间/分母缺失</text>
-<rect x="796.9" y="402.0" width="112.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="852.9" y="417.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">用户补充澄清参数</text>
-<rect x="769.5" y="485.2" width="183.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="861.0" y="500.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">契约完备，冻结 analysis_basis</text>
-<rect x="321.1" y="895.2" width="234.0" height="40.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="438.1" y="910.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">分支 1：同口径、同基准下收窄/下钻过滤</text>
-<text x="438.1" y="926.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">(如：仅看华东区或产品 B 明细)</text>
-<rect x="565.1" y="879.0" width="386.0" height="40.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="758.1" y="894.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">分支 2：切换指标口径版本或分析基准</text>
-<text x="758.1" y="910.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">(如：从 v1 折后额切换为 v2 扣退净额，或改选 RESTATED_CURRENT)</text>
-<rect x="961.1" y="895.2" width="322.0" height="40.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="1122.1" y="910.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">分支 3：从只读分析转向数据工程改表/改管道</text>
-<text x="1122.1" y="926.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">(如：将该迟到退款清洗逻辑固化入 Dataform 每日生产表)</text>
-<line x1="24" y1="1088.0" x2="1347.0" y2="1088.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="1106.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="506" viewBox="0 0 800 506">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-state { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #64748B; }
+      .t-edge  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="506" fill="#FFFFFF"/>
+
+  <!-- ================= STATE 0: USER INPUT PILL (TOP) ================= -->
+  <rect x="220" y="14" width="360" height="36" rx="18" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="400" y="37" text-anchor="middle" class="t-state" fill="#1E293B">用户自然语言提问（携带身份令牌）</text>
+  <line x1="400" y1="50" x2="400" y2="70" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+  <!-- ================= STATE 1: ENTRY ROUTING GATEWAY CAPSULE ================= -->
+  <rect x="190" y="74" width="420" height="48" rx="24" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="400" y="95" text-anchor="middle" class="t-state" fill="#1E40AF">入口意图、权限与目录完整性校验</text>
+  <text x="400" y="113" text-anchor="middle" class="t-mini" fill="#1E3A8A">零数仓扫描 · 判定只读分析或写表变更</text>
+
+  <!-- Branching Orthogonal Bus at y=136 -->
+  <line x1="400" y1="122" x2="400" y2="136" stroke="#475569" stroke-width="1.4"/>
+  <line x1="108" y1="136" x2="692" y2="136" stroke="#475569" stroke-width="1.4"/>
+
+  <!-- 4 vertical drops to 4 routing capsules -->
+  <line x1="108" y1="136" x2="108" y2="156" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <line x1="302" y1="136" x2="302" y2="156" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="498" y1="136" x2="498" y2="156" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="692" y1="136" x2="692" y2="156" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <!-- ================= FOUR ROUTING OUTCOME CAPSULES (y=160..236) ================= -->
+  <!-- Route 1: Clarification Pending (Amber Capsule) -->
+  <rect x="24" y="160" width="168" height="76" rx="20" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="108" y="185" text-anchor="middle" class="t-state" fill="#92400E">① 澄清挂起</text>
+  <text x="108" y="205" text-anchor="middle" class="t-mini" fill="#78350F">多口径或缺时间窗</text>
+  <text x="108" y="222" text-anchor="middle" class="t-mini" fill="#78350F">展示差异等确认</text>
+
+  <!-- Loop back from Clarification Pending to Entry Check -->
+  <path d="M 24 198 L 12 198 L 12 98 L 186 98" fill="none" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-amber)"/>
+  <text x="20" y="148" class="t-edge" fill="#B45309">用户回复确认</text>
+
+  <!-- Route 2: Converged with Approved Defaults (Blue Capsule) -->
+  <rect x="218" y="160" width="168" height="76" rx="20" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3"/>
+  <text x="302" y="185" text-anchor="middle" class="t-state" fill="#1E40AF">③ 审定默认收敛</text>
+  <text x="302" y="205" text-anchor="middle" class="t-mini">补全上下文集默认规则</text>
+  <text x="302" y="222" text-anchor="middle" class="t-mini">交付顶部回显前提</text>
+
+  <!-- Route 3: Ready to Execute (Blue Capsule) -->
+  <rect x="414" y="160" width="168" height="76" rx="20" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="498" y="185" text-anchor="middle" class="t-state" fill="#1E40AF">④ 参数齐备直通</text>
+  <text x="498" y="205" text-anchor="middle" class="t-mini">指标唯一、时间窗完整</text>
+  <text x="498" y="222" text-anchor="middle" class="t-mini">权限校验全部通过</text>
+
+  <!-- Route 4: Out-of-Scope Rejected (Red Terminal Capsule) -->
+  <rect x="608" y="160" width="168" height="76" rx="20" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="692" y="185" text-anchor="middle" class="t-state" fill="#991B1B">② 越界拒绝</text>
+  <text x="692" y="205" text-anchor="middle" class="t-mini" fill="#991B1B">无权限、越权写表</text>
+  <text x="692" y="222" text-anchor="middle" class="t-mini" fill="#991B1B">直接拒答（零计算）</text>
+
+  <!-- ================= CONVERGENCE INTO FROZEN TASK TICKET (y=268..354) ================= -->
+  <path d="M 302 236 L 302 252 L 400 252 L 400 264" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <path d="M 498 236 L 498 252 L 400 252" fill="none" stroke="#059669" stroke-width="1.5"/>
+
+  <rect x="210" y="268" width="380" height="84" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+  <text x="400" y="292" text-anchor="middle" class="t-state" fill="#065F46">冻结任务单（修订号 r1 · 不可变快照）</text>
+  <text x="400" y="314" text-anchor="middle" class="t-sub" fill="#065F46">锁定语义清单摘要 · 左闭右开时间窗 · 允许表清单</text>
+  <text x="400" y="334" text-anchor="middle" class="t-sub" fill="#047857">优先绑定 Verified Queries · 设定扫描字节与重试预算</text>
+
+  <!-- ================= DOWNSTREAM EXECUTION & MULTI-TURN REVISION (y=386..452) ================= -->
+  <line x1="400" y1="352" x2="400" y2="382" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+  <rect x="240" y="386" width="320" height="62" rx="14" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
+  <text x="400" y="410" text-anchor="middle" class="t-state" fill="#1E293B">上下文装配、执行与核验交付</text>
+  <text x="400" y="430" text-anchor="middle" class="t-sub">下游只依据冻结任务单运行 · 归档审计证据</text>
+
+  <!-- Multi-Turn Revision Loop on Right -->
+  <path d="M 560 417 L 688 417 L 688 354" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+  <rect x="608" y="280" width="168" height="70" rx="16" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="692" y="303" text-anchor="middle" class="t-state" fill="#1E40AF">派生新修订（r2）</text>
+  <text x="692" y="322" text-anchor="middle" class="t-mini">追问改口径或加过滤</text>
+  <text x="692" y="339" text-anchor="middle" class="t-mini">保留 r1 不变，递增号</text>
+  <line x1="608" y1="312" x2="594" y2="312" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Cross-Track Engineering Handoff Note on Bottom -->
+  <rect x="24" y="464" width="752" height="30" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <text x="400" y="483" text-anchor="middle" class="t-mini" fill="#334155">
+    <tspan font-weight="700" fill="#1E293B">写表诉求分流：</tspan>若入口识别为新建汇总表或修改管道，不修改只读任务单，派生独立工程任务移交第 10 章
+  </text>
 </svg>

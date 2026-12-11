@@ -1,126 +1,120 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1997pt" height="1176pt" viewBox="0 0 1997.0 1176.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1997.0" height="1176.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1973.0" height="1152.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1977.0 12 Q 1985.0 12 1985.0 20 L 1985.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 7-1｜Conversational Analytics API 流式消息解码、BigQuery 作业独立回查与分页补齐证据链图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 7 章｜SQL、Python 与工具执行 · 节 7.3 · 证据等级 ［G1, D1］</text>
-<g class="cluster" id="cluster_StreamLayer">
-  <rect x="48.0" y="102.0" width="1901.0" height="152.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 1941.0 102.0 Q 1949.0 102.0 1949.0 110.0 L 1949.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">1. CA API (:chat) 流式 Message 响应解码层 [G1]</text>
-</g>
-<g class="cluster" id="cluster_ControlPlane">
-  <rect x="48.0" y="296.0" width="1901.0" height="460.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 304.0 Q 48.0 296.0 56.0 296.0 L 1941.0 296.0 Q 1949.0 296.0 1949.0 304.0 L 1949.0 330.0 L 48.0 330.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="319.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">2. BigQuery 作业控制面独立回查与分页补齐层 [G1/D1]</text>
-</g>
-<g class="cluster" id="cluster_EvidenceGraph">
-  <rect x="48.0" y="798.0" width="1901.0" height="272.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 806.0 Q 48.0 798.0 56.0 798.0 L 1941.0 798.0 Q 1949.0 798.0 1949.0 806.0 L 1949.0 832.0 L 48.0 832.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="821.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">3. 双层不可变执行证据图 (Execution Evidence Graph - 落实 R1-04) [D1]</text>
-</g>
-<path d="M 998.5 416.0 C 998.5 430.0, 998.5 430.0, 998.5 444.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 998.5 524.0 C 998.5 538.0, 998.5 538.0, 998.5 552.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 998.5 624.0 C 998.5 638.0, 998.5 638.0, 998.5 652.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 998.5 222.0 C 998.5 283.0, 998.5 283.0, 998.5 344.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 672.7 222.0 C 810.7 222.0, 810.7 444.0, 948.8 444.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1335.9 222.0 C 1335.9 387.0, 1031.7 387.0, 1031.7 552.0" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,4"  marker-end="url(#arrow-dashed)"/>
-<path d="M 1701.4 222.0 C 1369.1 222.0, 1369.1 846.0, 1036.8 846.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 998.5 724.0 C 998.5 835.0, 998.5 835.0, 998.5 946.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 998.5 918.0 C 998.5 932.0, 998.5 932.0, 998.5 946.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_S_MATCH" filter="url(#shadow)">
-  <rect x="86.0" y="154.0" width="342.6" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="257.3" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">systemMessage.data.matchedQuery</text>
-  <text x="257.3" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">记录命中的 Verified Query 模板标识</text>
-</g>
-<g class="node" id="node_S_SQL" filter="url(#shadow)">
-  <rect x="438.9" y="154.0" width="378.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="438.9" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="627.9" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">systemMessage.data.generatedSql</text>
-  <text x="627.9" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">流内候选 SQL (可能随内部重试出现多次: sql_a -&gt; sql_b)</text>
-</g>
-<g class="node" id="node_S_JOB" filter="url(#shadow)">
-  <rect x="827.2" y="154.0" width="342.6" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="827.2" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="998.5" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">systemMessage.data.bigQueryJob</text>
-  <text x="998.5" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">提取底层作业三元组 (projectId, location, jobId)</text>
-</g>
-<g class="node" id="node_S_RES" filter="url(#shadow)">
-  <rect x="1197.8" y="154.0" width="342.6" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1197.8" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1369.1" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">systemMessage.data.result (DataResult)</text>
-  <text x="1369.1" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">流内内联结果集 (受单响应 ~3 MB 载荷上限约束)</text>
-</g>
-<g class="node" id="node_S_TXT" filter="url(#shadow)">
-  <rect x="1568.4" y="154.0" width="342.6" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="1568.4" y="154.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1739.7" y="181.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">systemMessage.text (FINAL_RESPONSE)</text>
-  <text x="1739.7" y="200.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">模型生成的自然语言总结陈述</text>
-</g>
-<g class="node" id="node_J_GET" filter="url(#shadow)">
-  <rect x="86.0" y="348.0" width="1825.0" height="64.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-  <rect x="86.0" y="348.0" width="5" height="64.0" rx="2" fill="#DC2626"/>
-  <text x="998.5" y="375.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">调用 bigquery.jobs.get(projectId, location, jobId)</text>
-  <text x="998.5" y="394.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#7F1D1D">校验 state == DONE、errorResult == null，提取 statistics.query</text>
-</g>
-<g class="node" id="node_J_AST" filter="url(#shadow)">
-  <polygon points="100.0,448.0 1897.0,448.0 1911.0,462.0 1911.0,506.0 1897.0,520.0 100.0,520.0 86.0,506.0 86.0,462.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="998.5" y="479.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">真实执行 SQL 与流内候选 SQL 对齐门禁</text>
-  <text x="998.5" y="498.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">NormalizedAST(jobs.get.sql) == NormalizedAST(sql_b)?</text>
-</g>
-<g class="node" id="node_J_PAGE" filter="url(#shadow)">
-  <rect x="86.0" y="556.0" width="1825.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="556.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="998.5" y="583.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">调用 bigquery.jobs.getQueryResults</text>
-  <text x="998.5" y="602.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">检查 totalRows 与 pageToken，循环拉取补齐 &gt;3 MB 截断分页</text>
-</g>
-<g class="node" id="node_PY_CALC" filter="url(#shadow)">
-  <rect x="86.0" y="656.0" width="1825.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="86.0" y="656.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="998.5" y="683.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">应用侧受控确定性 Python 算子</text>
-  <text x="998.5" y="702.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">基于完整拉齐结果计算环比差额(-40元)、比例(-14.81%)与零基数 N/A</text>
-</g>
-<g class="node" id="node_RAW_LOG" filter="url(#shadow)">
-  <rect x="86.0" y="856.0" width="1825.0" height="58.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
-  <ellipse cx="998.5" cy="858.0" rx="912.5" ry="7" fill="#E0E7FF" stroke="#4338CA" stroke-width="1.4"/>
-  <text x="998.5" y="877.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">只追加原始观察账本 (Raw Observation Log)</text>
-  <text x="998.5" y="896.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">按 receive_seq 原样封存全部流事件与原始作业回执</text>
-</g>
-<g class="node" id="node_VER_EDGE" filter="url(#shadow)">
-  <rect x="86.0" y="950.0" width="1825.0" height="84.0" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-  <rect x="86.0" y="950.0" width="5" height="84.0" rx="2" fill="#059669"/>
-  <text x="998.5" y="977.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#065F46">带依据关联边 (Evidence Link)</text>
-  <text x="998.5" y="996.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">绑定 sql_b -&gt; Job J7 -&gt; 完整结果集哈希 -&gt; 派生计算表</text>
-  <text x="998.5" y="1016.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#065F46">标记 link_status = VERIFIED (若同 SQL 多作业则标 AMBIGUOUS)</text>
-</g>
-<rect x="902.0" y="271.0" width="193.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="998.5" y="286.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">具备回查权限时触发 (落实 R1-01)</text>
-<rect x="781.0" y="372.5" width="128.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="845.0" y="387.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">提取候选 SQL 语法树</text>
-<rect x="998.3" y="416.0" width="230.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="1113.3" y="431.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">若 totalRows &gt; 内联行数则丢弃截断预览</text>
-<rect x="1182.6" y="666.6" width="208.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="1286.6" y="681.6" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">按 receive_seq 原样追加全部流事件</text>
-<rect x="918.5" y="823.0" width="160.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="998.5" y="838.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">绑定完整结果与派生算术值</text>
-<rect x="912.5" y="920.0" width="172.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="998.5" y="935.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">提供不可变原始观察回执引用</text>
-<line x1="24" y1="1136.0" x2="1973.0" y2="1136.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="1154.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="538" viewBox="0 0 800 538">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-actor { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; }
+      .t-phase { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
+      .t-msg   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #1E293B; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="538" fill="#FFFFFF"/>
+
+  <!-- ================= PHASE BACKGROUND BANDS ================= -->
+  <!-- Phase 1: In-stream self-correction & handle binding -->
+  <rect x="18" y="68" width="764" height="148" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="26" y="75" width="176" height="20" rx="10" fill="#DBEAFE"/>
+  <text x="114" y="89" text-anchor="middle" class="t-phase" fill="#1E40AF">阶段一：流内自纠错与句柄绑定</text>
+
+  <!-- Phase 2: 3 MB truncation & pagination takeover -->
+  <rect x="18" y="226" width="764" height="162" rx="6" fill="#FFFBEB" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1"/>
+  <rect x="26" y="233" width="212" height="20" rx="10" fill="#FEF3C7"/>
+  <text x="132" y="247" text-anchor="middle" class="t-phase" fill="#92400E">阶段二：3 MB 截断识别与分页接管</text>
+
+  <!-- Phase 3: Deterministic pure function & evidence -->
+  <rect x="18" y="398" width="764" height="124" rx="6" fill="#ECFDF5" fill-opacity="0.55" stroke="#A7F3D0" stroke-width="1"/>
+  <rect x="26" y="405" width="188" height="20" rx="10" fill="#D1FAE5"/>
+  <text x="120" y="419" text-anchor="middle" class="t-phase" fill="#065F46">阶段三：定点派生与证据固化</text>
+
+  <!-- ================= 4 LIFELINES (x=114, 304, 504, 694) ================= -->
+  <line x1="114" y1="54" x2="114" y2="514" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="304" y1="54" x2="304" y2="514" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="504" y1="54" x2="504" y2="514" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="694" y1="54" x2="694" y2="514" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- ================= 4 ACTOR HEADERS (y=14..54) ================= -->
+  <rect x="34" y="14" width="160" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="114" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">应用执行适配器</text>
+
+  <rect x="224" y="14" width="160" height="40" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
+  <text x="304" y="39" text-anchor="middle" class="t-actor" fill="#1E293B">CA API 流式服务</text>
+
+  <rect x="424" y="14" width="160" height="40" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="504" y="39" text-anchor="middle" class="t-actor" fill="#065F46">BigQuery 控制面</text>
+
+  <rect x="614" y="14" width="160" height="40" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="694" y="39" text-anchor="middle" class="t-actor" fill="#1E40AF">定点纯函数库</text>
+
+  <!-- ================= PHASE 1 MESSAGES ================= -->
+  <!-- 1. Adapter -> CA API -->
+  <line x1="114" y1="118" x2="300" y2="118" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="118" y="99" width="182" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="209" y="111" text-anchor="middle" class="t-msg">1. dryRun 通过后发起 :chat</text>
+
+  <!-- 2. CA API -> Adapter (SQL_a failed) -->
+  <line x1="304" y1="150" x2="118" y2="150" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <rect x="120" y="131" width="180" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="210" y="143" text-anchor="middle" class="t-msg" fill="#991B1B">2. SQL 1 报列名错 → 标废弃</text>
+
+  <!-- 3a. CA API -> BigQuery (Corrected SQL 2) -->
+  <line x1="304" y1="182" x2="500" y2="182" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+  <rect x="312" y="163" width="184" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="404" y="175" text-anchor="middle" class="t-msg">3a. 修正 SQL 2 提交只读作业</text>
+
+  <!-- 3b. CA API -> Adapter (bigQueryJob handle) -->
+  <line x1="304" y1="204" x2="118" y2="204" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="118" y="186" width="182" height="16" rx="3" fill="#F8FAFC"/>
+  <text x="209" y="198" text-anchor="middle" class="t-msg" fill="#1E40AF">3b. 下发 SQL 2 与作业句柄</text>
+
+  <!-- ================= PHASE 2 MESSAGES ================= -->
+  <!-- 4. CA API -> Adapter (Truncated preview) -->
+  <line x1="304" y1="274" x2="118" y2="274" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
+  <rect x="116" y="255" width="186" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="209" y="267" text-anchor="middle" class="t-msg" fill="#92400E">4. 预览触 3 MB（截断 4,820 行）</text>
+
+  <!-- 5. Adapter -> BigQuery (jobs.get) -->
+  <line x1="114" y1="308" x2="500" y2="308" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <rect x="196" y="291" width="224" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="303" text-anchor="middle" class="t-msg" fill="#92400E">5. 凭句柄调 jobs.get 核对 SQL 与行数</text>
+
+  <!-- 6a. BigQuery -> Adapter (totalRows=12,400) -->
+  <line x1="504" y1="336" x2="118" y2="336" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+  <rect x="190" y="319" width="236" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="331" text-anchor="middle" class="t-msg" fill="#065F46">6a. 确认物理 SQL 一致，totalRows = 12,400</text>
+
+  <!-- 6b. Adapter <-> BigQuery (jobs.getQueryResults pagination) -->
+  <line x1="118" y1="370" x2="500" y2="370" stroke="#059669" stroke-width="1.6" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="166" y="352" width="284" height="16" rx="3" fill="#FFFBEB"/>
+  <text x="308" y="364" text-anchor="middle" class="t-msg" fill="#065F46" font-weight="700">6b. 丢弃预览，循环 jobs.getQueryResults 拉齐全量</text>
+
+  <!-- ================= PHASE 3 MESSAGES ================= -->
+  <!-- 7. Adapter -> Pure Function -->
+  <line x1="114" y1="448" x2="690" y2="448" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="256" y="430" width="290" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="401" y="442" text-anchor="middle" class="t-msg" fill="#1E40AF">7. 移交全量 12,400 行基础汇总至 Decimal 纯函数</text>
+
+  <!-- 8. Pure Function -> Adapter -->
+  <line x1="694" y1="478" x2="118" y2="478" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
+  <rect x="234" y="460" width="334" height="16" rx="3" fill="#ECFDF5"/>
+  <text x="401" y="472" text-anchor="middle" class="t-msg" fill="#065F46">8. 返回精确环比、零基期 N/A 保护与输入输出 SHA-256</text>
+
+  <!-- 9. Bottom Evidence Pack Badge on Adapter -->
+  <rect x="34" y="489" width="350" height="26" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+  <text x="209" y="506" text-anchor="middle" class="t-phase" fill="#065F46">9. 封存双层证据图（权威 SQL + 派生摘要），送交核验层</text>
 </svg>

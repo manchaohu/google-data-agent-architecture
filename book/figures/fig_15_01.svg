@@ -1,134 +1,122 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1684pt" height="832pt" viewBox="0 0 1684.0 832.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1684.0" height="832.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1660.0" height="808.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1664.0 12 Q 1672.0 12 1672.0 20 L 1672.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 15-1｜双业务主线与六平面“Google 原生采纳（Adopt）vs. 企业自建（Build）”全景分工图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 15 章｜适用边界与企业落地 · 节 15.1.2 · 证据等级 ［G1, G2, D1］</text>
-<g class="cluster" id="cluster_AdoptCol">
-  <rect x="48.0" y="102.0" width="704.0" height="662.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 48.0 110.0 Q 48.0 102.0 56.0 102.0 L 744.0 102.0 Q 752.0 102.0 752.0 110.0 L 752.0 136.0 L 48.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="64.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">左翼：Google Cloud 托管产品与开放协议原生采纳边界 (Adopt - [G1/G2])</text>
-</g>
-<g class="cluster" id="cluster_BuildCol">
-  <rect x="932.0" y="102.0" width="704.0" height="662.0" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
-  <path d="M 932.0 110.0 Q 932.0 102.0 940.0 102.0 L 1628.0 102.0 Q 1636.0 102.0 1636.0 110.0 L 1636.0 136.0 L 932.0 136.0 Z" fill="#E2E8F0"/>
-  <text x="948.0" y="125.0" font-family="Noto Sans CJK SC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">右翼：企业控制面必须自建兜底的契约、门禁与账本组件 (Build - [D1])</text>
-</g>
-<path d="M 400.0 224.0 C 400.0 237.0, 400.0 237.0, 400.0 250.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 400.0 322.0 C 400.0 335.0, 400.0 335.0, 400.0 348.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 400.0 420.0 C 400.0 433.0, 400.0 433.0, 400.0 446.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 400.0 518.0 C 400.0 531.0, 400.0 531.0, 400.0 544.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 400.0 616.0 C 400.0 629.0, 400.0 629.0, 400.0 642.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1284.0 224.0 C 1284.0 237.0, 1284.0 237.0, 1284.0 250.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1284.0 322.0 C 1284.0 335.0, 1284.0 335.0, 1284.0 348.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1284.0 420.0 C 1284.0 433.0, 1284.0 433.0, 1284.0 446.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1284.0 518.0 C 1284.0 531.0, 1284.0 531.0, 1284.0 544.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1284.0 616.0 C 1284.0 629.0, 1284.0 629.0, 1284.0 642.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 732.0 188.0 C 842.0 188.0, 842.0 188.0, 952.0 188.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<path d="M 732.0 286.0 C 842.0 286.0, 842.0 286.0, 952.0 286.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<path d="M 732.0 384.0 C 842.0 384.0, 842.0 384.0, 952.0 384.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<path d="M 732.0 482.0 C 842.0 482.0, 842.0 482.0, 952.0 482.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<path d="M 732.0 580.0 C 842.0 580.0, 842.0 580.0, 952.0 580.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<path d="M 732.0 678.0 C 842.0 678.0, 842.0 678.0, 952.0 678.0" fill="none" stroke="#1E3A8A" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrow-thick)" marker-end="url(#arrow-thick)"/>
-<g class="node" id="node_A_P1" filter="url(#shadow)">
-  <rect x="72.0" y="156.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="156.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 1 (交互与入口原生能力)</text>
-  <text x="400.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">CA API (:chat) 四种上下文模式 / BigQuery 托管对话 UI / DEA A2A 入口</text>
-</g>
-<g class="node" id="node_A_P2" filter="url(#shadow)">
-  <rect x="72.0" y="254.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="254.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="281.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 2 (目录与语义原生能力)</text>
-  <text x="400.0" y="300.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Knowledge Catalog (Entry/Aspect/EntryLink) / Context set / lookupContext / Verified Queries</text>
-</g>
-<g class="node" id="node_A_P3" filter="url(#shadow)">
-  <rect x="72.0" y="352.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="352.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="379.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 3 (执行与工程原生能力)</text>
-  <text x="400.0" y="398.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery 只读对话执行 / Dataform Workspace &amp; Hermetic 编译 / MCP Toolbox / ADK / A2A</text>
-</g>
-<g class="node" id="node_A_P4" filter="url(#shadow)">
-  <rect x="72.0" y="450.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="450.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="477.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 4 (运行状态原生能力)</text>
-  <text x="400.0" y="496.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">CA 托管会话历史 / ADK SessionState / Dataform WorkflowInvocation &amp; Action 状态机</text>
-</g>
-<g class="node" id="node_A_P5" filter="url(#shadow)">
-  <rect x="72.0" y="548.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="548.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="575.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 5 (质量校验原生能力)</text>
-  <text x="400.0" y="594.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">Dataform Unit Tests (&lt;=100行 mock) / 运行时 Assertions (dependOnDependencyAssertions)</text>
-</g>
-<g class="node" id="node_A_P6" filter="url(#shadow)">
-  <rect x="72.0" y="646.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="72.0" y="646.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="400.0" y="673.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 6 (治理与观测原生能力)</text>
-  <text x="400.0" y="692.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">BigQuery RLS·CLS·DDM / Dataform 严格 actAs / Cloud Audit Logs / INFORMATION_SCHEMA.JOBS</text>
-</g>
-<g class="node" id="node_B_P1" filter="url(#shadow)">
-  <rect x="956.0" y="156.0" width="656.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="956.0" y="156.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="1284.0" y="183.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">平面 1 (企业任务契约门禁)</text>
-  <text x="1284.0" y="202.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">显式 TaskContract 与 analysis_basis 冻结 / 四态澄清路由 / 分析转工程强制拆单</text>
-</g>
-<g class="node" id="node_B_P2" filter="url(#shadow)">
-  <rect x="956.0" y="254.0" width="656.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="956.0" y="254.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="1284.0" y="281.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">平面 2 (上下文完备性与防半更新门禁)</text>
-  <text x="1284.0" y="300.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">候选收敛(&lt;=10资源) / C1–C5 完备性断言 / SemanticReleaseManifest 哈希门禁与五元组缓存</text>
-</g>
-<g class="node" id="node_B_P3" filter="url(#shadow)">
-  <rect x="956.0" y="352.0" width="656.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="956.0" y="352.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1284.0" y="379.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">平面 3 (双阶段计算与写集审查网关)</text>
-  <text x="1284.0" y="398.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">SQL 基础聚合 + 受控确定性 Python 派生算子 / canonicalTarget vs 物理 target 写集比对</text>
-</g>
-<g class="node" id="node_B_P4" filter="url(#shadow)">
-  <rect x="956.0" y="450.0" width="656.0" height="64.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
-  <rect x="956.0" y="450.0" width="5" height="64.0" rx="2" fill="#4338CA"/>
-  <text x="1284.0" y="477.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">平面 4 (跨通道恢复与不可变证据账本)</text>
-  <text x="1284.0" y="496.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">HTTP/2 断流先对账后重试状态机 / 幂等键防重 / 只追加原始观察账本与 VERIFIED 证据边</text>
-</g>
-<g class="node" id="node_B_P5" filter="url(#shadow)">
-  <rect x="956.0" y="548.0" width="656.0" height="64.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="956.0" y="548.0" width="5" height="64.0" rx="2" fill="#D97706"/>
-  <text x="1284.0" y="575.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">平面 5 (L1–L6 递进核验与重述账本)</text>
-  <text x="1284.0" y="594.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">jobs.get + pageToken 分页补齐 / 分区水位门禁 / 算术守恒与因果剥离 / RevisionLedger</text>
-</g>
-<g class="node" id="node_B_P6" filter="url(#shadow)">
-  <rect x="956.0" y="646.0" width="656.0" height="64.0" rx="6" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.6"/>
-  <rect x="956.0" y="646.0" width="5" height="64.0" rx="2" fill="#4338CA"/>
-  <text x="1284.0" y="673.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E1B4B">平面 6 (纵深防御与 FinOps 三栏账本)</text>
-  <text x="1284.0" y="692.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#1E1B4B">破除 selected tables ACL 误区 / 脏文本防注入隔离 / 剔除 SCRIPT 父作业防重账(10+20+5=35)</text>
-</g>
-<rect x="780.0" y="176.0" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="191.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">契约封装与澄清拦截</text>
-<rect x="774.0" y="274.0" width="136.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="289.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">版本锁定与完备性校验</text>
-<rect x="780.0" y="372.0" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="387.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">受控调用与写集审批</text>
-<rect x="780.0" y="470.0" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="485.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">句柄映射与断流对账</text>
-<rect x="764.5" y="568.0" width="155.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="583.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">六层核验与 WAP 原子切换</text>
-<rect x="774.0" y="666.0" width="136.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="842.0" y="681.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">全链路缝合与成本归因</text>
-<line x1="24" y1="792.0" x2="1660.0" y2="792.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="810.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="492" viewBox="0 0 800 492">
+  <defs>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <style>
+      .t-stage { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="492" fill="#FFFFFF"/>
+
+  <!-- ================= STAGE 1 (BOTTOM-LEFT): CONTROLLED PILOT ENTRY (x=24..252, y=194..382) ================= -->
+  <rect x="24" y="194" width="228" height="188" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <rect x="24" y="194" width="228" height="32" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="226" x2="252" y2="226" stroke="#93C5FD" stroke-width="1"/>
+  <text x="138" y="215" text-anchor="middle" class="t-stage" fill="#1E40AF">阶段一：小范围试点准入</text>
+
+  <rect x="36" y="236" width="204" height="22" rx="11" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="138" y="251" text-anchor="middle" class="t-pill" fill="#1E40AF">1–3 个高价值指标 · 先只读分析</text>
+
+  <text x="38" y="278" class="t-sub" fill="#1E293B">• 扩展属性 (Aspect) 与配置过预检</text>
+  <text x="38" y="298" class="t-sub" fill="#1E293B">• 4 项红队安全测试 100% 通过</text>
+  <text x="38" y="318" class="t-sub" fill="#1E293B">• 冻结黄金基准与人工基线工时</text>
+  <text x="38" y="338" class="t-sub" fill="#1E293B">• 连通财务关账信号与隔离视图</text>
+
+  <rect x="36" y="350" width="204" height="22" rx="5" fill="#DBEAFE"/>
+  <text x="138" y="365" text-anchor="middle" class="t-pill" fill="#1E3A8A">准入凭证：四方联合签署准入单</text>
+
+  <!-- ================= ASCENDING ARROW STAGE 1 -> STAGE 2 ================= -->
+  <path d="M 138 194 L 138 118 L 274 118" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <rect x="44" y="128" width="188" height="44" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="138" y="146" text-anchor="middle" class="t-pill" fill="#065F46">晋级条件（全分母核算）</text>
+  <text x="138" y="163" text-anchor="middle" class="t-mini" fill="#047857">跑通 T01–T15 · 零越权 · 成本达标</text>
+
+  <!-- ================= STAGE 2 (TOP-CENTER): PRODUCTION SCALE-OUT (x=278..510, y=24..274) ================= -->
+  <rect x="278" y="24" width="232" height="250" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="278" y="24" width="232" height="32" rx="8" fill="#D1FAE5"/>
+  <line x1="278" y1="56" x2="510" y2="56" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="394" y="45" text-anchor="middle" class="t-stage" fill="#065F46">阶段二：生产规模扩展</text>
+
+  <rect x="290" y="66" width="208" height="22" rx="11" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="394" y="81" text-anchor="middle" class="t-pill" fill="#065F46">分批扩至各大区 · 渐进开放工程轨道</text>
+
+  <text x="292" y="108" class="t-sub" fill="#065F46">• 全分母业务核验通过率达标</text>
+  <text x="292" y="128" class="t-sub" fill="#065F46">• 断连对账与局部修复演练通过</text>
+  <text x="292" y="148" class="t-sub" fill="#065F46">• 单位验收成本优于人工基线</text>
+  <text x="292" y="168" class="t-sub" fill="#065F46">• 叶子去重 FinOps 账本无重账</text>
+
+  <rect x="290" y="182" width="208" height="48" rx="5" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="394" y="201" text-anchor="middle" class="t-title" fill="#065F46">持续质量锁与日常哨兵</text>
+  <text x="394" y="220" text-anchor="middle" class="t-mini" fill="#047857">模型 + 清单 + Skills 入 CI/CD · 每日金丝雀</text>
+
+  <rect x="290" y="240" width="208" height="24" rx="5" fill="#D1FAE5"/>
+  <text x="394" y="256" text-anchor="middle" class="t-pill" fill="#065F46">四方签章放行 · 持续监控七级漏斗</text>
+
+  <!-- ================= CIRCUIT-BREAKER ARROW STAGE 2 -> STAGE 3 ================= -->
+  <line x1="510" y1="112" x2="548" y2="112" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="529" y="103" text-anchor="middle" class="t-pill" fill="#DC2626">触发</text>
+  <text x="529" y="128" text-anchor="middle" class="t-pill" fill="#DC2626">红线</text>
+
+  <!-- ================= RECOVERY LOOP STAGE 3 -> STAGE 2 ================= -->
+  <path d="M 664 316 L 664 348 L 394 348 L 394 278" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-teal)"/>
+  <rect x="444" y="336" width="184" height="22" rx="11" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="536" y="351" text-anchor="middle" class="t-pill" fill="#065F46">隔离修复并通过 WAP 重验后恢复</text>
+
+  <!-- ================= STAGE 3 (RIGHT): CIRCUIT-BREAKER DEGRADE & EXIT (x=552..776, y=24..316) ================= -->
+  <rect x="552" y="24" width="224" height="292" rx="8" fill="#FEF2F2" fill-opacity="0.65" stroke="#DC2626" stroke-width="1.4"/>
+  <rect x="552" y="24" width="224" height="32" rx="8" fill="#FEE2E2"/>
+  <line x1="552" y1="56" x2="776" y2="56" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="664" y="45" text-anchor="middle" class="t-stage" fill="#991B1B">阶段三：熔断降级与退出</text>
+
+  <!-- Trigger conditions card -->
+  <rect x="564" y="66" width="200" height="96" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="574" y="85" class="t-title" fill="#991B1B">四类熔断触发红线：</text>
+  <text x="574" y="104" class="t-mini" fill="#7F1D1D">1. 发生越权泄露或未授权写表</text>
+  <text x="574" y="121" class="t-mini" fill="#7F1D1D">2. 金丝雀基准漂移跌破质量线</text>
+  <text x="574" y="138" class="t-mini" fill="#7F1D1D">3. 上游长期缺关账致误用初版</text>
+  <text x="574" y="155" class="t-mini" fill="#7F1D1D">4. 复核运维工时长期超人工基线</text>
+
+  <!-- One-click Degrade Action Card -->
+  <rect x="564" y="172" width="200" height="86" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="664" y="191" text-anchor="middle" class="t-title" fill="#92400E">网关一键切换确定性降级</text>
+  <text x="574" y="211" class="t-mini" fill="#78350F">• 关闭自由 SQL 生成与写表委托</text>
+  <text x="574" y="229" class="t-mini" fill="#78350F">• 仅放行已批准 Verified Queries</text>
+  <text x="574" y="247" class="t-mini" fill="#78350F">• 取消异常工作流并封存审计证据</text>
+
+  <!-- Graceful Exit Badge -->
+  <rect x="564" y="268" width="200" height="36" rx="5" fill="#FEE2E2"/>
+  <text x="664" y="284" text-anchor="middle" class="t-pill" fill="#991B1B">极端场景下可有序退出动态生成</text>
+  <text x="664" y="298" text-anchor="middle" class="t-mini" fill="#7F1D1D">核心指标服务不中断 · 零沉没成本</text>
+
+  <!-- ================= BOTTOM FOUNDATION: MODEL-INDEPENDENT PERSISTENT DATA ASSETS (y=396..478) ================= -->
+  <rect x="24" y="396" width="752" height="82" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="1.4"/>
+  <rect x="24" y="396" width="752" height="28" rx="8" fill="#F1F5F9"/>
+  <line x1="24" y1="424" x2="776" y2="424" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="40" y="415" class="t-stage" fill="#1E293B">独立于大模型的持久化数据资产基座（即便触发退出，前期建设资产仍 100% 保值）</text>
+
+  <rect x="40" y="434" width="134" height="32" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="107" y="454" text-anchor="middle" class="t-pill" fill="#1E293B">标准业务视图</text>
+
+  <rect x="186" y="434" width="134" height="32" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="253" y="454" text-anchor="middle" class="t-pill" fill="#1E293B">Verified Queries</text>
+
+  <rect x="332" y="434" width="136" height="32" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="400" y="454" text-anchor="middle" class="t-pill" fill="#1E293B">目录 Aspect 规则</text>
+
+  <rect x="480" y="434" width="134" height="32" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="547" y="454" text-anchor="middle" class="t-pill" fill="#1E293B">声明式管道与断言</text>
+
+  <rect x="626" y="434" width="134" height="32" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="693" y="454" text-anchor="middle" class="t-pill" fill="#1E293B">Git 化 Agent Skills</text>
 </svg>

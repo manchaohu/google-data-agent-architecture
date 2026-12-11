@@ -1,69 +1,108 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1216pt" height="576pt" viewBox="0 0 1216.0 576.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1216.0" height="576.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1192.0" height="552.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1196.0 12 Q 1204.0 12 1204.0 20 L 1204.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 3-1｜Knowledge Catalog 核心元数据资源的逻辑类型约束关系</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 3 章｜Knowledge Catalog 与数据知识组织 · 节 3.2.3 · 证据等级 ［G1］</text>
-<path d="M 467.0 170.0 C 467.0 205.0, 467.0 205.0, 467.0 240.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 677.5 170.0 C 608.0 170.0, 608.0 240.0, 538.5 240.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 749.0 170.0 C 749.0 205.0, 749.0 205.0, 749.0 240.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 713.3 312.0 C 713.3 347.0, 643.7 347.0, 643.7 382.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 502.7 312.0 C 502.7 347.0, 572.3 347.0, 572.3 382.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_G" filter="url(#shadow)">
-  <rect x="352.0" y="102.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="352.0" y="102.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="467.0" y="129.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">EntryGroup</text>
-  <text x="467.0" y="148.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">管理与权限容器</text>
-</g>
-<g class="node" id="node_E" filter="url(#shadow)">
-  <rect x="352.0" y="244.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="352.0" y="244.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="467.0" y="271.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Entry</text>
-  <text x="467.0" y="290.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">资产或知识条目实例</text>
-</g>
-<g class="node" id="node_T" filter="url(#shadow)">
-  <rect x="634.0" y="102.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="634.0" y="102.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="749.0" y="129.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">EntryType</text>
-  <text x="749.0" y="148.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">条目类型定义</text>
-</g>
-<g class="node" id="node_S" filter="url(#shadow)">
-  <rect x="634.0" y="244.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="634.0" y="244.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="749.0" y="271.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">AspectType</text>
-  <text x="749.0" y="290.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">MetadataTemplate 结构模板</text>
-</g>
-<g class="node" id="node_A" filter="url(#shadow)">
-  <rect x="493.0" y="386.0" width="230.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="493.0" y="386.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="608.0" y="413.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">Aspect</text>
-  <text x="608.0" y="432.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">具体元数据实例</text>
-</g>
-<rect x="447.0" y="193.0" width="40.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="467.0" y="208.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">包含</text>
-<rect x="517.7" y="209.2" width="146.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="590.7" y="224.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">约束 entryType (不可变)</text>
-<rect x="695.0" y="193.0" width="108.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="749.0" y="208.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">requiredAspects</text>
-<rect x="600.4" y="343.7" width="124.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="662.4" y="358.7" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">定义字段结构与类型</text>
-<rect x="398.4" y="343.7" width="192.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="494.4" y="358.7" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">aspects 映射 (按类型与路径附着)</text>
-<line x1="24" y1="536.0" x2="1192.0" y2="536.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="554.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="456" viewBox="0 0 800 456">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-ent  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-attr { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #334155; }
+      .t-sub  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #64748B; }
+      .t-card { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="456" fill="#FFFFFF"/>
+
+  <!-- ================= ROW 1: DEFINITION & NAMESPACE ENTITIES (y=18..118) ================= -->
+  <!-- 1. Entry Group -->
+  <rect x="28" y="18" width="220" height="100" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="28" y="18" width="220" height="28" rx="6" fill="#F1F5F9"/>
+  <line x1="28" y1="46" x2="248" y2="46" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="138" y="37" text-anchor="middle" class="t-ent" fill="#1E293B">资源分组（Entry Group）</text>
+  <text x="42" y="66" class="t-attr">• 顶层命名空间（按系统/业务域）</text>
+  <text x="42" y="86" class="t-attr">• 域级权限策略与委托挂载点</text>
+  <text x="42" y="106" class="t-sub">避免跨系统资产路径重名</text>
+
+  <!-- 2. Entry Type -->
+  <rect x="290" y="18" width="220" height="100" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="290" y="18" width="220" height="28" rx="6" fill="#F1F5F9"/>
+  <line x1="290" y1="46" x2="510" y2="46" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="400" y="37" text-anchor="middle" class="t-ent" fill="#1E293B">条目类型（Entry Type）</text>
+  <text x="304" y="66" class="t-attr">• 资产类别（表 / 视图 / 指标）</text>
+  <text x="304" y="86" class="t-attr">• 规定必选扩展属性模板清单</text>
+  <text x="304" y="106" class="t-sub">确保同类资产结构一致</text>
+
+  <!-- 3. AspectType -->
+  <rect x="552" y="18" width="220" height="100" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <rect x="552" y="18" width="220" height="28" rx="6" fill="#ECFDF5"/>
+  <line x1="552" y1="46" x2="772" y2="46" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="662" y="37" text-anchor="middle" class="t-ent" fill="#065F46">扩展属性模板 (AspectType)</text>
+  <text x="566" y="66" class="t-attr">• 强类型模式定义（必填字段）</text>
+  <text x="566" y="86" class="t-attr">• 粒度 / 计价单位 / 敏感分级</text>
+  <text x="566" y="106" class="t-sub">写入源头拦截规则缺漏</text>
+
+  <!-- ================= ROW 2: CENTRAL ENTITY HUB (y=176..286) ================= -->
+  <rect x="268" y="176" width="264" height="110" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+  <rect x="268" y="176" width="264" height="30" rx="7" fill="#DBEAFE"/>
+  <line x1="268" y1="206" x2="532" y2="206" stroke="#93C5FD" stroke-width="1"/>
+  <text x="400" y="196" text-anchor="middle" class="t-ent" fill="#1E40AF">资产条目（Entry · 核心坐标壳）</text>
+  <text x="284" y="227" class="t-attr">• 全局唯一资源路径（各层统一引用）</text>
+  <text x="284" y="247" class="t-attr">• 承载物理表、标准业务视图或指标</text>
+  <text x="284" y="267" class="t-attr">• 生命周期状态（生产 / 废弃替代指向）</text>
+
+  <!-- ================= ROW 3: ATTACHED INSTANCES & LINKS (y=340..440) ================= -->
+  <!-- 5. Entry Link -->
+  <rect x="28" y="340" width="338" height="100" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="28" y="340" width="338" height="28" rx="6" fill="#FEF3C7"/>
+  <line x1="28" y1="368" x2="366" y2="368" stroke="#FCD34D" stroke-width="1"/>
+  <text x="197" y="359" text-anchor="middle" class="t-ent" fill="#92400E">资产关联（Entry Link）</text>
+  <text x="44" y="388" class="t-attr">• 有向关系：源条目 → 目标条目（外键 / 血缘）</text>
+  <text x="44" y="408" class="t-attr">• 声明 1:1 / 1:N 基数，支撑多表路径推导</text>
+  <text x="44" y="428" class="t-sub" fill="#92400E">注意：更新接口为全量替换，须先读后合并写回</text>
+
+  <!-- 6. Aspect Instance -->
+  <rect x="434" y="340" width="338" height="100" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="434" y="340" width="338" height="28" rx="6" fill="#D1FAE5"/>
+  <line x1="434" y1="368" x2="772" y2="368" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="603" y="359" text-anchor="middle" class="t-ent" fill="#065F46">扩展属性集（Aspect · 独立寻址）</text>
+  <text x="450" y="388" class="t-attr">• 按“属性类型 + 挂载路径”独立寻址，无锁并发</text>
+  <text x="450" y="408" class="t-attr">• 根路径存表级规则，列路径存列级单位与密级</text>
+  <text x="450" y="428" class="t-sub" fill="#047857">支持 aspectKeys 白名单局部更新，独立维护时间戳</text>
+
+  <!-- ================= ER CONNECTORS & CARDINALITY BADGES ================= -->
+  <!-- EntryGroup -> Entry (1 : N) -->
+  <path d="M 138 118 L 138 231 L 264 231" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+  <rect x="111" y="160" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="138" y="175" text-anchor="middle" class="t-card">1 : N</text>
+  <text x="200" y="223" text-anchor="middle" class="t-sub">逻辑包含</text>
+
+  <!-- EntryType -> Entry (1 : N) -->
+  <line x1="400" y1="118" x2="400" y2="172" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+  <rect x="373" y="134" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="400" y="149" text-anchor="middle" class="t-card">1 : N</text>
+  <text x="456" y="149" class="t-sub">约束必选结构</text>
+
+  <!-- AspectType -> Aspect (1 : N) straight down on right -->
+  <line x1="662" y1="118" x2="662" y2="336" stroke="#059669" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+  <rect x="635" y="218" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="662" y="233" text-anchor="middle" class="t-card" fill="#065F46">1 : N</text>
+  <text x="724" y="233" text-anchor="middle" class="t-sub" fill="#047857">模式实例化</text>
+
+  <!-- Entry -> EntryLink (1 : N) -->
+  <path d="M 332 286 L 332 313 L 197 313 L 197 336" fill="none" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <rect x="236" y="302" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="263" y="317" text-anchor="middle" class="t-card" fill="#1E40AF">1 : N</text>
+
+  <!-- Entry -> Aspect (1 : N) -->
+  <path d="M 468 286 L 468 313 L 548 313 L 548 336" fill="none" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <rect x="481" y="302" width="54" height="22" rx="11" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="508" y="317" text-anchor="middle" class="t-card" fill="#1E40AF">1 : N</text>
 </svg>

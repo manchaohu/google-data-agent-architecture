@@ -1,115 +1,132 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1403pt" height="1144pt" viewBox="0 0 1403.0 1144.0">
-<defs>
-  <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
-  </marker>
-  <marker id="arrow-thick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-    <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E3A8A"/>
-  </marker>
-  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
-  </marker>
-  <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
-  </filter>
-</defs>
-<rect x="0" y="0" width="1403.0" height="1144.0" fill="#FFFFFF"/>
-<rect x="12" y="12" width="1379.0" height="1120.0" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-<path d="M 12 20 Q 12 12 20 12 L 1383.0 12 Q 1391.0 12 1391.0 20 L 1391.0 74.0 L 12 74.0 Z" fill="#0F172A"/>
-<text x="32" y="39" font-family="Noto Sans CJK SC, sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">图 4-1｜路径 A（动态资源发现后读取）的责任流转与五路异常分流架构图</text>
-<text x="32" y="60" font-family="Noto Sans CJK SC, sans-serif" font-size="11.5" fill="#94A3B8">第 4 章｜Context Graph 与动态上下文供给 · 节 4.2.1 · 证据等级 ［G1, D1］</text>
-<path d="M 701.5 170.0 C 701.5 205.0, 701.5 205.0, 701.5 240.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 701.5 312.0 C 701.5 347.0, 701.5 347.0, 701.5 382.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 582.5 445.2 C 439.6 445.2, 439.6 520.0, 296.7 520.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 648.5 446.0 C 587.2 446.0, 587.2 520.0, 526.0 520.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 720.5 446.0 C 720.5 481.0, 762.1 481.0, 762.1 516.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 808.9 446.0 C 926.3 446.0, 926.3 516.0, 1043.7 516.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 1047.1 588.0 C 933.0 588.0, 933.0 658.0, 818.9 658.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 701.5 730.0 C 701.5 765.0, 701.5 765.0, 701.5 800.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 595.2 880.0 C 496.9 880.0, 496.9 954.0, 398.5 954.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 398.5 954.0 C 496.9 954.0, 496.9 880.0, 595.2 880.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 704.4 880.0 C 704.4 917.0, 709.7 917.0, 709.7 954.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<path d="M 810.7 880.0 C 906.2 880.0, 906.2 950.0, 1001.7 950.0" fill="none" stroke="#334155" stroke-width="1.6"   marker-end="url(#arrow-solid)"/>
-<g class="node" id="node_IN" filter="url(#shadow)">
-  <rect x="540.0" y="102.0" width="323.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="540.0" y="102.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="701.5" y="129.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">1. 接收任务契约 (Task Contract)</text>
-  <text x="701.5" y="148.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">业务问题 / 领域范围 / 调用身份 / 预算约束 [D1]</text>
-</g>
-<g class="node" id="node_DISC" filter="url(#shadow)">
-  <rect x="511.5" y="244.0" width="380.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="511.5" y="244.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="701.5" y="271.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">2. 目录资产与领域发现</text>
-  <text x="701.5" y="290.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">在调用身份 IAM 范围内检索候选 Entry / Context set [G1]</text>
-</g>
-<g class="node" id="node_CAND" filter="url(#shadow)">
-  <polygon points="600.5,386.0 802.5,386.0 816.5,400.0 816.5,428.0 802.5,442.0 600.5,442.0 586.5,428.0 586.5,400.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="701.5" y="418.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">候选资源状态?</text>
-</g>
-<g class="node" id="node_NO_ASSET" filter="url(#shadow)">
-  <rect x="48.0" y="524.0" width="253.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="48.0" y="524.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
-  <text x="174.5" y="556.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">收窄或调整资产范围，不猜表 [D1]</text>
-</g>
-<g class="node" id="node_REJ_PERM" filter="url(#shadow)">
-  <rect x="353.0" y="524.0" width="240.0" height="56.0" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-  <rect x="353.0" y="524.0" width="5" height="56.0" rx="2" fill="#DC2626"/>
-  <text x="473.0" y="556.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">拒绝并按披露策略返回提示 [D1]</text>
-</g>
-<g class="node" id="node_CLAR" filter="url(#shadow)">
-  <rect x="645.0" y="520.0" width="277.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="645.0" y="520.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="783.5" y="547.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">回退任务契约层触发口径/资产澄清</text>
-  <text x="783.5" y="566.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">交由业务发起人或指标负责人确认 [D1]</text>
-</g>
-<g class="node" id="node_SEL" filter="url(#shadow)">
-  <rect x="974.0" y="520.0" width="381.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="974.0" y="520.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1164.5" y="547.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">3. 资源收敛与批次裁剪</text>
-  <text x="1164.5" y="566.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">核对源身份与表代际，收敛至 &lt;=10 个核心 Entry [G1/D1]</text>
-</g>
-<g class="node" id="node_LOOK" filter="url(#shadow)">
-  <rect x="446.5" y="662.0" width="510.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="446.5" y="662.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="701.5" y="689.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">4. 调用 lookupContext REST v1</text>
-  <text x="701.5" y="708.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">传入 resources[] 与 options(format, context_budget, all_schema_fields) [G1]</text>
-</g>
-<g class="node" id="node_CHK" filter="url(#shadow)">
-  <polygon points="549.5,804.0 853.5,804.0 867.5,818.0 867.5,862.0 853.5,876.0 549.5,876.0 535.5,862.0 535.5,818.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
-  <text x="701.5" y="835.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">5. 应用侧上下文完备性门禁</text>
-  <text x="701.5" y="854.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#78350F">必选口径 / 关联基数 / 字段单位是否齐备? [D1]</text>
-</g>
-<g class="node" id="node_RETRY" filter="url(#shadow)">
-  <rect x="132.5" y="958.0" width="362.0" height="56.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="132.5" y="958.0" width="5" height="56.0" rx="2" fill="#1E3A8A"/>
-  <text x="313.5" y="990.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">收窄资源列表或分段补读核心 Aspect / 概念条目 [D1]</text>
-</g>
-<g class="node" id="node_GATE_EXPL" filter="url(#shadow)">
-  <rect x="546.5" y="958.0" width="331.0" height="56.0" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
-  <rect x="546.5" y="958.0" width="5" height="56.0" rx="2" fill="#D97706"/>
-  <text x="712.0" y="990.8" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#78350F">限制任务为探索模式或转人工审阅关联规则 [D1]</text>
-</g>
-<g class="node" id="node_OUT" filter="url(#shadow)">
-  <rect x="929.5" y="954.0" width="341.0" height="64.0" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
-  <rect x="929.5" y="954.0" width="5" height="64.0" rx="2" fill="#1E3A8A"/>
-  <text x="1100.0" y="981.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="bold" fill="#0F172A">6. 交付受控上下文包至执行层</text>
-  <text x="1100.0" y="1000.5" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="12.5" font-weight="normal" fill="#0F172A">附带引用的 Entry 列表、版本摘要与适用约束 [D1]</text>
-</g>
-<rect x="354.1" y="487.9" width="100.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="404.1" y="502.9" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">未发现匹配资源</text>
-<rect x="528.0" y="488.2" width="88.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="572.0" y="503.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">已知权限不足</text>
-<rect x="659.0" y="477.7" width="184.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="751.0" y="492.7" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">存在跨域同名表或多套冲突定义</text>
-<rect x="911.4" y="485.2" width="88.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="955.4" y="500.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">候选资源明确</text>
-<rect x="374.5" y="922.2" width="196.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="472.5" y="937.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">软预算截断导致关键列或规则丢失</text>
-<rect x="624.0" y="905.0" width="166.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="707.0" y="920.0" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">仅含推断 Join 缺乏粒度保证</text>
-<rect x="861.9" y="919.2" width="136.0" height="24.0" rx="4" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.0"/>
-<text x="929.9" y="934.2" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="11.2" fill="#334155">上下文齐备且版本一致</text>
-<line x1="24" y1="1104.0" x2="1379.0" y2="1104.0" stroke="#E2E8F0" stroke-width="1"/>
-<text x="32" y="1122.0" font-family="Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748B">图例规范：深蓝矩形 = 核心系统组件/状态对象 ｜ 琥珀八角框 = 门禁/裁决节点 ｜ 翠绿框 = 验收放行节点 ｜ 绯红框 = 阻断/熔断节点 ｜ 实线 = 主状态流 ｜ 虚线 = 治理/回退边界</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="532" viewBox="0 0 800 532">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-sec   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #1E293B; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-exit  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="532" fill="#FFFFFF"/>
+
+  <!-- ================= PART A (TOP): DYNAMIC PIPELINE & 5 LATERAL EXITS ================= -->
+  <!-- Stage 1 -->
+  <rect x="24" y="16" width="368" height="68" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="24" y="16" width="5" height="68" rx="2" fill="#2563EB"/>
+  <text x="42" y="41" class="t-title" fill="#1E40AF">1. 权限感知目录发现（沿用终端 IAM 身份）</text>
+  <text x="42" y="63" class="t-sub">按提问检索资产条目 (Entry) · 剔除废弃表与无权节点</text>
+
+  <line x1="208" y1="84" x2="208" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 2 -->
+  <rect x="24" y="108" width="368" height="68" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="24" y="108" width="5" height="68" rx="2" fill="#2563EB"/>
+  <text x="42" y="133" class="t-title" fill="#1E40AF">2. 图谱上下文读取（lookupContext）</text>
+  <text x="42" y="155" class="t-sub">融合 5 类信号 · 协议上限 ≤10 条 · 软字符预算</text>
+
+  <line x1="208" y1="176" x2="208" y2="196" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 3 -->
+  <rect x="24" y="200" width="368" height="68" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3"/>
+  <rect x="24" y="200" width="5" height="68" rx="2" fill="#475569"/>
+  <text x="42" y="225" class="t-title">3. 应用侧完备性五项校验</text>
+  <text x="42" y="247" class="t-sub">核对必需表、行粒度、计价单位、必选过滤与长度</text>
+
+  <!-- Right Lateral Exits (No C1-C5 codes) -->
+  <!-- Exit 1: Empty Discovery -->
+  <line x1="392" y1="32" x2="438" y2="32" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+  <rect x="444" y="16" width="332" height="31" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="456" y="36" class="t-exit" fill="#991B1B">空发现 → 阻断猜表，引导补充业务范围</text>
+
+  <!-- Exit 2: Multi-definition Conflict -->
+  <line x1="392" y1="68" x2="438" y2="68" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <rect x="444" y="53" width="332" height="31" rx="5" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="456" y="73" class="t-exit" fill="#92400E">多口径冲突 → 退回入口任务层挂起澄清</text>
+
+  <!-- Exit 3: Permission Denied -->
+  <line x1="392" y1="142" x2="438" y2="142" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+  <rect x="444" y="126" width="332" height="32" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="456" y="146" class="t-exit" fill="#991B1B">权限拒绝 (403) → 零提权重试，立刻中断</text>
+
+  <!-- Exit 4: Budget Overflow -->
+  <line x1="392" y1="216" x2="438" y2="216" stroke="#D97706" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <rect x="444" y="200" width="332" height="31" rx="5" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="456" y="220" class="t-exit" fill="#92400E">超上限或超预算 → 启动下方四级优先级裁剪</text>
+
+  <!-- Exit 5: Missing Critical Rules -->
+  <line x1="392" y1="252" x2="438" y2="252" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arr-red)"/>
+  <rect x="444" y="237" width="332" height="31" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="456" y="257" class="t-exit" fill="#991B1B">缺关键规则 → 阻断正式输出，推送治理单</text>
+
+  <!-- ================= PART B (BOTTOM): 4-TIER PRIORITY BUDGET ASSEMBLY GAUGE ================= -->
+  <line x1="24" y1="288" x2="776" y2="288" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="24" y="313" class="t-sec">宽表溢出时的四级优先级裁剪装配 vs. 尾部硬截断（85 列宽表 · 预算 8,000 字符）</text>
+
+  <!-- Vertical Budget Cutoff Line at x=590 -->
+  <line x1="590" y1="336" x2="590" y2="474" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <rect x="526" y="321" width="128" height="20" rx="10" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="590" y="335" text-anchor="middle" class="t-pill" fill="#991B1B">8,000 字符预算上限</text>
+
+  <!-- Row 1: Naive Tail Truncation (y=349..397) -->
+  <text x="24" y="369" class="t-title" fill="#991B1B">✗ 尾部硬截断</text>
+  <text x="24" y="388" class="t-mini">原始 14,500 字符</text>
+
+  <!-- Kept bulky schema -->
+  <rect x="132" y="350" width="456" height="46" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="360" y="370" text-anchor="middle" class="t-title" fill="#475569">85 列完整字段说明 + 长篇背景备注 + 冗余属性</text>
+  <text x="360" y="387" text-anchor="middle" class="t-mini">低价值描述占满前 8,000 字符配额</text>
+
+  <!-- Dropped critical tail -->
+  <rect x="594" y="350" width="182" height="46" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="685" y="370" text-anchor="middle" class="t-exit" fill="#DC2626">✗ 尾部规则被无提示切掉</text>
+  <text x="685" y="387" text-anchor="middle" class="t-mini" fill="#991B1B">1:N 警示 · 单位 · 模板</text>
+
+  <!-- Row 2: 4-Tier Priority Assembly (y=414..462) -->
+  <text x="24" y="434" class="t-title" fill="#065F46">✓ 优先级裁剪</text>
+  <text x="24" y="453" class="t-mini">滤除 76 无关列</text>
+
+  <!-- P1 Locked -->
+  <rect x="132" y="415" width="118" height="46" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="191" y="435" text-anchor="middle" class="t-title" fill="#1E40AF">P1 不可裁剪</text>
+  <text x="191" y="452" text-anchor="middle" class="t-mini" fill="#1E3A8A">模板·粒度·单位</text>
+
+  <!-- P2 Skeleton -->
+  <rect x="252" y="415" width="108" height="46" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="306" y="435" text-anchor="middle" class="t-title" fill="#1E40AF">P2 结构骨架</text>
+  <text x="306" y="452" text-anchor="middle" class="t-mini" fill="#334155">9 相关列·基数</text>
+
+  <!-- P3 Profile -->
+  <rect x="362" y="415" width="80" height="46" rx="5" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+  <text x="402" y="435" text-anchor="middle" class="t-title" fill="#065F46">P3 画像</text>
+  <text x="402" y="452" text-anchor="middle" class="t-mini" fill="#047857">高频枚举</text>
+
+  <!-- P4 Summary -->
+  <rect x="444" y="415" width="52" height="46" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="470" y="435" text-anchor="middle" class="t-title" fill="#475569">P4</text>
+  <text x="470" y="452" text-anchor="middle" class="t-mini">摘要</text>
+
+  <!-- Clean total callout before budget line -->
+  <text x="504" y="435" class="t-exit" fill="#059669">4,200 字符 ✓</text>
+  <text x="504" y="452" class="t-mini" fill="#047857">核心规则零丢失</text>
+
+  <!-- ================= BOTTOM DELIVERY BANNER ================= -->
+  <rect x="24" y="484" width="752" height="34" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="400" y="505" text-anchor="middle" class="t-exit" fill="#065F46">五项机械校验通过 → 绑定语义发布清单指纹，交付至执行层</text>
 </svg>
