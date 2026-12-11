@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+      .t-mono  { font-family: "JetBrains Mono", "Consolas", "Noto Sans CJK SC", monospace; font-size: 10px; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= LAYER 1: STREAM EVENT TRACE (y=14..162) ================= -->
+  <rect x="24" y="14" width="752" height="148" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#E2E8F0"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E293B">第一层：流式事件轨迹层（按 receive_seq 只追加原始帧，保留完整排障现场）</text>
+
+  <!-- seq=1: Candidate SQL 1 (discarded) -->
+  <rect x="38" y="54" width="128" height="92" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <rect x="46" y="62" width="46" height="16" rx="8" fill="#FEE2E2"/>
+  <text x="69" y="73" text-anchor="middle" class="t-pill" fill="#991B1B">seq = 1</text>
+  <text x="102" y="95" text-anchor="middle" class="t-title" fill="#991B1B">候选 SQL 1</text>
+  <text x="102" y="113" text-anchor="middle" class="t-mini" fill="#7F1D1D">拼错列名</text>
+  <text x="102" y="134" text-anchor="middle" class="t-pill" fill="#DC2626">✗ 重试废弃</text>
+
+  <line x1="166" y1="100" x2="184" y2="100" stroke="#DC2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+
+  <!-- seq=2: Tool Error -->
+  <rect x="188" y="54" width="128" height="92" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2"/>
+  <rect x="196" y="62" width="46" height="16" rx="8" fill="#FEE2E2"/>
+  <text x="219" y="73" text-anchor="middle" class="t-pill" fill="#991B1B">seq = 2</text>
+  <text x="252" y="95" text-anchor="middle" class="t-title" fill="#991B1B">工具报错帧</text>
+  <text x="252" y="113" text-anchor="middle" class="t-mini" fill="#7F1D1D">列名不存在</text>
+  <text x="252" y="134" text-anchor="middle" class="t-mini" fill="#991B1B">触发模型自纠错</text>
+
+  <line x1="316" y1="100" x2="334" y2="100" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+
+  <!-- seq=3: Corrected SQL 2 -->
+  <rect x="338" y="54" width="128" height="92" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <rect x="346" y="62" width="46" height="16" rx="8" fill="#DBEAFE"/>
+  <text x="369" y="73" text-anchor="middle" class="t-pill" fill="#1E40AF">seq = 3</text>
+  <text x="402" y="95" text-anchor="middle" class="t-title" fill="#1E40AF">修正 SQL 2</text>
+  <text x="402" y="113" text-anchor="middle" class="t-mini" fill="#1E3A8A">CTE 预聚合退款</text>
+  <text x="402" y="134" text-anchor="middle" class="t-pill" fill="#2563EB">● 活跃候选语句</text>
+
+  <line x1="466" y1="100" x2="484" y2="100" stroke="#2563EB" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- seq=4: bigQueryJob handle -->
+  <rect x="488" y="54" width="128" height="92" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <rect x="496" y="62" width="46" height="16" rx="8" fill="#DBEAFE"/>
+  <text x="519" y="73" text-anchor="middle" class="t-pill" fill="#1E40AF">seq = 4</text>
+  <text x="552" y="95" text-anchor="middle" class="t-title" fill="#1E40AF">作业句柄帧</text>
+  <text x="552" y="113" text-anchor="middle" class="t-mono" fill="#1E3A8A">bigQueryJob</text>
+  <text x="552" y="134" text-anchor="middle" class="t-mini" fill="#1E3A8A">强绑定至 SQL 2</text>
+
+  <line x1="616" y1="100" x2="634" y2="100" stroke="#D97706" stroke-width="1.3" marker-end="url(#arr-amber)"/>
+
+  <!-- seq=5: Truncated Preview -->
+  <rect x="638" y="54" width="124" height="92" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="646" y="62" width="46" height="16" rx="8" fill="#FEF3C7"/>
+  <text x="669" y="73" text-anchor="middle" class="t-pill" fill="#92400E">seq = 5</text>
+  <text x="700" y="95" text-anchor="middle" class="t-title" fill="#92400E">流内预览帧</text>
+  <text x="700" y="113" text-anchor="middle" class="t-mini" fill="#78350F">触 3 MB（4,820 行）</text>
+  <text x="700" y="134" text-anchor="middle" class="t-pill" fill="#B45309">⚠ 残缺待丢弃</text>
+
+  <!-- ================= CLEAN TRANSITION CORRIDOR (y=162..226) ================= -->
+  <!-- Merge seq=3 (x=402) and seq=4 (x=552) at y=174, drop straight at x=477 to Layer 2 top (y=222) -->
+  <path d="M 402 146 L 402 174 L 552 174 L 552 146" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="477" y1="174" x2="477" y2="222" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Left callout badge (no overlap with x=477) -->
+  <rect x="24" y="182" width="436" height="28" rx="14" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.1"/>
+  <text x="242" y="200" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 拦截两类噪声：seq=1（报错草稿）与 seq=5（截断预览）均不入审计链</text>
+
+  <!-- Right callout badge (no overlap with x=477) -->
+  <rect x="492" y="182" width="284" height="28" rx="14" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="634" y="200" text-anchor="middle" class="t-pill" fill="#1E40AF">✓ 最终成功因果绑定：SQL 2 + 句柄送验真</text>
+
+  <!-- ================= LAYER 2: PHYSICAL TRUTH & DERIVATION (y=226..462) ================= -->
+  <rect x="24" y="226" width="752" height="236" rx="8" fill="#ECFDF5" fill-opacity="0.48" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="226" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="254" x2="776" y2="254" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="245" class="t-band" fill="#065F46">第二层：物理真值与派生层（送交第 9 章核验与长期审计的唯一权威证据链）</text>
+
+  <!-- Node 1: Authoritative Physical SQL -->
+  <rect x="42" y="270" width="214" height="124" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <rect x="42" y="270" width="214" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="149" y="287" text-anchor="middle" class="t-pill" fill="#1E40AF">① 权威物理 SQL 锁定</text>
+  <text x="149" y="316" text-anchor="middle" class="t-title">凭句柄调 jobs.get 验真</text>
+  <text x="149" y="336" text-anchor="middle" class="t-sub">比对规范化语法树（AST）</text>
+  <text x="149" y="354" text-anchor="middle" class="t-sub">物理 SQL == 候选 SQL 2</text>
+  <text x="149" y="378" text-anchor="middle" class="t-mini">同时回查实际扫描字节与槽位</text>
+
+  <line x1="256" y1="332" x2="288" y2="332" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Node 2: RawObservation (Full Paginated Rows) -->
+  <rect x="292" y="270" width="216" height="124" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <rect x="292" y="270" width="216" height="26" rx="7" fill="#D1FAE5"/>
+  <text x="400" y="287" text-anchor="middle" class="t-pill" fill="#065F46">② 全量原始观察 RawObservation</text>
+  <text x="400" y="316" text-anchor="middle" class="t-title">丢弃预览，分页拉齐全量</text>
+  <text x="400" y="336" text-anchor="middle" class="t-sub">jobs.getQueryResults 两页拉齐</text>
+  <text x="400" y="354" text-anchor="middle" class="t-sub">行数核对：12,400 == totalRows</text>
+  <text x="400" y="378" text-anchor="middle" class="t-mono" fill="#047857">input_sha256: 7a3f...91c2</text>
+
+  <line x1="508" y1="332" x2="540" y2="332" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Node 3: DerivedResult (Deterministic Pure Function) -->
+  <rect x="544" y="270" width="214" height="124" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.4"/>
+  <rect x="544" y="270" width="214" height="26" rx="7" fill="#059669"/>
+  <text x="651" y="287" text-anchor="middle" class="t-pill" fill="#FFFFFF">③ 确定性派生 DerivedResult</text>
+  <text x="651" y="316" text-anchor="middle" class="t-title" fill="#065F46">预置 Decimal 纯函数计算</text>
+  <text x="651" y="336" text-anchor="middle" class="t-sub">310 个新 SKU 零基期标 N/A</text>
+  <text x="651" y="354" text-anchor="middle" class="t-sub">绑定纯函数版本号 v2.1.0</text>
+  <text x="651" y="378" text-anchor="middle" class="t-mono" fill="#047857">output_sha256: c4e8...0b14</text>
+
+  <!-- Bottom summary bar inside Layer 2 -->
+  <rect x="42" y="412" width="716" height="34" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="400" y="433" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">封入 EvidencePack：</tspan>任何审计复核只需验算“权威物理 SQL → input_sha256 → 纯函数版本 → output_sha256”，结果百分之百可复现
+  </text>
+</svg>
