@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .t-band  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .t-title { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .t-sub   { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #475569; }
+      .t-mini  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #64748B; }
+      .t-pill  { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Crisp white publication background -->
+  <rect x="0" y="0" width="800" height="476" fill="#FFFFFF"/>
+
+  <!-- ================= TOP PANEL: PATH A (DYNAMIC DISCOVERY + COLUMN PROJECTION) (y=14..234) ================= -->
+  <rect x="24" y="14" width="752" height="220" rx="8" fill="#EFF6FF" fill-opacity="0.45" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="24" y="14" width="752" height="28" rx="8" fill="#DBEAFE"/>
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#93C5FD" stroke-width="1"/>
+  <text x="40" y="33" class="t-band" fill="#1E40AF">路径 A：全企业统一门户动态发现与列级裁剪（覆盖全库已授权资产 · 百毫秒级）</text>
+
+  <!-- Step 1 -->
+  <rect x="38" y="56" width="154" height="116" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="115" y="77" text-anchor="middle" class="t-title" fill="#1E40AF">① 权限感知目录搜</text>
+  <text x="115" y="99" text-anchor="middle" class="t-sub">沿用 IAM 令牌检索</text>
+  <text x="115" y="118" text-anchor="middle" class="t-sub">召回 5 个候选条目</text>
+  <rect x="48" y="136" width="134" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="115" y="152" text-anchor="middle" class="t-pill" fill="#1E40AF">自动剔除废弃旧表</text>
+
+  <line x1="192" y1="114" x2="212" y2="114" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+  <!-- Step 2 -->
+  <rect x="216" y="56" width="156" height="116" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="294" y="77" text-anchor="middle" class="t-title" fill="#92400E">② 图谱拉取超预算</text>
+  <text x="294" y="99" text-anchor="middle" class="t-sub" fill="#78350F">收敛 3 条 ≤ 10 上限</text>
+  <text x="294" y="118" text-anchor="middle" class="t-sub" fill="#78350F">85 列宽表全量拉取</text>
+  <rect x="225" y="136" width="138" height="24" rx="12" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="294" y="152" text-anchor="middle" class="t-pill" fill="#991B1B">14,500 &gt; 8,000 字符</text>
+
+  <line x1="372" y1="114" x2="392" y2="114" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 3 -->
+  <rect x="396" y="56" width="174" height="116" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="483" y="77" text-anchor="middle" class="t-title" fill="#1E40AF">③ 四级优先级裁剪</text>
+  <text x="483" y="99" text-anchor="middle" class="t-sub">P1 锁模板/粒度/单位</text>
+  <text x="483" y="118" text-anchor="middle" class="t-sub" font-weight="700" fill="#1E40AF">P2 85 列 → 仅留 9 列</text>
+  <rect x="407" y="136" width="152" height="24" rx="12" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="483" y="152" text-anchor="middle" class="t-pill" fill="#1E40AF">滤除 76 列无关字段</text>
+
+  <line x1="570" y1="114" x2="590" y2="114" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 4 -->
+  <rect x="594" y="56" width="168" height="116" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <text x="678" y="77" text-anchor="middle" class="t-title" fill="#065F46">④ 五项核对放行</text>
+  <text x="678" y="99" text-anchor="middle" class="t-sub" fill="#047857">体积压至 4,200 字符</text>
+  <text x="678" y="118" text-anchor="middle" class="t-sub" fill="#047857">压缩超 70% · 规则无损</text>
+  <rect x="605" y="136" width="146" height="24" rx="12" fill="#059669"/>
+  <text x="678" y="152" text-anchor="middle" class="t-pill" fill="#FFFFFF">✓ 盖清单指纹送执行</text>
+
+  <!-- Bottom note inside Top Panel -->
+  <rect x="38" y="186" width="724" height="34" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="400" y="207" text-anchor="middle" class="t-sub" fill="#1E3A8A">
+    <tspan font-weight="700" fill="#1E40AF">适用与配合：</tspan>面向跨部门统一问答入口；多一次搜索往返，须配表 4-1 五类异常分流，意图收敛后路由至对应上下文集
+  </text>
+
+  <!-- ================= BOTTOM PANEL: PATH B (DIRECT CONTEXT SET READ) (y=250..462) ================= -->
+  <rect x="24" y="250" width="752" height="212" rx="8" fill="#ECFDF5" fill-opacity="0.45" stroke="#059669" stroke-width="1.4"/>
+  <rect x="24" y="250" width="752" height="28" rx="8" fill="#D1FAE5"/>
+  <line x1="24" y1="278" x2="776" y2="278" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="40" y="269" class="t-band" fill="#065F46">路径 B：部门专用助手直读预绑定业务上下文集（跳过搜索波动 · 数十毫秒级）</text>
+
+  <!-- Step 1 -->
+  <rect x="38" y="292" width="212" height="112" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="144" y="314" text-anchor="middle" class="t-title" fill="#065F46">① 部门专用入口发起提问</text>
+  <text x="144" y="336" text-anchor="middle" class="t-sub">电商大促助手（绑生效清单）</text>
+  <text x="144" y="355" text-anchor="middle" class="t-sub">跳过全局搜索与排序波动</text>
+  <rect x="52" y="370" width="184" height="24" rx="12" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="144" y="386" text-anchor="middle" class="t-pill" fill="#065F46">延迟：数百 ms → 数十 ms</text>
+
+  <line x1="250" y1="348" x2="278" y2="348" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 2 -->
+  <rect x="282" y="292" width="232" height="112" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.3"/>
+  <text x="398" y="314" text-anchor="middle" class="t-title" fill="#065F46">② 直读锁定 Context set</text>
+  <text x="398" y="336" text-anchor="middle" class="t-sub">仅挂载“电商可售库存”视角</text>
+  <text x="398" y="355" text-anchor="middle" class="t-sub">自动附带在线渠道默认过滤</text>
+  <rect x="296" y="370" width="204" height="24" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="398" y="386" text-anchor="middle" class="t-pill" fill="#991B1B">✗ 隔离仓配“物理在库”视图</text>
+
+  <line x1="514" y1="348" x2="542" y2="348" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 3 -->
+  <rect x="546" y="292" width="216" height="112" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <text x="654" y="314" text-anchor="middle" class="t-title" fill="#065F46">③ 每轮重建自包含上下文</text>
+  <text x="654" y="336" text-anchor="middle" class="t-sub" fill="#047857">按冻结任务单重建紧凑载荷</text>
+  <text x="654" y="355" text-anchor="middle" class="t-sub" fill="#047857">配合提示词缓存加速响应</text>
+  <rect x="562" y="370" width="184" height="24" rx="12" fill="#059669"/>
+  <text x="654" y="386" text-anchor="middle" class="t-pill" fill="#FFFFFF">✓ 源头消除跨部门口径串扰</text>
+
+  <!-- Bottom note inside Bottom Panel -->
+  <rect x="38" y="416" width="724" height="34" rx="5" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="400" y="437" text-anchor="middle" class="t-sub" fill="#065F46">
+    <tspan font-weight="700">落地组合建议：</tspan>部门固定高频助手直接走路径 B；全企业统一门户走路径 A 并在意图分类后路由至对应业务上下文集
+  </text>
+</svg>
