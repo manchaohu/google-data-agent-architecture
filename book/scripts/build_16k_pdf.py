@@ -14,7 +14,7 @@ Features:
 
 Usage:
   python3 book/scripts/build_16k_pdf.py --config book/planning/r5/book-r5-config.json --dry-run
-  python3 book/scripts/build_16k_pdf.py --config book/planning/r5/book-r5-config.json --output dist/book-r5-16k.pdf
+  python3 book/scripts/build_16k_pdf.py --config book/planning/r5/book-r5-config.json --output dist/book-r7-16k.pdf
 """
 
 from __future__ import annotations
@@ -42,6 +42,8 @@ def render_inline_math(text: str) -> str:
 
     def clean_tex(expr: str) -> str:
         s = expr.strip()
+        s = s.replace("{,}", ",")
+        s = s.replace(r"\,", " ")
         s = s.replace(r"\Delta", "Δ")
         s = s.replace(r"\times", "×")
         s = s.replace(r"\cdot", "·")

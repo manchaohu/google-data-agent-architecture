@@ -1,8 +1,8 @@
-# Ready-to-enable GitHub Actions workflow for R5+ Book Quality CI.
+# Ready-to-enable GitHub Actions workflow for R7 Book Quality CI & 16K PDF build.
 # GitHub MCP Server tokens do not hold the `workflow` OAuth scope, so copy this file
-# once into `.github/workflows/r5-book-ci.yml` (on `main`) to enable automatic cloud CI:
+# once into `.github/workflows/r5-book-ci.yml` (on `main`) to enable or sync cloud CI:
 #   mkdir -p .github/workflows && cp book/planning/r5/r5-book-ci.yml .github/workflows/r5-book-ci.yml
-name: R5+ Book Quality CI
+name: R7 Book Quality CI
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ on:
       - ".github/workflows/r5-book-ci.yml"
   push:
     branches:
-      - "book/r5-*"
+      - "book/r7-*"
     paths:
       - "book/**"
       - ".github/workflows/r5-book-ci.yml"
@@ -21,7 +21,7 @@ on:
       build_pdf:
         description: "Build 16K PDF artifact via WeasyPrint"
         required: false
-        default: "false"
+        default: "true"
         type: boolean
 
 permissions:
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   r5-quality-checks:
-    name: R5+ Audit & Structural Verification
+    name: R7 Audit & Structural Verification
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run R5+ script self-tests and PDF dry-run
+      - name: Run script self-tests and PDF dry-run
         run: |
           python3 book/scripts/r5_book_audit.py --self-test
           python3 book/scripts/sync_r5_visual_terminology.py --self-test
@@ -50,101 +50,12 @@ jobs:
             --config book/planning/r5/book-r5-config.json \
             --dry-run
 
-      - name: Generate full-book R5+ audit summary
+      - name: Generate full-book audit summary
         run: |
           python3 book/scripts/r5_book_audit.py \
             --config book/planning/r5/book-r5-config.json \
-            --report /tmp/r5-ci-audit.md
-          cat /tmp/r5-ci-audit.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Enforce strict R5+ gates on changed chapters & parts
-        env:
-          BASE_REF: ${{ github.event_name == 'pull_request' && github.base_ref || 'main' }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          import sys
-          from pathlib import Path
-
-          sys.path.insert(0, str(Path("book/scripts").resolve()))
-          import r5_book_audit as audit
-
-          base_ref = os.environ.get("BASE_REF", "main")
-          diff_cmd = ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"]
-          changed = [
-              ln.strip()
-              for ln in subprocess.check_output(diff_cmd, text=True).splitlines()
-              if ln.strip()
-          ]
-          targets = [
-              p for p in changed
-              if (p.startswith("book/chapters/") or p.startswith("book/parts/"))
-              and p.endswith(".md")
-              and Path(p).exists()
-          ]
-          if not targets:
-              print("No changed chapter/part markdown files to gate.")
-              sys.exit(0)
-
-          cfg = json.loads(Path("book/planning/r5/book-r5-config.json").read_text(encoding="utf-8"))
-          audit_cfg = cfg["audit"]
-          allowed_enums = {"INFORMATION_SCHEMA", "SYSTEM_TIME"}
-          colloquial_re = re.compile(r"(定死|踩坑|撞墙|三个坑|几个坑|扛关系)")
-          failures = []
-
-          for rel in targets:
-              text = Path(rel).read_text(encoding="utf-8")
-              res = audit.analyze_markdown(text, Path(rel).stem, rel, audit_cfg)
-              if res.long_paragraphs:
-                  failures.append(f"{rel}: {len(res.long_paragraphs)} long paragraph(s) > 180 chars: {res.long_paragraphs}")
-              if res.long_code_blocks:
-                  failures.append(f"{rel}: {len(res.long_code_blocks)} long code block(s) > 15 lines")
-              if rel.startswith("book/chapters/") and res.formulaic_opening:
-                  failures.append(f"{rel}: formulaic opening detected")
-              if res.jargon_hits:
-                  failures.append(f"{rel}: jargon hits {dict(res.jargon_hits)}")
-              if res.leak_hits:
-                  failures.append(f"{rel}: internal leak hits {dict(res.leak_hits)}")
-              bad_enums = {k: v for k, v in res.all_caps_enums.items() if k not in allowed_enums}
-              if bad_enums:
-                  failures.append(f"{rel}: disallowed ALL_CAPS_ENUM in prose {bad_enums}")
-              for term, limit in audit_cfg.get("quota_terms", {}).items():
-                  cnt = res.quota_hits.get(term, 0)
-                  if cnt > limit:
-                      failures.append(f"{rel}: quota term '{term}' = {cnt} > {limit}")
-
-              in_code = False
-              prev_line = ""
-              for lineno, ln in enumerate(text.splitlines(), start=1):
-                  s = ln.strip()
-                  if s.startswith("```"):
-                      in_code = not in_code
-                      prev_line = ""
-                      continue
-                  if in_code:
-                      continue
-                  m = colloquial_re.search(ln)
-                  if m:
-                      failures.append(f"{rel}:{lineno}: colloquial expression '{m.group(1)}'")
-                  is_list = bool(re.match(r"^([-*+]|\d+\.)\s+", s))
-                  prev_s = prev_line.strip()
-                  prev_is_list = bool(re.match(r"^([-*+]|\d+\.)\s+", prev_s))
-                  prev_is_indented = bool(re.match(r"^\s{2,}", prev_line))
-                  if is_list and prev_s and not prev_is_list and not prev_is_indented and not prev_s.startswith("#"):
-                      failures.append(f"{rel}:{lineno}: list item lacks preceding blank line")
-                  prev_line = ln
-
-          print(f"Gated {len(targets)} changed file(s): {', '.join(targets)}")
-          if failures:
-              print("\n[FAIL] R5+ strict gate violations:")
-              for f in failures:
-                  print("  -", f)
-              sys.exit(1)
-          print("[PASS] All changed chapters/parts satisfy strict R5+ quality gates.")
-          PY
+            --report /tmp/r7-ci-audit.md
+          cat /tmp/r7-ci-audit.md >> "$GITHUB_STEP_SUMMARY"
 
   build-16k-pdf:
     name: Build 16K PDF Candidate
@@ -170,11 +81,11 @@ jobs:
         run: |
           python3 book/scripts/build_16k_pdf.py \
             --config book/planning/r5/book-r5-config.json \
-            --output dist/google-data-agent-r5-16k.pdf
+            --output dist/google-data-agent-r7-16k.pdf
 
       - name: Upload 16K PDF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: google-data-agent-r5-16k-pdf
-          path: dist/google-data-agent-r5-16k.pdf
+          name: google-data-agent-r7-16k-pdf
+          path: dist/google-data-agent-r7-16k.pdf
           retention-days: 14

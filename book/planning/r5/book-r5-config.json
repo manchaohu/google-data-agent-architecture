@@ -2,8 +2,8 @@
   "book_id": "google-data-agent-architecture",
   "title": "Google Data Agent 架构解析",
   "subtitle": "面向企业数仓的分析智能体、声明式管道与开源对照实践",
-  "kicker": "R5+ 出版阅读候选 · 正度 16 开（185 × 260 mm）",
-  "edition_label": "R5+ 读者友好化修订（全书 5 篇 15 章 · 25 幅正文图稿）",
+  "kicker": "R7 工程师精修版 · 正度 16 开（185 × 260 mm）",
+  "edition_label": "R7 工程师可读性与视觉补全版（全书 5 篇 15 章 · 42 幅矢量图 · 31 张对照表）",
   "running_header": "Google Data Agent 架构解析",
   "paths": {
     "frontmatter": "book/front-matter.md",
@@ -18,7 +18,7 @@
   },
   "structure": {
     "chapter_count": 15,
-    "expected_figure_count": 25,
+    "expected_figure_count": 42,
     "figure_glob": "fig_*.svg",
     "parts": [
       {
