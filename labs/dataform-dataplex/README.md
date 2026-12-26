@@ -47,6 +47,8 @@ GROUP BY region
 - IAM 细节：界面提示给 Dataform 服务代理授 BigQuery 角色；未授予，
   改用用户凭证执行成功。生产调度则需要服务代理授权，这是两种运行身份的取舍。
 
+![Dataform 执行成功：2026-12-26 14:54，8 秒，3/3 操作成功](images/dataform-execution.png)
+
 ## Dataplex / Knowledge Catalog（部分验证）
 
 路径：Dataplex → Knowledge Catalog → 搜索（关键字模式）。
@@ -62,6 +64,10 @@ GROUP BY region
   阈值 100%）。坑：用户凭证只支持一次性触发，选「按需」报错
   `User credential only supported for one-time trigger in DataScan.`
   运行约 20 分钟后失败，平台报 `internal error`，扫描 0 条，无通过率。待重跑。
+
+![Knowledge Catalog 中 orders_revenue 条目：架构与属性](images/dataplex-catalog.png)
+
+![DQ 扫描作业失败：internal error，扫描 0 条](images/dataplex-dq.png)
 
 ## 成本
 

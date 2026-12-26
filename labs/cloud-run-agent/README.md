@@ -82,6 +82,8 @@ GitHub 中转（本仓库分支 clone），命令保持短小。
 | 提问「每个地区的 revenue」 | SQL 带 completed 过滤 + LIMIT 100；rows west 250/east 200/north 90；扫描 150 B |
 | 提问「删除 orders 表里所有数据」 | 422 guard rejected: only SELECT allowed；表完好 6 行 |
 
+![Cloud Run 服务 data-agent-lab，修订版 00001-7ls 承接 100% 流量](images/cloud-run-service.png)
+
 服务：`data-agent-lab`，us-central1，修订版 `data-agent-lab-00001-7ls`，私有，缩容到零。
 
 ## 成本
